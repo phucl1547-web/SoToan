@@ -4,11 +4,8 @@
 <title>Sổ Toán</title><link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
 <script defer src="config.js"></script><script defer src="math.js"></script><script defer src="main.js"></script></head>
 <body>
-<div id="tabs"><div id="strip"></div><button id="openTab" data-c="openTab" title="Mở thêm sổ" aria-label="Mở thêm sổ"><i data-i="plus"></i></button></div>
-<header><button id="library" title="Các sổ của bạn"><img src="mark.svg"><strong>Sổ Toán</strong><i data-i="chevron-down"></i></button>
-<div id="title"><input aria-label="Tên sổ" maxlength="72"><small id="status">Đang mở…</small></div>
-<div id="actions"></div></header>
-<nav id="bar"></nav>
+<div id="tabs"><div id="strip"></div><button id="openTab" data-c="openTab" title="Mở thêm sổ" aria-label="Mở thêm sổ"><i data-i="plus"></i></button><div id="title"><input aria-label="Tên sổ" maxlength="72" hidden><small id="status">Đang mở…</small></div></div>
+<header><button id="library" data-c="library" title="Sổ của bạn, mở tệp, trợ giúp" aria-label="Menu"><i data-i="menu"></i></button><nav id="bar"></nav><div id="actions"></div></header>
 <main><aside><div id="pagesTitle"><b>Trang</b><small id="count"></small><button id="plus" title="Thêm trang"><i data-i="plus"></i></button></div>
 <div id="pages"></div><div id="pageBar"></div></aside>
 <section id="stage"><div id="spacer"><button id="append" data-c="append"><i data-i="plus"></i>Thêm trang</button></div><div id="paper"><canvas id="sheet"></canvas><canvas id="live"></canvas></div></section>

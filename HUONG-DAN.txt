@@ -5,8 +5,9 @@ Mở SoToan.exe. Nếu dùng bản ZIP, hãy giải nén cả thư mục trướ
 Giữ tệp exe cạnh thư mục app. Không cần Node.js để sử dụng.
 
 BẮT ĐẦU
-• Lần đầu có sẵn hai trang bài mẫu. Chọn Sổ Toán ở góc trái để tạo sổ mới
-  hoặc mở sổ đã lưu. Nhấn vào tên sổ phía trên để đổi tên.
+• Lần đầu có sẵn hai trang bài mẫu. Nhấn nút ☰ ở góc trái để tạo sổ mới, mở sổ
+  đã lưu hoặc đổi tên sổ. Nhấn đúp vào tab cũng đổi tên được.
+• Thanh công cụ chỉ có biểu tượng. Rê chuột lên một nút để xem tên của nó.
 • Mỗi sổ mở trong một tab ở hàng trên cùng, như trình duyệt. Nhấn tab để sang sổ
   đó: chỗ đang đọc và mức thu phóng được giữ nguyên. Nhấn + để mở thêm sổ, tạo sổ
   mới hoặc mở tệp; trong hộp chọn tệp có thể chọn nhiều PDF, .sotoan cùng lúc.
@@ -33,6 +34,13 @@ VIẾT
 • Viết bằng bút cảm ứng hoặc chuột. Bảng màu ở dưới có nút cài đặt bút.
   Có thể bật/tắt lực nhấn, kẻ thẳng khi giữ nét và chế độ viết bằng ngón tay.
   Lực nhấn tùy bút, trình điều khiển và khả năng nhận diện của Edge.
+• Bút máy (biểu tượng ngòi bút, cạnh Bút) cho nét thanh nét đậm: kéo xuống thì đậm,
+  đưa lên thì thanh, viết nhanh thì mảnh, hất bút thì đuôi nét nhọn dần. Dùng được
+  cả với chuột. Có bút cảm ứng thì nhấn mạnh nét đậm hơn. Thanh Thanh đậm ở dưới
+  chỉnh độ chênh, kéo về 0 thì nét đều. Bút máy nhớ độ dày riêng. App mở lên với
+  loại bút dùng gần nhất.
+• Con trỏ có hình công cụ đang cầm: cây bút mang màu mực đang chọn, bút tô sáng, cục
+  tẩy, kéo, chấm laser. Mực ra đúng ở đầu nhọn của cây bút.
 • Nét liền, đứt, chấm, gạch chấm nằm cạnh thanh độ dày. Bút và Đường và hình nhớ
   kiểu riêng. Nét đã vẽ cũng đổi được kiểu: dùng Chọn, chọn nét rồi nhấn kiểu mới.
 • Đường và hình (nút cạnh Tẩy) mở bảng chọn: đường thẳng, mũi tên, đoạn có đầu
@@ -90,13 +98,13 @@ VIẾT
   Hình tô đặc chỉ xóa được bằng Cả nét. Tẩy một phần của khối thì khối tách ra
   thành nét rời. Hình có sẵn, đồ thị, công thức, chữ và ảnh: dùng Chọn rồi nhấn
   thùng rác.
-• Gạch bỏ để xóa: đang cầm Bút, gạch qua lại từ năm lượt trở lên, trùm lên chữ hoặc
+• Gạch bỏ để xóa: đang cầm Bút hoặc Bút máy, gạch qua lại từ năm lượt trở lên, trùm lên chữ hoặc
   nét cần bỏ. Ctrl + Z để lấy lại, tắt được trong cài đặt bút.
 • Laser làm nổi nét trong chốc lát rồi mờ dần, không lưu vào bài. Viết liền nhiều nét
   thì các nét chờ nhau và cùng mờ đi.
 
 BẢNG VÔ HẠN
-• Sổ Toán ở góc trái → Tạo bảng vô hạn. Bảng là một tờ giấy không có mép, viết
+• Nút ☰ ở góc trái → Tạo bảng vô hạn. Bảng là một tờ giấy không có mép, viết
   được về mọi phía. Bút, lasso, hình học, đồ thị, ảnh dùng như trong sổ.
 • Lăn chuột để đi lên xuống, Shift + lăn để đi ngang, Ctrl + lăn để thu phóng.
   Cũng có thể kéo bằng bàn tay, ngón tay hoặc giữ nút giữa chuột. Page Up / Down
@@ -159,8 +167,8 @@ LƯU VÀ CHUYỂN MÁY
   hoặc hình ảnh PDF đặc biệt có thể không hiển thị đúng.
 
 PHÍM TẮT
-B  Bút           E  Tẩy          M  Tô sáng      L  Đường và hình
-V  Chọn          H  Kéo trang    Delete  Xóa đối tượng hoặc trang đã chọn
+B  Bút           F  Bút máy      M  Tô sáng      L  Đường và hình
+E  Tẩy           V  Chọn         H  Kéo trang    Delete  Xóa đối tượng hoặc trang đã chọn
 Ctrl + D  Nhân đôi đối tượng     Ctrl + O  Mở tệp     Ctrl + S  Sao lưu
 Ctrl + Tab  Sang tab kế tiếp     Ctrl + W  Đóng tab đang mở
 Ctrl + Z / Ctrl + Y  Hoàn tác / Làm lại          Page Up / Down  Đổi trang
@@ -178,5 +186,6 @@ node select.test.cjs, bảng vô hạn bằng node board.test.cjs,
 đường và hình bằng node figures.test.cjs, ghép cạnh thành khối bằng
 node sketch.test.cjs, xoay và độ dày nét bằng node turn.test.cjs,
 bút laser bằng node laser.test.cjs, tẩy bằng node eraser.test.mjs và
-node eraser.test.cjs, thanh trang bằng node pages.test.cjs, tab bằng node tabs.test.cjs.
+node eraser.test.cjs, thanh trang bằng node pages.test.cjs, tab bằng node tabs.test.cjs, con trỏ bằng
+node cursors.test.cjs, bút máy bằng node nib.test.mjs và node fountain.test.cjs.
 Bản cho Mac: npm run build:mac tạo SoToan-Mac.zip, kiểm tra bằng node mac.test.cjs.

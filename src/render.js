@@ -106,6 +106,34 @@ function span({pts:p,smooth,crisp},i){
 // Extend run, the distance from the start of the stroke to each point, to cover the first n points
 export function measure(o,run,n){for(let i=run.length;i<n;i++)run.push(run[i-1]+span(o,i));return run}
 // `ease` lets neighbouring pieces whose widths differ by less than that share one path, which is much faster
+// Ink whose width changes along the way, as filled shapes: between two samples of the curve the outline runs
+// straight from one width to the next. Every piece turns the same way round, so where they overlap nothing cancels.
+function quill(c,o,p,from,end){
+  const wide=i=>Math.max(.15,o.size*(p[i][2]||1)/2),dot=(x,y,r)=>{c.moveTo(x+r,y);c.arc(x,y,r,0,7)}
+  c.beginPath();if(from===1)dot(p[0][0],p[0][1],wide(0))
+  for(let i=from;i<Math.min(p.length,end);i++){
+    const [a,b]=p[i-1],[u,v]=p[i],r=wide(i-1),s=wide(i),l=Math.hypot(u-a,v-b),h=o.smooth?handles(p,i,!!o.crisp):null
+    const side=(x,y)=>{const d=Math.hypot(x,y);return d>1e-6?[-y/d,x/d]:null},whole=side(u-a,v-b)||[0,1]
+    let x=a,y=b,q=r,m=h&&side(h[0]-a,h[1]-b)||whole,n=1
+    if(h){
+      // Short enough steps that the outside of a bend, which is the longer way round, still looks round
+      const M=side(u-h[2],v-h[3])||whole,bend=Math.acos(Math.max(-1,Math.min(1,m[0]*M[0]+m[1]*M[1])))
+      n=Math.min(20,Math.max(1,Math.ceil(l/3),Math.ceil(Math.sqrt(bend*(bend*Math.max(r,s)+l)*3))))
+    }
+    for(let k=1;k<=n;k++){
+      const t=k/n,w=1-t,A=w*w*w,B=3*w*w*t,C=3*w*t*t,D=t*t*t
+      const X=k===n?u:A*a+B*h[0]+C*h[2]+D*u,Y=k===n?v:A*b+B*h[1]+C*h[3]+D*v,Q=r+(s-r)*t
+      const M=h&&side(w*w*(h[0]-a)+2*w*t*(h[2]-h[0])+t*t*(u-h[2]),w*w*(h[1]-b)+2*w*t*(h[3]-h[1])+t*t*(v-h[3]))||whole
+      const g=X-x,j=Y-y;let e=m,f=M
+      // In a bend tighter than the pen is wide the inner side would run backwards
+      if((X-M[0]*Q-x+m[0]*q)*g+(Y-M[1]*Q-y+m[1]*q)*j<=0||(X+M[0]*Q-x-m[0]*q)*g+(Y+M[1]*Q-y-m[1]*q)*j<=0){e=f=side(g,j)||whole;dot(x,y,q);dot(X,Y,Q)}
+      c.moveTo(x-e[0]*q,y-e[1]*q);c.lineTo(X-f[0]*Q,Y-f[1]*Q);c.lineTo(X+f[0]*Q,Y+f[1]*Q);c.lineTo(x+e[0]*q,y+e[1]*q);c.closePath()
+      x=X;y=Y;q=Q;m=M
+    }
+    // One fill a piece: long paths take longer, and this way the ink looks the same while it is written
+    dot(u,v,s);c.fill();c.beginPath()
+  }
+}
 export function ink(c,o,start=0,end=Infinity,run=null,ease=0){
   if(o.q)o={...o,q:null,pts:points(o)}
   const p=o.pts,to=i=>o.smooth?c.bezierCurveTo(...handles(p,i,!!o.crisp),p[i][0],p[i][1]):c.lineTo(p[i][0],p[i][1])
@@ -121,7 +149,8 @@ export function ink(c,o,start=0,end=Infinity,run=null,ease=0){
     c.beginPath();c.lineWidth=o.size;c.moveTo(p[0][0],p[0][1])
     for(let i=1;i<p.length;i++)to(i)
     c.stroke()
-  }else{
+  }else if(o.nib)quill(c,o,p,from,end)
+  else{
     let open=0
     // A piece of a dashed stroke goes on where the erased part left off
     let at=dashes?(o.phase||0)+(run||measure(o,[0],from))[from-1]:0

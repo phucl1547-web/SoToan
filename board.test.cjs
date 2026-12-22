@@ -2,7 +2,8 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pathToFileURL}=require('url'),{resolve}=require('path'),fs=require('fs'),os=require('os'),{join}=require('path'),{PDFDocument}=require('pdf-lib')
 const shot=process.argv[2]
 ;(async()=>{
-  const browser=await chromium.launch({channel:'msedge',headless:true})
+  // Graphics cards smooth edges a little differently from one draw to the next; software drawing repeats exactly
+  const browser=await chromium.launch({channel:'msedge',headless:true,args:['--disable-gpu']})
   const open=async(dpr=1)=>{
     const c=await browser.newContext({viewport:{width:1300,height:850},deviceScaleFactor:dpr,acceptDownloads:true}),p=await c.newPage(),errors=[]
     p.setDefaultTimeout(7000);p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>m.type()==='error'&&errors.push(m.text()))

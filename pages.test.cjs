@@ -47,7 +47,7 @@ const shot=process.argv[2]
     await p.keyboard.down('Delete');await p.keyboard.down('Delete');await p.keyboard.down('Delete');await p.keyboard.up('Delete');assert.equal(await order(),'1 2 5');await key('Control+z');await key('Control+z');assert.equal(await order(),'1 2 3 4 5');assert.equal(await on(),2)
     // Once the paper has been touched, Delete is about what is selected on it
     await p.locator('#pages button').nth(1).click();await wait(200);await p.mouse.move(600,500);await p.mouse.down();await p.mouse.move(800,520,{steps:5});await p.mouse.up();await key('Delete');assert.equal(await order(),'1 3 3 4 5');assert.equal(await p.locator('#pages.held').count(),0)
-    await p.locator('#pages button').nth(1).click();await p.locator('#title input').click();await key('Delete');assert.equal(await order(),'1 3 3 4 5','typing a title')
+    await p.locator('#pages button').nth(1).click();await p.locator('.tab .name').dblclick();assert(await p.locator('#title input').isVisible());await key('Delete');assert.equal(await order(),'1 3 3 4 5','typing a title')
     // The button in the message goes away once something else could be undone
     await p.locator('#pages button').nth(4).click();await wait(200);await key('Delete');assert.equal(await on(),3);assert.match(await toast(),/Hoàn tác/);await p.locator('[data-c="pen"]').first().click();await p.mouse.move(600,500);await p.mouse.down();await p.mouse.move(800,520,{steps:5});await p.mouse.up();await wait(80);assert.equal(await toast(),'')
     // The last page becomes an empty one, and an empty one stays

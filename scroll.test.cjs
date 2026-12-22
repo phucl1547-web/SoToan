@@ -37,10 +37,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pat
     await scroll(at-250);await wait(200);assert.equal(await p.locator('#dock [data-c=remove]').count(),1);await scroll(0);await wait(250)
     assert.equal(await p.locator('#dock [data-c=remove]').count(),0);assert.equal(await on(),0)
     // Sidebar, page keys and the button at the end
-    await p.locator('#pages button').nth(1).click();await wait(200);assert(Math.abs((await leaf(1)).y-172)<2);assert.equal(await on(),1)
+    await p.locator('#pages button').nth(1).click();await wait(200);const head=await p.evaluate(()=>document.querySelector('#stage').getBoundingClientRect().top+22);assert(Math.abs((await leaf(1)).y-head)<2);assert.equal(await on(),1)
     await p.keyboard.press('PageUp');await wait(200);assert.equal(await on(),0);assert.equal(await top(),0)
     await scroll(1e6);await wait(200);await click('append');await wait(300);assert.equal((await objs()).length,3);assert.equal(await on(),2)
-    assert(Math.abs((await leaf(2)).y-172)<2);await click('undo');await wait(200);assert.equal((await objs()).length,2)
+    assert(Math.abs((await leaf(2)).y-head)<2);await click('undo');await wait(200);assert.equal((await objs()).length,2)
     assert.deepEqual(errors,[]);await c.close();console.log('writing ok')
   }
   const zooming=async()=>{
