@@ -35,12 +35,18 @@ export function evict(keep=12){
   }
 }
 export const refs=b=>[...new Set(b.pages.flatMap(p=>[p.bg,...p.objs.map(o=>o.img)]).filter(Boolean))]
+const card=b=>({id:b.id,title:b.title,n:b.pages.length,board:!!b.pages[0].board,at:Date.now()})
+// Note that a book was opened, without writing all of it again
+export async function touch(b){
+  const tx=(await db).transaction('info','readwrite');tx.objectStore('info').put(card(b),b.id)
+  return new Promise((ok,no)=>{tx.oncomplete=ok;tx.onabort=()=>no(tx.error)})
+}
 export async function save(b){
   const con=await db
   const tx=con.transaction(['books','img','info'],'readwrite')
-  let time=Date.now(),ids=refs(b).filter(id=>dirty.has(id))
+  const ids=refs(b).filter(id=>dirty.has(id))
   tx.objectStore('books').put(b,b.id)
-  tx.objectStore('info').put({id:b.id,title:b.title,n:b.pages.length,board:!!b.pages[0].board,at:time},b.id)
+  tx.objectStore('info').put(card(b),b.id)
   for(const id of ids)tx.objectStore('img').put(assets.get(id),id)
   return new Promise((ok,no)=>{
     tx.oncomplete=()=>{ids.forEach(id=>dirty.delete(id));ok()}

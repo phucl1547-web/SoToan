@@ -10,6 +10,7 @@ import {pack,points} from './pack.js'
 import {palette,ends,icon,makeFigure,shortest} from './figures.js'
 import {enclosed} from './lasso.js'
 import {reorder} from './reorder.js'
+import {tabStrip} from './tabs.js'
 import {rub,crossings,stretch as between,struck,scratched,union} from './eraser.js'
 import {linesOf,edgeAt,without,slider,slide,fit} from './sketch.js'
 import {plain,solid,targets,snap,pieces,gather,assemble} from './join.js'
@@ -447,15 +448,63 @@ async function show(i,reset=true){
   }
   await prepare(pg());if(seq===token)draw()
 }
-async function switchBook(b){
-  if(book&&!await flush())throw Error('Hãy tải bản sao trước khi chuyển sổ')
-  await F.initAssets(b);book=b;holdPage(false)
+// ---- Open books, one tab each
+const tabsKey='so-toan-tabs'
+let tabs=[],wanted=null,turning=null
+// The books used last stay in memory with their undo steps. The others are read from the disk again.
+const rooms=new Map(),awake=3
+const strip=tabStrip($('#strip'),{icon:ico,escape,rename(){title.focus();title.select()},
+  reorder(ids){tabs.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));showTabs()},shut:id=>command('shut-'+id)})
+function showTabs(){
+  strip(tabs,book.id);update()
+  try{localStorage.setItem(tabsKey,JSON.stringify(tabs.map(t=>t.id)))}catch{}
+}
+// Remember what is on screen, relative to the page being read
+function park(){
+  const t=tabs.find(t=>t.id===book.id),s=stage.getBoundingClientRect(),a=seat?.el.getBoundingClientRect()
+  if(t)t.at=board()||!a?.width?null:{i:idx,zoom,x:(s.left-a.left)/a.width,y:(s.top-a.top)/a.height}
+  rooms.set(book.id,{book,history,future})
+  for(const id of rooms.keys()){if(rooms.size<=awake)break;rooms.delete(id)}
+}
+// Clicks can come faster than books open: only the last one counts
+function goTab(id){
+  wanted=id
+  return turning||=(async()=>{
+    try{while(wanted!==book.id){const id=wanted;await switchBook(rooms.get(id)?.book||await F.read(id),true)}}
+    finally{turning=null}
+  })()
+}
+let shutBefore=false
+async function closeTab(id){
+  const i=tabs.findIndex(t=>t.id===id);if(i<0||tabs.length<2)return
+  if(id===book.id)await goTab((tabs[i+1]||tabs[i-1]).id)
+  if(id===book.id)return
+  tabs=tabs.filter(t=>t.id!==id);rooms.delete(id);showTabs()
+  if(!shutBefore)toast('Đã đóng tab. Sổ vẫn còn trên máy, mở lại từ nút +',3500);shutBefore=true
+}
+async function switchBook(b,stored=false){
+  if(!b)throw Error('Không tìm thấy sổ này trên máy')
+  await F.initAssets(b)
+  // Something may still be written while this waits, so go only when all of it is on the disk
+  while(book){
+    if(board()&&keepCamera())dirty()
+    if(!await flush())throw Error('Hãy tải bản sao trước khi chuyển sổ')
+    if(gesture)endGesture()
+    if(rev===saved){park();break}
+  }
+  const room=rooms.get(b.id);rooms.delete(b.id)
+  let tab=tabs.find(t=>t.id===b.id);if(!tab)tabs.push(tab={id:b.id})
+  book=b;tab.title=b.title;tab.board=!!b.pages[0].board;doomed=aimed=null;holdPage(false);showTabs()
   glows.forEach(douse);whole=null;for(const l of leaves){l.still?.remove();l.still=l.drawn=null}
-  title.value=b.title;history=[];future=[];historyUI();zoom=1
-  idx=clamp(b.index||0,0,b.pages.length-1);view={x:0,y:0};shown=null;clearTimeout(camTimer)
+  const at=tab.board?null:tab.at
+  title.value=b.title;history=room?.history||[];future=room?.future||[];historyUI();zoom=at?.zoom||1
+  idx=clamp(at?.i??b.index??0,0,b.pages.length-1);view={x:0,y:0};shown=null;clearTimeout(camTimer)
   if(board()&&Array.isArray(pg().cam)&&pg().cam.length===3&&pg().cam.every(Number.isFinite)){const [x,y,z]=pg().cam;view={x,y};zoom=clamp(z,farthest,8)}
   document.body.classList.toggle('board',board());bars()
-  await show(b.index||0);dirty();await flush()
+  const shownAll=show(idx,!at)
+  if(at){const s=stage.getBoundingClientRect(),a=seat.el.getBoundingClientRect();stage.scrollBy(a.left-s.left+at.x*a.width,a.top-s.top+at.y*a.height)}
+  await shownAll
+  if(stored){await F.touch(b);if(rev===saved)status('✓  Đã lưu trên máy')}else{dirty();await flush()}
 }
 function fresh(name,pages){return {id:F.uid(),title:name,pages,index:0}}
 function insert(o){
@@ -696,8 +745,8 @@ function editor(kind,old){
   $('#source').oninput=preview;if(fn)$('#range').oninput=preview
   preview()
 }
-function pick(accept){
-  const input=$('#file');input.value='';input.accept=accept;input.click()
+function pick(accept,several=false){
+  const input=$('#file');input.value='';input.accept=accept;input.multiple=several;input.click()
 }
 async function job(fn){
   if(busy)return
@@ -707,16 +756,22 @@ async function job(fn){
   finally{busy=false}
 }
 $('#file').onchange=e=>{
-  let file=e.target.files[0];if(!file)return
+  const files=[...e.target.files];if(!files.length)return
+  // Several files open in a tab each. One that fails does not stop the others
   job(async()=>{
-    if(file.size>360e6)throw Error('Tệp quá lớn')
-    if(/\.sotoan$/i.test(file.name))return switchBook(await F.restore(file))
-    if(/\.pdf$/i.test(file.name)){
-      toast('Đang đọc PDF…',0)
-      const out=await F.pdfPages(file,(n,m)=>toast(`Đang nhập PDF · ${n}/${m}`,0))
-      await switchBook(fresh(file.name.slice(0,-4),out));setMode('pen')
-    }else await insertImage(file)
+    const failed=[];let why
+    for(const [i,file] of files.entries())try{await openFile(file,files.length>1?`${i+1}/${files.length} · `:'')}catch(e){console.error(e);why=e;failed.push(file.name)}
+    if(files.length===1&&why)throw why
+    if(failed.length)throw Error('Không mở được: '+failed.join(', '))
   })
+}
+async function openFile(file,which){
+  if(file.size>360e6)throw Error('Tệp quá lớn')
+  if(/\.sotoan$/i.test(file.name))return switchBook(await F.restore(file))
+  if(!/\.pdf$/i.test(file.name))return insertImage(file)
+  toast(which+'Đang đọc PDF…',0)
+  const out=await F.pdfPages(file,(n,m)=>toast(`${which}Đang nhập PDF · trang ${n}/${m}`,0))
+  await switchBook(fresh(file.name.slice(0,-4),out));setMode('pen')
 }
 async function insertImage(file){
   const img=F.add(file),im=await F.load(img)
@@ -754,10 +809,11 @@ async function command(id,el){
   if(id.startsWith('aux-')){
     construction=id.slice(4);picks=[];rotate=false;controls();overlay();constructionHint();return
   }
-  if(id.startsWith('open-'))return switchBook(await F.read(id.slice(5)))
+  if(/^(open|tab)-/.test(id))return goTab(id.replace(/^\w+-/,''))
+  if(id.startsWith('shut-'))return closeTab(id.slice(5))
   if(id.startsWith('paper-')){record();pg().paper=id.slice(6);changed();return}
   switch(id){
-    case 'library':{
+    case 'library':case 'openTab':{
       const books=await F.books()
       popup(el,btn('new','book-plus','Tạo sổ mới',true)+btn('newBoard','infinity','Tạo bảng vô hạn',true)+btn('import','folder-open','Mở PDF hoặc tệp sổ',true)+'<hr><strong>Sổ trên máy</strong>'+books.map(b=>`<button class="book ${book.id===b.id?'on':''}" data-c="open-${b.id}">${ico(b.board?'infinity':'book-open')}<span>${escape(b.title)}</span><small>${b.board?'Bảng':b.n+' tr.'}</small></button>`).join('')+'<hr>'+btn('help','lightbulb','Cách dùng',true));break
     }
@@ -770,7 +826,7 @@ async function command(id,el){
       },'Tạo bảng');break
     case 'overview':overview();break
     case 'help':
-      modal('Cách dùng',keys('<p>Viết bằng bút hoặc chuột. Dùng một ngón tay để kéo trang, hai ngón để thu phóng. Giữ nét cuối khoảng nửa giây để kẻ thẳng.</p><p>Vẽ từng cạnh bằng Đường và hình, các đầu cạnh tự chụm vào nhau. Sau đó dùng Chọn nhấn vào hình: các cạnh thành một khối kéo đỉnh và xoay được.</p><p>Ở chế độ Chọn, khoanh quanh nhiều nét để chọn cả vùng rồi kéo đi, đổi màu, nhân đôi hoặc xóa. Nhấn vào một đối tượng để chọn riêng.</p><p>Chọn hình rồi kéo đỉnh, kéo góc dưới để đổi cỡ, kéo mũi tên vòng ở góc trên để xoay. Đổi cỡ không làm đổi độ dày nét. Chọn Xoay để xoay khối trong không gian. Chọn Dựng rồi chạm các điểm theo thứ tự.</p><p>Bảng vô hạn: mở từ menu Sổ Toán ở góc trái. Lăn chuột hoặc kéo để đi mọi hướng, nút khung ngắm cạnh số % để xem toàn bảng.</p><p>Đường và hình (L): chọn đường, mũi tên hoặc hình rồi kéo để vẽ. Giữ Shift để vẽ vuông, tròn đều.</p><p>Thanh trang bên trái: kéo một trang lên xuống để xếp lại. Kéo trang ra ngoài thanh, hoặc nhấn vào trang rồi nhấn Delete, để xóa.</p><p>Tẩy (E): xóa cả nét, từng phần, hoặc khúc thừa tới giao điểm gần nhất. Khi viết, gạch qua lại nhiều lần lên nét cũng xóa được.</p><p>B · Bút &nbsp; E · Tẩy &nbsp; V · Chọn &nbsp; H · Kéo trang<br>Ctrl + Z / Y · Hoàn tác / Làm lại<br>Ctrl + S · Tải bản sao có thể sửa<br>Esc · Bỏ chọn hoặc thoát trình chiếu</p><p>Sổ tự lưu trong trình duyệt trên máy. Tải tệp .sotoan trước khi xóa dữ liệu trình duyệt, chuyển máy hoặc đổi hồ sơ.</p>'),()=>{},'Đã hiểu');break
+      modal('Cách dùng',keys('<p>Viết bằng bút hoặc chuột. Dùng một ngón tay để kéo trang, hai ngón để thu phóng. Giữ nét cuối khoảng nửa giây để kẻ thẳng.</p><p>Vẽ từng cạnh bằng Đường và hình, các đầu cạnh tự chụm vào nhau. Sau đó dùng Chọn nhấn vào hình: các cạnh thành một khối kéo đỉnh và xoay được.</p><p>Ở chế độ Chọn, khoanh quanh nhiều nét để chọn cả vùng rồi kéo đi, đổi màu, nhân đôi hoặc xóa. Nhấn vào một đối tượng để chọn riêng.</p><p>Chọn hình rồi kéo đỉnh, kéo góc dưới để đổi cỡ, kéo mũi tên vòng ở góc trên để xoay. Đổi cỡ không làm đổi độ dày nét. Chọn Xoay để xoay khối trong không gian. Chọn Dựng rồi chạm các điểm theo thứ tự.</p><p>Bảng vô hạn: mở từ menu Sổ Toán ở góc trái. Lăn chuột hoặc kéo để đi mọi hướng, nút khung ngắm cạnh số % để xem toàn bảng.</p><p>Đường và hình (L): chọn đường, mũi tên hoặc hình rồi kéo để vẽ. Giữ Shift để vẽ vuông, tròn đều.</p><p>Mỗi sổ mở trong một tab ở trên cùng. Nhấn + để mở thêm sổ hoặc nhiều tệp cùng lúc, nhấn × để đóng tab. Đóng tab không xóa sổ.</p><p>Thanh trang bên trái: kéo một trang lên xuống để xếp lại. Kéo trang ra ngoài thanh, hoặc nhấn vào trang rồi nhấn Delete, để xóa.</p><p>Tẩy (E): xóa cả nét, từng phần, hoặc khúc thừa tới giao điểm gần nhất. Khi viết, gạch qua lại nhiều lần lên nét cũng xóa được.</p><p>B · Bút &nbsp; E · Tẩy &nbsp; V · Chọn &nbsp; H · Kéo trang<br>Ctrl + Z / Y · Hoàn tác / Làm lại<br>Ctrl + S · Tải bản sao có thể sửa<br>Esc · Bỏ chọn hoặc thoát trình chiếu</p><p>Sổ tự lưu trong trình duyệt trên máy. Tải tệp .sotoan trước khi xóa dữ liệu trình duyệt, chuyển máy hoặc đổi hồ sơ.</p>'),()=>{},'Đã hiểu');break
     case 'settings':penMenu(el);break
     case 'steady':steadyMenu();break
     case 'pressure':pressure=!pressure;savePen();toast(pressure?'Đã bật lực nhấn':'Nét đều');break
@@ -814,7 +870,7 @@ async function command(id,el){
     case 'edit':editor(selected.kind,selected);break
     case 'fit':magnify(1);break
     case 'plus':case 'minus':magnify(zoom*(id==='plus'?1.2:1/1.2));break
-    case 'import':pick('.pdf,.sotoan');break
+    case 'import':pick('.pdf,.sotoan',true);break
     case 'export':popup(el,row([['backup','book-marked','Tệp sổ có thể sửa',true],['pdf','file-text',board()?'PDF cả bảng':'PDF toàn bộ sổ',true],['png','image',board()?'Ảnh PNG cả bảng':'Ảnh PNG trang này',true]]));break
     case 'backup':job(async()=>{toast('Đang đóng gói…',0);await F.backup(book)});break
     case 'pdf':case 'png':if(board()){exportBoard(id);break}
@@ -1359,6 +1415,12 @@ document.addEventListener('click',e=>{
   if(el)command(el.dataset.c,el).catch(err=>{console.error(err);toast(err.message)})
 })
 document.onkeydown=e=>{
+  if((e.ctrlKey&&e.key==='Tab'||mod(e)&&e.key.toLowerCase()==='w')&&tabs.length>1&&!dialog.open){
+    e.preventDefault();if(gesture||busy||sorter.busy())return
+    title.blur();if(e.key!=='Tab')return e.repeat||command('shut-'+book.id)
+    const i=tabs.findIndex(t=>t.id===(turning?wanted:book.id)),n=tabs.length
+    return void command('tab-'+tabs[(i+(e.shiftKey?n-1:1))%n].id)
+  }
   if(dialog.open||e.target.matches('input,textarea,select')||gesture||busy)return
   let k=e.key.toLowerCase()
   if(sorter.busy()){e.preventDefault();if(k==='escape')sorter.cancel();return}
@@ -1374,7 +1436,10 @@ document.onkeydown=e=>{
   {b:'pen',e:'erase',v:'select',h:'pan',l:'line',m:'marker',pageup:'prev',pagedown:'next',delete:gone,backspace:mac?gone:null}[k]
   if(id&&!e.altKey){e.preventDefault();command(id)}
 }
-title.onchange=()=>{title.value=book.title=title.value.trim()||'Sổ mới';dirty()}
+title.onchange=()=>{
+  title.value=book.title=title.value.trim()||'Sổ mới';dirty()
+  const t=tabs.find(t=>t.id===book.id);if(t){t.title=book.title;showTabs()}
+}
 title.onkeydown=e=>{if(e.key==='Enter')title.blur()}
 $('#library').dataset.c='library';$('#plus').dataset.c='add'
 $('#actions').innerHTML=row([['undo','undo-2','Hoàn tác'],['redo','redo-2','Làm lại']])+sep+row([['focus','maximize-2','Trình chiếu'],['import','file-up','Mở tệp',true],['export','download','Xuất',true]])
@@ -1391,8 +1456,10 @@ document.body.classList.toggle('closed',narrow.matches)
 narrow.onchange=()=>document.body.classList.toggle('closed',narrow.matches)
 new ResizeObserver(resize).observe(stage)
 async function init(){
-  const list=await F.books()
-  await switchBook(list.length?await F.read(list[0].id):fresh('Sổ tay Toán học',samples()))
+  const list=await F.books(),known=new Map(list.map(b=>[b.id,b]));let ids=[]
+  try{ids=[...new Set(JSON.parse(localStorage.getItem(tabsKey)))]}catch{}
+  tabs=ids.filter(id=>known.has(id)).map(id=>({id,title:known.get(id).title,board:known.get(id).board}))
+  await switchBook(list.length?await F.read(list[0].id):fresh('Sổ tay Toán học',samples()),!!list.length)
 }
 async function start(){
   if(!navigator.locks)return init()
@@ -1409,5 +1476,5 @@ async function start(){
 if(fast)lowLatency()
 start().catch(async err=>{
   console.error(err);toast('Không truy cập được sổ trên máy. Hãy lưu bản sao .sotoan.',7000)
-  book=fresh('Sổ tạm',[blank()]);title.value=book.title;await show(0);historyUI();status('Sổ tạm')
+  book=fresh('Sổ tạm',[blank()]);title.value=book.title;tabs=[{id:book.id,title:book.title}];showTabs();await show(0);historyUI();status('Sổ tạm')
 })

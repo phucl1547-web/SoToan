@@ -34,16 +34,16 @@ const shot=process.argv[2]
     await wheel(30000,50000);await click('undo');b=await book();assert.equal(b.objs.length,3);assert(b.cam[0]<-28000,'undo goes there');await click('redo');assert.equal((await book()).objs.length,4)
     // The whole board, then a loop round what is far away, dragged beyond where a page would end
     await click('overview');await p.waitForTimeout(250);if(shot)await p.screenshot({path:shot+'-all.png'})
-    b=await book();const W=1300/b.cam[2],H=728/b.cam[2];for(const o of b.objs)assert(o.x>b.cam[0]&&o.y>b.cam[1]&&o.x+o.w<b.cam[0]+W&&o.y+o.h<b.cam[1]+H,'overview shows everything')
+    b=await book();const top=await p.evaluate(()=>document.querySelector('#stage').getBoundingClientRect().top),W=1300/b.cam[2],H=(850-top)/b.cam[2];for(const o of b.objs)assert(o.x>b.cam[0]&&o.y>b.cam[1]&&o.x+o.w<b.cam[0]+W&&o.y+o.h<b.cam[1]+H,'overview shows everything')
     const mark=await p.evaluate(([x,y])=>{const d=document.querySelector('#sheet').getContext('2d').getImageData(x-6,y-6,12,12).data;let dark=0;for(let i=0;i<d.length;i+=4)if(d[i]<120)dark++;return dark},[(far.x+far.w/2-b.cam[0])*b.cam[2]*1.5,(far.y+far.h/2-b.cam[1])*b.cam[2]*1.5].map(Math.round));assert(mark>=2,'far stroke can be seen '+mark)
     await click('fit');await wheel(0,0);await click('undo');await click('undo');await click('redo');await click('redo');await click('fit');b=await book();const last=b.objs[3]
-    const at=(o,dx=0,dy=0)=>[o.x-b.cam[0]+dx,o.y-b.cam[1]+122+dy]
+    const at=(o,dx=0,dy=0)=>[o.x-b.cam[0]+dx,o.y-b.cam[1]+top+dy]
     await click('select');const [x,y]=at(last);await path([[x-20,y-20],[x+90,y-20],[x+90,y+100],[x-20,y+100],[x-20,y-15]]);assert.equal(await p.locator('[data-c=remove]').count(),1)
     await path([[x+30,y+35],[x-170,y+135]]);let now=(await book()).objs[3];near(now.x-last.x,-200,'moved');near(now.y-last.y,100,'moved')
     await p.keyboard.press('Delete');assert.equal((await book()).objs.length,3);await click('undo');assert.equal((await book()).objs.length,4)
     // Zoom keeps the point under the pointer
     b=await book();await p.keyboard.down('Control');await p.mouse.move(800,500);for(let i=0;i<6;i++)await p.mouse.wheel(0,-120);await p.keyboard.up('Control');const z=await book()
-    assert(z.cam[2]>b.cam[2]*2);near(z.cam[0]+800/z.cam[2],b.cam[0]+800/b.cam[2],'anchor');near(z.cam[1]+378/z.cam[2],b.cam[1]+378/b.cam[2],'anchor')
+    assert(z.cam[2]>b.cam[2]*2);near(z.cam[0]+800/z.cam[2],b.cam[0]+800/b.cam[2],'anchor');near(z.cam[1]+(500-top)/z.cam[2],b.cam[1]+(500-top)/b.cam[2],'anchor')
     // Reopen: same place, same strokes, same picture
     await redraw();await pixels();const objs=(await book()).objs;await p.reload();await ready();const r=await book();assert.deepEqual(r.objs,objs);assert.deepEqual(r.cam,z.cam);assert(await p.evaluate(()=>document.body.classList.contains('board')))
     await t.done();console.log('editing ok, canvases '+size.toFixed(1)+' MB')
@@ -61,7 +61,7 @@ const shot=process.argv[2]
     if(shot){await click('overview');await p.waitForTimeout(400);await p.screenshot({path:shot+'-content.png'});await click('fit')}
     // Erase redraws only its surroundings
     b=await book();const v=b.objs.find(o=>o.kind==='stroke');await wheel(v.x-b.cam[0]-300,v.y-b.cam[1]-200)
-    b=await book();const ex=v.x-b.cam[0]+v.w/3,ey=v.y-b.cam[1]+122+v.h;await click('erase');await path([[ex,ey-12],[ex-4,ey+3]]);b=await book();assert(!b.objs.some(o=>o.kind==='stroke'));await t.pixels();await t.redraw();const d=await t.pixels();assert(d.n<30,'erase leaves traces '+JSON.stringify(d));await click('undo')
+    b=await book();const ex=v.x-b.cam[0]+v.w/3,ey=v.y-b.cam[1]+await p.evaluate(()=>document.querySelector('#stage').getBoundingClientRect().top)+v.h;await click('erase');await path([[ex,ey-12],[ex-4,ey+3]]);b=await book();assert(!b.objs.some(o=>o.kind==='stroke'));await t.pixels();await t.redraw();const d=await t.pixels();assert(d.n<30,'erase leaves traces '+JSON.stringify(d));await click('undo')
     // Export and reopen
     const save=async id=>{await click('export');const [f]=await Promise.all([p.waitForEvent('download'),click(id)]);const to=join(dir,id==='backup'?'b.sotoan':id);await f.saveAs(to);return to}
     const full=(await book()).objs,file=await save('backup'),pdf=await PDFDocument.load(fs.readFileSync(await save('pdf')));await p.waitForTimeout(200);const pic=fs.readFileSync(await save('png'))
