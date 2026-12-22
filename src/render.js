@@ -6,7 +6,7 @@ import {points,pack} from './pack.js'
 import {pattern,tips,tipSize,touches} from './figures.js'
 import {covers} from './sketch.js'
 import {graphite,shade} from './pencil.js'
-import {dark,base,tone,paint,surface,onGround} from './ground.js'
+import {dark,base,tone,paint,surface,onGround,stain} from './ground.js'
 export function textObj(text,x,y,size=26,color='#183750',bold=false){
   const c=canvas(2,2).getContext('2d');c.font=(bold?'600 ':'')+size+'px "Segoe UI",system-ui,sans-serif'
   const lines=text.split('\n')
@@ -146,7 +146,11 @@ export function ink(c,o,start=0,end=Infinity,run=null,ease=0){
   c.save();c.strokeStyle=c.fillStyle=o.marker?tone(o.color):o.bare?o.color:paint(c,o.color);c.lineCap='round';c.lineJoin='round'
   if(dashes){c.setLineDash(dashes);c.lineDashOffset=o.phase||0}
   // Multiplying would leave nothing to see on a dark board
-  if(o.marker){c.globalAlpha=.38;if(!dark())c.globalCompositeOperation='multiply'}
+  // Highlights that merge keep the darker of the two where they meet, or the lighter one on a dark board, so going
+  // over something again leaves it as it is, and ink below stays crisp. That needs the paper below: on a canvas of
+  // its own (`loose`) such a stroke is only see-through.
+  if(o.merge&&!c.loose){c.strokeStyle=c.fillStyle=stain(o.color);c.globalCompositeOperation=dark()?'lighten':'darken'}
+  else if(o.marker){c.globalAlpha=.38;if(!dark())c.globalCompositeOperation='multiply'}
   if(p.length===1&&o.lead!==undefined)graphite(c,o,p,from,end,to,tone(o.color),base())
   else if(p.length===1){c.beginPath();c.arc(p[0][0],p[0][1],o.size/2,0,7);c.fill()}
   else if(o.lead!==undefined)graphite(c,o,p,from,end,to,tone(o.color),base())

@@ -13,6 +13,10 @@ BẮT ĐẦU
   mới hoặc mở tệp; trong hộp chọn tệp có thể chọn nhiều PDF, .sotoan cùng lúc.
   - Nhấn × hoặc nút giữa chuột để đóng tab. Sổ không bị xóa, mở lại từ nút +.
   - Kéo tab sang ngang bằng chuột hoặc bút để đổi thứ tự. Nhấn đúp để đổi tên sổ.
+  - Chia đôi màn hình: kéo một tab xuống nửa trái hoặc nửa phải của trang rồi thả, hoặc
+    nhấn nút hai cột ở góc trên bên phải. Viết được ở cả hai bên, thanh công cụ đi theo
+    bên đang dùng, bút và màu dùng chung. Kéo vạch giữa để đổi độ rộng, nhấn đúp để chia
+    đều, kéo tab sang bên kia để đổi chỗ. Nhấn nút hai cột lần nữa để thôi.
   - Lần mở app sau, các tab vẫn còn. Bốn sổ dùng gần nhất giữ được Hoàn tác; các
     tab khác được cất khỏi bộ nhớ cho nhẹ máy nên khi quay lại không hoàn tác được
     các bước cũ, bài viết vẫn đủ.
@@ -32,6 +36,30 @@ BẮT ĐẦU
 • Mở tệp → PDF tạo một sổ riêng. Viết trực tiếp lên trang đề, tệp gốc
   được giữ nguyên. Chọn Ảnh hoặc dán ảnh bằng Ctrl + V để chèn vào bài.
 • Nhấn biểu tượng hai mũi tên ở góc trên để ẩn thanh công cụ. Esc để trở lại.
+
+GIAO DIỆN ĐƠN GIẢN
+• Nút lông vũ ở góc trên bên phải ẩn các thanh công cụ, chỉ còn một thanh nổi bo tròn:
+  bàn tay, chọn, bút, tô sáng, tẩy, đường và hình, hoàn tác, làm lại. Nhấn lại nút đó
+  để về giao diện đầy đủ. App nhớ giao diện và chỗ đặt thanh cho lần sau.
+• Nhấn lại công cụ đang dùng, hoặc rê chuột vào nút mũi tên cạnh nó, để mở bảng chọn:
+  loại bút, màu, độ dày, kiểu nét, kiểu tẩy, hình cần vẽ. Chạm vào giấy là bảng tự đóng.
+• Kéo thanh bằng tay nắm hoặc bất cứ chỗ nào trên thanh. Khung đứt nét cho thấy chỗ nó
+  sẽ bám vào: đầu, giữa hoặc cuối của bốn cạnh. Ở hai bên thanh tự dựng đứng.
+• Nút … chứa phần còn lại: hình học, đồ thị, công thức, chữ, ảnh, laser, nền giấy, giá
+  sách, xuất tệp. Phím tắt vẫn dùng như cũ, Ctrl và +, − để thu phóng.
+
+• Nút … → Tùy chỉnh thanh này: chọn kiểu Kính lỏng (trong suốt như kính dày bo tròn:
+  càng ra mép càng bẻ cong mạnh và nét, ở giữa mờ nhẹ cho dễ nhìn nút; chỉnh được độ trong), Đặc, hoặc Hộp bút. Hộp bút có vải bố, denim, da, hộp thiếc
+  và màu tùy chọn; bút trong hộp mang đúng màu mực, cây đang dùng được rút ra. Cũng ở đây
+  chọn cỡ nút và những công cụ nằm trên thanh.
+
+DẤU TRANG VÀ DẤU VỊ TRÍ
+• Ctrl + B (⌘ B) hoặc nút dấu cạnh số % để đánh dấu trang đang xem. Trang có dải ruy băng
+  ở góc trên. Nhấn nút dấu để xem danh sách và tới nhanh một trang.
+• Trên bảng vô hạn, dấu nhớ cả vị trí lẫn mức thu phóng. Khi quay về, dấu nằm ở góc trên
+  bên trái màn hình, chỗ nhìn y như lúc đánh dấu.
+• Nhấn vào dấu để đổi tên, đổi màu, hoặc dời dấu tới chỗ đang xem. Dấu lưu cùng sổ, không
+  in ra PDF hay ảnh.
 
 GIÁ SÁCH
 • Nút hình các quyển sách cạnh ☰. Nhấn vào một quyển để mở, Esc để đóng giá sách.
@@ -63,9 +91,10 @@ VIẾT
   chỉnh độ chênh, kéo về 0 thì nét đều. Bút máy nhớ độ dày riêng. App mở lên với
   loại bút dùng gần nhất.
 • Bút chì (cạnh Bút máy, phím P) cho nét đều, dễ đọc, có hạt mịn như chì thật: nhấn nhẹ
-  thì nhạt, nhấn mạnh thì đậm dần. Thanh Độ đậm chỉnh ruột chì từ 4H tới 6B. Bút chì có tiếng
-  viết, to nhỏ theo lực nhấn và tốc độ; tắt bằng nút loa, chỉnh âm lượng trong Cài đặt
-  bút. Chuột không có lực nhấn nên tiếng chỉ đổi theo tốc độ. Bản Sổ Toán cũ mở sổ có
+  thì nhạt, nhấn mạnh thì đậm dần. Thanh Độ đậm chỉnh ruột chì từ 4H tới 6B. Mỗi
+  loại bút có tiếng ma sát riêng: viết nhanh thì tiếng cao hơn, nhấn mạnh thì to hơn. Trên
+  bảng phấn xanh hoặc đen là tiếng phấn: chạm bảng kêu cạch, kéo đi thì xoẹt. Tắt bằng nút
+  loa, chỉnh âm lượng trong Cài đặt bút. Chuột không có lực nhấn nên tiếng chỉ đổi theo tốc độ. Bản Sổ Toán cũ mở sổ có
   nét chì sẽ hiện thành nét bút thường.
 • Bảng vẽ: Cài đặt bút → Lực nhấn cho bảng vẽ. Khuếch đại làm nét nhẹ mảnh hơn và nét
   mạnh đậm hơn. Lực tay chỉnh cho người nhấn nhẹ hoặc nhấn mạnh. Có ô viết thử, hiện
@@ -116,9 +145,14 @@ VIẾT
   nút mũi tên vòng để xoay. Nhấn hoặc viết ra ngoài
   khung là bỏ chọn và viết tiếp, bút vẫn ở trên tay.
   - Hình rỗng thì nhấn giữ vào đường viền, bên trong vẫn viết được.
-  - Nhấn nhanh là chấm mực như thường, kể cả đè lên hình hay nét. Giữ quá 2 giây thì
-    khung biến mất và lại là nét viết. Đang giữ mà đưa bút đi cũng là viết.
+  - Nhấn nhanh là chấm mực như thường, kể cả đè lên hình hay nét. Đang giữ mà đưa bút đi
+    là viết. Giữ lâu hơn một giây thì mở vòng màu (xem dưới).
   - Tắt được ở Cài đặt bút → Nhấn giữ để chọn.
+• Vòng màu: giữ yên bút hơn một giây, các màu mở ra quanh đầu bút. Đưa bút về phía một
+  màu rồi thả để đổi, đưa về giữa rồi thả để thôi. Tắt ở Cài đặt bút → Giữ lâu để đổi
+  màu; khi đó giữ quá 2 giây là một chấm mực.
+• Bút tô sáng: Gộp chỗ chồng nhau (bật sẵn) giữ một màu đều khi tô đè lên nhau. Tắt đi
+  thì tô đè sẽ đậm dần. Nét đã tô trước đó giữ nguyên.
 • Xoay phần đang chọn: kéo nút mũi tên vòng ở góc trên bên phải khung. Dùng được
   cho chữ viết, hình, ảnh, công thức và cả nhóm. Giữ Shift để xoay từng 15°; góc
   tự bắt nhẹ vào 45°, 90°. Với hình không gian, nút Xoay ở thanh dưới xoay trong
@@ -144,7 +178,7 @@ VIẾT
   thì các nét chờ nhau và cùng mờ đi.
 
 BẢNG VÔ HẠN
-• Mặt bảng: giấy trắng hoặc bảng phấn xanh có hạt phấn li ti. Chọn khi tạo bảng, hoặc đổi
+• Mặt bảng: giấy trắng, bảng phấn xanh hoặc bảng phấn đen có hạt phấn li ti. Chọn khi tạo bảng, hoặc đổi
   bất cứ lúc nào ở nút Nền giấy trên thanh công cụ. Trên bảng phấn, mực đậm hiện thành
   phấn trắng, màu khác thành phấn màu. Màu gốc không mất: đổi về giấy trắng là như cũ.
   Xuất ảnh và PDF giữ nền xanh, có thêm PDF nền trắng để in.
@@ -155,6 +189,9 @@ BẢNG VÔ HẠN
   đi một màn hình.
 • Nút khung ngắm cạnh số % cho xem toàn bảng, dùng khi bị lạc. Thu rất nhỏ thì
   mỗi đối tượng hiện thành một dấu. Hoàn tác tự đưa tới chỗ vừa thay đổi.
+• Sổ hơn 20 trang chỉ nạp các trang quanh trang đang xem (5 trang mỗi phía), đi tới đâu
+  nạp tới đó, và mỗi nét chỉ lưu trang vừa viết. Bản Sổ Toán cũ không mở được sổ dài đã
+  lưu theo cách này; tệp .sotoan thì vẫn mở được.
 • Bảng chỉ giữ hình của phần đang xem, nét được nén, ảnh ngoài tầm nhìn được bỏ
   khỏi bộ nhớ và mở lại khi cần, nên bảng lớn vẫn nhẹ máy.
 • Xuất PDF tạo một trang lớn chứa cả bảng, không in nền giấy. Ảnh PNG cả bảng bị
@@ -231,7 +268,8 @@ vào thư mục phát triển (npm install --no-save playwright), sau đó chạ
 Kiểm thử bút riêng trong Edge bằng node pen.test.cjs, ổn định nét bằng
 node stabilizer.test.mjs và node steady.test.cjs, độ trễ thấp bằng
 node latency.test.cjs, cuộn trang bằng node scroll.test.cjs, khoanh vùng và kiểu nét bằng
-node select.test.cjs, giữ phím và chọn khi đang viết bằng node hold.test.cjs, bút chì và lực nhấn bằng
+node select.test.cjs, giữ phím và chọn khi đang viết bằng node hold.test.cjs, vòng màu và âm thanh bằng
+node wheel.test.cjs, sổ dài bằng node far.test.cjs, chia đôi màn hình bằng node split.test.cjs, tô sáng bằng node marker.test.cjs, bút chì và lực nhấn bằng
 node pencil.test.cjs, giá sách, giao diện và cỡ kẻ bằng node shelf.test.cjs, bảng vô hạn bằng node board.test.cjs,
 đường và hình bằng node figures.test.cjs, ghép cạnh thành khối bằng
 node sketch.test.cjs, xoay và độ dày nét bằng node turn.test.cjs,

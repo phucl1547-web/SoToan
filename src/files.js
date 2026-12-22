@@ -56,9 +56,49 @@ export async function remove(id){
   tx.objectStore('books').delete(id);tx.objectStore('info').delete(id)
   // Every book has its own copies of its pictures
   if(b)for(const i of refs(b)){tx.objectStore('img').delete(i);assets.delete(i);dirty.delete(i)}
+  tx.objectStore('books').delete(cells(id))
   return finished(tx)
 }
-export const read=id=>query('books','get',id)
+// A long notebook is kept page by page: its own record holds only what the pages look like, and what is written on
+// each lies beside it under `book/page`. So a stroke writes one page instead of all of them, and only the pages
+// round the one being read have to be in memory. The others are `away`, with nothing on them that could be changed.
+const long=20,nothing=Object.freeze([]),cells=id=>IDBKeyRange.bound(id+'/',id+'/\uffff')
+const paged=b=>b.split||b.pages.length>long
+const imgs=p=>p.objs&&!p.away?p.objs.map(o=>o.img).filter(Boolean):p.pics||[]
+// By book: what was last written of each page, and the pages changed since it was opened. Those stay in memory,
+// because the undo steps count on what is away being as it was.
+const ledgers=new WeakMap(),ledger=b=>{if(!ledgers.has(b))ledgers.set(b,{was:new Map(),kept:new Set()});return ledgers.get(b)}
+const same=(a,b)=>a&&a.length===b.length&&a.every((o,i)=>o===b[i])
+export async function read(id){
+  const b=await query('books','get',id)
+  if(b?.split)b.pages=b.pages.map(p=>({...p,objs:nothing,away:true}))
+  return b
+}
+async function written(b,ps){
+  const all=(await db).transaction('books').objectStore('books')
+  return Promise.all(ps.map(p=>new Promise((ok,no)=>{const req=all.get(b.id+'/'+p.key);req.onsuccess=()=>Array.isArray(req.result)?ok(req.result):no(Error('Không đọc được một trang của sổ'));req.onerror=()=>no(req.error)})))
+}
+// Bring pages back into memory
+export async function fill(b,ps){
+  ps=ps.filter(p=>p.away);if(!ps.length)return
+  const got=await written(b,ps)
+  ps.forEach((p,i)=>{if(p.away){p.objs=got[i];delete p.away;delete p.pics;ledger(b).was.set(p.key,[...got[i]])}})
+}
+// A page with all that is on it, to look at or to send elsewhere, without keeping it
+export const peek=async(b,p)=>p.away?{...p,objs:(await written(b,[p]))[0],away:undefined}:p
+export const copyOf=p=>({...p,objs:p.away?nothing:[...p.objs]})
+// Let a page go again, unless it was changed
+export function rest(b,p){
+  const {was,kept}=ledger(b)
+  if(p.away||!b.split||!p.key||kept.has(p.key)||!same(was.get(p.key),p.objs))return false
+  p.pics=imgs(p);p.objs=nothing;p.away=true;was.delete(p.key);return true
+}
+// Pages taken out of the book are kept until it is opened anew, since taking them out can be undone
+export async function tidy(b){
+  if(!b.split)return
+  const used=new Set(b.pages.map(p=>b.id+'/'+p.key)),left=(await query('books','getAllKeys',cells(b.id))).filter(k=>!used.has(k));if(!left.length)return
+  const tx=(await db).transaction('books','readwrite');for(const k of left)tx.objectStore('books').delete(k);return finished(tx)
+}
 export const assets=new Map()
 const dirty=new Set(),thumbs=new Map(),natural=new Map()
 let pinned=new Set()
@@ -69,7 +109,7 @@ export function evict(keep=12){
     if(!pinned.has(id)){im.close();thumbs.delete(id)}
   }
 }
-export const refs=b=>[...new Set(b.pages.flatMap(p=>[p.bg,...p.objs.map(o=>o.img)]).filter(Boolean))]
+export const refs=b=>[...new Set(b.pages.flatMap(p=>[p.bg,...imgs(p)]).filter(Boolean))]
 const card=b=>({id:b.id,title:b.title,n:b.pages.length,board:!!b.pages[0].board,at:Date.now()})
 const renew=(tx,b)=>note(tx,b.id,was=>({made:was?.at||Date.now(),...was,...card(b)}))
 // Note that a book was opened, without writing all of it again
@@ -77,19 +117,32 @@ export async function touch(b){
   const tx=(await db).transaction('info','readwrite');renew(tx,b)
   return finished(tx)
 }
-export async function save(b){
+// `touched` are the pages that may have changed. The rest are compared by what is on them
+export async function save(b,touched=new Set()){
   const con=await db
   const tx=con.transaction(['books','img','info'],'readwrite')
   const ids=refs(b).filter(id=>dirty.has(id))
-  tx.objectStore('books').put(b,b.id)
+  const all=tx.objectStore('books'),news=[]
+  if(paged(b)&&!b.pages[0].board){
+    const {was,kept}=ledger(b),seen=new Set();b.split=true
+    for(const p of b.pages){
+      if(!p.key||seen.has(p.key)&&!p.away)p.key=uid()
+      seen.add(p.key)
+      if(p.away||!touched.has(p)&&same(was.get(p.key),p.objs))continue
+      all.put(p.objs,b.id+'/'+p.key);news.push([p.key,[...p.objs]]);if(touched.has(p)||was.has(p.key))kept.add(p.key)
+    }
+    all.put({...b,pages:b.pages.map(p=>{const {objs,away,...rest}=p;return {...rest,pics:imgs(p)}})},b.id)
+  }else all.put(b,b.id)
   renew(tx,b)
   for(const id of ids)tx.objectStore('img').put(assets.get(id),id)
   return new Promise((ok,no)=>{
-    tx.oncomplete=()=>{ids.forEach(id=>dirty.delete(id));ok()}
+    tx.oncomplete=()=>{ids.forEach(id=>{dirty.delete(id);if(b.split)assets.delete(id)});for(const [k,v] of news)ledger(b).was.set(k,v);ok()}
     tx.onabort=()=>no(tx.error)
   })
 }
+// The pictures of a long notebook are fetched when they are to be shown
 export async function initAssets(b){
+  if(b.split)return
   const ids=refs(b)
   await Promise.all(ids.map(async id=>{if(!assets.has(id)){
     const blob=await query('img','get',id)
@@ -99,12 +152,13 @@ export async function initAssets(b){
 }
 export function add(blob){const id=uid();assets.set(id,blob);dirty.add(id);return id}
 export const img=id=>thumbs.get(id)
+async function blob(id){const b=assets.get(id)||await query('img','get',id);if(!b)throw Error('Thiếu ảnh của sổ');return b}
 // Is the decoded picture good enough to show px pixels wide?
 export const sharp=(id,px)=>thumbs.has(id)&&thumbs.get(id).width>=Math.min(px,natural.get(id))
 // A photo seen from far away is decoded small: the full one can take 50 MB
 export async function load(id,px=Infinity){
   if(!sharp(id,px)){
-    let im=await createImageBitmap(assets.get(id));natural.set(id,im.width)
+    let im=await createImageBitmap(await blob(id));natural.set(id,im.width)
     if(px<im.width*.75){
       const small=await createImageBitmap(im,{resizeWidth:Math.max(1,Math.ceil(px)),resizeHeight:Math.max(1,Math.ceil(px*im.height/im.width)),resizeQuality:'medium'})
       im.close();im=small
@@ -115,9 +169,10 @@ export async function load(id,px=Infinity){
 }
 export async function backup(b){
   const {cover,made,pdf}=await about(b.id)||{}
-  const plain={...b,cover,made,pdf,pages:b.pages.map(p=>p.board?{...p,objs:p.objs.map(unpack)}:p)}
+  const pages=[];for(const q of b.pages){const {key,pics,away,...p}=await peek(b,q);pages.push(p.board?{...p,objs:p.objs.map(unpack)}:p)}
+  const plain={...b,cover,made,pdf,split:undefined,pages}
   const files={'book.json':strToU8(JSON.stringify(plain))}
-  for(let id of refs(b))files[id]=new Uint8Array(await assets.get(id).arrayBuffer())
+  for(let id of refs(b))files[id]=new Uint8Array(await (await blob(id)).arrayBuffer())
   download(new Blob([zipSync(files,{level:0})]),b.title+'.sotoan')
 }
 // Figures made of drawn lines carry their own faces and lines, which must refer to points that exist
@@ -139,9 +194,14 @@ export async function restore(file){
   const b=JSON.parse(strFromU8(data['book.json']))
   if(!b.pages?.length||b.pages.length>800||typeof b.title!=='string')throw Error('Tệp sổ không hợp lệ')
   if(b.pages.length>1&&b.pages.some(p=>p.board))throw Error('Tệp sổ không hợp lệ')
+  delete b.split
   for(let p of b.pages){
+    delete p.key;delete p.pics;delete p.away
     if(!valid(p.w)||!valid(p.h)||!Array.isArray(p.objs))throw Error('Trang không hợp lệ')
     if(p.rule!==undefined&&!(p.rule>=.2&&p.rule<=5))delete p.rule
+    const sane=m=>m&&/^[a-z0-9-]{1,40}$/i.test(m.id)&&typeof m.name==='string'&&m.name.length<=60&&/^#[a-f0-9]{6}$/i.test(m.color)
+    if(p.mark!==undefined&&(p.board||!sane(p.mark)))delete p.mark
+    if(p.marks!==undefined)p.marks=p.board&&Array.isArray(p.marks)?p.marks.filter(m=>sane(m)&&[m.x,m.y,m.z].every(Number.isFinite)&&m.z>0).slice(0,500):undefined
     if(p.ground!==undefined&&!(p.board&&Object.hasOwn(grounds,p.ground)))delete p.ground
     for(let o of p.objs){
       if(!['stroke','geo','graph','text','formula','image'].includes(o.kind)||!/^#[a-f0-9]{6}$/i.test(o.color))throw Error('Đối tượng không hợp lệ')
@@ -189,7 +249,7 @@ export async function exportPdf(b,render,report){
   const doc=await PDFDocument.create()
   for(let i=0;i<b.pages.length;i++){
     report(i+1,b.pages.length)
-    const p=b.pages[i],c=await render(p),w=595,h=595*p.h/p.w
+    const p=await peek(b,b.pages[i]),c=await render(p),w=595,h=595*p.h/p.w
     const image=await doc.embedJpg(await (await encode(c,'image/jpeg')).arrayBuffer())
     doc.addPage([w,h]).drawImage(image,{x:0,y:0,width:w,height:h})
     c.width=0

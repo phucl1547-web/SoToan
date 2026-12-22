@@ -23,7 +23,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pat
     await click('laser');c=await look();assert(c.like('#fb354b')>20);assert.deepEqual([c.x,c.y],[16,16]);seen.add(c.v);assert.equal(seen.size,7,'every tool has its own')
     await click('select');assert.equal(await over(),'default');await click('pan');assert.equal(await over(),'grab')
     // Ink under the tip, on a page and on a board, and after a restart
-    await click('pen');await click('library');await click('newBoard');await p.fill('#name','B');await p.click('#ok');await p.waitForFunction(()=>document.body.classList.contains('board'));await ready();tip(await look())
+    await click('pen');await click('library');await click('newBoard');await p.fill('#name','B');await p.click('#ok');await p.waitForFunction(()=>document.body.classList.contains('board')&&!document.querySelector('dialog').open);await ready();tip(await look())
     await p.mouse.move(600,400);await p.mouse.down();await p.mouse.move(700,450,{steps:8});await p.mouse.up();assert(await p.evaluate(()=>{const c=document.querySelector('#sheet'),r=c.getBoundingClientRect(),k=c.width/r.width,d=c.getContext('2d').getImageData(Math.round((700-r.left)*k)-1,Math.round((450-r.top)*k)-1,3,3).data;return d[0]<90&&d[1]>120}))
     await p.reload();await ready();assert((await look()).like('#00aa55')>60);assert.deepEqual(errors,[]);console.log('Passed pointers')
   }finally{await browser.close()}

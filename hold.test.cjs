@@ -68,7 +68,8 @@ const shot=process.argv[2]
     await p.mouse.move(...await at([200,100]));await p.mouse.down();await wait(200);assert.equal(await offered(),0,'too early');await wait(350);assert.equal(await offered(),1);await snap('-offer')
     const f=await p.locator('.offer').boundingBox(),[fx,fy]=await at([100,100]),[gx]=await at([300,100]);assert(f.x<fx&&f.x>fx-12&&f.x+f.width>gx&&f.x+f.width<gx+12&&f.y<fy&&f.y+f.height>fy,'frame round the stroke '+JSON.stringify(f))
     await p.mouse.up();await is('pen',1,'selected, and the pen stays');assert.equal(await offered(),0);assert.equal(await cur(),'move');assert.deepEqual(await objs(),first);await K.press('Escape')
-    await tap(200,100,2300);await is('pen',0);assert.equal((await objs()).length,3,'held on: ink');await K.press('Control+z')
+    // (with the colour wheel off, which otherwise opens there, see wheel.test.cjs)
+    await click('settings');await click('dialing');await K.press('Escape');await tap(200,100,2300);await is('pen',0);assert.equal((await objs()).length,3,'held on: ink');await K.press('Control+z')
     // Moving off writes, also after the frame has shown, and also after two seconds
     for(const ms of [550,2300]){await p.mouse.move(...await at([200,100]));await p.mouse.down();await wait(ms);await p.mouse.move(...await at([260,220]),{steps:8});assert.equal(await offered(),0);await p.mouse.up();await is('pen',0);const l=await objs();assert.equal(l.length,3,'writes '+ms);assert(l[2].pts.length>4);near(l[2].pts[0][0],200,'from where it began');await K.press('Control+z')}
     assert.deepEqual(await objs(),first)

@@ -6,7 +6,7 @@ const shot=process.argv[2]
   const open=async()=>{
     const c=await browser.newContext({viewport:{width:1300,height:860},deviceScaleFactor:2}),p=await c.newPage(),errors=[];p.setDefaultTimeout(6000);p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>m.type()==='error'&&errors.push(m.text()))
     // Listen to how loud the noise is told to be
-    await p.addInitScript(()=>{window.heard=[];const f=AudioParam.prototype.setTargetAtTime;AudioParam.prototype.setTargetAtTime=function(v,...a){if(this.maxValue>1e6)heard.push(v);return f.call(this,v,...a)}})
+    await p.addInitScript(()=>{window.heard=[];const gains=new WeakSet(),own=Object.getOwnPropertyDescriptor(GainNode.prototype,'gain');Object.defineProperty(GainNode.prototype,'gain',{get(){const v=own.get.call(this);gains.add(v);return v}});const f=AudioParam.prototype.setTargetAtTime;AudioParam.prototype.setTargetAtTime=function(v,...a){if(gains.has(this))heard.push(v);return f.call(this,v,...a)}})
     const ready=()=>p.waitForFunction(()=>document.querySelector('#status').innerText.includes('✓')),click=k=>p.locator(`[data-c="${k}"]`).first().click(),wait=ms=>p.waitForTimeout(ms)
     await p.goto(pathToFileURL(resolve('app/index.html')).href);await ready();await click('add');await wait(200)
     const objs=async()=>{await wait(450);await ready();return p.evaluate(async()=>{const db=await new Promise(r=>indexedDB.open('SoToanOffline').onsuccess=e=>r(e.target.result));const b=await new Promise(r=>db.transaction('books').objectStore('books').getAll().onsuccess=e=>r(e.target.result[0]));db.close();return b.pages[b.index].objs})}
@@ -37,7 +37,7 @@ const shot=process.argv[2]
     await click('library');await click('newBoard');await p.click('#ok');await p.waitForFunction(()=>document.body.classList.contains('board'));await ready();await click('pencil');await p.mouse.move(500,300);await p.mouse.down();await p.mouse.move(800,400,{steps:20});await p.mouse.up();for(let i=0;i<9;i++)await click('minus');await wait(200);await done();console.log('grain ok',JSON.stringify([a,b]))
   }
   const sound=async()=>{
-    const {p,click,objs,stroke,slide,done}=await open();const quiet=await stroke(100,.8);assert.equal(quiet.loud,0,'the pen is silent');await click('pencil')
+    const {p,click,objs,stroke,slide,done}=await open();const quiet=await stroke(100,.8);assert(quiet.loud>0,'the pen is heard too');await click('pencil')
     const soft=await stroke(180,.15),hard=await stroke(260,.9),slow=await stroke(340,.9,{to:180,ms:14});assert(soft.loud>0&&hard.loud>soft.loud*3,`${soft.loud} ${hard.loud}`);assert(slow.loud<hard.loud*.5,`slower is quieter ${slow.loud}`);assert(hard.loud<1.2)
     await click('sound');assert.equal((await stroke(420,.9)).loud,0);await click('sound');await click('settings');await slide('#volume',10);await p.keyboard.press('Escape');const low=await stroke(500,.9);assert(low.loud>0&&low.loud<hard.loud*.2);await done();console.log('sound ok',soft.loud.toFixed(3),hard.loud.toFixed(3))
   }

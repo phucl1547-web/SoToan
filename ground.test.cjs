@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pathToFileURL}=require('url'),{resolve}=require('path'),fs=require('fs'),os=require('os'),{PDFDocument}=require('pdf-lib')
 ;(async()=>{
   const {onGround,tone,grounds}=await import(pathToFileURL(resolve('src/ground.js')).href),{contrast}=await import(pathToFileURL(resolve('src/theme.js')).href)
-  for(const v of ['#183750','#2060cf','#dc473e','#087664','#904ac4','#ef961e','#3b3f45','#000000','#ffffff','#7a7a7a','#de6244'])assert(contrast(onGround('green',()=>tone(v)),grounds.green)>3.4,v)
+  for(const g of ['green','black'])for(const v of ['#183750','#2060cf','#dc473e','#087664','#904ac4','#ef961e','#3b3f45','#000000','#ffffff','#7a7a7a','#de6244'])assert(contrast(onGround(g,()=>tone(v)),grounds[g])>3.4,g+v)
   assert.equal(tone('#183750'),'#183750');assert.equal(onGround('constructor',()=>tone('#183750')),'#183750')
   const browser=await chromium.launch({channel:'msedge',headless:true})
   try{

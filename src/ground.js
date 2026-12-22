@@ -1,7 +1,7 @@
-// The chalk background of an endless board. Objects keep the colour they were given; the board decides how it
+// The chalk backgrounds of an endless board. Objects keep the colour they were given; the board decides how it
 // looks. Dark ink becomes white chalk, and is dark again on white paper or when printed.
 import {paper as tooth} from './pencil.js'
-export const grounds={green:'#2f5346'}
+export const grounds={green:'#2f5346',black:'#2b2f31'}
 let now=null
 export const dark=()=>!!now
 export const base=()=>grounds[now]
@@ -20,6 +20,8 @@ export function tone(color){
   else{const s=top===low?0:Math.min(.82,(top-low)/255/(1-Math.abs(2*l-1))),L=.75,C=(1-Math.abs(2*L-1))*s;v=hex(c.map(q=>255*(L+C*((q-low)/(top-low||1)-.5))))}
   toned.set(color,v);return v
 }
+// What highlighting in a colour makes of the empty board or paper
+export const stain=color=>{const a=rgb(tone(color)),b=rgb(now?grounds[now]:'#ffffff');return hex(a.map((v,i)=>v*.38+b[i]*.62))}
 const image=(n,fill)=>{const el=Object.assign(document.createElement('canvas'),{width:n,height:n}),x=el.getContext('2d'),im=x.createImageData(n,n);fill(im.data);x.putImageData(im,0,0);return el}
 // The tone with a little grain. It leaves no real gaps, so that writing stays easy to read
 const sticks=new Map()
