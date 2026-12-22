@@ -4,6 +4,7 @@ import {geometry,makeGeo,mesh,movePoint,shapes,is3,commands} from './geo.js'
 import {graph,curves} from './math.js'
 import {predict} from './predict.js'
 import {smooth} from './smooth.js'
+import {stabilizer,stabilize,spread,averaging,preprocessors,ranges,recommended,restore,active} from './stabilizer.js'
 import {bounds,hit,move,object,sheet,render,prepare,ink,blank,samples,textObj} from './render.js'
 const icons={ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Eye,EyeOff,FlipHorizontal2,NotebookPen}
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
@@ -22,7 +23,7 @@ const mac=/Mac/.test(navigator.platform),mod=e=>e.ctrlKey||mac&&e.metaKey
 const keys=s=>mac?s.replaceAll('Ctrl + Z / Y','⌘ Z / ⇧ ⌘ Z').replaceAll('Ctrl + ','⌘ '):s
 const prefsKey='so-toan:pen:v1'
 function penPreferences(){
-  const defaults={color:colors[0],marker:'#ffda40',size:3,broad:23,penOnly:true,pressure:true,straight:true,foresee:true,silky:true,strength:60}
+  const defaults={color:colors[0],marker:'#ffda40',size:3,broad:23,penOnly:true,pressure:true,straight:true,foresee:true,silky:true,strength:60,steady:restore()}
   try{
     const saved=JSON.parse(localStorage.getItem(prefsKey))
     if(saved){
@@ -33,13 +34,14 @@ function penPreferences(){
       for(const [k,min,max] of [['size',1,14],['broad',8,60],['strength',1,100]]){
         if(Number.isFinite(saved[k])&&saved[k]>=min&&saved[k]<=max)defaults[k]=saved[k]
       }
+      defaults.steady=restore(saved.steady)
     }
   }catch{}
   return defaults
 }
-let {color,marker,size,broad,penOnly,pressure,straight,foresee,silky,strength}=penPreferences()
+let {color,marker,size,broad,penOnly,pressure,straight,foresee,silky,strength,steady}=penPreferences()
 function savePen(){
-  try{localStorage.setItem(prefsKey,JSON.stringify({color,marker,size,broad,penOnly,pressure,straight,foresee,silky,strength}))}
+  try{localStorage.setItem(prefsKey,JSON.stringify({color,marker,size,broad,penOnly,pressure,straight,foresee,silky,strength,steady}))}
   catch{toast('Không lưu được cài đặt bút cho lần mở sau.')}
 }
 let selected=null,construction='',picks=[],rotate=false,zoom=1,scale=1,ratio=1,gesture,history=[],future=[],rev=0,saved=0,saving=null,saveTimer,toastTimer,thumbTimer,submit,token=0,busy=false,clickPos=null
@@ -215,6 +217,7 @@ function penMenu(el){
     <input id="strength" type="range" min="0" max="100" step="1" value="${level}">
     <small>0% giữ nét gốc · 100% lọc mạnh</small></div>`
   popup(el,'<strong>Nét viết</strong>'+btn('smooth',silky?'check':'minus','Làm mượt khi viết',true)+slider+
+    btn('steady','settings-2','Ổn định nét (nâng cao)',true)+
     btn('touch',penOnly?'hand':'pointer',penOnly?'Chạm để kéo trang':'Chạm để viết',true)+
     btn('pressure',pressure?'check':'minus','Nhận lực nhấn',true)+btn('straight',straight?'check':'minus','Giữ để kẻ thẳng',true)+
     btn('predict',foresee?'check':'minus','Dự đoán nét',true)+'<hr>'+
@@ -232,6 +235,43 @@ function penMenu(el){
     }
     savePen()
   }
+}
+// A shaky sample (loops, a slow line, sharp corners) for trying the settings without a pen
+const shaky=(()=>{
+  const pts=[];let seed=7
+  const rnd=()=>((seed=seed*16807%2147483647)/2147483647-.5)*1.1
+  for(let t=0;t<1500;t+=6){
+    const u=t-900,k=Math.abs(u/75%2-1)
+    const [x,y]=t<900?[24+t*.1-13*Math.sin(t/38),30-15*Math.cos(t/38)]:[132+u*.18,15+30*k]
+    pts.push([x+rnd()+.7*Math.sin(t/17),y+rnd()+.7*Math.sin(t/15),1,t])
+  }
+  return pts
+})()
+function steadyMenu(){
+  const s=steady,choose=(k,name,all)=>`<label>${name}<select id="${k}">${Object.entries(all).map(([v,n])=>`<option value="${v}" ${s[k]===v?'selected':''}>${n}</option>`).join('')}</select></label>`
+  const units={window:' ms',sigma:' px',radius:' px',mass:'',drag:'%'}
+  const bar=(k,name)=>`<label for="${k}">${name} <output id="${k}Value" for="${k}">${s[k]+units[k]}</output></label><input id="${k}" type="range" min="${ranges[k][0]}" max="${ranges[k][1]}" value="${s[k]}">`
+  popup($('[data-c=settings]'),`<strong>Ổn định nét</strong><div class="smoothing steady">
+    <canvas id="trial" width="540" height="240" aria-label="Xem trước: nét gốc ở trên, nét đã làm mượt ở dưới"></canvas>
+    <small>${silky?'Trên: nét rung gốc. Dưới: sau khi làm mượt.':'Đang tắt. Bật Làm mượt khi viết để áp dụng cho nét mới.'}</small></div>
+    <div class="smoothing steady">${choose('pre','Tiền xử lý',preprocessors)}
+    ${s.pre==='deadzone'?bar('radius','Bán kính'):s.pre==='inertia'?bar('mass','Khối lượng')+bar('drag','Lực cản'):''}</div>
+    <div class="smoothing steady">${choose('avg','Trung bình',averaging)}
+    ${s.avg==='none'?'':bar('window','Cửa sổ')}${s.avg==='gauss'?bar('sigma','Độ rộng Gauss'):''}</div>
+    <div class="smoothing steady"><label><span>Giữ góc nhọn</span><input id="corners" type="checkbox" ${s.corners?'checked':''}></label></div>
+    <button id="best">${ico('check-check')}<span>Dùng mức khuyên dùng</span></button>`)
+  const trial=()=>{
+    const c=$('#trial').getContext('2d'),o={kind:'stroke',size:2.4,color:'#8a9aa6',pts:shaky}
+    c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,270,120);ink(c,o);c.translate(0,60)
+    const pts=stabilize(shaky,steady)
+    ink(c,{...o,color,smooth:true,crisp:true,pts:smooth(pts,{scale:1,level:strength,times:pts.map(p=>p[3])}).pts})
+  }
+  const change=(k,v,redraw)=>{steady={...steady,[k]:v};savePen();if(redraw){steadyMenu();$('#'+k).focus()}else trial()}
+  for(const k of ['pre','avg'])$('#'+k).onchange=e=>change(k,e.target.value,true)
+  for(const k in ranges)if($('#'+k))$('#'+k).oninput=e=>{const v=e.target.valueAsNumber;$('#'+k+'Value').textContent=v+units[k];change(k,v)}
+  $('#corners').onchange=e=>change('corners',e.target.checked)
+  $('#best').onclick=()=>{steady={...recommended};savePen();steadyMenu()}
+  trial()
 }
 
 function shapeMenu(el,three){
@@ -336,6 +376,7 @@ async function command(id,el){
     case 'help':
       modal('Cách dùng',keys('<p>Viết bằng bút hoặc chuột. Dùng một ngón tay để kéo trang, hai ngón để thu phóng. Giữ nét cuối khoảng nửa giây để kẻ thẳng.</p><p>Chọn hình rồi kéo đỉnh, kéo góc dưới để đổi cỡ. Chọn Xoay để xoay khối. Chọn Dựng rồi chạm các điểm theo thứ tự.</p><p>B · Bút &nbsp; E · Tẩy &nbsp; V · Chọn &nbsp; H · Kéo trang<br>Ctrl + Z / Y · Hoàn tác / Làm lại<br>Ctrl + S · Tải bản sao có thể sửa<br>Esc · Bỏ chọn hoặc thoát trình chiếu</p><p>Sổ tự lưu trong trình duyệt trên máy. Tải tệp .sotoan trước khi xóa dữ liệu trình duyệt, chuyển máy hoặc đổi hồ sơ.</p>'),()=>{},'Đã hiểu');break
     case 'settings':penMenu(el);break
+    case 'steady':steadyMenu();break
     case 'pressure':pressure=!pressure;savePen();toast(pressure?'Đã bật lực nhấn':'Nét đều');break
     case 'touch':penOnly=!penOnly;savePen();toast(penOnly?'Dùng ngón tay để di chuyển':'Có thể viết bằng ngón tay');break
     case 'straight':straight=!straight;savePen();toast(straight?'Giữ để kẻ thẳng':'Đã tắt kẻ thẳng tự động');break
@@ -409,7 +450,7 @@ function area(p,from,to,size){
   return [l-m,t-m,r+m,b+m]
 }
 // Segments below this index can no longer change
-const dry=g=>g.obj.smooth?Math.max(1,g.done-1):g.obj.pts.length
+const dry=g=>g.obj.smooth?Math.max(1,g.done-1):g.raw.length
 function retract(g){
   clearTimeout(g.settle)
   const r=g.wet;if(!r)return
@@ -448,7 +489,15 @@ function soften(g){
   const o=g.obj
   if(!o.smooth){o.pts=g.raw;return}
   const {pts,done}=smooth(g.raw,g.filter,g.done)
-  o.pts.splice(g.done,Infinity,...pts);g.done=done
+  if(!g.stab){o.pts.splice(g.done,Infinity,...pts);g.done=done;return}
+  // The stabilised points trail behind: join them to the pen, but settle nothing on that provisional part
+  const tail=g.stab.tail(),filter={...g.filter,times:[...g.filter.times,...tail.map(q=>q[3])]}
+  g.whole=[...g.raw,...tail.map(q=>q.slice(0,3))]
+  o.pts.splice(g.done,Infinity,...pts.slice(0,done-g.done));g.done=done
+  o.pts.push(...smooth(g.whole,filter,done).pts)
+}
+function follow(g,x,y,w,t){
+  for(const q of g.stab.push(x,y,w,t)){g.raw.push(q.slice(0,3));g.filter.times.push(q[3])}
 }
 function smoothPage(){
   const rough=o=>o.kind==='stroke'&&!o.line&&!o.smooth&&o.pts.length>2
@@ -520,7 +569,8 @@ stage.onpointerdown=e=>{
   const laser=mode==='laser',high=mode==='marker'
   const obj={kind:'stroke',color:laser?'#fb354b':high?marker:color,size:laser?5:high?broad:size,marker:high,line:mode==='line',smooth:silky&&mode!=='line',pts:[[x,y,pressureVal(e)]]}
   if(obj.smooth)obj.crisp=true
-  gesture={...g,type:'ink',laser,obj,raw:obj.pts.slice(),done:0,trace:[[x,y,e.timeStamp]],
+  gesture={...g,type:'ink',laser,obj,raw:obj.pts.slice(),pen:obj.pts[0],done:0,trace:[[x,y,e.timeStamp]],
+    stab:obj.smooth&&active(steady)?stabilizer(steady,scale,...obj.pts[0],e.timeStamp):null,
     filter:{scale,level:strength,times:[e.timeStamp]}}
   overlay();ink(ctx(live),obj)
 }
@@ -545,23 +595,25 @@ stage.onpointermove=e=>{
     g.x=x;g.y=y;return
   }
   if(g.type==='ink'){
-    const o=g.obj,p=g.raw,start=p.length,was=dry(g)
+    const o=g.obj,was=dry(g);let moved=false
     if(o.line){o.pts[1]=[x,y,1];overlay();ink(ctx(live),o)}
     else{
       retract(g)
       const events=e.getCoalescedEvents?.()||[]
-      for(let ev of events.length?events:[e]){
-        const [a,b]=xy(ev),[u,v,w]=p.at(-1)
+      const batch=events.length?events:[e],times=spread(g.trace.at(-1)[2],batch.map(ev=>ev.timeStamp))
+      batch.forEach((ev,i)=>{
+        const [a,b]=xy(ev),[u,v,w]=g.pen
         if(Math.hypot(a-u,b-v)>.55/scale){
-          p.push([a,b,w*.45+pressureVal(ev)*.55])
-          g.filter.times.push(ev.timeStamp)
+          moved=true;g.pen=[a,b,w*.45+pressureVal(ev)*.55]
+          if(!g.stab){g.raw.push(g.pen);g.filter.times.push(ev.timeStamp)}
         }
+        if(g.stab)follow(g,a,b,g.pen[2],times[i])
         g.trace.push([a,b,ev.timeStamp])
-      }
+      })
       if(g.trace.length>64)g.trace.splice(0,g.trace.length-64)
-      if(straight&&!g.laser&&Math.hypot(dx,dy)>48&&start!==p.length){
+      if(straight&&!g.laser&&Math.hypot(dx,dy)>48&&moved){
         clearTimeout(hold)
-        hold=setTimeout(()=>{if(gesture===g&&nearlyStraight(p)){retract(g);o.pts=[p[0],p.at(-1)];o.line=true;overlay();ink(ctx(live),o)}},580)
+        hold=setTimeout(()=>{const p=g.whole||g.raw;if(gesture===g&&nearlyStraight(p)){retract(g);o.pts=[p[0],p.at(-1)];o.line=true;overlay();ink(ctx(live),o)}},580)
       }
       soften(g)
       if(!o.marker&&dry(g)>was)ink(ctx(live),o,was,dry(g))
@@ -600,8 +652,8 @@ function up(e){
     if(Number.isFinite(x)&&Number.isFinite(y)&&(x!==u||y!==v)){
       if(o.line)o.pts[1]=[x,y,1]
       else{
-        g.raw.push([x,y,w])
-        g.filter.times.push(e.timeStamp)
+        if(g.stab)follow(g,x,y,g.pen[2],spread(g.trace.at(-1)[2],[e.timeStamp])[0])
+        else{g.raw.push([x,y,w]);g.filter.times.push(e.timeStamp)}
         soften(g)
       }
     }
