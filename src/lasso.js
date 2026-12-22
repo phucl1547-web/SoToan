@@ -1,6 +1,7 @@
 // Which objects a hand-drawn loop picks up: those with more than half of what is drawn inside it
 import {mesh} from './geo.js'
 import {bounds} from './render.js'
+import {points} from './pack.js'
 // Winding number, so a loop that overlaps its own start still counts as inside
 export function inside(loop,x,y){
   let turns=0
@@ -33,7 +34,7 @@ function drawn(o){
 }
 const grid=[.1,.3,.5,.7,.9]
 export function outline(o){
-  if(o.kind==='stroke')return along(o.pts)
+  if(o.kind==='stroke')return along(points(o))
   return (o.kind==='geo'?drawn(o):grid.flatMap(x=>grid.map(y=>[x*o.w,y*o.h]))).map(([x,y])=>[x+o.x,y+o.y])
 }
 export function enclosed(objs,loop){

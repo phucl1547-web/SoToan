@@ -2,6 +2,7 @@ import {geometry,makeGeo} from './geo.js'
 import {graph} from './math.js'
 import {handles} from './smooth.js'
 import {canvas,load,img,evict} from './files.js'
+import {points} from './pack.js'
 export function textObj(text,x,y,size=26,color='#183750',bold=false){
   const c=canvas(2,2).getContext('2d');c.font=(bold?'600 ':'')+size+'px "Segoe UI",system-ui,sans-serif'
   const lines=text.split('\n')
@@ -27,7 +28,7 @@ export function samples(){
 // Several objects selected together act as one: {kind:'group',items}. A group is never stored in a page.
 export const parts=o=>o.kind==='group'?o.items:[o]
 export function bounds(o){
-  if(o.kind!=='stroke'&&o.kind!=='group')return o
+  if(o.q||o.kind!=='stroke'&&o.kind!=='group')return o
   let l=Infinity,t=Infinity,r=-Infinity,b=-Infinity
   if(o.kind==='group')for(const q of o.items.map(bounds)){l=Math.min(l,q.x);r=Math.max(r,q.x+q.w);t=Math.min(t,q.y);b=Math.max(b,q.y+q.h)}
   else   for(const [x,y] of o.pts){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}
@@ -37,18 +38,19 @@ export function bounds(o){
 export function transform(o,from,dx,dy,k=1,x0=0,y0=0){
   if(o.kind==='group'){o.items.forEach((q,i)=>transform(q,from.items[i],dx,dy,k,x0,y0));return}
   const X=x=>x0+(x-x0)*k+dx,Y=y=>y0+(y-y0)*k+dy
-  if(o.kind==='stroke'){o.pts=from.pts.map(([x,y,p])=>[X(x),Y(y),p]);o.size=from.size*k}
+  if(o.kind==='stroke'&&!o.q){o.pts=from.pts.map(([x,y,p])=>[X(x),Y(y),p]);o.size=from.size*k}
   else{
     o.x=X(from.x);o.y=Y(from.y);o.w=from.w*k;o.h=from.h*k
-    if(o.kind==='text')o.size=from.size*k
+    if(o.kind==='text'||o.q)o.size=from.size*k
   }
 }
 export function hit(o,x,y,pad=7){
   const b=bounds(o)
   if(x<b.x-pad||y<b.y-pad||x>b.x+b.w+pad||y>b.y+b.h+pad)return false
   if(o.kind!=='stroke')return true
-  return o.pts.some(([a,b],i)=>{
-    const [u,v]=o.pts[i-1]||[a,b],dx=u-a,dy=v-b
+  const p=points(o)
+  return p.some(([a,b],i)=>{
+    const [u,v]=p[i-1]||[a,b],dx=u-a,dy=v-b
     const t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy||1)))
     return Math.hypot(x-a-t*dx,y-b-t*dy)<=pad+o.size/2
   })
@@ -63,7 +65,9 @@ function span({pts:p,smooth,crisp},i){
 }
 // Extend run, the distance from the start of the stroke to each point, to cover the first n points
 export function measure(o,run,n){for(let i=run.length;i<n;i++)run.push(run[i-1]+span(o,i));return run}
-export function ink(c,o,start=0,end=Infinity,run=null){
+// `ease` lets neighbouring pieces whose widths differ by less than that share one path, which is much faster
+export function ink(c,o,start=0,end=Infinity,run=null,ease=0){
+  if(o.q)o={...o,q:null,pts:points(o)}
   const p=o.pts,to=i=>o.smooth?c.bezierCurveTo(...handles(p,i,!!o.crisp),p[i][0],p[i][1]):c.lineTo(p[i][0],p[i][1])
   const dashes=pattern(o),from=Math.max(1,start)
   c.save();c.strokeStyle=c.fillStyle=o.color;c.lineCap='round';c.lineJoin='round'
@@ -75,12 +79,18 @@ export function ink(c,o,start=0,end=Infinity,run=null){
     for(let i=1;i<p.length;i++)to(i)
     c.stroke()
   }else{
+    let open=0
     let at=dashes?(run||measure(o,[0],from))[from-1]:0
     for(let i=from;i<Math.min(p.length,end);i++){
       const [x,y,s]=p[i-1],t=p[i][2]
       if(dashes){c.lineDashOffset=at%(dashes[0]+dashes[1]);at+=span(o,i)}
-      c.beginPath();c.lineWidth=o.size*((s+t)*.5||1);c.moveTo(x,y);to(i);c.stroke()
+      const width=o.size*((s+t)*.5||1)
+      if(open&&Math.abs(width-open)<ease){to(i);continue}
+      if(open)c.stroke()
+      c.beginPath();c.lineWidth=width;c.moveTo(x,y);to(i)
+      if(ease&&!dashes)open=width;else c.stroke()
     }
+    if(open)c.stroke()
   }
   c.restore()
 }
@@ -96,6 +106,76 @@ export function object(c,o,sel=false,picks=[]){
   }
   if(o.img&&img(o.img))c.drawImage(img(o.img),0,0,o.w,o.h)
   c.restore()
+}
+// How far an object may draw outside its frame: ink has width and curves bulge, figures carry names
+// (the padding also covers the smallest mark, see region)
+const spill=o=>o.kind==='stroke'?o.size+Math.min(60,.1*Math.max(o.w,o.h)):o.kind==='geo'?45:8
+export const frame=o=>{const m=spill(o);return {x:o.x-m,y:o.y-m,w:o.w+2*m,h:o.h+2*m}}
+export const meets=(o,a)=>{const m=spill(o)+(a.scale?2.5/a.scale:0);return o.x-m<a.x+a.w&&o.x+o.w+m>a.x&&o.y-m<a.y+a.h&&o.y+o.h+m>a.y}
+// From far away a stroke is a pixel wide, and one plain line through a few of its points looks the same
+function distant(c,o,ratio){
+  const {q,x,y,w,h}=o,k=q instanceof Uint16Array?1/65535:1,n=q.length,gap=1.5/ratio
+  let sum=0,a=Infinity,b=Infinity
+  c.save();c.strokeStyle=o.color;c.lineCap=c.lineJoin='round';c.beginPath()
+  for(let j=0;j<n;j+=3){
+    const u=x+q[j]*k*w,v=y+q[j+1]*k*h;sum+=q[j+2]
+    if(j&&j<n-3&&Math.abs(u-a)+Math.abs(v-b)<gap)continue
+    c.lineTo(u,v);a=u;b=v
+  }
+  if(n===3)c.lineTo(a+.01,b)
+  const dashes=pattern(o);if(dashes)c.setLineDash(dashes)
+  c.lineWidth=Math.max(o.size*sum*k*6/n,.8/ratio);c.stroke();c.restore()
+}
+// Paper ruling over any area; it thins out when zoomed away so it never turns grey
+function ruling(c,paper,{x,y,w,h,scale}){
+  if(paper==='white')return
+  const px=1/scale;let step=paper==='lines'?40:25;while(step*scale<14)step*=2
+  const first=v=>Math.ceil((v-px)/step)*step
+  if(paper==='dots'){
+    c.fillStyle='#ccdadd'
+    for(let X=first(x);X<x+w+px;X+=step)for(let Y=first(y);Y<y+h+px;Y+=step)c.fillRect(X-px,Y-px,2*px,2*px)
+    return
+  }
+  c.strokeStyle='#c7ddea';c.lineWidth=.85*px;c.beginPath()
+  for(let Y=first(y);Y<y+h+px;Y+=step){c.moveTo(x-px,Y);c.lineTo(x+w+px,Y)}
+  if(paper==='grid')for(let X=first(x);X<x+w+px;X+=step){c.moveTo(X,y-px);c.lineTo(X,y+h+px)}
+  c.stroke()
+}
+// One area of an endless board, {x,y,w,h} at `ratio` device pixels a unit: only what lies in it is drawn
+export function region(c,p,a,skip=null){
+  const hidden=new Set(skip?parts(skip):[])
+  c.save();c.fillStyle='#ffffff';c.fillRect(a.x,a.y,a.w,a.h);ruling(c,p.paper,a)
+  for(const o of p.objs){
+    if(!meets(o,a)||hidden.has(o))continue
+    if(Math.max(o.w,o.h)*a.ratio<2){
+      // Too small to see: leave a mark, so the overview still shows where things are
+      const m=4.5/a.scale;c.fillStyle=o.color;c.fillRect(o.x+(o.w-m)/2,o.y+(o.h-m)/2,m,m);continue
+    }
+    if(o.q&&!o.marker&&o.size*a.ratio<2)distant(c,o,a.ratio)
+    else if(o.img&&!img(o.img)){c.fillStyle='#edf1f2';c.fillRect(o.x,o.y,o.w,o.h)}
+    else if(o.kind==='stroke')ink(c,o,0,Infinity,null,easing(a.ratio))
+    else object(c,o)
+  }
+  c.restore()
+}
+export const easing=ratio=>.15/ratio
+// All that is drawn on a board, and the square tiles of it that are not empty
+export function extent(p,margin=30){
+  const b=bounds({kind:'group',items:p.objs.map(frame)})
+  return {x:b.x-margin,y:b.y-margin,w:b.w+2*margin,h:b.h+2*margin}
+}
+export function tiles(p,a,size=1000){
+  const out=[]
+  for(let y=a.y;y<a.y+a.h;y+=size)for(let x=a.x;x<a.x+a.w;x+=size){
+    const t={x,y,w:Math.min(size,a.x+a.w-x),h:Math.min(size,a.y+a.h-y)}
+    if(p.objs.some(o=>meets(o,t)))out.push(t)
+  }
+  return out
+}
+export async function renderArea(p,a,scale){
+  for(const o of p.objs)if(o.img&&meets(o,a))await load(o.img,o.w*scale)
+  const el=canvas(a.w*scale,a.h*scale),c=el.getContext('2d')
+  c.scale(scale,scale);c.translate(-a.x,-a.y);region(c,{...p,paper:'white'},{...a,ratio:scale,scale});evict();return el
 }
 export function sheet(c,p,skip=null){
   const {paper,w,h}=p,hidden=new Set(skip?parts(skip):[])

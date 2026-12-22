@@ -143,8 +143,8 @@ export function geometry(c,o,select=false,picks=[]){
       c.fillText(names[i],x+17*Math.cos(th),y+17*Math.sin(th))
     }
     if(select&&p.length>1){
-      c.fillStyle=picks.includes(i)?'#ff974a':'#fff';c.strokeStyle=i<o.pts.length?'#087c72':'#dc704c';c.lineWidth=2
-      c.beginPath();c.arc(x,y,6,0,tau);c.fill();c.stroke()
+      c.fillStyle=picks.includes(i)?'#ff974a':'#fff';c.strokeStyle=i<o.pts.length?'#087c72':'#dc704c';c.lineWidth=2*select
+      c.beginPath();c.arc(x,y,6*select,0,tau);c.fill();c.stroke()
     }
   })
   c.restore()

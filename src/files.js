@@ -4,6 +4,7 @@ import 'pdfjs-dist/build/pdf.worker.mjs'
 import {zipSync,unzipSync,strToU8,strFromU8} from 'fflate'
 import {curves} from './math.js'
 import {shapes} from './geo.js'
+import {pack,unpack} from './pack.js'
 
 export const uid=()=>crypto.randomUUID()
 export const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:Math.round(w),height:Math.round(h)})
@@ -24,14 +25,13 @@ async function query(table,op,key){
 export const books=async()=> (await query('info','getAll')).sort((a,b)=>b.at-a.at)
 export const read=id=>query('books','get',id)
 export const assets=new Map()
-const dirty=new Set(),thumbs=new Map()
+const dirty=new Set(),thumbs=new Map(),natural=new Map()
 let pinned=new Set()
 export function pin(ps){pinned=new Set(ps.flatMap(p=>[p.bg,...p.objs.map(o=>o.img)]).filter(Boolean))}
-export function evict(){
-  if(thumbs.size<=12)return
-  for(const id of thumbs.keys()){
-    if(!pinned.has(id))thumbs.delete(id)
-    if(thumbs.size<=12)break
+export function evict(keep=12){
+  for(const [id,im] of thumbs){
+    if(thumbs.size<=keep)break
+    if(!pinned.has(id)){im.close();thumbs.delete(id)}
   }
 }
 export const refs=b=>[...new Set(b.pages.flatMap(p=>[p.bg,...p.objs.map(o=>o.img)]).filter(Boolean))]
@@ -40,7 +40,7 @@ export async function save(b){
   const tx=con.transaction(['books','img','info'],'readwrite')
   let time=Date.now(),ids=refs(b).filter(id=>dirty.has(id))
   tx.objectStore('books').put(b,b.id)
-  tx.objectStore('info').put({id:b.id,title:b.title,n:b.pages.length,at:time},b.id)
+  tx.objectStore('info').put({id:b.id,title:b.title,n:b.pages.length,board:!!b.pages[0].board,at:time},b.id)
   for(const id of ids)tx.objectStore('img').put(assets.get(id),id)
   return new Promise((ok,no)=>{
     tx.oncomplete=()=>{ids.forEach(id=>dirty.delete(id));ok()}
@@ -57,15 +57,23 @@ export async function initAssets(b){
 }
 export function add(blob){const id=uid();assets.set(id,blob);dirty.add(id);return id}
 export const img=id=>thumbs.get(id)
-export async function load(id){
-  if(!thumbs.has(id)){
-    const im=await createImageBitmap(assets.get(id))
-    thumbs.set(id,im)
+// Is the decoded picture good enough to show px pixels wide?
+export const sharp=(id,px)=>thumbs.has(id)&&thumbs.get(id).width>=Math.min(px,natural.get(id))
+// A photo seen from far away is decoded small: the full one can take 50 MB
+export async function load(id,px=Infinity){
+  if(!sharp(id,px)){
+    let im=await createImageBitmap(assets.get(id));natural.set(id,im.width)
+    if(px<im.width*.75){
+      const small=await createImageBitmap(im,{resizeWidth:Math.max(1,Math.ceil(px)),resizeHeight:Math.max(1,Math.ceil(px*im.height/im.width)),resizeQuality:'medium'})
+      im.close();im=small
+    }
+    thumbs.get(id)?.close();thumbs.set(id,im)
   }
   return img(id)
 }
 export async function backup(b){
-  const files={'book.json':strToU8(JSON.stringify(b))}
+  const plain={...b,pages:b.pages.map(p=>p.board?{...p,objs:p.objs.map(unpack)}:p)}
+  const files={'book.json':strToU8(JSON.stringify(plain))}
   for(let id of refs(b))files[id]=new Uint8Array(await assets.get(id).arrayBuffer())
   download(new Blob([zipSync(files,{level:0})]),b.title+'.sotoan')
 }
@@ -79,11 +87,13 @@ export async function restore(file){
   const b=JSON.parse(strFromU8(data['book.json']))
   const valid=n=>Number.isFinite(n)&&n>0&&n<=20000
   if(!b.pages?.length||b.pages.length>800||typeof b.title!=='string')throw Error('Tệp sổ không hợp lệ')
+  if(b.pages.length>1&&b.pages.some(p=>p.board))throw Error('Tệp sổ không hợp lệ')
   for(let p of b.pages){
     if(!valid(p.w)||!valid(p.h)||!Array.isArray(p.objs))throw Error('Trang không hợp lệ')
     for(let o of p.objs){
       if(!['stroke','geo','graph','text','formula','image'].includes(o.kind)||!/^#[a-f0-9]{6}$/i.test(o.color))throw Error('Đối tượng không hợp lệ')
       if(o.kind==='graph')curves(o.expr)
+      if(p.board&&(o.kind==='stroke'?!Array.isArray(o.pts)||!o.pts.length||!o.pts.every(q=>q.length===3&&q.every(Number.isFinite)):![o.x,o.y,o.w,o.h].every(Number.isFinite)))throw Error('Đối tượng không hợp lệ')
       if(o.kind==='geo'&&(!Object.hasOwn(shapes,o.type)||o.pts.length>150||o.aux.length>250))throw Error('Hình không hợp lệ')
     }
   }
@@ -93,7 +103,10 @@ export async function restore(file){
     const blob=new Blob([data[id]],{type:data[id][0]===137?'image/png':'image/jpeg'})
     const tmp=await createImageBitmap(blob);tmp.close();map.set(id,add(blob))
   }
-  for(const p of b.pages){if(p.bg)p.bg=map.get(p.bg);for(const o of p.objs)if(o.img)o.img=map.get(o.img)}
+  for(const p of b.pages){
+    if(p.bg)p.bg=map.get(p.bg);for(const o of p.objs)if(o.img)o.img=map.get(o.img)
+    if(p.board)p.objs=p.objs.map(o=>o.kind==='stroke'?pack(o):o)
+  }
   b.id=uid();b.index=0;return b
 }
 export async function pdfPages(file,report){
@@ -123,6 +136,18 @@ export async function exportPdf(b,render,report){
     const image=await doc.embedJpg(await (await encode(c,'image/jpeg')).arrayBuffer())
     doc.addPage([w,h]).drawImage(image,{x:0,y:0,width:w,height:h})
     c.width=0
+  }
+  download(new Blob([await doc.save()],{type:'application/pdf'}),b.title+'.pdf')
+}
+// A board becomes one large PDF page made of tiles, so only one tile is in memory at a time
+export async function exportBoard(b,area,list,render,report){
+  const doc=await PDFDocument.create(),k=Math.min(.595,14000/Math.max(area.w,area.h)),page=doc.addPage([area.w*k,area.h*k])
+  for(const [i,t] of list.entries()){
+    report(i+1,list.length)
+    // One unit of overlap hides the seams
+    const a={...t,w:t.w+1,h:t.h+1},c=await render(b.pages[0],a,2)
+    const image=await doc.embedJpg(await (await encode(c,'image/jpeg')).arrayBuffer());c.width=0
+    page.drawImage(image,{x:(a.x-area.x)*k,y:(area.y+area.h-a.y-a.h)*k,width:a.w*k,height:a.h*k})
   }
   download(new Blob([await doc.save()],{type:'application/pdf'}),b.title+'.pdf')
 }

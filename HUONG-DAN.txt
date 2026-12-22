@@ -56,6 +56,20 @@ VIẾT
 • Tẩy xóa trọn nét. Dùng Chọn rồi nhấn thùng rác để xóa hình, chữ hoặc ảnh.
   Laser làm nổi nét trong chốc lát và không lưu nét vào bài.
 
+BẢNG VÔ HẠN
+• Sổ Toán ở góc trái → Tạo bảng vô hạn. Bảng là một tờ giấy không có mép, viết
+  được về mọi phía. Bút, lasso, hình học, đồ thị, ảnh dùng như trong sổ.
+• Lăn chuột để đi lên xuống, Shift + lăn để đi ngang, Ctrl + lăn để thu phóng.
+  Cũng có thể kéo bằng bàn tay, ngón tay hoặc giữ nút giữa chuột. Page Up / Down
+  đi một màn hình.
+• Nút khung ngắm cạnh số % cho xem toàn bảng, dùng khi bị lạc. Thu rất nhỏ thì
+  mỗi đối tượng hiện thành một dấu. Hoàn tác tự đưa tới chỗ vừa thay đổi.
+• Bảng chỉ giữ hình của phần đang xem, nét được nén, ảnh ngoài tầm nhìn được bỏ
+  khỏi bộ nhớ và mở lại khi cần, nên bảng lớn vẫn nhẹ máy.
+• Xuất PDF tạo một trang lớn chứa cả bảng, không in nền giấy. Ảnh PNG cả bảng bị
+  giới hạn kích thước, bảng rất rộng nên dùng PDF. Bản Sổ Toán cũ không mở đúng
+  tệp .sotoan của bảng, hãy cập nhật cả hai máy.
+
 DỰNG HÌNH
 • Hình mới chèn không có tên đỉnh. Chọn hình rồi nhấn biểu tượng con mắt để hiện
   hoặc ẩn tên điểm.
@@ -109,5 +123,5 @@ vào thư mục phát triển (npm install --no-save playwright), sau đó chạ
 Kiểm thử bút riêng trong Edge bằng node pen.test.cjs, ổn định nét bằng
 node stabilizer.test.mjs và node steady.test.cjs, độ trễ thấp bằng
 node latency.test.cjs, cuộn trang bằng node scroll.test.cjs, khoanh vùng và kiểu nét bằng
-node select.test.cjs.
+node select.test.cjs, bảng vô hạn bằng node board.test.cjs.
 Bản cho Mac: npm run build:mac tạo SoToan-Mac.zip, kiểm tra bằng node mac.test.cjs.
