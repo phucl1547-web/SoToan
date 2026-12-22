@@ -101,6 +101,42 @@ dialog.wide{width:min(600px,96vw)}.two{display:grid;grid-template-columns:1fr 1f
 .dark #toast{background:#0a1013;box-shadow:0 0 0 1px var(--border),var(--shadow)}
 @media(max-width:820px){.crumbs{padding:8px 10px}.acts{margin-left:0;width:100%}.acts button:not(.primary) span{display:none}.acts [data-c=bk-close]{margin-left:auto}.grid2{padding:0 4px;grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}.maker{grid-template-columns:1fr}.maker #cover{position:static;margin:auto}}
 @media(max-width:1150px){#dock{max-width:calc(100% - 477px)}#dock{gap:4px}#dock .sep{margin:0}#dock button:not(.swatch){min-width:32px;padding:0 6px}#dock #thick,#dock #wipe{width:64px}#dock [data-c^=rub] span{display:none}#width{display:none}}
-@media(max-width:1000px){header{gap:1px}nav,#actions{gap:1px}header button{width:34px;min-width:34px}header .sep{margin:0 3px}}
+@media(max-width:1090px){header{gap:1px}nav,#actions{gap:1px}header button{width:34px;min-width:34px}header .sep{margin:0 3px}}
 @media(max-width:820px){#title{padding:0}#status{display:none}header{padding:0 4px;gap:1px}nav,#actions{gap:1px}header button{width:35px;min-width:35px}header .sep{margin:0 2px}#dock,body.closed #dock,body.focus #dock,body.board #dock{left:50%;max-width:96%;bottom:12px}#zoom{bottom:76px;right:8px}aside{position:absolute;height:100%;z-index:6;box-shadow:var(--shadow)}#spacer{padding-top:12px}}
 @media(max-width:480px){#actions .sep,#actions #import{display:none}#pagesTitle{padding-top:7px}#pop .grid button{font-size:10.5px}#pop .grid{gap:2px}}
+
+/* Reading beside the notebook */
+#writing{display:contents}
+body.reading #writing{position:relative;display:flex;min-width:0;min-height:0;flex:1}
+body.reading aside{display:none}
+body.reading.showPages:not(.focus) aside{display:flex;position:absolute;height:100%;z-index:6;box-shadow:var(--shadow)}
+body.reading #dock{left:50%;max-width:calc(100% - 22px);bottom:12px}
+body.reading #zoom{bottom:76px;right:12px}
+body.reading #spacer{padding-top:14px}
+#reference{display:flex;flex-direction:column;position:relative;min-height:0;min-width:0;flex-shrink:0;background:var(--bar)}
+#readerBar,#clipBar{display:flex;align-items:center;padding:5px 7px;gap:3px;background:var(--panel);overflow-x:auto;scrollbar-width:thin;flex-shrink:0}
+#readerBar{border-bottom:1px solid var(--border)}
+#readerBar button,#clipBar button{height:33px;min-width:32px;font-size:13px;padding:0 7px;gap:5px}
+#readerBar svg{width:17px;height:17px}
+#slideNumber{width:auto;min-width:78px;font-size:13px;font-weight:600;padding:6px 3px;border-radius:7px;cursor:pointer;background:var(--soft);color:var(--fg)}
+#slideNumber option{background:var(--panel)}
+#readerBar [data-c=refSync]{margin-left:auto}
+#clipBar{border-top:1px solid var(--border);font-size:13px;padding-left:14px}
+#clipBar span{flex:1}
+#slides{position:relative;flex:1;min-height:0;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;padding:14px 16px 0;overflow-anchor:none}
+#slides:after{content:"";display:block;height:var(--tail,0px)}
+.slide{position:relative;margin:0 auto 16px;box-shadow:var(--shadow);background:white;border-radius:4px;cursor:pointer;overflow:hidden}
+.slide.active{outline:2px solid var(--green);outline-offset:2px}
+.slide img{display:block;width:100%;height:100%;pointer-events:none}
+#slides.cutting .slide{touch-action:none;cursor:crosshair}
+.clipBox{position:absolute;cursor:grab;border:2px solid #088775;background:#06b9a315;box-shadow:0 0 0 1px white,0 0 0 100vmax #132e4259}
+.clipGhost{position:fixed;transform:translate(-50%,-50%);opacity:.85;pointer-events:none;z-index:45;box-shadow:var(--shadow);outline:2px solid var(--green);border-radius:4px}
+#divider{display:grid;place-items:center;flex:none;width:15px;background:var(--side);border-inline:1px solid var(--border);cursor:col-resize;touch-action:none;z-index:1}
+#divider:after{content:"";width:4px;height:45px;border-radius:8px;background:var(--line)}
+#divider:hover:after,#divider:focus-visible:after{background:var(--green)}
+body.readOnly #reference{position:absolute;inset:0;z-index:5}
+body.readOnly #divider,body.readOnly #writing{visibility:hidden}
+@media(max-width:740px){body.reading main{flex-direction:column}#divider{cursor:row-resize;width:auto;height:16px;border-inline:none;border-block:1px solid var(--border)}#divider:after{width:45px;height:4px}body.reading #spacer{padding-top:12px}}
+#reference{container-type:inline-size}
+@container(max-width:465px){#readerBar button span{display:none}#readerBar{gap:1px;padding:4px}#readerBar button{min-width:30px;padding:0 5px}#clipBar{font-size:12px}}
+@container(max-width:300px){#readerBar{flex-wrap:wrap;justify-content:center}#readerBar [data-c=refSync]{margin-left:0}}

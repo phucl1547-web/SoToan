@@ -69,7 +69,7 @@ export function evict(keep=12){
     if(!pinned.has(id)){im.close();thumbs.delete(id)}
   }
 }
-export const refs=b=>[...new Set(b.pages.flatMap(p=>[p.bg,...p.objs.map(o=>o.img)]).filter(Boolean))]
+export const refs=b=>[...new Set([...b.pages.flatMap(p=>[p.bg,...p.objs.map(o=>o.img)]),...(b.slides||[]).map(s=>s.bg)].filter(Boolean))]
 const card=b=>({id:b.id,title:b.title,n:b.pages.length,board:!!b.pages[0].board,at:Date.now()})
 const renew=(tx,b)=>note(tx,b.id,was=>({made:was?.at||Date.now(),...was,...card(b)}))
 // Note that a book was opened, without writing all of it again
@@ -139,7 +139,14 @@ export async function restore(file){
   const b=JSON.parse(strFromU8(data['book.json']))
   if(!b.pages?.length||b.pages.length>800||typeof b.title!=='string')throw Error('Tệp sổ không hợp lệ')
   if(b.pages.length>1&&b.pages.some(p=>p.board))throw Error('Tệp sổ không hợp lệ')
+  if(b.slides!==undefined){
+    if(b.pages[0].board||!Array.isArray(b.slides)||!b.slides.length||b.slides.length>800||
+      !b.slides.every(s=>s&&valid(s.w)&&valid(s.h)&&typeof s.bg==='string'&&/^[a-f0-9-]{36}$/.test(s.bg)))throw Error('Tài liệu tham chiếu không hợp lệ')
+    const r=b.reader||{}
+    b.reader={open:r.open!==false,linkedScroll:r.linkedScroll===true,ratio:r.ratio>=25&&r.ratio<=70?+r.ratio:45,index:Number.isInteger(r.index)&&b.slides[r.index]?r.index:0}
+  }else delete b.reader
   for(let p of b.pages){
+    if(!Number.isInteger(p.slide)||!b.slides?.[p.slide])delete p.slide
     if(!valid(p.w)||!valid(p.h)||!Array.isArray(p.objs))throw Error('Trang không hợp lệ')
     if(p.rule!==undefined&&!(p.rule>=.2&&p.rule<=5))delete p.rule
     if(p.ground!==undefined&&!(p.board&&Object.hasOwn(grounds,p.ground)))delete p.ground
@@ -162,6 +169,7 @@ export async function restore(file){
     if(p.bg)p.bg=map.get(p.bg);for(const o of p.objs)if(o.img)o.img=map.get(o.img)
     if(p.board)p.objs=p.objs.map(o=>o.kind==='stroke'?pack(o):o)
   }
+  for(const slide of b.slides||[])slide.bg=map.get(slide.bg)
   // Goes to the shelf with the book, see main.js
   const {cover,made,pdf}=b;delete b.cover;delete b.made;delete b.pdf
   b.id=uid();b.index=0;b.shelf={...cover&&{cover:clean(cover,b.id)},...made>0&&made<=Date.now()&&{made},...pdf&&{pdf:true}};return b

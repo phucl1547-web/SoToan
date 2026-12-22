@@ -4,10 +4,22 @@ Mở SoToan.exe. Nếu dùng bản ZIP, hãy giải nén cả thư mục trướ
 Ứng dụng chạy ngoại tuyến, không cần tài khoản và không có thời hạn dùng thử.
 Giữ tệp exe cạnh thư mục app. Không cần Node.js để sử dụng.
 
+CHIA ĐÔI VÀ GIÃN DÒNG
+• Nhấn Chia đôi ở đầu thanh công cụ. Trong sổ thường, chọn PDF muốn xem.
+  Trong sổ PDF, ứng dụng mở một sổ ghi chú riêng và giữ nguyên sổ gốc.
+• Hai bên cuộn riêng. Kéo vạch giữa để chỉnh tỉ lệ. Chỉ bật Đồng bộ khi cần.
+  Dùng nút mở rộng để xem riêng PDF, nhấn × để chỉ xem trang viết.
+• Chọn Cắt vùng, kéo khoanh một phần PDF rồi kéo sang trang viết hoặc nhấn Chèn.
+  Xuất tệp .sotoan để giữ cả tài liệu tham chiếu lẫn bài viết.
+• Nhấn Giãn dòng rồi kéo giữa hai dòng. Kéo xuống để chèn chỗ trống, kéo lên
+  để thu lại. Thả để áp dụng hoặc nhấn Esc để hủy. Trên màn hình cảm ứng
+  có thể tách hoặc chụm hai ngón trong chế độ này. Phần dư sẽ sang trang sau.
+• Cả hai công cụ dùng trong sổ có trang. Bảng vô hạn có bộ công cụ riêng.
+
 BẮT ĐẦU
 • Lần đầu có sẵn hai trang bài mẫu. Nhấn nút ☰ ở góc trái để tạo sổ mới, mở sổ
   đã lưu hoặc đổi tên sổ. Nhấn đúp vào tab cũng đổi tên được.
-• Thanh công cụ chỉ có biểu tượng. Rê chuột lên một nút để xem tên của nó.
+• Rê chuột lên biểu tượng trên thanh công cụ để xem tên và chức năng.
 • Mỗi sổ mở trong một tab ở hàng trên cùng, như trình duyệt. Nhấn tab để sang sổ
   đó: chỗ đang đọc và mức thu phóng được giữ nguyên. Nhấn + để mở thêm sổ, tạo sổ
   mới hoặc mở tệp; trong hộp chọn tệp có thể chọn nhiều PDF, .sotoan cùng lúc.
