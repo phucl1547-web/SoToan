@@ -1,6 +1,6 @@
 // Which objects a hand-drawn loop picks up: those with more than half of what is drawn inside it
 import {mesh} from './geo.js'
-import {bounds} from './render.js'
+import {bounds,spin} from './render.js'
 import {points} from './pack.js'
 import {inside,rim} from './figures.js'
 // Evenly spaced points along a stroke, however unevenly the pen reported it
@@ -23,6 +23,7 @@ function drawn(o){
 }
 const grid=[.1,.3,.5,.7,.9]
 export function outline(o){
+  if(o.angle){const c=[o.x+o.w/2,o.y+o.h/2];return outline({...o,angle:0}).map(p=>spin(p,c,o.angle))}
   if(o.kind==='stroke')return along(points(o))
   if(o.size&&o.kind==='geo'){const p=rim(o);return along([...p,p[0]])}
   return (o.kind==='geo'?drawn(o):grid.flatMap(x=>grid.map(y=>[x*o.w,y*o.h]))).map(([x,y])=>[x+o.x,y+o.y])

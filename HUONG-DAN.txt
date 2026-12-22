@@ -58,8 +58,29 @@ VIẾT
   hoặc đổi màu, nhân đôi, xóa. Đổi màu cả nhóm không đụng tới nét tô sáng.
   Nhấn vào một đối tượng để chọn riêng nó, nhấn chỗ trống để bỏ chọn. Mỗi lần
   chỉ khoanh được trong một trang.
-• Tẩy xóa trọn nét. Dùng Chọn rồi nhấn thùng rác để xóa hình, chữ hoặc ảnh.
-  Laser làm nổi nét trong chốc lát và không lưu nét vào bài.
+• Xoay phần đang chọn: kéo nút mũi tên vòng ở góc trên bên phải khung. Dùng được
+  cho chữ viết, hình, ảnh, công thức và cả nhóm. Giữ Shift để xoay từng 15°; góc
+  tự bắt nhẹ vào 45°, 90°. Với hình không gian, nút Xoay ở thanh dưới xoay trong
+  không gian, còn nút tròn này xoay trên mặt giấy.
+• Phóng to, thu nhỏ phần đang chọn không làm đổi độ dày nét, nên các nét luôn đều
+  nhau. Riêng bút tô sáng và chữ gõ đổi cỡ theo. Nét cũ dày mỏng khác nhau thì chọn
+  chúng rồi kéo thanh độ dày ở dưới để đưa về cùng cỡ.
+• Tẩy có ba kiểu ở thanh dưới, app nhớ kiểu dùng gần nhất:
+  - Cả nét: chạm vào nét nào thì xóa trọn nét đó.
+  - Từng phần: chỉ xóa chỗ tẩy đi qua, cỡ tẩy chỉnh bằng thanh trượt.
+  - Tới giao điểm: xóa khúc đang chỉ tới giao điểm gần nhất, hợp để cắt phần thừa
+    khi dựng hình. Rê chuột hoặc bút sẽ thấy trước khúc sắp xóa màu đỏ. Kéo
+    ngang qua nhiều đầu thừa để cắt một lượt.
+  Ô bên cạnh giới hạn nét được tẩy: mọi nét, chỉ một màu, chỉ nét tô sáng, hoặc
+  nét viết trong 30 giây trước khi bạn chọn Tẩy. Đóng app thì hết nhớ giờ viết.
+  Đầu tẩy và nút bên của bút dùng cùng kiểu nhưng không bị giới hạn này.
+  Hình tô đặc chỉ xóa được bằng Cả nét. Tẩy một phần của khối thì khối tách ra
+  thành nét rời. Hình có sẵn, đồ thị, công thức, chữ và ảnh: dùng Chọn rồi nhấn
+  thùng rác.
+• Gạch bỏ để xóa: đang cầm Bút, gạch qua lại từ năm lượt trở lên, trùm lên chữ hoặc
+  nét cần bỏ. Ctrl + Z để lấy lại, tắt được trong cài đặt bút.
+• Laser làm nổi nét trong chốc lát rồi mờ dần, không lưu vào bài. Viết liền nhiều nét
+  thì các nét chờ nhau và cùng mờ đi.
 
 BẢNG VÔ HẠN
 • Sổ Toán ở góc trái → Tạo bảng vô hạn. Bảng là một tờ giấy không có mép, viết
@@ -140,5 +161,8 @@ Kiểm thử bút riêng trong Edge bằng node pen.test.cjs, ổn định nét 
 node stabilizer.test.mjs và node steady.test.cjs, độ trễ thấp bằng
 node latency.test.cjs, cuộn trang bằng node scroll.test.cjs, khoanh vùng và kiểu nét bằng
 node select.test.cjs, bảng vô hạn bằng node board.test.cjs,
-đường và hình bằng node figures.test.cjs.
+đường và hình bằng node figures.test.cjs, ghép cạnh thành khối bằng
+node sketch.test.cjs, xoay và độ dày nét bằng node turn.test.cjs,
+bút laser bằng node laser.test.cjs, tẩy bằng node eraser.test.mjs và
+node eraser.test.cjs.
 Bản cho Mac: npm run build:mac tạo SoToan-Mac.zip, kiểm tra bằng node mac.test.cjs.

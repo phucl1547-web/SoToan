@@ -1,7 +1,7 @@
 // Turns separate lines whose ends meet into one figure with corners that can be moved and turned.
 // A drawing has no depth, so it is read the way textbooks draw: the base lies flat and is seen from
 // slightly above, what stands on it is upright, and dashed edges are at the back.
-import {mesh,view} from './geo.js'
+import {mesh,view,thickness} from './geo.js'
 const len=(a,b=[0,0])=>Math.hypot(a[0]-b[0],a[1]-b[1]),mean=a=>a.reduce((s,v)=>s+v,0)/a.length
 const mid=ps=>[0,1].map(k=>mean(ps.map(p=>p[k]))),key=(i,j)=>Math.min(i,j)+'-'+Math.max(i,j)
 export function along(p,a,b){
@@ -161,12 +161,12 @@ function facesOf(E,vs,s){
   }
   return [...ends,...faces]
 }
-const letters='ABCDEFGHIKLMNOPQ',pen=o=>o.pen||Math.max(1.4,o.w/150)
+const letters='ABCDEFGHIKLMNOPQ'
 // Enlarge the frame when a corner has left it, without changing the drawing
 export function fit(o){
   const all=mesh(o).points.filter(Boolean),out=Math.max(...o.pts.map(p=>Math.hypot(...p)*.32),...all.map(p=>Math.abs(p[0]/o.w-.5)),...all.map(p=>Math.abs(p[1]/o.h-.5)))
   if(out<=.5)return o
-  const k=out/.48,w=o.w*k;o.pen=pen(o);o.x-=(w-o.w)/2;o.y-=(w-o.h)/2;o.w=o.h=w;o.pts=o.pts.map(p=>p.map(v=>v/k))
+  const k=out/.48,w=o.w*k;o.pen=thickness(o);o.x-=(w-o.w)/2;o.y-=(w-o.h)/2;o.w=o.h=w;o.pts=o.pts.map(p=>p.map(v=>v/k))
   return o
 }
 function assembled(P,z,pitch,vs,core,wires,on,faces,s,E){
@@ -262,7 +262,7 @@ export function attach(o,segs,tol){
 // The visible edges as separate lines
 export function linesOf(o,except){
   const {points:p,edges}=mesh(o),at=i=>[p[i][0]+o.x,p[i][1]+o.y]
-  return edges.filter(([i,j])=>p[i]&&p[j]&&key(i,j)!==except).map(([i,j,d])=>({a:at(i),b:at(j),dash:d===true?'dash':d||undefined,color:o.tint?.[key(i,j)]||o.color,size:o.size||pen(o)})).map(s=>o.dash?{...s,dash:o.dash}:s)
+  return edges.filter(([i,j])=>p[i]&&p[j]&&key(i,j)!==except).map(([i,j,d])=>({a:at(i),b:at(j),dash:d===true?'dash':d||undefined,color:o.tint?.[key(i,j)]||o.color,size:thickness(o)})).map(s=>o.dash?{...s,dash:o.dash}:s)
 }
 // A stroke drawn by hand as straight pieces; null when it is a curve
 export function straightParts(p){
@@ -288,7 +288,7 @@ export function edgeAt(o,x,y,pad){
   if(x<o.x-pad||y<o.y-pad||x>o.x+o.w+pad||y>o.y+o.h+pad)return null
   let best=null
   const {points:p,edges}=mesh(o),q=[x-o.x,y-o.y]
-  for(const [i,j] of edges)if(p[i]&&p[j]){const d=reach(q,{a:p[i],b:p[j]});if(d<=pad+pen(o)/2&&(!best||d<best.d))best={d,i,j}}
+  for(const [i,j] of edges)if(p[i]&&p[j]){const d=reach(q,{a:p[i],b:p[j]});if(d<=pad+thickness(o)/2&&(!best||d<best.d))best={d,i,j}}
   return best
 }
 // Take away one line. An edge of a solid cannot go without its faces, so the rest become lines again.

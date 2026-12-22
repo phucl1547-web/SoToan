@@ -1,17 +1,18 @@
-import {createIcons,ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Infinity as Endless} from 'lucide'
+import {createIcons,ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Scissors,CircleDashed,Infinity as Endless} from 'lucide'
 import * as F from './files.js'
-import {geometry,makeGeo,mesh,movePoint,shapes,is3,commands} from './geo.js'
+import {geometry,makeGeo,mesh,movePoint,thickness,shapes,is3,commands} from './geo.js'
 import {graph,curves} from './math.js'
 import {predict} from './predict.js'
 import {smooth} from './smooth.js'
 import {stabilizer,stabilize,spread,averaging,preprocessors,ranges,recommended,restore,active} from './stabilizer.js'
-import {bounds,parts,transform,hit,object,sheet,render,prepare,ink,measure,blank,samples,textObj,region,frame,meets,extent,tiles,renderArea,easing,spill} from './render.js'
+import {bounds,parts,transform,turn,spin,hit,object,sheet,render,prepare,ink,measure,blank,samples,textObj,region,cover,meets,extent,tiles,renderArea,easing,spill} from './render.js'
 import {pack,points} from './pack.js'
 import {palette,ends,icon,makeFigure,shortest} from './figures.js'
 import {enclosed} from './lasso.js'
+import {rub,crossings,stretch as between,struck,scratched,union} from './eraser.js'
 import {linesOf,edgeAt,without,slider,slide,fit} from './sketch.js'
 import {plain,solid,targets,snap,pieces,gather,assemble} from './join.js'
-const icons={ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Infinity:Endless}
+const icons={ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Scissors,CircleDashed,Infinity:Endless}
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const update=()=>createIcons({icons,nameAttr:'data-i'})
 const ico=n=>n?`<i data-i="${n}"></i>`:''
@@ -29,9 +30,12 @@ const mac=/Mac/.test(navigator.platform),mod=e=>e.ctrlKey||mac&&e.metaKey
 const keys=s=>mac?s.replaceAll('Ctrl + Z / Y','⌘ Z / ⇧ ⌘ Z').replaceAll('Ctrl + ','⌘ '):s
 const strokeStyles={solid:['Nét liền',''],dash:['Nét đứt','4.5 6'],dot:['Nét chấm','.1 5.9'],dashdot:['Nét gạch chấm','6 4.6 .1 4.6']}
 const styleRow=v=>Object.entries(strokeStyles).map(([k,[n,d]])=>`<button data-c="style-${k}" title="${n}" aria-label="${n}" class="${v===k?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M3 12h18" stroke-width="2.8" stroke-dasharray="${d}"/></svg></button>`).join('')
+// Three ways to erase, and what the eraser may touch
+const rubbers={whole:['eraser','Cả nét'],part:['circle-dashed','Từng phần'],trim:['scissors','Tới giao điểm']}
+const limits={all:'Mọi nét',color:'Chỉ một màu',marker:'Chỉ nét tô sáng',recent:'Nét viết 30 giây qua'}
 const prefsKey='so-toan:pen:v1'
 function penPreferences(){
-  const defaults={color:colors[0],marker:'#ffda40',size:3,broad:23,penOnly:true,pressure:true,straight:true,foresee:true,catching:true,silky:true,strength:60,fast:false,style:'solid',lineStyle:'solid',figure:'line',steady:restore()}
+  const defaults={color:colors[0],marker:'#ffda40',size:3,broad:23,penOnly:true,pressure:true,straight:true,foresee:true,catching:true,scratch:true,silky:true,strength:60,fast:false,style:'solid',lineStyle:'solid',figure:'line',rubber:'whole',wipe:12,steady:restore()}
   try{
     const saved=JSON.parse(localStorage.getItem(prefsKey))
     if(saved){
@@ -39,19 +43,20 @@ function penPreferences(){
         if(typeof v==='boolean'&&typeof saved[k]==='boolean')defaults[k]=saved[k]
       }
       for(const k of ['color','marker'])if(typeof saved[k]==='string'&&/^#[a-f0-9]{6}$/i.test(saved[k]))defaults[k]=saved[k]
-      for(const [k,min,max] of [['size',1,14],['broad',8,60],['strength',1,100]]){
+      for(const [k,min,max] of [['size',1,14],['broad',8,60],['strength',1,100],['wipe',4,40]]){
         if(Number.isFinite(saved[k])&&saved[k]>=min&&saved[k]<=max)defaults[k]=saved[k]
       }
       for(const k of ['style','lineStyle'])if(Object.hasOwn(strokeStyles,saved[k]))defaults[k]=saved[k]
       if(Object.hasOwn(palette,saved.figure)&&!/^(text|line-.*)$/.test(saved.figure))defaults.figure=saved.figure
+      if(Object.hasOwn(rubbers,saved.rubber))defaults.rubber=saved.rubber
       defaults.steady=restore(saved.steady)
     }
   }catch{}
   return defaults
 }
-let {color,marker,size,broad,penOnly,pressure,straight,foresee,catching,silky,strength,steady,fast,style,lineStyle,figure}=penPreferences()
+let {color,marker,size,broad,penOnly,pressure,straight,foresee,catching,scratch,silky,strength,steady,fast,style,lineStyle,figure,rubber,wipe}=penPreferences()
 function savePen(){
-  try{localStorage.setItem(prefsKey,JSON.stringify({color,marker,size,broad,penOnly,pressure,straight,foresee,catching,silky,strength,steady,fast,style,lineStyle,figure}))}
+  try{localStorage.setItem(prefsKey,JSON.stringify({color,marker,size,broad,penOnly,pressure,straight,foresee,catching,scratch,silky,strength,steady,fast,style,lineStyle,figure,rubber,wipe}))}
   catch{toast('Không lưu được cài đặt bút cho lần mở sau.')}
 }
 let selected=null,construction='',picks=[],rotate=false,zoom=1,scale=1,ratio=1,gesture,history=[],future=[],rev=0,saved=0,saving=null,saveTimer,toastTimer,thumbTimer,submit,token=0,busy=false,clickPos=null
@@ -108,7 +113,7 @@ function historyStep(back){
   if(!a.length)return
   b.push(snapshot());let prev=a.pop()
   const was=board()&&list()
-  book.pages=prev.pages
+  book.pages=prev.pages;doomed=aimed=null
   if(was){
     show(0);historyUI();dirty()
     const old=new Set(was),now=new Set(list()),diff=[...was.filter(o=>!now.has(o)),...list().filter(o=>!old.has(o))]
@@ -136,19 +141,43 @@ function draw(){
 }
 // Corners of a small shape are too close together to grab one by one
 const roomy=o=>construction||!o.size||o.kind!=='geo'||o.pts.length<2||shortest(o)*scale>36
+// Where the selection is resized (lower right) and turned (upper right). Near the edge of the paper
+// they move inwards, or they could not be reached.
+function handlesOf(b){
+  const a=board()?visible():{x:0,y:0,w:pg().w,h:pg().h},r=11/scale,seen=b.x<a.x+a.w&&b.x+b.w>a.x&&b.y<a.y+a.h&&b.y+b.h>a.y
+  const keep=([x,y])=>seen?[clamp(x,a.x+r,a.x+a.w-r),clamp(y,a.y+r,a.y+a.h-r)]:[x,y]
+  return [keep([b.x+b.w+4,b.y+b.h+4]),keep([b.x+b.w+4+11/scale,b.y-4-11/scale])]
+}
 function overlay(){
   const c=ctx(live);c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,live.width,live.height);aim(c)
   if(selected){
-    const o=selected,b=bounds(o),pic=gesture?.pic
+    const o=selected,pic=gesture?.pic,turning=gesture?.turn!==undefined,b=bounds(turning?gesture.original:o)
+    // While something is turned its frame turns along; so does the picture of a group
+    c.save()
+    const lean=()=>{const [u,v]=gesture.pivot;c.translate(u,v);c.rotate(gesture.turn);c.translate(-u,-v)}
+    if(turning&&pic)lean()
     if(pic){
       // While a group is dragged, move one picture of it instead of drawing every stroke again
       const a=bounds(gesture.original),k=b.w/a.w,m=pic.margin*k
       c.drawImage(pic,b.x-m,b.y-m,pic.width/pic.fine*k,pic.height/pic.fine*k)
-    }else object(c,o,!roomy(o)?0:board()?Math.max(1,1/scale):1,picks)
+    }else if(gesture?.type==='resize'&&o.kind==='group'){for(const q of o.items)if(q.kind==='stroke')ink(c,q,0,Infinity,null,easing(ratio));else object(c,q)}
+    else object(c,o,!roomy(o)?0:board()?Math.max(1,1/scale):1,picks)
+    if(turning&&!pic)lean()
     c.save();c.lineWidth=1.4/scale;c.strokeStyle='#0c8e7e';c.setLineDash([6/scale,4/scale])
     c.strokeRect(b.x-4,b.y-4,b.w+8,b.h+8);c.setLineDash([])
-    c.beginPath();c.arc(b.x+b.w+4,b.y+b.h+4,7/scale,0,7);c.fillStyle='white';c.fill();c.stroke()
-    c.restore()
+    const [[x,y],[u,v]]=handlesOf(b)
+    c.beginPath();c.arc(x,y,7/scale,0,7);c.fillStyle='white';c.fill();c.stroke()
+    c.translate(u,v);c.scale(1/scale,1/scale);c.beginPath();c.arc(0,0,10,0,7);c.fill();c.stroke()
+    c.beginPath();c.arc(0,0,5,-.6,4.1);c.stroke();c.beginPath();c.moveTo(6.9,-5.2);c.lineTo(5.9,.4);c.lineTo(1.4,-3);c.closePath();c.fillStyle='#0c8e7e';c.fill()
+    c.restore();c.restore()
+  }
+  if(doomed){
+    // What a tap would take away
+    c.save();c.lineCap=c.lineJoin='round';c.beginPath();for(const p of doomed.path)c.lineTo(...p)
+    c.strokeStyle='#ffffffc0';c.lineWidth=doomed.size+5/scale;c.stroke();c.strokeStyle='#e5484d';c.lineWidth=doomed.size+1/scale;c.setLineDash([7/scale,6/scale]);c.stroke();c.restore()
+  }
+  if(gesture?.type==='erase'&&rubber==='part'&&gesture.pointer!=='mouse'){
+    c.save();c.beginPath();c.arc(gesture.x,gesture.y,wipe/scale,0,7);c.fillStyle='#ffffff80';c.fill();c.lineWidth=1.5/scale;c.strokeStyle='#0c8e7e';c.stroke();c.restore()
   }
   if(gesture?.type==='lasso'&&gesture.loop.length>1){
     c.save();c.beginPath();for(const p of gesture.loop)c.lineTo(...p)
@@ -179,10 +208,16 @@ function paint(x,y,w,h){
   const c=ctx(base);c.save();c.setTransform(1,0,0,1,0,0);c.beginPath();c.rect(x,y,w,h);c.clip();aim(c)
   region(c,pg(),{x:view.x+x/ratio,y:view.y+y/ratio,w:w/ratio,h:h/ratio,ratio,scale},selected);c.restore()
 }
-function patch(o){
+const patch=o=>mend(cover(o))
+// Draw one area of the paper again
+function mend(a){
+  if(!board()){
+    const c=ctx(base),x=Math.floor(a.x*ratio),y=Math.floor(a.y*ratio),w=Math.ceil((a.x+a.w)*ratio)-x,h=Math.ceil((a.y+a.h)*ratio)-y
+    c.save();c.setTransform(1,0,0,1,0,0);c.beginPath();c.rect(x,y,w,h);c.clip();aim(c);sheet(c,pg(),selected,{x:x/ratio,y:y/ratio,w:w/ratio,h:h/ratio});c.restore();return
+  }
   if(pending)travel()
   if(blurry)return
-  const a=frame(o),x=Math.max(0,Math.floor((a.x-view.x)*ratio)),y=Math.max(0,Math.floor((a.y-view.y)*ratio))
+  const x=Math.max(0,Math.floor((a.x-view.x)*ratio)),y=Math.max(0,Math.floor((a.y-view.y)*ratio))
   paint(x,y,Math.min(base.width,Math.ceil((a.x+a.w-view.x)*ratio))-x,Math.min(base.height,Math.ceil((a.y+a.h-view.y)*ratio))-y)
 }
 // After the camera moved: shift the picture and draw only the strips that came into view
@@ -190,6 +225,7 @@ function travel(){
   cancelAnimationFrame(pending);pending=0
   const W=base.width,H=base.height
   if(!board()||!shown||!W||!H)return
+  for(const q of glows)seatGlow(q)
   const k=zoom/shown.zoom,dx=Math.round((shown.x-view.x)*ratio),dy=Math.round((shown.y-view.y)*ratio)
   const near=Math.abs(dx)<W&&Math.abs(dy)<H
   if(k===1?!near:cost<8)return draw()
@@ -243,6 +279,7 @@ const nearby=new IntersectionObserver(entries=>{
   if(book&&!board()){pinNear();refresh()}
 },{root:stage,rootMargin:'70% 0px'})
 function syncLeaves(){
+  for(const q of glows)if(!book.pages.includes(q.p))douse(q)
   const now=new Set(book.pages),had=new Map(leaves.map(l=>[l.p,l])),spare=leaves.filter(l=>!now.has(l.p)),end=$('#append')
   leaves=book.pages.map((p,i)=>{
     let l=had.get(p)
@@ -377,7 +414,7 @@ async function show(i,reset=true){
 async function switchBook(b){
   if(book&&!await flush())throw Error('Hãy tải bản sao trước khi chuyển sổ')
   await F.initAssets(b);book=b
-  whole=null;for(const l of leaves){l.still?.remove();l.still=l.drawn=null}
+  glows.forEach(douse);whole=null;for(const l of leaves){l.still?.remove();l.still=l.drawn=null}
   title.value=b.title;history=[];future=[];historyUI();zoom=1
   idx=clamp(b.index||0,0,b.pages.length-1);view={x:0,y:0};shown=null;clearTimeout(camTimer)
   if(board()&&Array.isArray(pg().cam)&&pg().cam.length===3&&pg().cam.every(Number.isFinite)){const [x,y,z]=pg().cam;view={x,y};zoom=clamp(z,farthest,8)}
@@ -393,24 +430,39 @@ function place(o,old){
   let [x,y]=clickPos||[(s.left+s.width/2-b.left)/scale,(s.top+s.height*.43-b.top)/scale]
   clickPos=null
   if(old){
-    record();list()[list().indexOf(old)]=o;o.x=old.x;o.y=old.y;setMode('select',o);changed();return
+    record();list()[list().indexOf(old)]=o;o.x=old.x;o.y=old.y
+    if(old.angle){
+      // The corner where the text starts stays in place
+      const [u,v]=spin([old.x,old.y],[old.x+old.w/2,old.y+old.h/2],old.angle),[p,q]=spin([o.w/2,o.h/2],[0,0],old.angle)
+      o.angle=old.angle;o.x=u+p-o.w/2;o.y=v+q-o.h/2
+    }
+    setMode('select',o);changed();return
   }
   if(board()){
     // New things appear at the same size on screen at any zoom
-    transform(o,{...o},0,0,1/scale);o.x=x+view.x-o.w/2;o.y=y+view.y-o.h/2;return insert(o)
+    transform(o,{...o},0,0,1/scale,0,0,1/scale);o.x=x+view.x-o.w/2;o.y=y+view.y-o.h/2;return insert(o)
   }
   o.x=clamp(x-o.w/2,6,pg().w-o.w-6);o.y=clamp(y-o.h/2,6,pg().h-o.h-6);insert(o)
 }
 function editable(){
   record()
   const at=new Map(list().map((o,i)=>[o,i])),old=parts(selected)
-  selected=structuredClone(selected);parts(selected).forEach((o,i)=>list()[at.get(old[i])]=o)
+  selected=structuredClone(selected);parts(selected).forEach((o,i)=>{list()[at.get(old[i])]=o;if(born.has(old[i]))born.set(o,born.get(old[i]))})
   return selected
 }
 function setMode(m,o=null){
-  mode=m;selected=o;rotate=false;construction='';picks=[];hint('')
-  stage.style.setProperty('--cursor',mode==='pan'?'grab':mode==='select'?'default':'crosshair')
-  controls();draw()
+  // The last 30 seconds are counted back from when the eraser is picked up, not from every touch
+  if(m==='erase'&&mode!=='erase')since=Date.now()-30000
+  mode=m;selected=o;rotate=false;construction='';picks=[];doomed=null;hint('')
+  controls();cursor();draw()
+}
+function cursor(){
+  let v=mode==='pan'?'grab':mode==='select'?'default':'crosshair'
+  if(mode==='erase'&&rubber==='part'){
+    const r=wipe+1.5,svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${2*r}" height="${2*r}"><circle cx="${r}" cy="${r}" r="${wipe}" fill="#ffffff80" stroke="#0c8e7e" stroke-width="1.5"/></svg>`
+    v=`url("data:image/svg+xml,${encodeURIComponent(svg)}") ${Math.round(r)} ${Math.round(r)},crosshair`
+  }
+  stage.style.setProperty('--cursor',v)
 }
 function controls(){
   for(const el of all('nav button'))el.classList.toggle('on',el.dataset.c===mode)
@@ -431,24 +483,51 @@ function controls(){
     const tinted=paintable(o),strokes=stylable(o)
     if(tinted.length)html+=`<input id="paint" type="color" title="Màu" value="${tinted[0].color}">`
     if(strokes.length)html+=sep+styleRow(strokes.every(s=>s.dash===strokes[0].dash)?strokes[0].dash||'solid':'')
+    const lined=inked(o);if(lined.length){const v=Math.round(widthOf(lined[0])*10)/10;html+=sep+`<input type="range" min="1" max="14" step="0.5" value="${v}" id="thick" title="Độ dày"><small id="width">${v}</small>`}
     html+=sep+row([['copy','copy','Nhân đôi'],['remove','trash-2','Xóa'],['done','check','Xong']])
   }else if(['pen','marker','line'].includes(mode)){
     let high=mode==='marker',v=high?marker:color
     for(const k of high?['#ffda40','#66eda2','#67d4ff','#ffa9cd','#f99a42']:colors)
       html+=`<button class="swatch ${v===k?'on':''}" data-c="${k}" aria-label="Màu ${k}" style="--col:${k};background:${k}">${v===k?ico('check'):''}</button>`
     html+=`<input id="paint" type="color" title="Màu khác" value="${v}">${sep}<input type="range" min="${high?8:1}" max="${high?60:14}" step="0.5" value="${high?broad:size}" id="thick" title="Độ dày"><small id="width">${high?broad:size}</small>`+(high?'':sep+styleRow(mode==='line'?lineStyle:style)+sep)+btn('settings','settings-2','Cài đặt bút')
+  }else if(mode==='erase'){
+    html+=row(Object.entries(rubbers).map(([k,[i,n]])=>['rub-'+k,i,n,true,rubber===k]))
+    if(rubber==='part')html+=sep+`<input type="range" min="4" max="40" value="${wipe}" id="wipe" title="Cỡ tẩy"><small id="width">${wipe}</small>`
+    html+=sep+`<select id="only" title="Tẩy những nét nào">${Object.entries(limits).map(([k,n])=>`<option value="${k}" ${only===k?'selected':''}>${n}</option>`).join('')}</select>`
+    if(only==='color'){
+      const used=usedColors();if(!used.includes(onlyColor))onlyColor=used.includes(color)?color:used[0]||color
+      for(const k of used.length?used:[onlyColor])html+=`<button class="swatch ${onlyColor===k?'on':''}" data-c="only-${k}" aria-label="Chỉ tẩy màu ${k}" title="Chỉ tẩy màu này" style="--col:${k};background:${k}">${onlyColor===k?ico('check'):''}</button>`
+    }
   }else html+=btn('pen','pen-tool','Bút',true)+sep+row([...board()?[]:[['prev','chevron-left','Trang trước'],['next','chevron-right','Trang sau']],['settings','settings-2','Cài đặt bút']])
   dock.innerHTML=html
+  if($('#wipe')){$('#wipe').oninput=e=>{wipe=+e.target.value;$('#width').textContent=wipe;cursor()};$('#wipe').onchange=savePen}
+  if($('#only'))$('#only').onchange=e=>{only=e.target.value;controls()}
   if($('#paint'))$('#paint').onchange=e=>recolor(e.target.value)
+  if($('#thick')&&selected){
+    let begun=false
+    $('#thick').oninput=e=>{
+      const v=+e.target.value;if(!begun){editable();begun=true}
+      for(const o of inked(selected))if(o.kind==='geo'&&!o.size)o.pen=v;else o.size=v
+      $('#width').textContent=v;overlay();dirty()
+    }
+    $('#thick').onchange=()=>{begun=false;changed()}
+    update();return
+  }
   if($('#thick'))$('#thick').oninput=e=>{let val=+e.target.value;if(mode==='marker')broad=val;else size=val;$('#width').textContent=val}
   if($('#thick'))$('#thick').onchange=savePen
   update()
+}
+// The colours that can be erased on this page, the most used first
+function usedColors(){
+  const n=new Map();for(const o of list())if(erasable(o))n.set(o.color,(n.get(o.color)||0)+1)
+  return [...n].sort((a,b)=>b[1]-a[1]).slice(0,8).map(q=>q[0])
 }
 // Recolouring handwriting must not turn the highlighter over it into ink
 function paintable(o){
   const all=parts(o).filter(q=>!q.img),plain=all.filter(q=>!q.marker)
   return plain.length?plain:all
 }
+const inked=o=>parts(o).filter(q=>q.kind==='stroke'&&!q.marker||q.kind==='geo'),widthOf=o=>o.kind==='geo'?thickness(o):o.size
 const stylable=o=>parts(o).filter(q=>q.kind==='stroke'&&!q.marker||q.kind==='geo'&&q.size)
 function restyle(v){
   if(selected){
@@ -474,6 +553,7 @@ function penMenu(el){
     btn('touch',penOnly?'hand':'pointer',penOnly?'Chạm để kéo trang':'Chạm để viết',true)+
     btn('pressure',pressure?'check':'minus','Nhận lực nhấn',true)+btn('straight',straight?'check':'minus','Giữ để kẻ thẳng',true)+
     btn('catch',catching?'check':'minus','Bắt điểm khi vẽ đường',true)+
+    btn('scratch',scratch?'check':'minus','Gạch bỏ để xóa',true)+
     btn('predict',foresee?'check':'minus','Dự đoán nét',true)+
     btn('fast',fast?'check':'minus','Độ trễ thấp',true)+'<hr>'+
     btn('smoothPage','pen-line','Làm mượt nét cũ trên trang',true)+btn('help','lightbulb','Cách dùng',true))
@@ -625,6 +705,8 @@ async function command(id,el){
     place(g);if(g.solid)hint('Kéo đỉnh để chỉnh hình. Chọn Xoay rồi kéo trong hình.');return
   }
   if(id==='select')toast('Khoanh quanh phần cần chọn, hoặc nhấn vào một đối tượng')
+  if(id.startsWith('rub-')){rubber=id.slice(4);doomed=null;savePen();controls();cursor();overlay();return}
+  if(id.startsWith('only-')){onlyColor=id.slice(5);controls();return}
   if(id.startsWith('fig-'))return chooseFigure(id.slice(4))
   if(modes.includes(id)){setMode(id);if(id==='line'&&el)figureMenu(el);return}
   if(board()&&(id==='next'||id==='prev'))return scrollView(0,(id==='next'?.8:-.8)*stage.clientHeight)
@@ -651,12 +733,13 @@ async function command(id,el){
       },'Tạo bảng');break
     case 'overview':overview();break
     case 'help':
-      modal('Cách dùng',keys('<p>Viết bằng bút hoặc chuột. Dùng một ngón tay để kéo trang, hai ngón để thu phóng. Giữ nét cuối khoảng nửa giây để kẻ thẳng.</p><p>Vẽ từng cạnh bằng Đường và hình, các đầu cạnh tự chụm vào nhau. Sau đó dùng Chọn nhấn vào hình: các cạnh thành một khối kéo đỉnh và xoay được.</p><p>Ở chế độ Chọn, khoanh quanh nhiều nét để chọn cả vùng rồi kéo đi, đổi màu, nhân đôi hoặc xóa. Nhấn vào một đối tượng để chọn riêng.</p><p>Chọn hình rồi kéo đỉnh, kéo góc dưới để đổi cỡ. Chọn Xoay để xoay khối. Chọn Dựng rồi chạm các điểm theo thứ tự.</p><p>Bảng vô hạn: mở từ menu Sổ Toán ở góc trái. Lăn chuột hoặc kéo để đi mọi hướng, nút khung ngắm cạnh số % để xem toàn bảng.</p><p>Đường và hình (L): chọn đường, mũi tên hoặc hình rồi kéo để vẽ. Giữ Shift để vẽ vuông, tròn đều.</p><p>B · Bút &nbsp; E · Tẩy &nbsp; V · Chọn &nbsp; H · Kéo trang<br>Ctrl + Z / Y · Hoàn tác / Làm lại<br>Ctrl + S · Tải bản sao có thể sửa<br>Esc · Bỏ chọn hoặc thoát trình chiếu</p><p>Sổ tự lưu trong trình duyệt trên máy. Tải tệp .sotoan trước khi xóa dữ liệu trình duyệt, chuyển máy hoặc đổi hồ sơ.</p>'),()=>{},'Đã hiểu');break
+      modal('Cách dùng',keys('<p>Viết bằng bút hoặc chuột. Dùng một ngón tay để kéo trang, hai ngón để thu phóng. Giữ nét cuối khoảng nửa giây để kẻ thẳng.</p><p>Vẽ từng cạnh bằng Đường và hình, các đầu cạnh tự chụm vào nhau. Sau đó dùng Chọn nhấn vào hình: các cạnh thành một khối kéo đỉnh và xoay được.</p><p>Ở chế độ Chọn, khoanh quanh nhiều nét để chọn cả vùng rồi kéo đi, đổi màu, nhân đôi hoặc xóa. Nhấn vào một đối tượng để chọn riêng.</p><p>Chọn hình rồi kéo đỉnh, kéo góc dưới để đổi cỡ, kéo mũi tên vòng ở góc trên để xoay. Đổi cỡ không làm đổi độ dày nét. Chọn Xoay để xoay khối trong không gian. Chọn Dựng rồi chạm các điểm theo thứ tự.</p><p>Bảng vô hạn: mở từ menu Sổ Toán ở góc trái. Lăn chuột hoặc kéo để đi mọi hướng, nút khung ngắm cạnh số % để xem toàn bảng.</p><p>Đường và hình (L): chọn đường, mũi tên hoặc hình rồi kéo để vẽ. Giữ Shift để vẽ vuông, tròn đều.</p><p>Tẩy (E): xóa cả nét, từng phần, hoặc khúc thừa tới giao điểm gần nhất. Khi viết, gạch qua lại nhiều lần lên nét cũng xóa được.</p><p>B · Bút &nbsp; E · Tẩy &nbsp; V · Chọn &nbsp; H · Kéo trang<br>Ctrl + Z / Y · Hoàn tác / Làm lại<br>Ctrl + S · Tải bản sao có thể sửa<br>Esc · Bỏ chọn hoặc thoát trình chiếu</p><p>Sổ tự lưu trong trình duyệt trên máy. Tải tệp .sotoan trước khi xóa dữ liệu trình duyệt, chuyển máy hoặc đổi hồ sơ.</p>'),()=>{},'Đã hiểu');break
     case 'settings':penMenu(el);break
     case 'steady':steadyMenu();break
     case 'pressure':pressure=!pressure;savePen();toast(pressure?'Đã bật lực nhấn':'Nét đều');break
     case 'touch':penOnly=!penOnly;savePen();toast(penOnly?'Dùng ngón tay để di chuyển':'Có thể viết bằng ngón tay');break
     case 'straight':straight=!straight;savePen();toast(straight?'Giữ để kẻ thẳng':'Đã tắt kẻ thẳng tự động');break
+    case 'scratch':scratch=!scratch;savePen();toast(scratch?'Dùng bút gạch qua lại nhiều lần lên nét để xóa':'Đã tắt gạch bỏ để xóa',3500);break
     case 'catch':catching=!catching;savePen();toast(catching?'Đầu đường thẳng tự bắt vào đỉnh, trung điểm, giao điểm':'Đã tắt bắt điểm');break
     case 'predict':foresee=!foresee;savePen();toast(foresee?'Đã bật dự đoán nét':'Đã tắt dự đoán nét');break
     case 'fast':fast=!fast;savePen();lowLatency();toast(fast?'Đã bật độ trễ thấp. Tắt nếu thấy nét nhấp nháy.':'Đã tắt độ trễ thấp',3500);break
@@ -682,7 +765,7 @@ async function command(id,el){
     case 'done':setMode('pen');break
     case 'copy':{const o=structuredClone(selected);const d=board()?22/scale:22;transform(o,selected,d,d);insert(o);break}
     case 'remove':{const gone=new Set(parts(selected));record();pg().objs=list().filter(o=>!gone.has(o));setMode('select');changed();break}
-    case 'rotate':rotate=!rotate;construction='';picks=[];hint(rotate?'Kéo để xoay khối. Chạm Xoay lần nữa để di chuyển.':'');controls();overlay();break
+    case 'rotate':rotate=!rotate;construction='';picks=[];hint(rotate?spinHint:'');controls();overlay();break
     case 'join':{const made=offer(selected,true);if(made)combine(made);break}
     case 'split':split();break
     case 'labels':editable().labels=!selected.labels;controls();changed();break
@@ -727,7 +810,7 @@ function pickVertex(i){
 }
 
 const touches=new Map()
-let pinch=null,lastPen=0,hold,fade
+let pinch=null,lastPen=0,hold
 function xy(e){const r=(board()?stage:paper).getBoundingClientRect();return [(e.clientX-r.left)/scale+view.x,(e.clientY-r.top)/scale+view.y]}
 function pressureVal(e){return pressure&&e.pointerType==='pen'?clamp(.28+e.pressure*1.35,.32,1.65):1}
 // The end of a stroke in progress is wet: the last few points may still be smoothed, and a predicted
@@ -869,20 +952,47 @@ function write(g,e,batch){
   // The system trail is opaque and unbroken, so it would show through a highlighter and fill in dashes
   if(presenter&&!o.marker&&!o.dash)try{presenter.updateInkTrailStartPoint(e,{color:o.color,diameter:Math.max(1,o.size*g.pen[2]*scale)})}catch{}
 }
+// A finished laser stroke moves to a small canvas of its own, stays for a moment, then fades away.
+// The browser fades it, so writing goes on undisturbed.
+const linger=500,glows=new Set()
+function afterglow(o){
+  const b=bounds(o),m=spill({...o,...b}),from=(v,at)=>Math.floor((v-m-at)*ratio)/ratio+at,x=from(b.x,view.x),y=from(b.y,view.y)
+  const el=F.canvas((b.w+2*m)*ratio+1,(b.h+2*m)*ratio+1),c=el.getContext('2d'),q={el,x,y,w:el.width/ratio,h:el.height/ratio,p:pg()}
+  c.scale(ratio,ratio);c.translate(-x,-y);ink(c,o)
+  el.className='glow';(board()?paper:seat.el).append(el);seatGlow(q);glows.add(q)
+  q.fade=el.animate([{opacity:1},{opacity:1,offset:linger/1600,easing:'ease-in-out'},{opacity:0}],{duration:1600,fill:'forwards'})
+  q.fade.onfinish=()=>douse(q)
+}
+function douse(q){glows.delete(q);q.fade.cancel();q.el.remove();q.el.width=0}
+// On a page it scales with the paper; on a board it follows the camera
+function seatGlow({el,x,y,w,h,p}){
+  const u=p.board?v=>v*scale+'px':(v,all)=>v/all*100+'%'
+  Object.assign(el.style,{left:u(x-view.x,p.w),top:u(y-view.y,p.h),width:u(w,p.w),height:u(h,p.h)})
+}
+// Strokes that have not begun to fade wait while the next one is written, so a word disappears as a whole
+function steadyGlows(on){
+  for(const {fade} of glows){
+    if(on&&fade.currentTime<linger)fade.pause()
+    else if(!on&&fade.playState==='paused'){fade.currentTime=0;fade.play()}
+  }
+}
+const spinHint='Kéo để xoay khối. Chạm Xoay lần nữa để di chuyển.'
 function endGesture(cancel=false){
   const g=gesture;gesture=null;clearTimeout(hold)
   if(!g)return
   if(g.type==='ink'){
     retract(g)
-    if(g.laser){extend(g,false);clearTimeout(fade);fade=setTimeout(overlay,840);return}
+    if(g.laser){if(!cancel)afterglow(g.obj);uncover(1);steadyGlows(false);return}
     if(!cancel&&!(g.obj.tip&&g.obj.pts.length<2)){
-      record();list().push(board()?pack(g.obj):g.obj)
+      if(scratch&&mode==='pen'&&!g.obj.line){const gone=scratched(g.obj.pts,list(),1/scale);if(gone.length)return strike(gone)}
+      record();list().push(board()?pack(g.obj):g.obj);born.set(list().at(-1),Date.now())
       ink(ctx(base),list().at(-1),0,Infinity,null,board()?easing(ratio):0);uncover(g.obj.marker?1:2);dirty();thumbSoon();if(plain(g.obj))closed()
     }else overlay()
   }else if(g.type==='figure'){
     if(cancel||!g.obj)return overlay()
-    record();list().push(g.obj);object(ctx(base),g.obj);uncover(2);dirty();thumbSoon()
-  }else if(g.mutated){if((g.type==='point'||g.type==='rotate')&&solid(selected))fit(selected);changed()}
+    record();list().push(g.obj);born.set(g.obj,Date.now());object(ctx(base),g.obj);uncover(2);dirty();thumbSoon()
+  }else if(g.type==='erase'){if(g.mutated){changed();if(mode==='erase'&&only==='color')controls()}else overlay()}
+  else if(g.mutated){if(g.type==='turn'){if(g.pic&&g.turn!==undefined)turn(selected,g.original,g.turn,...g.pivot);hint(rotate?spinHint:'')}if((g.type==='point'||g.type==='rotate')&&solid(selected))fit(selected);changed()}
   else if(g.type==='lasso'){if(cancel)overlay();else choose(g)}
   else if(g.type==='move'&&!cancel&&(selected.kind==='group'||!hit(selected,g.x,g.y)))choose(g)
 }
@@ -934,17 +1044,70 @@ function closed(){
   if(told<2&&joined(list().at(-1))){told++;toast('Các cạnh đã khép kín. Dùng Chọn nhấn vào hình để kéo đỉnh hoặc xoay.',4500)}
 }
 function erase(g,x,y){
-  const i=list().findLastIndex(o=>o.type==='sketch'?edgeAt(o,x,y,12/scale):(o.kind==='stroke'||o.kind==='geo'&&o.size)&&hit(o,x,y,12/scale))
-  if(i<0)return
-  const o=list()[i]
-  if(o.type==='sketch'){
-    if(!g.mutated){record();g.mutated=true}
-    const left=without(o,edgeAt(o,x,y,12/scale));list().splice(i,1,...Array.isArray(left)?left.map(s=>strokeOf(s)):[left])
-    if(board())patch(o);else draw()
+  if(rubber==='part')return wipeOut(g,[g.x,g.y],[x,y])
+  if(rubber==='trim'){
+    if(!g.begun){g.begun=true;const s=excess(x,y);if(s)snip(g,s,x,y)}
+    else trimAlong(g,[g.x,g.y],[x,y])
     return
   }
+  const o=list().findLast(o=>allowed(o)&&under(o,x,y));if(!o)return
+  leave(g,o,o.type==='sketch'?whole3d(o,edgeAt(o,x,y,12/scale)):[]);patch(o)
+}
+// When things were written, only for as long as the app is open
+const born=new WeakMap()
+let only='all',onlyColor='',since=0,doomed=null,aimed=null,hovering=0
+const erasable=o=>o.kind==='stroke'||o.kind==='geo'&&(!!o.size||o.type==='sketch')
+// The limits belong to the eraser tool. The eraser end of a pen, used while writing, takes anything.
+const allowed=o=>erasable(o)&&(mode!=='erase'||(only==='color'?o.color===onlyColor:only==='marker'?!!o.marker:only==='recent'?born.get(o)>=since:true))
+const under=(o,x,y)=>o.type==='sketch'?edgeAt(o,x,y,12/scale):hit(o,x,y,12/scale)
+// Put what is left of an object in its place
+function leave(g,o,left){
   if(!g.mutated){record();g.mutated=true}
-  const [gone]=list().splice(i,1);if(board())patch(gone);else draw()
+  const t=born.get(o),now=left.map(q=>q.kind==='stroke'&&!q.q&&board()?pack(q):q)
+  if(t)for(const q of now)born.set(q,t)
+  list().splice(list().indexOf(o),1,...now)
+}
+const whole3d=(o,e)=>{const left=without(o,e);return Array.isArray(left)?left.map(s=>strokeOf(s)):[left]}
+// The part of every stroke under the eraser as it moved from a to b
+function wipeOut(g,a,b){
+  let area=null
+  for(const o of list().slice()){
+    if(!allowed(o)||o.fill)continue
+    const r=rub(o,a,b,wipe/scale);if(!r)continue
+    leave(g,o,r.left);area=union(area,r.area)
+  }
+  if(area)mend(area)
+}
+// The stretch of line under the pointer up to the nearest crossings
+function excess(x,y,o=list().findLast(o=>allowed(o)&&!o.fill&&under(o,x,y))){
+  if(!o)return null
+  if(aimed?.o!==o||aimed.rev!==rev||aimed.scale!==scale)aimed={o,rev,scale,cuts:crossings(o,list().filter(q=>q!==o),2/scale)}
+  const s=between(aimed.cuts,x,y);return s&&{...s,o}
+}
+function snip(g,s,x,y){
+  const e=s.o.type==='sketch'&&s.whole&&edgeAt(s.o,x,y,12/scale)
+  leave(g,s.o,e?whole3d(s.o,e):s.left);aimed=null;patch(s.o)
+}
+function trimAlong(g,a,b){
+  for(let k=0;k<30;k++){
+    let at=null;const o=list().findLast(o=>allowed(o)&&!o.fill&&(at=struck(o,a,b)));if(!o)return
+    const s=excess(...at,o);if(!s)return
+    snip(g,s,...at)
+  }
+}
+// Show beforehand what a tap would trim
+function hover(e){
+  const at=xy(e);cancelAnimationFrame(hovering)
+  hovering=requestAnimationFrame(()=>{
+    if(gesture||mode!=='erase'||rubber!=='trim')return
+    const was=doomed;doomed=excess(...at);if(was||doomed)overlay()
+  })
+}
+stage.onpointerleave=()=>{cancelAnimationFrame(hovering);if(doomed){doomed=null;if(!gesture)overlay()}}
+let struckOut=0
+function strike(gone){
+  const s=new Set(gone);record();pg().objs=list().filter(o=>!s.has(o));changed()
+  if(struckOut++<3)toast(keys('Đã xóa phần gạch bỏ. Ctrl + Z để lấy lại, hoặc tắt trong Cài đặt bút.'),4200)
 }
 function picture(o){
   const b=bounds(o),m=6+Math.max(...parts(o).map(spill)),fine=Math.min(ratio,4096/(Math.max(b.w,b.h)+2*m)),el=F.canvas((b.w+2*m)*fine,(b.h+2*m)*fine),c=el.getContext('2d')
@@ -956,7 +1119,7 @@ function pinchState(){
 }
 stage.onpointerdown=e=>{
   if(e.target.closest('button')||busy||e.button>0&&e.button!==2&&e.button!==5&&!(e.button===1&&board()))return
-  close();clearTimeout(fade);glide=0
+  close();glide=0
   if(e.pointerType==='pen'){
     lastPen=Date.now()
     if(gesture?.touch)endGesture(true)
@@ -979,7 +1142,9 @@ stage.onpointerdown=e=>{
   const [x,y]=xy(e),g={id:e.pointerId,touch,x,y,cx:e.clientX,cy:e.clientY}
   if(mode==='erase'||e.button===2||e.button===5){
     if(selected)setMode('select')
-    gesture={...g,type:'erase'};erase(gesture,x,y);return
+    gesture={...g,type:'erase',pointer:e.pointerType};doomed=null
+    if(rubber!=='whole'&&list().findLast(o=>allowed(o)&&under(o,x,y))?.fill)toast('Hình tô đặc chỉ xóa được bằng Cả nét')
+    erase(gesture,x,y);overlay();return
   }
   if(mode==='select'){
     const b=selected&&bounds(selected);let type='lasso',vertex=-1
@@ -988,11 +1153,13 @@ stage.onpointerdown=e=>{
       if(construction)return pickVertex(vertex)
       if(vertex>=0&&(vertex<selected.pts.length||slider(selected,vertex))&&!rotate)type='point'
     }
+    const [end,knob]=b?handlesOf(b):[]
+    if(b&&Math.hypot(x-knob[0],y-knob[1])<16/scale){gesture={...g,type:'turn',pivot:[b.x+b.w/2,b.y+b.h/2],original:selected};return}
     if(b){
       const within=x>b.x-7&&y>b.y-7&&x<b.x+b.w+7&&y<b.y+b.h+7
       // On something small the handle would cover it all, so inside its frame a drag always moves it
       const small=Math.min(b.w,b.h)*scale<48&&x<b.x+b.w&&y<b.y+b.h
-      if(Math.hypot(x-b.x-b.w-4,y-b.y-b.h-4)<18/scale&&!small)type='resize'
+      if(Math.hypot(x-end[0],y-end[1])<18/scale&&!small)type='resize'
       else if(type!=='point'&&within)type=rotate&&selected.solid?'rotate':'move'
     }
     if(type==='lasso'&&selected)setMode('select')
@@ -1000,6 +1167,7 @@ stage.onpointerdown=e=>{
   }
   const laser=mode==='laser',high=mode==='marker'
   if(mode==='line'&&!(figure in ends)){gesture={...g,type:'figure',obj:null};overlay();return}
+  if(laser)steadyGlows(true)
   const obj={kind:'stroke',color:laser?'#fb354b':high?marker:color,size:laser?5:high?broad:size,marker:high,line:mode==='line',smooth:silky&&mode!=='line',pts:[[x,y,pressureVal(e)]]}
   if(obj.smooth)obj.crisp=true
   const dash=laser||high?'solid':obj.line?lineStyle:style
@@ -1012,6 +1180,13 @@ stage.onpointerdown=e=>{
   else{overlay();ink(ctx(live),obj)}
 }
 stage.oncontextmenu=e=>e.preventDefault()
+// Angles stick lightly to every 45°, but not to where the turn began, so small corrections are possible.
+// Shift goes in steps of 15°.
+function notch(a,was,steps){
+  if(steps)return Math.round(a/(Math.PI/12))*Math.PI/12
+  const near=Math.round(a/(Math.PI/4))*Math.PI/4
+  return Math.abs(a-near)<.035&&Math.abs(near-was)>.05?near:a
+}
 stage.onpointermove=e=>{
   if(e.pointerType==='touch'&&touches.has(e.pointerId)){
     touches.set(e.pointerId,[e.clientX,e.clientY])
@@ -1021,6 +1196,7 @@ stage.onpointermove=e=>{
     }
   }
   const g=gesture
+  if(!g&&mode==='erase'&&rubber==='trim'&&e.pointerType!=='touch')return hover(e)
   if(!g||e.pointerId!==g.id)return
   let [x,y]=xy(e),dx=x-g.x,dy=y-g.y
   if(g.type==='pan'){
@@ -1030,9 +1206,15 @@ stage.onpointermove=e=>{
     return
   }
   if(g.type==='erase'){
-    const n=Math.min(80,Math.ceil(Math.hypot(dx,dy)/8))
-    for(let i=1;i<=n;i++)erase(g,g.x+dx*i/n,g.y+dy*i/n)
-    g.x=x;g.y=y;return
+    if(rubber==='whole'){
+      const n=Math.min(80,Math.ceil(Math.hypot(dx,dy)/8))
+      for(let i=1;i<=n;i++)erase(g,g.x+dx*i/n,g.y+dy*i/n)
+      g.x=x;g.y=y;return
+    }
+    const all=e.getCoalescedEvents?.()||[]
+    for(const ev of all.length?all:[e]){const [u,v]=xy(ev);erase(g,u,v);g.x=u;g.y=v}
+    if(g.pointer!=='mouse')overlay()
+    return
   }
   if(g.type==='ink'){
     const all=e.getCoalescedEvents?.()||[]
@@ -1053,10 +1235,16 @@ stage.onpointermove=e=>{
   if(!g.mutated){
     if(Math.hypot(dx,dy)*scale<(g.type==='move'?4:2))return
     editable();g.mutated=true
-    if(selected.kind==='group')g.pic=picture(selected)
+    // Lines keep their width while a group grows, which a scaled picture cannot show; only huge groups use one
+    if(selected.kind==='group'&&(g.type!=='resize'||selected.items.reduce((n,o)=>n+(o.q?o.q.length/3:o.pts?.length||0),0)>12000))g.pic=picture(selected)
   }
   const orig=g.original,s=selected
-  if(g.type==='point'){
+  if(g.type==='turn'){
+    const [u,v]=g.pivot,was=orig.angle||0
+    g.turn=notch(Math.atan2(y-v,x-u)-Math.atan2(g.y-v,g.x-u)+was,was,e.shiftKey)-was
+    if(!g.pic)turn(s,orig,g.turn,u,v)
+    hint('Xoay '+Math.round(Math.atan2(Math.sin(g.turn+was),Math.cos(g.turn+was))*180/Math.PI)+'°')
+  }else if(g.type==='point'){
     delete s.raw
     if(g.vertex>=s.pts.length)slide(s,g.vertex,x,y)
     else{s.pts[g.vertex]=orig.pts[g.vertex].slice();movePoint(s,g.vertex,dx,dy)}

@@ -41,7 +41,7 @@ const shot=process.argv[2]
     await path(box(110,70,330,200));const before=await objs(),xs=[0,1,3].flatMap(i=>before[i].pts.map(q=>q[0])),ys=[0,1,3].flatMap(i=>before[i].pts.map(q=>q[1]))
     const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys)
     await path([[r+6,b+6],[r+6+(r-l),b+6+(b-t)]]);now=await objs()
-    near(Math.max(...[0,1,3].flatMap(i=>now[i].pts.map(q=>q[0])))-l,2*(r-l),'width');near(now[0].size,2*before[0].size,'size');assert.deepEqual(now[2],before[2])
+    near(Math.max(...[0,1,3].flatMap(i=>now[i].pts.map(q=>q[0])))-l,2*(r-l),'width');assert.equal(now[0].size,before[0].size,'lines keep their width');near(now[3].size,(now[3].marker?2:1)*before[3].size,'highlighter');assert.deepEqual(now[2],before[2])
     // Going round twice still counts as inside
     await path([[900,560],[900,560]]);const twice=box(540,70,700,200);await path([...twice,...twice]);assert.equal(await p.locator('[data-c=remove]').count(),1)
     // A tap takes one, a tap on nothing takes none, a loop round nothing takes none

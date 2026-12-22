@@ -1,7 +1,7 @@
 {
   "type": "module",
   "private": true,
-  "scripts": {"build":"node build.cjs","build:mac":"node build.cjs && node build-mac.cjs","test":"node math.test.mjs && node smooth.test.mjs && node predict.test.mjs && node stabilizer.test.mjs && node pack.test.mjs && node figures.test.mjs && node sketch.test.mjs && node pen.test.cjs && node steady.test.cjs && node latency.test.cjs && node scroll.test.cjs && node select.test.cjs && node board.test.cjs && node figures.test.cjs && node sketch.test.cjs && node check.cjs"},
+  "scripts": {"build":"node build.cjs","build:mac":"node build.cjs && node build-mac.cjs","test":"node math.test.mjs && node smooth.test.mjs && node predict.test.mjs && node stabilizer.test.mjs && node pack.test.mjs && node figures.test.mjs && node sketch.test.mjs && node turn.test.mjs && node eraser.test.mjs && node pen.test.cjs && node steady.test.cjs && node latency.test.cjs && node scroll.test.cjs && node select.test.cjs && node board.test.cjs && node figures.test.cjs && node sketch.test.cjs && node turn.test.cjs && node laser.test.cjs && node eraser.test.cjs && node check.cjs"},
   "dependencies": {
     "esbuild": "^0.25.12",
     "fflate": "^0.8.2",

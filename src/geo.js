@@ -57,7 +57,8 @@ export function movePoint(o,i,dx,dy){
 }
 export const commands={mid:['Trung điểm',2],join:['Nối điểm',2],foot:['Vuông góc',3],parallel:['Song song',3],meet:['Giao điểm',4],centroid:['Trọng tâm',3]}
 export function mesh(o){
-  let p=o.pts.slice(),names=o.names.slice(),edges=[],faces=[],helpers=[],still=new Set()
+  // Flat figures are measured on the paper, where right angles are right even if the frame is not square
+  let p=o.solid?o.pts.slice():o.pts.map(q=>[q[0]*o.w,q[1]*o.h]),names=o.names.slice(),edges=[],faces=[],helpers=[],still=new Set()
   // Extra points of a sketch may lie outside the solid, so only its faces say where the middle is
   const rot=view(o),center=avg(o.faces.length?[...new Set(o.faces.flat())].map(i=>p[i]):p)
   if(o.solid){
@@ -105,16 +106,18 @@ export function mesh(o){
   // Lines drawn across a solid show when they lie in a face that can be seen
   const level=(f,i)=>{const [a,b,c]=f.map(k=>p[k]),n=cross(sub(b,a),sub(c,a));return Math.abs(dot(n,sub(p[i],a)))<.04*Math.hypot(...n)}
   for(const [i,j,dash] of o.wires||[])if(p[i]&&p[j])edges.push([i,j,o.faces.length?!faces.some(f=>level(f,i)&&level(f,j)):dash])
-  const project=q=>o.solid?[o.w*(.5+.32*dot(q,rot[0])),o.h*(.5+.32*dot(q,rot[1]))]:[q[0]*o.w,q[1]*o.h]
+  const project=q=>o.solid?[o.w*(.5+.32*dot(q,rot[0])),o.h*(.5+.32*dot(q,rot[1]))]:q
   return {points:p.map(q=>q&&project(q)),edges,faces,helpers,names,still,center:project(center)}
 }
+// Ready-made figures get a width that suits their size until one is set
+export const thickness=o=>o.size||o.pen||Math.max(1.4,o.w/150)
 export function geometry(c,o,select=false,picks=[]){
   const {points:p,edges,faces,helpers,names,still,center}=mesh(o)
   const {w,h,type,color}=o
-  c.save();c.strokeStyle=color;c.fillStyle=color;c.lineJoin='round';c.lineCap='round';c.lineWidth=o.size||o.pen||Math.max(1.4,w/150)
+  c.save();c.strokeStyle=color;c.fillStyle=color;c.lineJoin='round';c.lineCap='round';c.lineWidth=thickness(o)
   function line(i,j,dash){
     if(!p[i]||!p[j])return
-    c.setLineDash(!dash?[]:o.pen?pattern({dash:dash===true?'dash':dash,size:o.pen}):[6,6]);c.beginPath();c.moveTo(...p[i]);c.lineTo(...p[j]);c.stroke()
+    c.setLineDash(!dash?[]:o.pen&&(o.type==='sketch'||dash!==true)?pattern({dash:dash===true?'dash':dash,size:o.pen}):[6,6]);c.beginPath();c.moveTo(...p[i]);c.lineTo(...p[j]);c.stroke()
   }
   if(o.size){
     // Drawn by dragging, see figures.js
@@ -138,7 +141,7 @@ export function geometry(c,o,select=false,picks=[]){
     }
     for(const [i,j,d] of edges){c.strokeStyle=o.tint?.[Math.min(i,j)+'-'+Math.max(i,j)]||color;line(i,j,d)}
   }
-  c.strokeStyle='#de6244';c.lineWidth=Math.max(1.5,w/170)
+  c.strokeStyle='#de6244';c.lineWidth=Math.max(1.5,o.pen?o.pen*.88:w/170)
   for(const [i,j] of helpers)line(i,j,true)
   c.setLineDash([]);c.font='italic '+Math.min(25,Math.max(15,w*.064))+'px Georgia'
   c.textAlign='center';c.textBaseline='middle'

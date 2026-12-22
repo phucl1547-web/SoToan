@@ -1,8 +1,8 @@
-import {geometry,makeGeo} from './geo.js'
+import {geometry,makeGeo,thickness,view} from './geo.js'
 import {graph} from './math.js'
 import {handles} from './smooth.js'
 import {canvas,load,img,evict} from './files.js'
-import {points} from './pack.js'
+import {points,pack} from './pack.js'
 import {pattern,tips,tipSize,touches} from './figures.js'
 import {covers} from './sketch.js'
 export function textObj(text,x,y,size=26,color='#183750',bold=false){
@@ -29,25 +29,61 @@ export function samples(){
 }
 // Several objects selected together act as one: {kind:'group',items}. A group is never stored in a page.
 export const parts=o=>o.kind==='group'?o.items:[o]
+export const spin=([x,y],[u,v],a)=>{const c=Math.cos(a),s=Math.sin(a);return [u+(x-u)*c-(y-v)*s,v+(x-u)*s+(y-v)*c]}
+const middle=o=>[o.x+o.w/2,o.y+o.h/2]
 export function bounds(o){
+  if(o.angle){
+    const c=Math.abs(Math.cos(o.angle)),s=Math.abs(Math.sin(o.angle)),w=o.w*c+o.h*s,h=o.w*s+o.h*c
+    return {x:o.x+(o.w-w)/2,y:o.y+(o.h-h)/2,w,h}
+  }
   if(o.q||o.kind!=='stroke'&&o.kind!=='group')return o
   let l=Infinity,t=Infinity,r=-Infinity,b=-Infinity
   if(o.kind==='group')for(const q of o.items.map(bounds)){l=Math.min(l,q.x);r=Math.max(r,q.x+q.w);t=Math.min(t,q.y);b=Math.max(b,q.y+q.h)}
   else   for(const [x,y] of o.pts){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}
   return {x:l,y:t,w:Math.max(r-l,1),h:Math.max(b-t,1)}
 }
-// Put o where `from` (its earlier copy) was, scaled by k about (x0,y0), then moved by (dx,dy)
-export function transform(o,from,dx,dy,k=1,x0=0,y0=0){
-  if(o.kind==='group'){o.items.forEach((q,i)=>transform(q,from.items[i],dx,dy,k,x0,y0));return}
+// Put o where `from` (its earlier copy) was, scaled by k about (x0,y0), then moved by (dx,dy).
+// Lines keep their width, so ink looks the same whatever was enlarged; `thick` scales it. Letters grow,
+// and so does the highlighter, which has to cover them.
+export function transform(o,from,dx,dy,k=1,x0=0,y0=0,thick=1){
+  if(o.kind==='group'){o.items.forEach((q,i)=>transform(q,from.items[i],dx,dy,k,x0,y0,thick));return}
   const X=x=>x0+(x-x0)*k+dx,Y=y=>y0+(y-y0)*k+dy
-  if(o.kind==='stroke'&&!o.q){o.pts=from.pts.map(([x,y,p])=>[X(x),Y(y),p]);o.size=from.size*k}
+  if(o.kind==='stroke'&&!o.q){o.pts=from.pts.map(([x,y,p])=>[X(x),Y(y),p]);o.size=from.size*(from.marker?k:thick)}
   else{
     o.x=X(from.x);o.y=Y(from.y);o.w=from.w*k;o.h=from.h*k
-    if(from.size)o.size=from.size*k
-    if(from.pen)o.pen=from.pen*k
+    if(from.size)o.size=from.size*(from.kind==='text'||from.marker?k:thick)
+    else if(from.kind==='geo'&&(from.pen||k!==thick))o.pen=thickness(from)*thick
+  }
+}
+// Turn a copy of `from` by angle a about (u,v). What is made of points is turned point by point;
+// frames of text, pictures, graphs and round shapes keep an angle instead.
+export function turn(o,from,a,u,v){
+  if(o.kind==='group'){o.items.forEach((q,i)=>turn(q,from.items[i],a,u,v));return}
+  const go=p=>spin(p,[u,v],a)
+  if(o.kind==='stroke'){
+    const pts=points(from).map(([x,y,p])=>[...go([x,y]),p])
+    if(from.q){const {q,x,y,w,h,...rest}=from;Object.assign(o,pack({...rest,pts}))}
+    else o.pts=pts
+    return
+  }
+  const [cx,cy]=go(middle(from))
+  if(o.kind==='geo'&&!from.solid&&from.pts.length>1){
+    // The frame follows the corners and keeps its margin
+    const at=from.pts.map(([x,y])=>[from.x+x*from.w,from.y+y*from.h]),box=p=>[0,1].flatMap(k=>[Math.min(...p.map(q=>q[k])),Math.max(...p.map(q=>q[k]))])
+    const [l,r,t,b]=box(at),m=Math.max(0,Math.min(l-from.x,from.x+from.w-r,t-from.y,from.y+from.h-b)),p=at.map(go),[L,R,T,B]=box(p)
+    if(!from.size)o.pen=thickness(from)
+    o.x=L-m;o.y=T-m;o.w=Math.max(1,R-L+2*m);o.h=Math.max(1,B-T+2*m);o.pts=p.map(([x,y])=>[(x-o.x)/o.w,(y-o.y)/o.h]);return
+  }
+  o.x=cx-from.w/2;o.y=cy-from.h/2
+  if(o.kind==='geo'&&from.solid&&from.type!=='sphere'){
+    const rot=view(from),c=Math.cos(a),s=Math.sin(a);delete o.raw
+    o.pts=from.pts.map(p=>{const [x,y,z]=rot.map(r=>r[0]*p[0]+r[1]*p[1]+r[2]*p[2]),X=x*c-y*s,Y=x*s+y*c;return [0,1,2].map(k=>rot[0][k]*X+rot[1][k]*Y+rot[2][k]*z)})
+  }else if(o.type!=='circle'){
+    o.angle=Math.atan2(Math.sin((from.angle||0)+a),Math.cos((from.angle||0)+a));if(Math.abs(o.angle)<1e-6)delete o.angle
   }
 }
 export function hit(o,x,y,pad=7){
+  if(o.angle){[x,y]=spin([x,y],middle(o),-o.angle);o={...o,angle:0}}
   const b=bounds(o)
   if(x<b.x-pad||y<b.y-pad||x>b.x+b.w+pad||y>b.y+b.h+pad)return false
   if(o.kind==='geo'&&o.size)return touches(o,x,y,pad)
@@ -75,7 +111,7 @@ export function ink(c,o,start=0,end=Infinity,run=null,ease=0){
   const p=o.pts,to=i=>o.smooth?c.bezierCurveTo(...handles(p,i,!!o.crisp),p[i][0],p[i][1]):c.lineTo(p[i][0],p[i][1])
   const dashes=pattern(o),from=Math.max(1,start)
   c.save();c.strokeStyle=c.fillStyle=o.color;c.lineCap='round';c.lineJoin='round'
-  if(dashes)c.setLineDash(dashes)
+  if(dashes){c.setLineDash(dashes);c.lineDashOffset=o.phase||0}
   if(o.marker){c.globalAlpha=.38;c.globalCompositeOperation='multiply'}
   if(p.length===1){c.beginPath();c.arc(p[0][0],p[0][1],o.size/2,0,7);c.fill()}
   else if(o.tip){
@@ -87,7 +123,8 @@ export function ink(c,o,start=0,end=Infinity,run=null,ease=0){
     c.stroke()
   }else{
     let open=0
-    let at=dashes?(run||measure(o,[0],from))[from-1]:0
+    // A piece of a dashed stroke goes on where the erased part left off
+    let at=dashes?(o.phase||0)+(run||measure(o,[0],from))[from-1]:0
     for(let i=from;i<Math.min(p.length,end);i++){
       const [x,y,s]=p[i-1],t=p[i][2]
       if(dashes){c.lineDashOffset=at%dashes.reduce((a,b)=>a+b);at+=span(o,i)}
@@ -101,10 +138,15 @@ export function ink(c,o,start=0,end=Infinity,run=null,ease=0){
   }
   c.restore()
 }
+// Put the pen in the frame of o
+function stand(c,o){
+  c.translate(o.x,o.y)
+  if(o.angle){c.translate(o.w/2,o.h/2);c.rotate(o.angle);c.translate(-o.w/2,-o.h/2)}
+}
 export function object(c,o,sel=false,picks=[]){
   if(o.kind==='group'){for(const q of o.items)object(c,q);return}
   if(o.kind==='stroke'){ink(c,o);return}
-  c.save();c.translate(o.x,o.y)
+  c.save();stand(c,o)
   if(o.kind==='geo')geometry(c,o,sel,picks)
   if(o.kind==='graph')graph(c,o)
   if(o.kind==='text'){
@@ -117,8 +159,11 @@ export function object(c,o,sel=false,picks=[]){
 // How far an object may draw outside its frame: ink has width and curves bulge, figures carry names
 // (the padding also covers the smallest mark, see region)
 export const spill=o=>o.kind==='stroke'?o.size+Math.min(60,.1*Math.max(o.w||0,o.h||0))+(o.tip?tipSize(o):0):o.kind==='geo'?45+(o.size||0):8
-export const frame=o=>{const m=spill(o);return {x:o.x-m,y:o.y-m,w:o.w+2*m,h:o.h+2*m}}
-export const meets=(o,a)=>{const m=spill(o)+(a.scale?2.5/a.scale:0);return o.x-m<a.x+a.w&&o.x+o.w+m>a.x&&o.y-m<a.y+a.h&&o.y+o.h+m>a.y}
+export const frame=o=>{const m=spill(o),b=o.angle?bounds(o):o;return {x:b.x-m,y:b.y-m,w:b.w+2*m,h:b.h+2*m}}
+export const meets=(o,a)=>{const m=spill(o)+(a.scale?2.5/a.scale:0);if(o.angle)o=bounds(o);return o.x-m<a.x+a.w&&o.x+o.w+m>a.x&&o.y-m<a.y+a.h&&o.y+o.h+m>a.y}
+// The same for any object, also one that keeps its points unpacked and so has no frame of its own
+const framed=o=>o.kind==='stroke'&&!o.q?{...o,...bounds(o)}:o
+export const cover=o=>frame(framed(o))
 // From far away a stroke is a pixel wide, and one plain line through a few of its points looks the same
 function distant(c,o,ratio){
   const {q,x,y,w,h}=o,k=q instanceof Uint16Array?1/65535:1,n=q.length,gap=1.5/ratio
@@ -130,7 +175,7 @@ function distant(c,o,ratio){
     c.lineTo(u,v);a=u;b=v
   }
   if(n===3)c.lineTo(a+.01,b)
-  const dashes=pattern(o);if(dashes)c.setLineDash(dashes)
+  const dashes=pattern(o);if(dashes){c.setLineDash(dashes);c.lineDashOffset=o.phase||0}
   c.lineWidth=Math.max(o.size*sum*k*6/n,.8/ratio);c.stroke();c.restore()
 }
 // Paper ruling over any area; it thins out when zoomed away so it never turns grey
@@ -159,7 +204,7 @@ export function region(c,p,a,skip=null){
       const m=4.5/a.scale;c.fillStyle=o.color;c.fillRect(o.x+(o.w-m)/2,o.y+(o.h-m)/2,m,m);continue
     }
     if(o.q&&!o.marker&&!o.tip&&o.size*a.ratio<2)distant(c,o,a.ratio)
-    else if(o.img&&!img(o.img)){c.fillStyle='#edf1f2';c.fillRect(o.x,o.y,o.w,o.h)}
+    else if(o.img&&!img(o.img)){c.save();stand(c,o);c.fillStyle='#edf1f2';c.fillRect(0,0,o.w,o.h);c.restore()}
     else if(o.kind==='stroke')ink(c,o,0,Infinity,null,easing(a.ratio))
     else object(c,o)
   }
@@ -184,7 +229,7 @@ export async function renderArea(p,a,scale){
   const el=canvas(a.w*scale,a.h*scale),c=el.getContext('2d')
   c.scale(scale,scale);c.translate(-a.x,-a.y);region(c,{...p,paper:'white'},{...a,ratio:scale,scale});evict();return el
 }
-export function sheet(c,p,skip=null){
+export function sheet(c,p,skip=null,area=null){
   const {paper,w,h}=p,hidden=new Set(skip?parts(skip):[])
   c.save();c.fillStyle='#ffffff';c.fillRect(0,0,w,h)
   if(p.bg&&img(p.bg))c.drawImage(img(p.bg),0,0,w,h)
@@ -197,7 +242,7 @@ export function sheet(c,p,skip=null){
     if(paper==='grid')for(let x=25;x<w;x+=25){c.moveTo(x,0);c.lineTo(x,h)}
     c.stroke()
   }
-  for(const o of p.objs)if(!hidden.has(o))object(c,o)
+  for(const o of p.objs)if(!hidden.has(o)&&(!area||meets(framed(o),area)))object(c,o)
   c.restore()
 }
 export async function prepare(p){
