@@ -1,0 +1,204 @@
+import {blob,canvas,encode} from './files.js'
+
+// The reader owns the PDF view. Navigation uses slide indices, never the current order
+// of notebook pages: a slide can have multiple pages of working, or none after a deletion.
+export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allowed,changed}){
+  const $=s=>document.querySelector(s),pane=$('#reference'),slides=$('#slides'),bar=$('#readerBar')
+  const grip=$('#divider'),clipBar=$('#clipBar'),body=document.body
+  const stacked=matchMedia('(max-width:740px)')
+  let book,state,items=[],target=0,selecting=false,clip=null,drag=null,resizing=null
+  const limit=(v,a,b)=>Math.max(a,Math.min(b,v))
+  const button=k=>bar.querySelector('[data-c="'+k+'"]')
+  const index=()=>book.pages[book.index]?.slide
+  // Never while two notebooks stand side by side
+  const active=()=>!!state&&state.open&&allowed()
+  const paint=()=>{
+    const i=state.index
+    $('#slideNumber').value=i
+    button('refPrev').disabled=!i;button('refNext').disabled=i===items.length-1
+    const sync=button('refSync')
+    sync.classList.toggle('on',state.linkedScroll)
+    sync.setAttribute('aria-pressed',state.linkedScroll)
+    sync.title=state.linkedScroll?'Tắt đồng bộ để cuộn riêng':'Bật đồng bộ trang PDF và ghi chú'
+    button('refCut').classList.toggle('on',selecting)
+    button('refWide').classList.toggle('on',body.classList.contains('readOnly'))
+    button('refAdd').hidden=book.pages.some(p=>p.slide===i)
+    slides.querySelector('.active')?.classList.remove('active')
+    items[i].classList.add('active')
+  }
+  function ratio(n){
+    state.ratio=limit(Math.round(n),25,70)
+    pane.style.flexBasis=state.ratio+'%'
+    grip.setAttribute('aria-valuenow',state.ratio)
+    grip.setAttribute('aria-orientation',stacked.matches?'horizontal':'vertical')
+  }
+  function align(){
+    if(!active())return
+    const el=items[state.index]
+    slides.scrollTop=el.offsetTop-14
+    target=slides.scrollTop
+  }
+  function choose(i,fromNote=false,scroll=true){
+    if(!active()||!items[i])return
+    if(state.index!==i){state.index=i;paint();dirty()}
+    if(scroll)align()
+    if(!fromNote&&state.linkedScroll&&index()!==i&&canEdit())goNote(i)
+  }
+  function follow(){
+    if(!active())return
+    if(state.linkedScroll&&index()!==state.index)choose(index(),true)
+    paint()
+  }
+  // Ignore scroll events caused by our own jumps, including the clamped last page.
+  slides.onscroll=()=>{
+    if(!active()||Math.abs(slides.scrollTop-target)<1||drag||resizing)return
+    target=slides.scrollTop
+    const y=target+Math.min(110,slides.clientHeight*.28)
+    const at=items.findLastIndex(el=>el.offsetTop<=y)
+    if(at>=0&&state.index!==at)choose(at,false,false)
+  }
+  // Only the slides near the view are held in memory
+  const near=new IntersectionObserver(entries=>{for(const e of entries){
+    const el=e.target,img=el.firstChild,bg=el.bg;el.near=e.isIntersecting
+    if(!el.near){if(img.src&&clip?.el!==el){URL.revokeObjectURL(img.src);img.removeAttribute('src')}}
+    else if(!img.src)blob(bg).then(b=>{if(el.near&&el.isConnected&&!img.src)img.src=URL.createObjectURL(b)}).catch(()=>toast('Không mở được một trang PDF',4000))
+  }},{root:slides,rootMargin:'250% 0px'})
+  let previousWidth=0
+  new ResizeObserver(()=>{
+    if(!active())return
+    ratio(state.ratio)
+    // Enough trailing room to put even a landscape last slide at the top.
+    slides.style.setProperty('--tail',Math.max(0,slides.clientHeight-items.at(-1).offsetHeight-30)+'px')
+    if(slides.clientWidth!==previousWidth)align()
+    previousWidth=slides.clientWidth
+  }).observe(slides)
+  function mount(b){
+    cancel()
+    near.disconnect();for(const item of items)if(item.firstChild.src)URL.revokeObjectURL(item.firstChild.src)
+    items=[];previousWidth=0;slides.replaceChildren();bar.replaceChildren()
+    book=b;state=b.slides&&b.reader;resizing=null
+    // The old sync flag was on by default. Only an explicit opt-in links the two panes.
+    if(state&&'sync' in state){delete state.sync;state.linkedScroll=false}
+    body.classList.toggle('reading',active());body.classList.remove('readOnly','showPages')
+    pane.hidden=grip.hidden=!active()
+    if(!active())return changed()
+    if(state.linkedScroll&&Number.isInteger(index()))state.index=index()
+    ratio(state.ratio)
+    bar.innerHTML=btn('refPrev','chevron-left','Trang PDF trước')+
+      '<select id="slideNumber" aria-label="Trang PDF">'+b.slides.map((_,i)=>'<option value="'+i+'">'+(i+1)+' / '+b.slides.length+'</option>').join('')+'</select>'+
+      btn('refNext','chevron-right','Trang PDF sau')+btn('refAdd','plus','Thêm ghi chú cho trang này')+
+      btn('refSync','link-2','Đồng bộ',true)+btn('refCut','scissors','Cắt vùng',true)+
+      btn('refWide','maximize-2','Ẩn hoặc hiện vùng viết')+btn('refClose','x','Ẩn PDF')
+    $('#slideNumber').onchange=e=>{choose(+e.target.value);e.target.blur()}
+    items=b.slides.map(({w,h,bg},i)=>{
+      const el=document.createElement('div'),img=new Image()
+      el.className='slide';el.style.aspectRatio=w+'/'+h
+      img.draggable=false;img.alt='Trang PDF '+(i+1)
+      el.bg=bg;el.append(img)
+      el.onclick=()=>{if(!selecting&&canEdit())choose(i,false,false)}
+      el.onpointerdown=e=>start(e,el)
+      return el
+    })
+    slides.replaceChildren(...items);items.forEach(el=>near.observe(el));paint();update();align();changed()
+  }
+  grip.onpointerdown=e=>{
+    if(e.button||!canEdit())return
+    resizing=e.pointerId;grip.setPointerCapture(e.pointerId)
+  }
+  grip.onpointermove=e=>{
+    if(e.pointerId!==resizing)return
+    const r=grip.parentElement.getBoundingClientRect()
+    ratio(100*(stacked.matches?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width))
+  }
+  grip.onlostpointercapture=()=>{if(resizing!==null){resizing=null;dirty()}}
+  grip.onkeydown=e=>{
+    const d={ArrowLeft:-3,ArrowUp:-3,ArrowRight:3,ArrowDown:3}[e.key]
+    if(d){e.preventDefault();ratio(state.ratio+d);dirty()}
+  }
+  grip.ondblclick=()=>{ratio(45);dirty()}
+
+  // Rectangles stay in image coordinates across resize and different screen densities.
+  function cancel(){
+    drag?.ghost?.remove();drag=null;clip?.box.remove();clip=null;selecting=false
+    slides.classList.remove('cutting');clipBar.hidden=true
+    button('refCut')?.classList.remove('on')
+  }
+  function cut(){
+    cancel();selecting=true;slides.classList.add('cutting')
+    clipBar.hidden=false;clipBar.querySelector('span').textContent='Kéo khoanh vùng trên PDF'
+    $('#clipBar .primary').hidden=true;paint()
+  }
+  function start(e,el){
+    if(!selecting||e.button||drag||!canEdit())return
+    e.preventDefault()
+    slides.setPointerCapture(e.pointerId)
+    if(e.target===clip?.box){
+      const ghost=document.createElement('div')
+      ghost.className='clipGhost';ghost.style.backgroundImage='url("'+el.firstChild.src+'")'
+      const k=Math.min(1,180/clip.box.offsetWidth,130/clip.box.offsetHeight)
+      Object.assign(ghost.style,{width:clip.box.offsetWidth*k+'px',height:clip.box.offsetHeight*k+'px',
+        backgroundSize:el.offsetWidth*k+'px '+el.offsetHeight*k+'px',backgroundPosition:-clip.x*el.offsetWidth*k+'px '+(-clip.y*el.offsetHeight*k)+'px'})
+      document.body.append(ghost);drag={id:e.pointerId,ghost}
+    }else{
+      clip?.box.remove()
+      const box=document.createElement('div');box.className='clipBox';el.append(box)
+      clip={box,el};drag={id:e.pointerId,x:e.clientX,y:e.clientY}
+    }
+    move(e)
+  }
+  function move(e){
+    if(drag?.id!==e.pointerId)return
+    if(drag.ghost){
+      drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';return
+    }
+    const r=clip.el.getBoundingClientRect(),X=x=>limit((x-r.x)/r.width,0,1),Y=y=>limit((y-r.y)/r.height,0,1)
+    const x=Math.min(X(drag.x),X(e.clientX)),y=Math.min(Y(drag.y),Y(e.clientY))
+    const w=Math.abs(X(drag.x)-X(e.clientX)),h=Math.abs(Y(drag.y)-Y(e.clientY))
+    Object.assign(clip,{x,y,w,h})
+    Object.assign(clip.box.style,{left:x*100+'%',top:y*100+'%',width:w*100+'%',height:h*100+'%'})
+  }
+  slides.onpointermove=move
+  slides.onpointerup=e=>{
+    if(drag?.id!==e.pointerId)return
+    move(e)
+    const {ghost}=drag;drag=null
+    if(ghost){
+      ghost.remove()
+      const leaf=document.elementFromPoint(e.clientX,e.clientY)?.closest('.leaf')?.leaf
+      if(leaf)insert(leaf,e.clientX,e.clientY)
+      else toast('Thả vùng đã cắt lên trang viết hoặc nhấn Chèn')
+    }else{
+      if(clip.box.offsetWidth<5||clip.box.offsetHeight<5)return cut()
+      clipBar.querySelector('span').textContent='Kéo vùng đã chọn sang trang viết'
+      $('#clipBar .primary').hidden=false
+    }
+  }
+  slides.onlostpointercapture=e=>{if(drag?.id===e.pointerId)cancel()}
+  function insert(leaf,cx,cy){
+    if(!clip||!canEdit())return
+    const {el,x,y,w,h}=clip,img=el.firstChild
+    if(!img.naturalWidth)return toast('Chờ trang PDF hiện xong rồi thử lại')
+    const W=img.naturalWidth,H=img.naturalHeight,c=canvas(Math.max(1,w*W),Math.max(1,h*H))
+    c.getContext('2d').drawImage(img,x*W,y*H,w*W,h*H,0,0,c.width,c.height)
+    cancel();body.classList.remove('readOnly')
+    putClip(()=>encode(c),leaf,cx,cy)
+  }
+  function action(id){
+    if(!active())return
+    switch(id){
+      case 'refPrev':case 'refNext':choose(state.index+(id==='refNext'?1:-1));break
+      case 'refAdd':goNote(state.index,true);break
+      case 'refSync':state.linkedScroll=!state.linkedScroll;follow();dirty();toast(state.linkedScroll?'Đồng bộ theo trang ghi chú':'Cuộn hai bên độc lập');break
+      case 'refWide':body.classList.toggle('readOnly');paint();break
+      case 'refCut':selecting?cancel():cut();break
+      case 'insertClip':insert();break
+      case 'cancelClip':cancel();break
+    }
+  }
+  function escape(){
+    if(selecting){cancel();return true}
+    if(body.classList.contains('readOnly')){action('refWide');return true}
+    return false
+  }
+  return {mount,active,action,follow,escape}
+}

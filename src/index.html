@@ -4,13 +4,19 @@
 <title>Sổ Toán</title><link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
 <script defer src="config.js"></script><script defer src="math.js"></script><script defer src="main.js"></script></head>
 <body>
-<div id="tabs"><div id="strip"></div><button id="openTab" data-c="openTab" title="Mở thêm sổ" aria-label="Mở thêm sổ"><i data-i="plus"></i></button><div id="title"><input aria-label="Tên sổ" maxlength="72" hidden><small id="status">Đang mở…</small></div><button id="twin" data-c="twin"></button><button id="plain" data-c="plain"></button></div>
+<div id="tabs"><div class="lid"><div id="strip"></div><button id="openTab" data-c="openTab" title="Mở thêm sổ" aria-label="Mở thêm sổ"><i data-i="plus"></i></button></div><div class="lid"><div id="title"><input aria-label="Tên sổ" maxlength="72" hidden><small id="status">Đang mở…</small></div><button id="twin" data-c="twin"></button><button id="plain" data-c="plain"></button></div></div>
 <header><button id="library" data-c="library" title="Sổ của bạn, mở tệp, trợ giúp" aria-label="Menu"><i data-i="menu"></i></button><button data-c="shelf" title="Giá sách" aria-label="Giá sách"><i data-i="library"></i></button><nav id="bar"></nav><div id="actions"></div></header>
 <div id="desk"><main><aside><div id="pagesTitle"><b>Trang</b><small id="count"></small><button id="plus" title="Thêm trang"><i data-i="plus"></i></button></div>
 <div id="pages"></div><div id="pageBar"></div></aside>
-<section id="stage"><div id="spacer"><button id="append" data-c="append"><i data-i="plus"></i>Thêm trang</button></div><div id="paper"><canvas id="sheet"></canvas><canvas id="live"></canvas></div></section>
+<section id="reference" aria-label="Tài liệu PDF" hidden>
+<div id="readerBar"></div><div id="slides" tabindex="0" aria-label="Các trang PDF"></div>
+<div id="clipBar" hidden><span></span><button data-c="insertClip" class="primary">Chèn</button><button data-c="cancelClip">Hủy</button></div>
+</section>
+<div id="divider" role="separator" tabindex="0" aria-label="Chia vùng đọc và viết" aria-valuemin="25" aria-valuemax="70" hidden></div>
+<div id="writing"><section id="stage"><div id="spacer"><button id="append" data-c="append"><i data-i="plus"></i>Thêm trang</button></div><div id="paper"><canvas id="sheet"></canvas><canvas id="live"></canvas></div></section>
 <div id="zoom"></div><div id="dock"></div><div id="float" class="perch" role="toolbar" aria-label="Công cụ"><div class="strip"></div><button class="flare" title="Tùy chỉnh công cụ" aria-label="Tùy chỉnh công cụ"><i data-i="chevron-right"></i></button></div><div id="landing" class="perch" hidden></div>
 <svg id="optics" width="0" height="0" aria-hidden="true"></svg><div id="tip" hidden></div>
+</div>
 </main><div id="divide" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Kéo để đổi độ rộng hai bên" title="Kéo để đổi độ rộng. Nhấn đúp để chia đều" hidden></div><div id="zone" hidden><span>Mở ở đây</span></div></div>
 <section id="shelf" aria-label="Giá sách" hidden></section>
 <div id="wheel" class="wheel" aria-hidden="true" hidden></div>

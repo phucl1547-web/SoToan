@@ -4,19 +4,32 @@ Mở SoToan.exe. Nếu dùng bản ZIP, hãy giải nén cả thư mục trướ
 Ứng dụng chạy ngoại tuyến, không cần tài khoản và không có thời hạn dùng thử.
 Giữ tệp exe cạnh thư mục app. Không cần Node.js để sử dụng.
 
+CHIA ĐÔI VÀ GIÃN DÒNG
+• Nhấn nút hai cột ở góc trên bên phải rồi chọn thứ đặt cạnh sổ này: một sổ khác
+  đang mở, hoặc một tệp PDF để vừa đọc vừa ghi chú. Nhấn nút lần nữa để thôi.
+• Hai sổ cạnh nhau: cũng có thể kéo một tab xuống nửa trang. Viết được ở cả hai bên,
+  thanh công cụ đi theo bên đang dùng, bút và màu dùng chung. Hai sổ nằm chung một
+  tab; kéo nửa này qua nửa kia, hoặc kéo tab sang bên kia trang, để đổi chỗ.
+• Cạnh PDF: trong sổ PDF, ứng dụng mở một sổ ghi chú riêng và giữ nguyên sổ gốc.
+  Hai bên cuộn riêng, chỉ bật Đồng bộ khi cần. Dùng nút mở rộng để xem riêng PDF,
+  nhấn × để chỉ xem trang viết.
+• Kéo vạch giữa để chỉnh tỉ lệ, nhấn đúp để về như đầu.
+• Chọn Cắt vùng, kéo khoanh một phần PDF rồi kéo sang trang viết hoặc nhấn Chèn.
+  Xuất tệp .sotoan để giữ cả tài liệu tham chiếu lẫn bài viết.
+• Nhấn Giãn dòng (ở giao diện đơn giản: nút ⋯) rồi kéo giữa hai dòng. Kéo xuống để chèn chỗ trống, kéo lên
+  để thu lại. Thả để áp dụng hoặc nhấn Esc để hủy. Trên màn hình cảm ứng
+  có thể tách hoặc chụm hai ngón trong chế độ này. Phần dư sẽ sang trang sau.
+• Cả hai công cụ dùng trong sổ có trang. Bảng vô hạn có bộ công cụ riêng.
+
 BẮT ĐẦU
 • Lần đầu có sẵn hai trang bài mẫu. Nhấn nút ☰ ở góc trái để tạo sổ mới, mở sổ
   đã lưu hoặc đổi tên sổ. Nhấn đúp vào tab cũng đổi tên được.
-• Thanh công cụ chỉ có biểu tượng. Rê chuột lên một nút để xem tên của nó.
+• Rê chuột lên biểu tượng trên thanh công cụ để xem tên và chức năng.
 • Mỗi sổ mở trong một tab ở hàng trên cùng, như trình duyệt. Nhấn tab để sang sổ
   đó: chỗ đang đọc và mức thu phóng được giữ nguyên. Nhấn + để mở thêm sổ, tạo sổ
   mới hoặc mở tệp; trong hộp chọn tệp có thể chọn nhiều PDF, .sotoan cùng lúc.
   - Nhấn × hoặc nút giữa chuột để đóng tab. Sổ không bị xóa, mở lại từ nút +.
   - Kéo tab sang ngang bằng chuột hoặc bút để đổi thứ tự. Nhấn đúp để đổi tên sổ.
-  - Chia đôi màn hình: kéo một tab xuống nửa trái hoặc nửa phải của trang rồi thả, hoặc
-    nhấn nút hai cột ở góc trên bên phải. Viết được ở cả hai bên, thanh công cụ đi theo
-    bên đang dùng, bút và màu dùng chung. Kéo vạch giữa để đổi độ rộng, nhấn đúp để chia
-    đều, kéo tab sang bên kia để đổi chỗ. Nhấn nút hai cột lần nữa để thôi.
   - Lần mở app sau, các tab vẫn còn. Bốn sổ dùng gần nhất giữ được Hoàn tác; các
     tab khác được cất khỏi bộ nhớ cho nhẹ máy nên khi quay lại không hoàn tác được
     các bước cũ, bài viết vẫn đủ.
@@ -45,6 +58,9 @@ GIAO DIỆN ĐƠN GIẢN
   loại bút, màu, độ dày, kiểu nét, kiểu tẩy, hình cần vẽ. Chạm vào giấy là bảng tự đóng.
 • Kéo thanh bằng tay nắm hoặc bất cứ chỗ nào trên thanh. Khung đứt nét cho thấy chỗ nó
   sẽ bám vào: đầu, giữa hoặc cuối của bốn cạnh. Ở hai bên thanh tự dựng đứng.
+• Các tab treo từ mép trên xuống trang, cùng chất liệu với thanh công cụ: kính lỏng, đặc,
+  còn hộp bút thì thanh gỗ, hộp thiếc thì thanh kim loại. Viết sát mép trên thì chúng tự rút
+  lên rồi thả xuống lại. Chấm xanh ở góc phải là đã lưu, chấm cam là đang lưu.
 • Nút … chứa phần còn lại: hình học, đồ thị, công thức, chữ, ảnh, laser, nền giấy, giá
   sách, xuất tệp. Phím tắt vẫn dùng như cũ, Ctrl và +, − để thu phóng.
 
@@ -269,7 +285,7 @@ Kiểm thử bút riêng trong Edge bằng node pen.test.cjs, ổn định nét 
 node stabilizer.test.mjs và node steady.test.cjs, độ trễ thấp bằng
 node latency.test.cjs, cuộn trang bằng node scroll.test.cjs, khoanh vùng và kiểu nét bằng
 node select.test.cjs, giữ phím và chọn khi đang viết bằng node hold.test.cjs, vòng màu và âm thanh bằng
-node wheel.test.cjs, sổ dài bằng node far.test.cjs, chia đôi màn hình bằng node split.test.cjs, tô sáng bằng node marker.test.cjs, bút chì và lực nhấn bằng
+node wheel.test.cjs, sổ dài bằng node far.test.cjs, chia đôi màn hình bằng node split.test.cjs, reading.test.cjs và beside.test.cjs, tô sáng bằng node marker.test.cjs, bút chì và lực nhấn bằng
 node pencil.test.cjs, giá sách, giao diện và cỡ kẻ bằng node shelf.test.cjs, bảng vô hạn bằng node board.test.cjs,
 đường và hình bằng node figures.test.cjs, ghép cạnh thành khối bằng
 node sketch.test.cjs, xoay và độ dày nét bằng node turn.test.cjs,

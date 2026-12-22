@@ -34,7 +34,7 @@ export function tabStrip(strip,{icon,escape,reorder,shut,rename,pulled}){
     if(d?.id!==e.pointerId)return
     const {el,on,out,at}=d;d=null;if(!on)return
     if(out){out.remove();el.classList.remove('away');pulled.over(null);if(at&&e.type==='pointerup')pulled.drop(el.dataset.id,at)}
-    el.style.transform='';el.classList.remove('moving');last=performance.now();reorder(ids())
+    el.style.transform='';el.classList.remove('moving');last=performance.now();reorder(ids(),el.dataset.id)
   }
   for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,end)
   strip.addEventListener('click',e=>{if(performance.now()-last<80){e.stopPropagation();e.preventDefault()}},true)
@@ -43,8 +43,10 @@ export function tabStrip(strip,{icon,escape,reorder,shut,rename,pulled}){
   strip.addEventListener('auxclick',e=>{const t=e.target.closest('.tab');if(e.button===1&&t)shut(t.dataset.id)})
   strip.addEventListener('dblclick',e=>{if(e.target.closest('.tab.on .name'))rename()})
   strip.addEventListener('wheel',e=>{strip.scrollLeft+=e.deltaY||e.deltaX},{passive:true})
+  let was=null
   return (tabs,on,where=()=>'')=>{
-    strip.innerHTML=tabs.map(t=>`<div class="tab ${t.id===on?'on':where(t.id)?'aside':''}" data-side="${where(t.id)}" data-id="${t.id}"><button class="name" data-c="tab-${t.id}" title="${escape(t.title)}" ${t.id===on?'aria-current="page"':''}>${icon(where(t.id)?'panel-'+where(t.id):t.board?'infinity':'book-open')}<span>${escape(t.title)}</span></button>${tabs.length>1?`<button class="shut" data-c="shut-${t.id}" title="Đóng tab" aria-label="Đóng tab ${escape(t.title)}">${icon('x')}</button>`:''}</div>`).join('')
+    const fresh=was&&was!==on;was=on
+    strip.innerHTML=tabs.map(t=>`<div class="tab ${t.id===on?fresh?'on fresh':'on':where(t.id)?'aside':''} ${where(t.id)?'pair':''}" data-side="${where(t.id)}" data-id="${t.id}"><button class="name" data-c="tab-${t.id}" title="${escape(t.title)}" ${t.id===on?'aria-current="page"':''}>${icon(where(t.id)?'panel-'+where(t.id):t.board?'infinity':'book-open')}<span>${escape(t.title)}</span></button>${tabs.length>1?`<button class="shut" data-c="shut-${t.id}" title="Đóng tab" aria-label="Đóng tab ${escape(t.title)}">${icon('x')}</button>`:''}</div>`).join('')
     strip.querySelector('.on')?.scrollIntoView({block:'nearest',inline:'nearest'})
   }
 }

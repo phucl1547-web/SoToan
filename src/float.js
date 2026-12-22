@@ -6,7 +6,7 @@ const key='so-toan:simple:v1',sides=['top','bottom','left','right'],spots=['star
 export const looks={glass:'Kính lỏng',solid:'Đặc',case:'Hộp bút'},stuffs={canvas:'Vải bố',denim:'Denim',leather:'Da',tin:'Hộp thiếc'},heights={small:['Nhỏ',36],medium:['Vừa',42],large:['Lớn',50]}
 export const dyes=['#2f6b5e','#2f5d93','#8a4f9e','#c04a63','#cf6a34','#d6a53a','#5b4636','#3a434b']
 // The tools the bar may hold, in the order they stand in, by group
-export const kits=[['pan','select'],['pen','marker','erase','line','laser'],['shapes','graph','formula','text','img','marks']]
+export const kits=[['pan','select'],['pen','marker','erase','line','space','laser'],['shapes','graph','formula','text','img','marks']]
 const usual=['pan','select','pen','marker','erase','line']
 export function recall(){
   const at={on:false,side:'left',spot:'middle',look:'glass',clear:70,size:'medium',stuff:'canvas',dye:dyes[0],tools:usual}
@@ -28,7 +28,7 @@ export function floatBar(root,panel,room,{lifted,placed,avoid,at}){
     dock(root,at);root.dataset.look=at.look;root.dataset.stuff=at.stuff;panel.dataset.look=at.look
     root.style.setProperty('--tool',heights[at.size][1]+'px');root.style.setProperty('--ratio',heights[at.size][1]/42*.88);root.style.setProperty('--case',at.dye);root.style.setProperty('--clear',at.clear/100)
     // Pens stick out of the case, unless the window is too small and the bar has to scroll
-    bar.classList.remove('tight');bar.classList.toggle('tight',upright()?root.offsetHeight>room.clientHeight-20:root.offsetWidth>room.clientWidth-20)
+    bar.classList.remove('tight');bar.classList.toggle('tight',upright()?root.offsetHeight>room.clientHeight-62:root.offsetWidth>room.clientWidth-20)
     if(at.look==='glass')pane()
     const m=room.getBoundingClientRect(),b=bar.getBoundingClientRect(),q=(active()||bar).getBoundingClientRect()
     if(!b.width)return
@@ -43,10 +43,10 @@ export function floatBar(root,panel,room,{lifted,placed,avoid,at}){
     const o=avoid?.()
     if(o){
       const over=(x,y)=>Math.max(0,Math.min(x+w,o.right)-Math.max(x,o.left))*Math.max(0,Math.min(y+h,o.bottom)-Math.max(y,o.top))
-      const tries=upright()?[[u,v],[u,m.top+8],[u,m.bottom-h-8]]:[[u,v],[m.left+8,v],[m.right-w-8,v]]
-      ;[u,v]=tries.map(([x,y])=>[fit(x,m.left+8,m.right-w-8),fit(y,m.top+8,m.bottom-h-8)]).reduce((a,b)=>over(...b)<over(...a)*.7?b:a)
+      const tries=upright()?[[u,v],[u,m.top+50],[u,m.bottom-h-8]]:[[u,v],[m.left+8,v],[m.right-w-8,v]]
+      ;[u,v]=tries.map(([x,y])=>[fit(x,m.left+8,m.right-w-8),fit(y,m.top+50,m.bottom-h-8)]).reduce((a,b)=>over(...b)<over(...a)*.7?b:a)
     }
-    panel.style.left=fit(u,m.left+8,m.right-w-8)-m.left+'px';panel.style.top=fit(v,m.top+8,m.bottom-h-8)-m.top+'px'
+    panel.style.left=fit(u,m.left+8,m.right-w-8)-m.left+'px';panel.style.top=fit(v,m.top+50,m.bottom-h-8)-m.top+'px'
   }
   // The filter is fitted to the size of the bar
   let cut=''

@@ -30,7 +30,7 @@ const shot=process.argv[2]
     await p.locator('#float [data-c=erase]').click();await press(900,700);assert.equal((await petals()).length,0);await p.mouse.up();await done()
   }
   const edges=async()=>{
-    const {p,wait,petals,press,done}=await open()
+    const {p,wait,petals,press,done}=await open();await p.locator('#stage').evaluate(s=>s.scrollTop=70);await wait(100)
     for(const [x,y] of [[700,50],[700,772],[100,400],[1125,60],[1125,770]]){await press(x,y);const l=await petals();assert.equal(l.length,6);for(const q of l)assert(q.l>=0&&q.t>=0&&q.r<=1200&&q.b<=780,`outside at ${x},${y}`);for(let i=0;i<6;i++)for(let j=0;j<i;j++)assert(Math.hypot(l[i].x-l[j].x,l[i].y-l[j].y)>36,'apart');await p.mouse.move(x,y);await p.mouse.up();await wait(350)}
     await done()
   }

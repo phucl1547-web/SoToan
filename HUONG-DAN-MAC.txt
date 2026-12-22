@@ -21,6 +21,23 @@ Trên Windows: Xuất → Tệp sổ có thể sửa. Chép tệp .sotoan sang M
 chọn Mở tệp. Hai máy không tự đồng bộ, mỗi lần nhập tạo một bản mới.
 Phông chữ trên Mac khác Windows nên khung chữ có thể rộng hẹp hơn đôi chút.
 
+CHIA ĐÔI VÀ GIÃN DÒNG
+• Nhấn nút hai cột ở góc trên bên phải rồi chọn thứ đặt cạnh sổ này: một sổ khác
+  đang mở, hoặc một tệp PDF để vừa đọc vừa ghi chú. Nhấn nút lần nữa để thôi.
+• Hai sổ cạnh nhau: cũng có thể kéo một tab xuống nửa trang. Viết được ở cả hai bên,
+  thanh công cụ đi theo bên đang dùng, bút và màu dùng chung. Hai sổ nằm chung một
+  tab; kéo nửa này qua nửa kia, hoặc kéo tab sang bên kia trang, để đổi chỗ.
+• Cạnh PDF: trong sổ PDF, ứng dụng mở một sổ ghi chú riêng và giữ nguyên sổ gốc.
+  Hai bên cuộn riêng, chỉ bật Đồng bộ khi cần. Dùng nút mở rộng để xem riêng PDF,
+  nhấn × để chỉ xem trang viết.
+• Kéo vạch giữa để chỉnh tỉ lệ, nhấn đúp để về như đầu.
+• Chọn Cắt vùng, kéo khoanh một phần PDF rồi kéo sang trang viết hoặc nhấn Chèn.
+  Xuất tệp .sotoan để giữ cả tài liệu tham chiếu lẫn bài viết.
+• Nhấn Giãn dòng rồi kéo giữa hai dòng. Kéo xuống để chèn chỗ trống, kéo lên
+  để thu lại. Thả để áp dụng hoặc nhấn Esc để hủy. Trên màn hình cảm ứng
+  có thể tách hoặc chụm hai ngón trong chế độ này. Phần dư sẽ sang trang sau.
+• Cả hai công cụ dùng trong sổ có trang. Bảng vô hạn có bộ công cụ riêng.
+
 THAO TÁC TRÊN MAC
 ⌘ Z  Hoàn tác        ⇧ ⌘ Z  Làm lại        ⌘ S  Sao lưu      ⌘ O  Mở tệp
 ⌘ D  Nhân đôi        ⌘ V  Dán ảnh          Delete  Xóa đối tượng đã chọn

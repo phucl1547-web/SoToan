@@ -34,8 +34,8 @@ const shot=process.argv[2]
     const {p,box,seen,drag,f,ready,wait,snap,done}=await open();await p.click('#plain');await wait(200);const m=await box('main'),X=k=>m.x+m.width*k,Y=k=>m.y+m.height*k,shape=async()=>{const b=await box('#float');return {...b,r:b.x+b.width,b:b.y+b.height,cx:b.x+b.width/2,cy:b.y+b.height/2,tall:b.height>b.width}}
     for(const [side,x,y] of [['top',null,.03],['right',.98,null],['bottom',null,.97],['left',.02,null]])for(const [spot,t] of [['start',.12],['middle',.5],['end',.88]]){
       await drag(X(x??t),Y(y??t));const b=await shape(),tag=side+' '+spot;assert.deepEqual(await p.locator('#float').evaluate(e=>[e.dataset.side,e.dataset.spot]),[side,spot],tag);assert.equal(b.tall,x!==null,tag)
-      if(side==='left')near(b.x,m.x+14,tag);if(side==='right')near(b.r,m.x+m.width-14,tag);if(side==='top')near(b.y,m.y+14,tag);if(side==='bottom')near(b.b,m.y+m.height-14,tag)
-      const [lo,hi,c,from,to,mid]=x===null?[b.x,b.r,b.cx,m.x,m.x+m.width,X(.5)]:[b.y,b.b,b.cy,m.y,m.y+m.height,Y(.5)];if(spot==='start')near(lo,from+14,tag);else if(spot==='end')near(hi,to-14,tag);else near(c,mid,tag)
+      if(side==='left')near(b.x,m.x+14,tag);if(side==='right')near(b.r,m.x+m.width-14,tag);if(side==='top')near(b.y,m.y+56,tag);if(side==='bottom')near(b.b,m.y+m.height-14,tag)
+      const [lo,hi,c,from,to,mid]=x===null?[b.x,b.r,b.cx,m.x,m.x+m.width,X(.5)]:[b.y,b.b,b.cy,m.y,m.y+m.height,Y(.5)];if(spot==='start')near(lo,from+(x===null?14:56),tag);else if(spot==='end')near(hi,to-14,tag);else near(c,mid+(x===null?0:21),tag)
       // The panel opens towards the paper, whole and beside the bar
       if(await p.locator('#float .on').getAttribute('data-c')!=='pen')await f('pen');await f('pen');const d=await box('#dock');assert(d.x>=m.x&&d.y>=m.y&&d.x+d.width<=m.x+m.width+1&&d.y+d.height<=m.y+m.height+1,tag+' inside');assert(d.x>=b.r||d.x+d.width<=b.x||d.y>=b.b||d.y+d.height<=b.y,tag+' beside');if(spot==='middle')await snap('-'+side)
     }
@@ -81,5 +81,22 @@ const shot=process.argv[2]
     // The tool bar of the full view has the same highlight
     await p.click('#plain');await wait(700);await p.locator('nav [data-c=erase]').click();await wait(500);const g=await box('nav .glide'),o=await box('nav .on');assert(Math.abs(g.x-o.x)<1.5&&Math.abs(g.width-o.width)<1.5);await done();console.log('moving ok')
   }
-  try{const bad=(await Promise.allSettled([use(),places(),rest(),dress(),moving()])).filter(r=>r.reason);for(const r of bad)console.error(r.reason);if(bad.length)throw Error(bad.length+' failed');console.log('Passed the simple view')}finally{await browser.close()}
+  // The tabs hang from the upper edge over the page, on a plate of the same make as the toolbar
+  const hanging=async()=>{
+    const {p,seen,line,ready,wait,snap,done}=await open(),K=p.keyboard,box=q=>p.locator(q).first().boundingBox(),make=()=>p.evaluate(()=>document.querySelector('#tabs').dataset.lid)
+    assert((await box('main')).y>80);await p.click('#plain');await wait(300);assert.equal((await box('main')).y,0,'the page goes up to the edge');const l=await box('.lid');assert(l.y<0&&l.y+l.height>30&&l.y+l.height<44&&l.width<500,JSON.stringify(l))
+    // Nothing of the page starts hidden below them, and between the plates the page can be used
+    const leaf=await box('.leaf'),t=await box('.tab.on');assert(leaf.y>t.y+t.height,'clear of the page');await p.locator('#stage').evaluate(s=>s.scrollTop=300);await wait(100);assert.equal(await p.evaluate(()=>document.elementFromPoint(700,20).closest('#stage,#tabs')?.id),'stage');assert.equal(await p.evaluate(()=>document.elementFromPoint(100,20).closest('#stage,#tabs')?.id),'tabs')
+    // They draw back while something is written right below them, and return
+    await p.mouse.move(700,130);await p.mouse.down();await p.mouse.move(600,50,{steps:6});await wait(60);assert((await box('.lid')).y+(await box('.lid')).height<8,'out of the way');await p.mouse.up();await wait(900);assert((await box('.lid')).y>-30);await K.press('Control+z')
+    // A new one, and the one before
+    await p.click('#openTab');await p.click('#pop [data-c=new]');await p.click('#ok');await ready();assert.equal(await p.locator('.tab').count(),2);const [u,v]=[await box('.tab.on'),await box('.tab:not(.on)')];assert(u.y+u.height>v.y+v.height+5,'the open one hangs lower');await p.locator('.tab .name').first().click();await ready()
+    // The same make as the bar
+    const look=async(k,s)=>{await p.locator('#float [data-c=more]').click();await p.click('#pop [data-c=dress]');await p.click(`#pop [data-kind=${k}]`);if(s)await p.click(`#pop [data-stuff=${s}]`);await K.press('Escape');await wait(120)}
+    assert.equal(await make(),'glass');for(const [k,s,want] of [['case','leather','wood'],['case','tin','metal'],['solid',null,'solid'],['glass',null,'glass']]){await look(k,s);assert.equal(await make(),want);await snap('-tabs-'+want)}
+    // The point beside the buttons tells whether all is saved, in words when pointed at
+    assert.equal(await p.locator('#title').getAttribute('data-state'),'saved');assert((await box('#status')).width<20);await p.hover('#title');await wait(300);assert((await box('#status')).width>60)
+    await p.reload();await ready();assert.equal(await make(),'glass');await p.click('#plain');await wait(300);assert((await box('main')).y>80);assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('.lid')).display),'contents');await done();console.log('hanging ok')
+  }
+  try{const bad=(await Promise.allSettled([use(),places(),rest(),dress(),moving(),hanging()])).filter(r=>r.reason);for(const r of bad)console.error(r.reason);if(bad.length)throw Error(bad.length+' failed');console.log('Passed the simple view')}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

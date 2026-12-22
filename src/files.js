@@ -109,7 +109,7 @@ export function evict(keep=12){
     if(!pinned.has(id)){im.close();thumbs.delete(id)}
   }
 }
-export const refs=b=>[...new Set(b.pages.flatMap(p=>[p.bg,...imgs(p)]).filter(Boolean))]
+export const refs=b=>[...new Set([...b.pages.flatMap(p=>[p.bg,...imgs(p)]),...(b.slides||[]).map(s=>s.bg)].filter(Boolean))]
 const card=b=>({id:b.id,title:b.title,n:b.pages.length,board:!!b.pages[0].board,at:Date.now()})
 const renew=(tx,b)=>note(tx,b.id,was=>({made:was?.at||Date.now(),...was,...card(b)}))
 // Note that a book was opened, without writing all of it again
@@ -152,7 +152,7 @@ export async function initAssets(b){
 }
 export function add(blob){const id=uid();assets.set(id,blob);dirty.add(id);return id}
 export const img=id=>thumbs.get(id)
-async function blob(id){const b=assets.get(id)||await query('img','get',id);if(!b)throw Error('Thiếu ảnh của sổ');return b}
+export async function blob(id){const b=assets.get(id)||await query('img','get',id);if(!b)throw Error('Thiếu ảnh của sổ');return b}
 // Is the decoded picture good enough to show px pixels wide?
 export const sharp=(id,px)=>thumbs.has(id)&&thumbs.get(id).width>=Math.min(px,natural.get(id))
 // A photo seen from far away is decoded small: the full one can take 50 MB
@@ -195,8 +195,15 @@ export async function restore(file){
   if(!b.pages?.length||b.pages.length>800||typeof b.title!=='string')throw Error('Tệp sổ không hợp lệ')
   if(b.pages.length>1&&b.pages.some(p=>p.board))throw Error('Tệp sổ không hợp lệ')
   delete b.split
+  if(b.slides!==undefined){
+    if(b.pages[0].board||!Array.isArray(b.slides)||!b.slides.length||b.slides.length>800||
+      !b.slides.every(s=>s&&valid(s.w)&&valid(s.h)&&typeof s.bg==='string'&&/^[a-f0-9-]{36}$/.test(s.bg)))throw Error('Tài liệu tham chiếu không hợp lệ')
+    const r=b.reader||{}
+    b.reader={open:r.open!==false,linkedScroll:r.linkedScroll===true,ratio:r.ratio>=25&&r.ratio<=70?+r.ratio:45,index:Number.isInteger(r.index)&&b.slides[r.index]?r.index:0}
+  }else delete b.reader
   for(let p of b.pages){
     delete p.key;delete p.pics;delete p.away
+    if(!Number.isInteger(p.slide)||!b.slides?.[p.slide])delete p.slide
     if(!valid(p.w)||!valid(p.h)||!Array.isArray(p.objs))throw Error('Trang không hợp lệ')
     if(p.rule!==undefined&&!(p.rule>=.2&&p.rule<=5))delete p.rule
     const sane=m=>m&&/^[a-z0-9-]{1,40}$/i.test(m.id)&&typeof m.name==='string'&&m.name.length<=60&&/^#[a-f0-9]{6}$/i.test(m.color)
@@ -222,6 +229,7 @@ export async function restore(file){
     if(p.bg)p.bg=map.get(p.bg);for(const o of p.objs)if(o.img)o.img=map.get(o.img)
     if(p.board)p.objs=p.objs.map(o=>o.kind==='stroke'?pack(o):o)
   }
+  for(const slide of b.slides||[])slide.bg=map.get(slide.bg)
   // Goes to the shelf with the book, see main.js
   const {cover,made,pdf}=b;delete b.cover;delete b.made;delete b.pdf
   b.id=uid();b.index=0;b.shelf={...cover&&{cover:clean(cover,b.id)},...made>0&&made<=Date.now()&&{made},...pdf&&{pdf:true}};return b
