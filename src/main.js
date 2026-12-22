@@ -9,6 +9,7 @@ import {bounds,parts,transform,turn,spin,hit,object,sheet,render,prepare,ink,mea
 import {pack,points} from './pack.js'
 import {palette,ends,icon,makeFigure,shortest} from './figures.js'
 import {enclosed} from './lasso.js'
+import {reorder} from './reorder.js'
 import {rub,crossings,stretch as between,struck,scratched,union} from './eraser.js'
 import {linesOf,edgeAt,without,slider,slide,fit} from './sketch.js'
 import {plain,solid,targets,snap,pieces,gather,assemble} from './join.js'
@@ -62,7 +63,7 @@ function savePen(){
 let selected=null,construction='',picks=[],rotate=false,zoom=1,scale=1,ratio=1,gesture,history=[],future=[],rev=0,saved=0,saving=null,saveTimer,toastTimer,thumbTimer,submit,token=0,busy=false,clickPos=null
 const pg=()=>book.pages[idx], list=()=>pg().objs, board=()=>!!book?.pages[idx]?.board
 const clamp=(x,l,h)=>Math.min(h,Math.max(l,x))
-function toast(s,ms=2600){const t=$('#toast');t.hidden=false;t.textContent=s;clearTimeout(toastTimer);if(ms)toastTimer=setTimeout(()=>t.hidden=true,ms)}
+function toast(s,ms=2600,undo=false){const t=$('#toast');t.hidden=false;t.textContent=s;if(undo)t.insertAdjacentHTML('beforeend','<button data-c="restore">Hoàn tác</button>');clearTimeout(toastTimer);if(ms)toastTimer=setTimeout(()=>t.hidden=true,ms)}
 function hint(msg){$('#tip').textContent=msg;$('#tip').hidden=!msg}
 function status(s){$('#status').textContent=s}
 function close(){pop.hidden=true}
@@ -106,6 +107,8 @@ function record(){
   future=[];historyUI()
 }
 function historyUI(){
+  // Its button would undo something else by now
+  if($('#toast button'))$('#toast').hidden=true
   $('[data-c=undo]').disabled=!history.length;$('[data-c=redo]').disabled=!future.length
 }
 function historyStep(back){
@@ -374,7 +377,7 @@ function activate(i){
 // The page in the middle of the view becomes the current one while scrolling
 function look(){
   looking=0
-  if(!book||!seat||busy||dialog.open||gesture&&gesture.type!=='pan')return
+  if(!book||!seat||busy||dialog.open||sorter.busy()||gesture&&gesture.type!=='pan')return
   const s=stage.getBoundingClientRect(),a=seat.el.getBoundingClientRect()
   if(a.top>=s.top-1&&a.bottom<=s.bottom+1)return
   if((selected||construction)&&a.bottom>s.top+40&&a.top<s.bottom-40)return
@@ -388,14 +391,47 @@ function thumb(i){
   if(p.bg&&!F.img(p.bg)||p.objs.some(o=>o.img&&!F.img(o.img)))prepare(p).then(paint)
   else paint()
 }
-const watcher=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting&&e.target.isConnected)thumb(+e.target.dataset.idx)},{root:$('#pages')})
+// Pictures far out of sight are let go
+const watcher=new IntersectionObserver(entries=>{for(const e of entries){
+  const t=e.target;if(!t.isConnected)continue
+  if(e.isIntersecting)thumb(+t.dataset.idx);else if(t.width>130){const h=Math.round(130*t.height/t.width);t.width=130;t.height=h}
+}},{root:$('#pages'),rootMargin:'300px 0px'})
 function pages(){
+  const bar=$('#pages'),had=new Map([...bar.children].map(b=>[b.page,b]))
   $('#count').textContent=book.pages.length;watcher.disconnect()
-  if(board()){$('#pages').innerHTML='';return}
+  if(board()){bar.replaceChildren();return}
+  // A page keeps its picture when it moves
+  bar.replaceChildren(...book.pages.map((p,i)=>{
+    let b=had.get(p)
+    if(!b){b=document.createElement('button');b.page=p;b.innerHTML=`<canvas width="130" height="${Math.round(130*p.h/p.w)}"></canvas><span></span>`}
+    const [t,n]=b.children;b.dataset.c='p'+i;b.classList.toggle('on',i===idx);t.id='pg'+i;t.dataset.idx=i;n.textContent=i+1
+    b.title=keys('Kéo để xếp lại. Kéo ra ngoài hoặc nhấn Delete để xóa.');return b
+  }))
   $('#pages').innerHTML=book.pages.map((p,i)=>`<button data-c="p${i}" class="${i===idx?'on':''}"><canvas id="pg${i}" data-idx="${i}" width="130" height="${Math.round(130*p.h/p.w)}"></canvas>${i+1}</button>`).join('')
   all('#pages canvas').forEach(t=>watcher.observe(t))
   $('#pg'+idx).parentElement.scrollIntoView({block:'nearest'})
 }
+// After a click in the list of pages, Delete is about that page, until something else is touched
+let held=false
+function holdPage(v){held=v&&!document.body.classList.contains('closed');$('#pages').classList.toggle('held',held)}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('aside'))holdPage(false)},true)
+// Add, move or remove pages while the page being read stays where it is on screen
+function rearrange(change){
+  const p=pg(),top=seat.el.getBoundingClientRect().top,y=$('#pages').scrollTop
+  record();change(book.pages);if(!book.pages.length)book.pages.push(blank(p.paper))
+  const to=book.pages.indexOf(p)
+  if(to<0)show(idx)
+  else{show(to,false);stage.scrollBy(0,seat.el.getBoundingClientRect().top-top)}
+  $('#pages').scrollTop=y;if(to<0)current();dirty()
+}
+function removePage(i){
+  const p=book.pages[i];if(!p)return
+  if(book.pages.length===1&&!p.objs.length&&!p.bg)return toast('Sổ cần ít nhất một trang')
+  rearrange(all=>all.splice(i,1));history.at(-1).idx=i
+  toast('Đã xóa trang '+(i+1),6500,true)
+}
+const sorter=reorder($('#pages'),$('aside'),{label:'Thả để xóa',ready:()=>!busy&&!gesture&&!dialog.open,
+  lifted(){close();holdPage(false)},move(a,b){rearrange(all=>all.splice(b,0,...all.splice(a,1)))},remove:removePage})
 async function show(i,reset=true){
   const seq=++token
   stash();clearTimeout(indexTimer);glide=0
@@ -413,7 +449,7 @@ async function show(i,reset=true){
 }
 async function switchBook(b){
   if(book&&!await flush())throw Error('Hãy tải bản sao trước khi chuyển sổ')
-  await F.initAssets(b);book=b
+  await F.initAssets(b);book=b;holdPage(false)
   glows.forEach(douse);whole=null;for(const l of leaves){l.still?.remove();l.still=l.drawn=null}
   title.value=b.title;history=[];future=[];historyUI();zoom=1
   idx=clamp(b.index||0,0,b.pages.length-1);view={x:0,y:0};shown=null;clearTimeout(camTimer)
@@ -712,6 +748,7 @@ async function command(id,el){
   if(board()&&(id==='next'||id==='prev'))return scrollView(0,(id==='next'?.8:-.8)*stage.clientHeight)
   if(/^p\d+$/.test(id)||id==='next'||id==='prev'){
     if(innerWidth<=820)document.body.classList.add('closed')
+    holdPage(!!el?.closest('#pages'))
     await show(id==='next'?idx+1:id==='prev'?idx-1:+id.slice(1));dirty();return
   }
   if(id.startsWith('aux-')){
@@ -733,7 +770,7 @@ async function command(id,el){
       },'Tạo bảng');break
     case 'overview':overview();break
     case 'help':
-      modal('Cách dùng',keys('<p>Viết bằng bút hoặc chuột. Dùng một ngón tay để kéo trang, hai ngón để thu phóng. Giữ nét cuối khoảng nửa giây để kẻ thẳng.</p><p>Vẽ từng cạnh bằng Đường và hình, các đầu cạnh tự chụm vào nhau. Sau đó dùng Chọn nhấn vào hình: các cạnh thành một khối kéo đỉnh và xoay được.</p><p>Ở chế độ Chọn, khoanh quanh nhiều nét để chọn cả vùng rồi kéo đi, đổi màu, nhân đôi hoặc xóa. Nhấn vào một đối tượng để chọn riêng.</p><p>Chọn hình rồi kéo đỉnh, kéo góc dưới để đổi cỡ, kéo mũi tên vòng ở góc trên để xoay. Đổi cỡ không làm đổi độ dày nét. Chọn Xoay để xoay khối trong không gian. Chọn Dựng rồi chạm các điểm theo thứ tự.</p><p>Bảng vô hạn: mở từ menu Sổ Toán ở góc trái. Lăn chuột hoặc kéo để đi mọi hướng, nút khung ngắm cạnh số % để xem toàn bảng.</p><p>Đường và hình (L): chọn đường, mũi tên hoặc hình rồi kéo để vẽ. Giữ Shift để vẽ vuông, tròn đều.</p><p>Tẩy (E): xóa cả nét, từng phần, hoặc khúc thừa tới giao điểm gần nhất. Khi viết, gạch qua lại nhiều lần lên nét cũng xóa được.</p><p>B · Bút &nbsp; E · Tẩy &nbsp; V · Chọn &nbsp; H · Kéo trang<br>Ctrl + Z / Y · Hoàn tác / Làm lại<br>Ctrl + S · Tải bản sao có thể sửa<br>Esc · Bỏ chọn hoặc thoát trình chiếu</p><p>Sổ tự lưu trong trình duyệt trên máy. Tải tệp .sotoan trước khi xóa dữ liệu trình duyệt, chuyển máy hoặc đổi hồ sơ.</p>'),()=>{},'Đã hiểu');break
+      modal('Cách dùng',keys('<p>Viết bằng bút hoặc chuột. Dùng một ngón tay để kéo trang, hai ngón để thu phóng. Giữ nét cuối khoảng nửa giây để kẻ thẳng.</p><p>Vẽ từng cạnh bằng Đường và hình, các đầu cạnh tự chụm vào nhau. Sau đó dùng Chọn nhấn vào hình: các cạnh thành một khối kéo đỉnh và xoay được.</p><p>Ở chế độ Chọn, khoanh quanh nhiều nét để chọn cả vùng rồi kéo đi, đổi màu, nhân đôi hoặc xóa. Nhấn vào một đối tượng để chọn riêng.</p><p>Chọn hình rồi kéo đỉnh, kéo góc dưới để đổi cỡ, kéo mũi tên vòng ở góc trên để xoay. Đổi cỡ không làm đổi độ dày nét. Chọn Xoay để xoay khối trong không gian. Chọn Dựng rồi chạm các điểm theo thứ tự.</p><p>Bảng vô hạn: mở từ menu Sổ Toán ở góc trái. Lăn chuột hoặc kéo để đi mọi hướng, nút khung ngắm cạnh số % để xem toàn bảng.</p><p>Đường và hình (L): chọn đường, mũi tên hoặc hình rồi kéo để vẽ. Giữ Shift để vẽ vuông, tròn đều.</p><p>Thanh trang bên trái: kéo một trang lên xuống để xếp lại. Kéo trang ra ngoài thanh, hoặc nhấn vào trang rồi nhấn Delete, để xóa.</p><p>Tẩy (E): xóa cả nét, từng phần, hoặc khúc thừa tới giao điểm gần nhất. Khi viết, gạch qua lại nhiều lần lên nét cũng xóa được.</p><p>B · Bút &nbsp; E · Tẩy &nbsp; V · Chọn &nbsp; H · Kéo trang<br>Ctrl + Z / Y · Hoàn tác / Làm lại<br>Ctrl + S · Tải bản sao có thể sửa<br>Esc · Bỏ chọn hoặc thoát trình chiếu</p><p>Sổ tự lưu trong trình duyệt trên máy. Tải tệp .sotoan trước khi xóa dữ liệu trình duyệt, chuyển máy hoặc đổi hồ sơ.</p>'),()=>{},'Đã hiểu');break
     case 'settings':penMenu(el);break
     case 'steady':steadyMenu();break
     case 'pressure':pressure=!pressure;savePen();toast(pressure?'Đã bật lực nhấn':'Nét đều');break
@@ -761,7 +798,9 @@ async function command(id,el){
     case 'deletePage':modal('Xóa trang '+(idx+1)+'?',keys('Có thể hoàn tác bằng Ctrl + Z.'),()=>{
       record();book.pages.splice(idx,1);if(!book.pages.length)book.pages.push(blank());show(idx);dirty()
     },'Xóa trang');break
+    case 'dropPage':removePage(idx);break
     case 'undo':case 'redo':historyStep(id==='undo');break
+    case 'restore':historyStep(true);break
     case 'done':setMode('pen');break
     case 'copy':{const o=structuredClone(selected);const d=board()?22/scale:22;transform(o,selected,d,d);insert(o);break}
     case 'remove':{const gone=new Set(parts(selected));record();pg().objs=list().filter(o=>!gone.has(o));setMode('select');changed();break}
@@ -1322,14 +1361,17 @@ document.addEventListener('click',e=>{
 document.onkeydown=e=>{
   if(dialog.open||e.target.matches('input,textarea,select')||gesture||busy)return
   let k=e.key.toLowerCase()
+  if(sorter.busy()){e.preventDefault();if(k==='escape')sorter.cancel();return}
   if(k==='escape'){
     if(!pop.hidden)close()
     else if(document.body.classList.contains('focus'))command('focus')
     else setMode('pen')
     return
   }
+  // Holding the key down must not empty the book
+  const gone=selected?'remove':held&&!e.repeat?'dropPage':null
   const id=mod(e)?{z:e.shiftKey?'redo':'undo',y:'redo',s:'backup',o:'import',d:selected?'copy':null}[k]:
-  {b:'pen',e:'erase',v:'select',h:'pan',l:'line',m:'marker',pageup:'prev',pagedown:'next',delete:selected?'remove':null,backspace:mac&&selected?'remove':null}[k]
+  {b:'pen',e:'erase',v:'select',h:'pan',l:'line',m:'marker',pageup:'prev',pagedown:'next',delete:gone,backspace:mac?gone:null}[k]
   if(id&&!e.altKey){e.preventDefault();command(id)}
 }
 title.onchange=()=>{title.value=book.title=title.value.trim()||'Sổ mới';dirty()}

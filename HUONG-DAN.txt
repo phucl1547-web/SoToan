@@ -10,8 +10,13 @@ BẮT ĐẦU
 • Các trang nối liền nhau, lướt xuống là sang trang tiếp theo và viết được ngay.
   Danh sách bên trái tự đánh dấu trang đang xem, nhấn vào để tới nhanh một trang.
   Cuối sổ có nút Thêm trang.
-• Dấu + thêm một trang sau trang hiện tại. Dấu … dưới danh sách trang cho
-  phép nhân đôi, đổi thứ tự hoặc xóa trang. Nền giấy có bốn lựa chọn.
+• Xếp lại trang: kéo trang lên xuống trong thanh trang. Bằng ngón tay thì giữ yên
+  một chút cho trang nổi lên rồi kéo, vì vuốt lên xuống là để cuộn danh sách.
+• Xóa trang: kéo hoặc vuốt trang ra khỏi thanh trang, hoặc nhấn vào trang rồi nhấn
+  Delete. Không hỏi lại; nhấn Hoàn tác trên thông báo hoặc Ctrl + Z để lấy lại.
+  Phím Esc bỏ dở khi đang kéo.
+• Dấu + thêm một trang sau trang hiện tại. Dấu … dưới danh sách trang có thêm
+  nhân đôi trang. Nền giấy có bốn lựa chọn.
 • Mở tệp → PDF tạo một sổ riêng. Viết trực tiếp lên trang đề, tệp gốc
   được giữ nguyên. Chọn Ảnh hoặc dán ảnh bằng Ctrl + V để chèn vào bài.
 • Nhấn biểu tượng hai mũi tên ở góc trên để ẩn thanh công cụ. Esc để trở lại.
@@ -147,7 +152,7 @@ LƯU VÀ CHUYỂN MÁY
 
 PHÍM TẮT
 B  Bút           E  Tẩy          M  Tô sáng      L  Đường và hình
-V  Chọn          H  Kéo trang    Delete  Xóa đối tượng đã chọn
+V  Chọn          H  Kéo trang    Delete  Xóa đối tượng hoặc trang đã chọn
 Ctrl + D  Nhân đôi đối tượng     Ctrl + O  Mở tệp     Ctrl + S  Sao lưu
 Ctrl + Z / Ctrl + Y  Hoàn tác / Làm lại          Page Up / Down  Đổi trang
 
@@ -164,5 +169,5 @@ node select.test.cjs, bảng vô hạn bằng node board.test.cjs,
 đường và hình bằng node figures.test.cjs, ghép cạnh thành khối bằng
 node sketch.test.cjs, xoay và độ dày nét bằng node turn.test.cjs,
 bút laser bằng node laser.test.cjs, tẩy bằng node eraser.test.mjs và
-node eraser.test.cjs.
+node eraser.test.cjs, thanh trang bằng node pages.test.cjs.
 Bản cho Mac: npm run build:mac tạo SoToan-Mac.zip, kiểm tra bằng node mac.test.cjs.
