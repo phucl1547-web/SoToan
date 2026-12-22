@@ -1,3 +1,4 @@
+import {trace,pattern} from './figures.js'
 export const shapes={
   tri:'Tam giác',right:'Vuông',equal:'Đều',quad:'Tứ giác',rect:'Chữ nhật',square:'Hình vuông',diamond:'Hình thoi',trap:'Hình thang',para:'Bình hành',pent:'Ngũ giác',hex:'Lục giác',circle:'Tròn',ellipse:'Elip',axes:'Trục Oxy',
   pyr3:'Chóp tam giác',pyr4:'Chóp tứ giác',pyr6:'Chóp lục giác',cube:'Lập phương',box:'Hộp chữ nhật',prism3:'Lăng trụ 3',prism5:'Lăng trụ 5',prism6:'Lăng trụ 6',frustum:'Chóp cụt',cylinder:'Trụ',cone:'Hình nón',sphere:'Hình cầu'
@@ -56,8 +57,9 @@ export function movePoint(o,i,dx,dy){
 }
 export const commands={mid:['Trung điểm',2],join:['Nối điểm',2],foot:['Vuông góc',3],parallel:['Song song',3],meet:['Giao điểm',4],centroid:['Trọng tâm',3]}
 export function mesh(o){
-  let p=o.pts.slice(),names=o.names.slice(),edges=[],faces=[],helpers=[]
-  const rot=view(o),center=avg(p)
+  let p=o.pts.slice(),names=o.names.slice(),edges=[],faces=[],helpers=[],still=new Set()
+  // Extra points of a sketch may lie outside the solid, so only its faces say where the middle is
+  const rot=view(o),center=avg(o.faces.length?[...new Set(o.faces.flat())].map(i=>p[i]):p)
   if(o.solid){
     let list=new Map()
     o.faces.forEach(f=>{
@@ -80,6 +82,7 @@ export function mesh(o){
     if(mode==='join'){helpers.push([i,j]);continue}
     if(!ids.some(i=>!p[i])){
       if(mode==='mid')point=avg([a,b])
+      if(mode==='on'){point=add(a,mul(sub(b,a),act.t));still.add(p.length)}
       if(mode==='centroid')point=avg([a,b,c])
       if(mode==='parallel')point=add(a,sub(c,b))
       if(mode==='foot'){
@@ -99,18 +102,25 @@ export function mesh(o){
     if(mode==='parallel'||mode==='foot')helpers.push([i,p.length])
     names.push(act.name);p.push(point)
   }
+  // Lines drawn across a solid show when they lie in a face that can be seen
+  const level=(f,i)=>{const [a,b,c]=f.map(k=>p[k]),n=cross(sub(b,a),sub(c,a));return Math.abs(dot(n,sub(p[i],a)))<.04*Math.hypot(...n)}
+  for(const [i,j,dash] of o.wires||[])if(p[i]&&p[j])edges.push([i,j,o.faces.length?!faces.some(f=>level(f,i)&&level(f,j)):dash])
   const project=q=>o.solid?[o.w*(.5+.32*dot(q,rot[0])),o.h*(.5+.32*dot(q,rot[1]))]:[q[0]*o.w,q[1]*o.h]
-  return {points:p.map(q=>q&&project(q)),edges,faces,helpers,names,center:project(center)}
+  return {points:p.map(q=>q&&project(q)),edges,faces,helpers,names,still,center:project(center)}
 }
 export function geometry(c,o,select=false,picks=[]){
-  const {points:p,edges,faces,helpers,names,center}=mesh(o)
+  const {points:p,edges,faces,helpers,names,still,center}=mesh(o)
   const {w,h,type,color}=o
-  c.save();c.strokeStyle=color;c.fillStyle=color;c.lineJoin='round';c.lineCap='round';c.lineWidth=Math.max(1.4,w/150)
+  c.save();c.strokeStyle=color;c.fillStyle=color;c.lineJoin='round';c.lineCap='round';c.lineWidth=o.size||o.pen||Math.max(1.4,w/150)
   function line(i,j,dash){
     if(!p[i]||!p[j])return
-    c.setLineDash(dash?[6,6]:[]);c.beginPath();c.moveTo(...p[i]);c.lineTo(...p[j]);c.stroke()
+    c.setLineDash(!dash?[]:o.pen?pattern({dash:dash===true?'dash':dash,size:o.pen}):[6,6]);c.beginPath();c.moveTo(...p[i]);c.lineTo(...p[j]);c.stroke()
   }
-  if(['circle','ellipse','sphere'].includes(type)){
+  if(o.size){
+    // Drawn by dragging, see figures.js
+    trace(c,o);if(o.fill)c.fill()
+    c.setLineDash(pattern(o)||[]);c.stroke();c.setLineDash([])
+  }else if(['circle','ellipse','sphere'].includes(type)){
     c.beginPath();c.ellipse(w/2,h/2,w*.425,h*.425,0,0,tau);c.stroke()
     if(type==='sphere'){
       for(let i=0;i<2;i++){
@@ -126,7 +136,7 @@ export function geometry(c,o,select=false,picks=[]){
     if(o.solid&&!o.round)for(const f of faces){
       c.beginPath();f.forEach(i=>c.lineTo(...p[i]));c.closePath();c.globalAlpha=.045+(f[0]%3)*.025;c.fill();c.globalAlpha=1
     }
-    for(const [i,j,d] of edges)line(i,j,d)
+    for(const [i,j,d] of edges){c.strokeStyle=o.tint?.[Math.min(i,j)+'-'+Math.max(i,j)]||color;line(i,j,d)}
   }
   c.strokeStyle='#de6244';c.lineWidth=Math.max(1.5,w/170)
   for(const [i,j] of helpers)line(i,j,true)
@@ -138,7 +148,7 @@ export function geometry(c,o,select=false,picks=[]){
     if(i>=o.pts.length||names[i]==='O')th=-.82
     c.fillStyle=i>=o.pts.length?'#d95334':color
     // A constructed point keeps its dot when names are hidden, or it could not be seen at all
-    if(o.labels||o.marks&&i>=o.pts.length){c.beginPath();c.arc(x,y,3.2,0,tau);c.fill()}
+    if(o.labels||o.marks&&i>=o.pts.length&&!still.has(i)){c.beginPath();c.arc(x,y,3.2,0,tau);c.fill()}
     if(o.labels){
       c.fillText(names[i],x+17*Math.cos(th),y+17*Math.sin(th))
     }

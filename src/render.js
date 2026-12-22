@@ -3,6 +3,8 @@ import {graph} from './math.js'
 import {handles} from './smooth.js'
 import {canvas,load,img,evict} from './files.js'
 import {points} from './pack.js'
+import {pattern,tips,tipSize,touches} from './figures.js'
+import {covers} from './sketch.js'
 export function textObj(text,x,y,size=26,color='#183750',bold=false){
   const c=canvas(2,2).getContext('2d');c.font=(bold?'600 ':'')+size+'px "Segoe UI",system-ui,sans-serif'
   const lines=text.split('\n')
@@ -41,12 +43,15 @@ export function transform(o,from,dx,dy,k=1,x0=0,y0=0){
   if(o.kind==='stroke'&&!o.q){o.pts=from.pts.map(([x,y,p])=>[X(x),Y(y),p]);o.size=from.size*k}
   else{
     o.x=X(from.x);o.y=Y(from.y);o.w=from.w*k;o.h=from.h*k
-    if(o.kind==='text'||o.q)o.size=from.size*k
+    if(from.size)o.size=from.size*k
+    if(from.pen)o.pen=from.pen*k
   }
 }
 export function hit(o,x,y,pad=7){
   const b=bounds(o)
   if(x<b.x-pad||y<b.y-pad||x>b.x+b.w+pad||y>b.y+b.h+pad)return false
+  if(o.kind==='geo'&&o.size)return touches(o,x,y,pad)
+  if(o.type==='sketch')return covers(o,x,y,pad)
   if(o.kind!=='stroke')return true
   const p=points(o)
   return p.some(([a,b],i)=>{
@@ -56,7 +61,6 @@ export function hit(o,x,y,pad=7){
   })
 }
 // Dashes are drawn piece by piece as the width changes, so each piece must know how far along it starts
-const pattern=o=>o.dash==='dash'?[o.size*2.6+4,o.size*2.2+5]:o.dash==='dot'?[.2,o.size*2.1+3]:null
 function span({pts:p,smooth,crisp},i){
   const [a,b]=p[i-1],[x,y]=p[i],chord=Math.hypot(x-a,y-b)
   if(!smooth)return chord
@@ -74,7 +78,10 @@ export function ink(c,o,start=0,end=Infinity,run=null,ease=0){
   if(dashes)c.setLineDash(dashes)
   if(o.marker){c.globalAlpha=.38;c.globalCompositeOperation='multiply'}
   if(p.length===1){c.beginPath();c.arc(p[0][0],p[0][1],o.size/2,0,7);c.fill()}
-  else if(o.marker||o.line){
+  else if(o.tip){
+    const [a,b]=tips(c,o,p[0],p.at(-1))
+    c.beginPath();c.lineWidth=o.size;c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()
+  }else if(o.marker||o.line){
     c.beginPath();c.lineWidth=o.size;c.moveTo(p[0][0],p[0][1])
     for(let i=1;i<p.length;i++)to(i)
     c.stroke()
@@ -83,7 +90,7 @@ export function ink(c,o,start=0,end=Infinity,run=null,ease=0){
     let at=dashes?(run||measure(o,[0],from))[from-1]:0
     for(let i=from;i<Math.min(p.length,end);i++){
       const [x,y,s]=p[i-1],t=p[i][2]
-      if(dashes){c.lineDashOffset=at%(dashes[0]+dashes[1]);at+=span(o,i)}
+      if(dashes){c.lineDashOffset=at%dashes.reduce((a,b)=>a+b);at+=span(o,i)}
       const width=o.size*((s+t)*.5||1)
       if(open&&Math.abs(width-open)<ease){to(i);continue}
       if(open)c.stroke()
@@ -109,7 +116,7 @@ export function object(c,o,sel=false,picks=[]){
 }
 // How far an object may draw outside its frame: ink has width and curves bulge, figures carry names
 // (the padding also covers the smallest mark, see region)
-const spill=o=>o.kind==='stroke'?o.size+Math.min(60,.1*Math.max(o.w,o.h)):o.kind==='geo'?45:8
+export const spill=o=>o.kind==='stroke'?o.size+Math.min(60,.1*Math.max(o.w||0,o.h||0))+(o.tip?tipSize(o):0):o.kind==='geo'?45+(o.size||0):8
 export const frame=o=>{const m=spill(o);return {x:o.x-m,y:o.y-m,w:o.w+2*m,h:o.h+2*m}}
 export const meets=(o,a)=>{const m=spill(o)+(a.scale?2.5/a.scale:0);return o.x-m<a.x+a.w&&o.x+o.w+m>a.x&&o.y-m<a.y+a.h&&o.y+o.h+m>a.y}
 // From far away a stroke is a pixel wide, and one plain line through a few of its points looks the same
@@ -151,7 +158,7 @@ export function region(c,p,a,skip=null){
       // Too small to see: leave a mark, so the overview still shows where things are
       const m=4.5/a.scale;c.fillStyle=o.color;c.fillRect(o.x+(o.w-m)/2,o.y+(o.h-m)/2,m,m);continue
     }
-    if(o.q&&!o.marker&&o.size*a.ratio<2)distant(c,o,a.ratio)
+    if(o.q&&!o.marker&&!o.tip&&o.size*a.ratio<2)distant(c,o,a.ratio)
     else if(o.img&&!img(o.img)){c.fillStyle='#edf1f2';c.fillRect(o.x,o.y,o.w,o.h)}
     else if(o.kind==='stroke')ink(c,o,0,Infinity,null,easing(a.ratio))
     else object(c,o)

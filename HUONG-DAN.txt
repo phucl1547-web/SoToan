@@ -20,8 +20,13 @@ VIẾT
 • Viết bằng bút cảm ứng hoặc chuột. Bảng màu ở dưới có nút cài đặt bút.
   Có thể bật/tắt lực nhấn, kẻ thẳng khi giữ nét và chế độ viết bằng ngón tay.
   Lực nhấn tùy bút, trình điều khiển và khả năng nhận diện của Edge.
-• Nét liền, nét đứt, nét chấm nằm cạnh thanh độ dày. Bút và Đoạn thẳng nhớ kiểu
-  riêng. Nét đã viết cũng đổi được kiểu: dùng Chọn, chọn nét rồi nhấn kiểu mới.
+• Nét liền, đứt, chấm, gạch chấm nằm cạnh thanh độ dày. Bút và Đường và hình nhớ
+  kiểu riêng. Nét đã vẽ cũng đổi được kiểu: dùng Chọn, chọn nét rồi nhấn kiểu mới.
+• Đường và hình (nút cạnh Tẩy) mở bảng chọn: đường thẳng, mũi tên, đoạn có đầu
+  tròn, 14 hình rỗng và 14 hình tô đặc. Chọn xong kéo để vẽ, vẽ được nhiều lần.
+  Màu, độ dày và kiểu nét lấy ở thanh dưới. Giữ Shift để vẽ vuông hoặc tròn đều.
+  Hình vẽ xong dùng Chọn để kéo đỉnh, đổi cỡ hoặc Dựng trung điểm. Hình rỗng thì
+  nhấn hoặc tẩy vào đường viền. Bản Sổ Toán cũ không mở được sổ có các hình này.
 • Dự đoán nét (bật sẵn, trong cài đặt bút) vẽ trước một đoạn ngắn theo hướng
   bút đang đi để mực bám sát đầu bút. Đoạn này chỉ hiện tạm và được thay bằng
   nét thật, không lưu vào bài.
@@ -76,6 +81,17 @@ DỰNG HÌNH
 • Hình học → Không gian → Chóp tứ giác. Chọn Xoay và kéo trên khối để xem
   góc khác. Tắt Xoay để di chuyển hoặc kéo đỉnh. Kéo nút tròn dưới bên phải
   khung chọn để thay đổi kích thước. Nút dấu tích đưa bạn về bút viết.
+• Tự vẽ khối: dùng Đường và hình vẽ từng cạnh. Đầu nét tự bắt vào đỉnh, trung điểm,
+  giao điểm hoặc cạnh ở gần (hiện vòng tròn nhỏ). Vẽ xong, dùng Chọn nhấn vào hình:
+  các cạnh ghép thành một khối có đỉnh để kéo và Xoay được. Chỗ khuất tự thành nét
+  đứt. Điểm nằm trên cạnh (chấm cam) kéo được dọc theo cạnh đó.
+  - Vẽ thêm đường vào khối, kể cả khối có sẵn, rồi nhấn chọn là đường đó ghép vào.
+  - Vẽ tay bằng Bút: chọn các nét rồi nhấn Tạo hình. Nét phải gần thẳng.
+  - Tách nét đưa hình về các đoạn rời. Tẩy một cạnh của khối cũng làm khối tách ra.
+  - Hình trên giấy không có chiều sâu nên app đoán theo cách vẽ trong sách: đáy nằm
+    ngang, nhìn từ trên xuống. Nên vẽ đủ các cạnh, kể cả cạnh khuất. Nếu xoay thấy
+    chưa đúng, kéo đỉnh để chỉnh. Tắt bắt điểm trong cài đặt bút nếu không cần.
+  - Bản Sổ Toán cũ không mở được sổ có các hình này.
 • Chọn hình có các đỉnh, nhấn Dựng → Trung điểm, chạm hai đỉnh. Dùng Nối
   điểm để vẽ đường phụ. Đổi góc nhìn hoặc di chuyển đỉnh gốc, các điểm
   phụ thuộc cũng đổi theo. Phép dựng chỉ áp dụng trong cùng một hình.
@@ -109,7 +125,7 @@ LƯU VÀ CHUYỂN MÁY
   hoặc hình ảnh PDF đặc biệt có thể không hiển thị đúng.
 
 PHÍM TẮT
-B  Bút           E  Tẩy          M  Tô sáng      L  Đoạn thẳng
+B  Bút           E  Tẩy          M  Tô sáng      L  Đường và hình
 V  Chọn          H  Kéo trang    Delete  Xóa đối tượng đã chọn
 Ctrl + D  Nhân đôi đối tượng     Ctrl + O  Mở tệp     Ctrl + S  Sao lưu
 Ctrl + Z / Ctrl + Y  Hoàn tác / Làm lại          Page Up / Down  Đổi trang
@@ -123,5 +139,6 @@ vào thư mục phát triển (npm install --no-save playwright), sau đó chạ
 Kiểm thử bút riêng trong Edge bằng node pen.test.cjs, ổn định nét bằng
 node stabilizer.test.mjs và node steady.test.cjs, độ trễ thấp bằng
 node latency.test.cjs, cuộn trang bằng node scroll.test.cjs, khoanh vùng và kiểu nét bằng
-node select.test.cjs, bảng vô hạn bằng node board.test.cjs.
+node select.test.cjs, bảng vô hạn bằng node board.test.cjs,
+đường và hình bằng node figures.test.cjs.
 Bản cho Mac: npm run build:mac tạo SoToan-Mac.zip, kiểm tra bằng node mac.test.cjs.

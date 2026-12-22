@@ -2,18 +2,7 @@
 import {mesh} from './geo.js'
 import {bounds} from './render.js'
 import {points} from './pack.js'
-// Winding number, so a loop that overlaps its own start still counts as inside
-export function inside(loop,x,y){
-  let turns=0
-  for(let i=0,j=loop.length-1;i<loop.length;j=i++){
-    const [a,b]=loop[j],[u,v]=loop[i]
-    if((b<=y)===(v<=y))continue
-    const side=(u-a)*(y-b)-(x-a)*(v-b)
-    if(v>b&&side>0)turns++
-    if(v<b&&side<0)turns--
-  }
-  return turns!==0
-}
+import {inside,rim} from './figures.js'
 // Evenly spaced points along a stroke, however unevenly the pen reported it
 function along(p,n=24){
   const run=[0];for(let i=1;i<p.length;i++)run.push(run[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]))
@@ -35,6 +24,7 @@ function drawn(o){
 const grid=[.1,.3,.5,.7,.9]
 export function outline(o){
   if(o.kind==='stroke')return along(points(o))
+  if(o.size&&o.kind==='geo'){const p=rim(o);return along([...p,p[0]])}
   return (o.kind==='geo'?drawn(o):grid.flatMap(x=>grid.map(y=>[x*o.w,y*o.h]))).map(([x,y])=>[x+o.x,y+o.y])
 }
 export function enclosed(objs,loop){

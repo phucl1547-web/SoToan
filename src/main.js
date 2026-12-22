@@ -1,14 +1,17 @@
-import {createIcons,ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Infinity as Endless} from 'lucide'
+import {createIcons,ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Infinity as Endless} from 'lucide'
 import * as F from './files.js'
 import {geometry,makeGeo,mesh,movePoint,shapes,is3,commands} from './geo.js'
 import {graph,curves} from './math.js'
 import {predict} from './predict.js'
 import {smooth} from './smooth.js'
 import {stabilizer,stabilize,spread,averaging,preprocessors,ranges,recommended,restore,active} from './stabilizer.js'
-import {bounds,parts,transform,hit,object,sheet,render,prepare,ink,measure,blank,samples,textObj,region,frame,meets,extent,tiles,renderArea,easing} from './render.js'
+import {bounds,parts,transform,hit,object,sheet,render,prepare,ink,measure,blank,samples,textObj,region,frame,meets,extent,tiles,renderArea,easing,spill} from './render.js'
 import {pack,points} from './pack.js'
+import {palette,ends,icon,makeFigure,shortest} from './figures.js'
 import {enclosed} from './lasso.js'
-const icons={ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Infinity:Endless}
+import {linesOf,edgeAt,without,slider,slide,fit} from './sketch.js'
+import {plain,solid,targets,snap,pieces,gather,assemble} from './join.js'
+const icons={ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Infinity:Endless}
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const update=()=>createIcons({icons,nameAttr:'data-i'})
 const ico=n=>n?`<i data-i="${n}"></i>`:''
@@ -18,17 +21,17 @@ const sep='<div class="sep"></div>', row=a=>a.map(v=>btn(...v)).join('')
 const stage=$('#stage'),paper=$('#paper'),base=$('#sheet'),dock=$('#dock'),pop=$('#pop'),dialog=$('dialog'),title=$('#title input')
 let live=$('#live')
 const colors=['#183750','#2060cf','#dc473e','#087664','#904ac4','#ef961e']
-const tools=[['select','lasso-select','Chọn'],['pan','hand','Di chuyển'],['pen','pen-tool','Bút'],['marker','highlighter','Tô sáng'],['erase','eraser','Tẩy'],['line','slash','Đoạn thẳng'],['shapes','shapes','Hình học'],['graph','chart-spline','Đồ thị'],['formula','sigma','Công thức'],['text','type','Chữ'],['img','image-plus','Ảnh'],['laser','mouse-pointer-click','Laser']]
+const tools=[['select','lasso-select','Chọn'],['pan','hand','Di chuyển'],['pen','pen-tool','Bút'],['marker','highlighter','Tô sáng'],['erase','eraser','Tẩy'],['line','slash','Đường và hình'],['shapes','shapes','Hình học'],['graph','chart-spline','Đồ thị'],['formula','sigma','Công thức'],['text','type','Chữ'],['img','image-plus','Ảnh'],['laser','mouse-pointer-click','Laser']]
 const modes=tools.map(t=>t[0]),papers={dots:'Chấm',grid:'Ô vuông',lines:'Kẻ ngang',white:'Trắng'}
 let book,idx=0,mode='pen'
 // Mac keyboards use Command where Windows uses Ctrl
 const mac=/Mac/.test(navigator.platform),mod=e=>e.ctrlKey||mac&&e.metaKey
 const keys=s=>mac?s.replaceAll('Ctrl + Z / Y','⌘ Z / ⇧ ⌘ Z').replaceAll('Ctrl + ','⌘ '):s
-const strokeStyles={solid:['Nét liền',''],dash:['Nét đứt','4.5 6'],dot:['Nét chấm','.1 5.9']}
+const strokeStyles={solid:['Nét liền',''],dash:['Nét đứt','4.5 6'],dot:['Nét chấm','.1 5.9'],dashdot:['Nét gạch chấm','6 4.6 .1 4.6']}
 const styleRow=v=>Object.entries(strokeStyles).map(([k,[n,d]])=>`<button data-c="style-${k}" title="${n}" aria-label="${n}" class="${v===k?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M3 12h18" stroke-width="2.8" stroke-dasharray="${d}"/></svg></button>`).join('')
 const prefsKey='so-toan:pen:v1'
 function penPreferences(){
-  const defaults={color:colors[0],marker:'#ffda40',size:3,broad:23,penOnly:true,pressure:true,straight:true,foresee:true,silky:true,strength:60,fast:false,style:'solid',lineStyle:'solid',steady:restore()}
+  const defaults={color:colors[0],marker:'#ffda40',size:3,broad:23,penOnly:true,pressure:true,straight:true,foresee:true,catching:true,silky:true,strength:60,fast:false,style:'solid',lineStyle:'solid',figure:'line',steady:restore()}
   try{
     const saved=JSON.parse(localStorage.getItem(prefsKey))
     if(saved){
@@ -40,14 +43,15 @@ function penPreferences(){
         if(Number.isFinite(saved[k])&&saved[k]>=min&&saved[k]<=max)defaults[k]=saved[k]
       }
       for(const k of ['style','lineStyle'])if(Object.hasOwn(strokeStyles,saved[k]))defaults[k]=saved[k]
+      if(Object.hasOwn(palette,saved.figure)&&!/^(text|line-.*)$/.test(saved.figure))defaults.figure=saved.figure
       defaults.steady=restore(saved.steady)
     }
   }catch{}
   return defaults
 }
-let {color,marker,size,broad,penOnly,pressure,straight,foresee,silky,strength,steady,fast,style,lineStyle}=penPreferences()
+let {color,marker,size,broad,penOnly,pressure,straight,foresee,catching,silky,strength,steady,fast,style,lineStyle,figure}=penPreferences()
 function savePen(){
-  try{localStorage.setItem(prefsKey,JSON.stringify({color,marker,size,broad,penOnly,pressure,straight,foresee,silky,strength,steady,fast,style,lineStyle}))}
+  try{localStorage.setItem(prefsKey,JSON.stringify({color,marker,size,broad,penOnly,pressure,straight,foresee,catching,silky,strength,steady,fast,style,lineStyle,figure}))}
   catch{toast('Không lưu được cài đặt bút cho lần mở sau.')}
 }
 let selected=null,construction='',picks=[],rotate=false,zoom=1,scale=1,ratio=1,gesture,history=[],future=[],rev=0,saved=0,saving=null,saveTimer,toastTimer,thumbTimer,submit,token=0,busy=false,clickPos=null
@@ -130,6 +134,8 @@ function draw(){
   sheet(ctx(base),pg(),selected);whole=!selected&&loaded(pg())?pg():null
   overlay()
 }
+// Corners of a small shape are too close together to grab one by one
+const roomy=o=>construction||!o.size||o.kind!=='geo'||o.pts.length<2||shortest(o)*scale>36
 function overlay(){
   const c=ctx(live);c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,live.width,live.height);aim(c)
   if(selected){
@@ -138,7 +144,7 @@ function overlay(){
       // While a group is dragged, move one picture of it instead of drawing every stroke again
       const a=bounds(gesture.original),k=b.w/a.w,m=pic.margin*k
       c.drawImage(pic,b.x-m,b.y-m,pic.width/pic.fine*k,pic.height/pic.fine*k)
-    }else object(c,o,board()?Math.max(1,1/scale):1,picks)
+    }else object(c,o,!roomy(o)?0:board()?Math.max(1,1/scale):1,picks)
     c.save();c.lineWidth=1.4/scale;c.strokeStyle='#0c8e7e';c.setLineDash([6/scale,4/scale])
     c.strokeRect(b.x-4,b.y-4,b.w+8,b.h+8);c.setLineDash([])
     c.beginPath();c.arc(b.x+b.w+4,b.y+b.h+4,7/scale,0,7);c.fillStyle='white';c.fill();c.stroke()
@@ -408,6 +414,7 @@ function setMode(m,o=null){
 }
 function controls(){
   for(const el of all('nav button'))el.classList.toggle('on',el.dataset.c===mode)
+  $('nav [data-c=line]').innerHTML=icon(chosen())
   let html=''
   if(document.body.classList.contains('focus'))html+=btn('focus','minimize-2','Trở về')
   if(selected){
@@ -417,6 +424,8 @@ function controls(){
       if(!o.round&&o.pts.length>1)html+=btn('construct','triangle',construction?'Hủy dựng':'Dựng',true,!!construction)
       html+=btn('labels',o.labels?'eye':'eye-off','Tên điểm',false,o.labels)
     }
+    if(o.type==='sketch')html+=btn('split','ungroup','Tách nét',true)
+    if(offer(o))html+=btn('join','triangle','Tạo hình',true)
     if(['formula','graph','text'].includes(o.kind))html+=btn('edit','pen-line','Sửa',true)
     if(o.kind==='group')html+=`<small>Đã chọn ${o.items.length}</small>`
     const tinted=paintable(o),strokes=stylable(o)
@@ -440,7 +449,7 @@ function paintable(o){
   const all=parts(o).filter(q=>!q.img),plain=all.filter(q=>!q.marker)
   return plain.length?plain:all
 }
-const stylable=o=>parts(o).filter(q=>q.kind==='stroke'&&!q.marker)
+const stylable=o=>parts(o).filter(q=>q.kind==='stroke'&&!q.marker||q.kind==='geo'&&q.size)
 function restyle(v){
   if(selected){
     for(const o of stylable(editable())){if(v==='solid')delete o.dash;else o.dash=v}
@@ -449,7 +458,7 @@ function restyle(v){
   controls()
 }
 function recolor(v){
-  if(selected){for(const o of paintable(editable()))o.color=v;changed()}
+  if(selected){for(const o of paintable(editable())){o.color=v;delete o.tint}changed()}
   else if(mode==='marker')marker=v
   else color=v
   if(!selected)savePen()
@@ -464,6 +473,7 @@ function penMenu(el){
     btn('steady','settings-2','Ổn định nét (nâng cao)',true)+
     btn('touch',penOnly?'hand':'pointer',penOnly?'Chạm để kéo trang':'Chạm để viết',true)+
     btn('pressure',pressure?'check':'minus','Nhận lực nhấn',true)+btn('straight',straight?'check':'minus','Giữ để kẻ thẳng',true)+
+    btn('catch',catching?'check':'minus','Bắt điểm khi vẽ đường',true)+
     btn('predict',foresee?'check':'minus','Dự đoán nét',true)+
     btn('fast',fast?'check':'minus','Độ trễ thấp',true)+'<hr>'+
     btn('smoothPage','pen-line','Làm mượt nét cũ trên trang',true)+btn('help','lightbulb','Cách dùng',true))
@@ -519,6 +529,17 @@ function steadyMenu(){
   trial()
 }
 
+// Lines and shapes to draw by dragging
+const chosen=()=>figure==='line'&&lineStyle!=='solid'?'line-'+lineStyle:figure
+function figureMenu(el){
+  popup(el,`<div class="figures">${Object.entries(palette).map(([k,n])=>`<button data-c="fig-${k}" title="${n}" aria-label="${n}" class="${k===chosen()?'on':''}">${icon(k)}</button>`).join('')}</div>`)
+}
+function chooseFigure(k){
+  if(k==='text')return editor(k)
+  const [name,extra]=k.split('-')
+  figure=name==='line'?name:k;lineStyle=name==='line'&&extra||'solid'
+  savePen();setMode('line')
+}
 function shapeMenu(el,three){
   const types=Object.keys(shapes).filter(t=>is3(t)===three)
   popup(el,`<div class="row">${btn('two','','Hình phẳng',true,!three)+btn('three','','Không gian',true,three)}</div><div class="grid">${types.map(t=>`<button data-c="shape-${t}"><canvas width="128" height="128"></canvas>${shapes[t]}</button>`).join('')}</div>`)
@@ -604,7 +625,8 @@ async function command(id,el){
     place(g);if(g.solid)hint('Kéo đỉnh để chỉnh hình. Chọn Xoay rồi kéo trong hình.');return
   }
   if(id==='select')toast('Khoanh quanh phần cần chọn, hoặc nhấn vào một đối tượng')
-  if(modes.includes(id))return setMode(id)
+  if(id.startsWith('fig-'))return chooseFigure(id.slice(4))
+  if(modes.includes(id)){setMode(id);if(id==='line'&&el)figureMenu(el);return}
   if(board()&&(id==='next'||id==='prev'))return scrollView(0,(id==='next'?.8:-.8)*stage.clientHeight)
   if(/^p\d+$/.test(id)||id==='next'||id==='prev'){
     if(innerWidth<=820)document.body.classList.add('closed')
@@ -629,12 +651,13 @@ async function command(id,el){
       },'Tạo bảng');break
     case 'overview':overview();break
     case 'help':
-      modal('Cách dùng',keys('<p>Viết bằng bút hoặc chuột. Dùng một ngón tay để kéo trang, hai ngón để thu phóng. Giữ nét cuối khoảng nửa giây để kẻ thẳng.</p><p>Ở chế độ Chọn, khoanh quanh nhiều nét để chọn cả vùng rồi kéo đi, đổi màu, nhân đôi hoặc xóa. Nhấn vào một đối tượng để chọn riêng.</p><p>Chọn hình rồi kéo đỉnh, kéo góc dưới để đổi cỡ. Chọn Xoay để xoay khối. Chọn Dựng rồi chạm các điểm theo thứ tự.</p><p>Bảng vô hạn: mở từ menu Sổ Toán ở góc trái. Lăn chuột hoặc kéo để đi mọi hướng, nút khung ngắm cạnh số % để xem toàn bảng.</p><p>B · Bút &nbsp; E · Tẩy &nbsp; V · Chọn &nbsp; H · Kéo trang<br>Ctrl + Z / Y · Hoàn tác / Làm lại<br>Ctrl + S · Tải bản sao có thể sửa<br>Esc · Bỏ chọn hoặc thoát trình chiếu</p><p>Sổ tự lưu trong trình duyệt trên máy. Tải tệp .sotoan trước khi xóa dữ liệu trình duyệt, chuyển máy hoặc đổi hồ sơ.</p>'),()=>{},'Đã hiểu');break
+      modal('Cách dùng',keys('<p>Viết bằng bút hoặc chuột. Dùng một ngón tay để kéo trang, hai ngón để thu phóng. Giữ nét cuối khoảng nửa giây để kẻ thẳng.</p><p>Vẽ từng cạnh bằng Đường và hình, các đầu cạnh tự chụm vào nhau. Sau đó dùng Chọn nhấn vào hình: các cạnh thành một khối kéo đỉnh và xoay được.</p><p>Ở chế độ Chọn, khoanh quanh nhiều nét để chọn cả vùng rồi kéo đi, đổi màu, nhân đôi hoặc xóa. Nhấn vào một đối tượng để chọn riêng.</p><p>Chọn hình rồi kéo đỉnh, kéo góc dưới để đổi cỡ. Chọn Xoay để xoay khối. Chọn Dựng rồi chạm các điểm theo thứ tự.</p><p>Bảng vô hạn: mở từ menu Sổ Toán ở góc trái. Lăn chuột hoặc kéo để đi mọi hướng, nút khung ngắm cạnh số % để xem toàn bảng.</p><p>Đường và hình (L): chọn đường, mũi tên hoặc hình rồi kéo để vẽ. Giữ Shift để vẽ vuông, tròn đều.</p><p>B · Bút &nbsp; E · Tẩy &nbsp; V · Chọn &nbsp; H · Kéo trang<br>Ctrl + Z / Y · Hoàn tác / Làm lại<br>Ctrl + S · Tải bản sao có thể sửa<br>Esc · Bỏ chọn hoặc thoát trình chiếu</p><p>Sổ tự lưu trong trình duyệt trên máy. Tải tệp .sotoan trước khi xóa dữ liệu trình duyệt, chuyển máy hoặc đổi hồ sơ.</p>'),()=>{},'Đã hiểu');break
     case 'settings':penMenu(el);break
     case 'steady':steadyMenu();break
     case 'pressure':pressure=!pressure;savePen();toast(pressure?'Đã bật lực nhấn':'Nét đều');break
     case 'touch':penOnly=!penOnly;savePen();toast(penOnly?'Dùng ngón tay để di chuyển':'Có thể viết bằng ngón tay');break
     case 'straight':straight=!straight;savePen();toast(straight?'Giữ để kẻ thẳng':'Đã tắt kẻ thẳng tự động');break
+    case 'catch':catching=!catching;savePen();toast(catching?'Đầu đường thẳng tự bắt vào đỉnh, trung điểm, giao điểm':'Đã tắt bắt điểm');break
     case 'predict':foresee=!foresee;savePen();toast(foresee?'Đã bật dự đoán nét':'Đã tắt dự đoán nét');break
     case 'fast':fast=!fast;savePen();lowLatency();toast(fast?'Đã bật độ trễ thấp. Tắt nếu thấy nét nhấp nháy.':'Đã tắt độ trễ thấp',3500);break
     case 'smooth':silky=!silky;savePen();toast(silky?'Độ mượt '+strength+'%':'Đã tắt làm mượt nét');break
@@ -660,6 +683,8 @@ async function command(id,el){
     case 'copy':{const o=structuredClone(selected);const d=board()?22/scale:22;transform(o,selected,d,d);insert(o);break}
     case 'remove':{const gone=new Set(parts(selected));record();pg().objs=list().filter(o=>!gone.has(o));setMode('select');changed();break}
     case 'rotate':rotate=!rotate;construction='';picks=[];hint(rotate?'Kéo để xoay khối. Chạm Xoay lần nữa để di chuyển.':'');controls();overlay();break
+    case 'join':{const made=offer(selected,true);if(made)combine(made);break}
+    case 'split':split();break
     case 'labels':editable().labels=!selected.labels;controls();changed();break
     case 'construct':
       if(construction){setMode('select',selected);break}
@@ -802,10 +827,21 @@ function early(e){
   g.early=true;g.late.push(...(all.length?all:[e]))
   if(performance.now()-g.painted>=4)write(g,e,g.late)
 }
+// Ends of lines catch hold of corners and lines nearby, so that edges really meet
+function land(g,x,y,from=g.obj.pts[0]){
+  if(!catching||g.obj.marker||g.laser)return [x,y]
+  g.targets??=targets(list())
+  g.caught=snap(g.targets,[x,y],from,1/scale);return g.caught||[x,y]
+}
+function lay(g){
+  overlay();const c=ctx(live);ink(c,g.obj)
+  if(!g.caught)return
+  c.save();c.beginPath();c.arc(g.caught[0],g.caught[1],7/scale,0,7);c.lineWidth=2/scale;c.strokeStyle='#0c8e7e';c.fillStyle='#ffffffb0';c.fill();c.stroke();c.restore()
+}
 function write(g,e,batch){
   const [x,y]=xy(e),dx=x-g.x,dy=y-g.y,o=g.obj,was=dry(g);let moved=false
   g.late=[]
-  if(o.line){o.pts[1]=[x,y,1];overlay();ink(ctx(live),o)}
+  if(o.line){o.pts[1]=[...land(g,x,y),1];lay(g)}
   else{
     retract(g)
     const times=spread(g.trace.at(-1)[2],batch.map(ev=>ev.timeStamp))
@@ -821,7 +857,9 @@ function write(g,e,batch){
     if(g.trace.length>64)g.trace.splice(0,g.trace.length-64)
     if(straight&&!g.laser&&Math.hypot(dx,dy)>48&&moved){
       clearTimeout(hold)
-      hold=setTimeout(()=>{const p=g.whole||g.raw;if(gesture===g&&nearlyStraight(p)){retract(g);o.pts=[p[0],p.at(-1)];o.line=true;overlay();ink(ctx(live),o)}},580)
+      hold=setTimeout(()=>{const p=g.whole||g.raw;if(gesture===g&&nearlyStraight(p)){
+        retract(g);o.line=true;o.pts=[[...land(g,p[0][0],p[0][1],null),1]];o.pts[1]=[...land(g,p.at(-1)[0],p.at(-1)[1]),1];lay(g)
+      }},580)
     }
     soften(g)
     if(!o.marker&&dry(g)>was)ink(ctx(live),o,was,dry(g),o.dash&&measure(o,g.run,dry(g)))
@@ -837,28 +875,79 @@ function endGesture(cancel=false){
   if(g.type==='ink'){
     retract(g)
     if(g.laser){extend(g,false);clearTimeout(fade);fade=setTimeout(overlay,840);return}
-    if(!cancel){
+    if(!cancel&&!(g.obj.tip&&g.obj.pts.length<2)){
       record();list().push(board()?pack(g.obj):g.obj)
-      ink(ctx(base),list().at(-1),0,Infinity,null,board()?easing(ratio):0);uncover(g.obj.marker?1:2);dirty();thumbSoon()
+      ink(ctx(base),list().at(-1),0,Infinity,null,board()?easing(ratio):0);uncover(g.obj.marker?1:2);dirty();thumbSoon();if(plain(g.obj))closed()
     }else overlay()
-  }else if(g.mutated)changed()
+  }else if(g.type==='figure'){
+    if(cancel||!g.obj)return overlay()
+    record();list().push(g.obj);object(ctx(base),g.obj);uncover(2);dirty();thumbSoon()
+  }else if(g.mutated){if((g.type==='point'||g.type==='rotate')&&solid(selected))fit(selected);changed()}
   else if(g.type==='lasso'){if(cancel)overlay();else choose(g)}
   else if(g.type==='move'&&!cancel&&(selected.kind==='group'||!hit(selected,g.x,g.y)))choose(g)
+}
+function stretch(g,x,y,even){
+  g.obj=Math.hypot(x-g.x,y-g.y)*scale<6?null:makeFigure(figure,g.x,g.y,x,y,{color,size,dash:lineStyle},even)
+  overlay();if(g.obj)object(ctx(live),g.obj)
 }
 // A loop selects what it surrounds; a tap selects the object under it
 function choose(g){
   const {x,y,loop}=g,tap=loop.every(([a,b])=>Math.hypot(a-x,b-y)*scale<6)
   const on=tap?[list().findLast(o=>hit(o,x,y,9/scale))].filter(Boolean):enclosed(list(),loop)
+  // Lines that meet and close a shape become one figure, with corners to pull and a depth to turn in
+  if(on.length&&on.every(o=>plain(o)&&!o.loose||solid(o))){
+    const made=joined(on[0]);if(made&&(tap||made.used.length===on.length&&on.every(o=>made.used.includes(o))))return combine(made)
+  }
   setMode('select',on.length>1?{kind:'group',items:on}:on[0]||null)
 }
+function joined(o,free=false){
+  const found=gather(list(),o,1/scale,free),made=found&&assemble(found,1/scale)
+  return made&&{made,used:found.used}
+}
+// Can the selection be made into a figure? Freehand strokes and lines taken apart need asking for.
+const offers=new WeakMap()
+function offer(o,again){
+  if(again||!offers.has(o))offers.set(o,(()=>{
+    if(o.kind==='stroke')return joined(o,true)
+    if(o.kind!=='group'||o.items.length>60)return null
+    const body=o.items.filter(solid),segs=o.items.filter(q=>!solid(q)).map(pieces)
+    if(body.length>1||segs.includes(null))return null
+    const made=assemble({segs:segs.flat(),body:body[0]},1/scale)
+    return made&&{made,used:o.items}
+  })())
+  return offers.get(o)
+}
+function combine({made,used}){
+  record();const gone=new Set(used),at=list().findLastIndex(o=>gone.has(o))
+  pg().objs=list().flatMap((o,i)=>i===at?[made]:gone.has(o)?[]:[o])
+  told=2;setMode('select',made);changed();toast('Đã ghép thành hình. Kéo đỉnh để chỉnh, chọn Xoay để xoay.',3600)
+}
+const strokeOf=(s,loose)=>{const o={kind:'stroke',color:s.color,size:s.size,line:true,pts:[[...s.a,1],[...s.b,1]]};if(s.dash)o.dash=s.dash;if(loose)o.loose=true;return board()?pack(o):o}
+function split(){
+  const o=selected,{points:p,helpers}=mesh(o),at=i=>[p[i][0]+o.x,p[i][1]+o.y]
+  const items=[...linesOf(o),...helpers.filter(([i,j])=>p[i]&&p[j]).map(([i,j])=>({a:at(i),b:at(j),color:'#de6244',size:o.pen,dash:'dash'}))].map(s=>strokeOf(s,true))
+  record();pg().objs=list().flatMap(q=>q===o?items:[q]);setMode('select',{kind:'group',items});changed()
+}
+// Say once or twice what a closed shape can become
+let told=0
+function closed(){
+  if(told<2&&joined(list().at(-1))){told++;toast('Các cạnh đã khép kín. Dùng Chọn nhấn vào hình để kéo đỉnh hoặc xoay.',4500)}
+}
 function erase(g,x,y){
-  const i=list().findLastIndex(o=>o.kind==='stroke'&&hit(o,x,y,12/scale))
+  const i=list().findLastIndex(o=>o.type==='sketch'?edgeAt(o,x,y,12/scale):(o.kind==='stroke'||o.kind==='geo'&&o.size)&&hit(o,x,y,12/scale))
   if(i<0)return
+  const o=list()[i]
+  if(o.type==='sketch'){
+    if(!g.mutated){record();g.mutated=true}
+    const left=without(o,edgeAt(o,x,y,12/scale));list().splice(i,1,...Array.isArray(left)?left.map(s=>strokeOf(s)):[left])
+    if(board())patch(o);else draw()
+    return
+  }
   if(!g.mutated){record();g.mutated=true}
   const [gone]=list().splice(i,1);if(board())patch(gone);else draw()
 }
 function picture(o){
-  const b=bounds(o),m=6+Math.max(...parts(o).map(q=>q.kind==='stroke'?q.size:0)),fine=Math.min(ratio,4096/(Math.max(b.w,b.h)+2*m)),el=F.canvas((b.w+2*m)*fine,(b.h+2*m)*fine),c=el.getContext('2d')
+  const b=bounds(o),m=6+Math.max(...parts(o).map(spill)),fine=Math.min(ratio,4096/(Math.max(b.w,b.h)+2*m)),el=F.canvas((b.w+2*m)*fine,(b.h+2*m)*fine),c=el.getContext('2d')
   el.fine=fine;c.scale(fine,fine);c.translate(m-b.x,m-b.y);object(c,o);el.margin=m;return el
 }
 function pinchState(){
@@ -894,10 +983,10 @@ stage.onpointerdown=e=>{
   }
   if(mode==='select'){
     const b=selected&&bounds(selected);let type='lasso',vertex=-1
-    if(selected?.kind==='geo'&&!selected.round&&selected.pts.length>1){
+    if(selected?.kind==='geo'&&!selected.round&&selected.pts.length>1&&roomy(selected)){
       vertex=mesh(selected).points.findIndex(v=>v&&Math.hypot(v[0]+b.x-x,v[1]+b.y-y)<Math.max(11,16/scale))
       if(construction)return pickVertex(vertex)
-      if(vertex>=0&&vertex<selected.pts.length&&!rotate)type='point'
+      if(vertex>=0&&(vertex<selected.pts.length||slider(selected,vertex))&&!rotate)type='point'
     }
     if(b){
       const within=x>b.x-7&&y>b.y-7&&x<b.x+b.w+7&&y<b.y+b.h+7
@@ -910,14 +999,17 @@ stage.onpointerdown=e=>{
     gesture={...g,type,vertex,original:selected,loop:[[x,y]]};return
   }
   const laser=mode==='laser',high=mode==='marker'
+  if(mode==='line'&&!(figure in ends)){gesture={...g,type:'figure',obj:null};overlay();return}
   const obj={kind:'stroke',color:laser?'#fb354b':high?marker:color,size:laser?5:high?broad:size,marker:high,line:mode==='line',smooth:silky&&mode!=='line',pts:[[x,y,pressureVal(e)]]}
   if(obj.smooth)obj.crisp=true
   const dash=laser||high?'solid':obj.line?lineStyle:style
   if(dash!=='solid')obj.dash=dash
+  if(obj.line&&ends[figure])obj.tip=ends[figure]
   gesture={...g,type:'ink',laser,obj,raw:obj.pts.slice(),pen:obj.pts[0],done:0,run:[0],trace:[[x,y,e.timeStamp]],late:[],painted:0,
     stab:obj.smooth&&active(steady)?stabilizer(steady,scale,...obj.pts[0],e.timeStamp):null,
     filter:{scale,level:strength,times:[e.timeStamp]}}
-  overlay();ink(ctx(live),obj)
+  if(obj.line){obj.pts[0]=[...land(gesture,x,y,null),1];lay(gesture)}
+  else{overlay();ink(ctx(live),obj)}
 }
 stage.oncontextmenu=e=>e.preventDefault()
 stage.onpointermove=e=>{
@@ -949,6 +1041,7 @@ stage.onpointermove=e=>{
     else if(g.late.length)write(g,e,g.late)
     return
   }
+  if(g.type==='figure')return stretch(g,x,y,e.shiftKey)
   if(g.type==='lasso'){
     const all=e.getCoalescedEvents?.()||[]
     for(const ev of all.length?all:[e]){
@@ -964,9 +1057,11 @@ stage.onpointermove=e=>{
   }
   const orig=g.original,s=selected
   if(g.type==='point'){
-    s.pts[g.vertex]=orig.pts[g.vertex].slice();movePoint(s,g.vertex,dx,dy)
+    delete s.raw
+    if(g.vertex>=s.pts.length)slide(s,g.vertex,x,y)
+    else{s.pts[g.vertex]=orig.pts[g.vertex].slice();movePoint(s,g.vertex,dx,dy)}
   }else if(g.type==='rotate'){
-    s.yaw=orig.yaw+dx*.013;s.pitch=clamp(orig.pitch+dy*.012,-1.56,1.56)
+    delete s.raw;s.yaw=orig.yaw+dx*.013;s.pitch=clamp(orig.pitch+dy*.012,-1.56,1.56)
   }else if(g.type==='resize'){
     const b=bounds(orig),k=clamp(1+(dx*b.w+dy*b.h)/(b.w**2+b.h**2),Math.min(1,32/Math.max(b.w,b.h)),board()?60:Math.min(pg().w/b.w,pg().h/b.h))
     transform(s,orig,0,0,k,b.x,b.y)
@@ -1000,12 +1095,13 @@ function up(e){
   if(g?.id!==e.pointerId)return
   if(g.type==='pan'&&g.touch&&e.type==='pointerup')flick(g.path,e.timeStamp)
   if(g.late?.length)write(g,g.late.at(-1),g.late)
+  if(g.type==='figure'&&e.type==='pointerup')stretch(g,...xy(e),e.shiftKey)
   // Only a real pointerup carries a final pen position. Capture loss and
   // cancellation may contain synthetic (0,0) coordinates. Keep contact pressure.
   if(e.type==='pointerup'&&g.type==='ink'){
     const [x,y]=xy(e),o=g.obj,[u,v,w]=o.pts.at(-1)
     if(Number.isFinite(x)&&Number.isFinite(y)&&(x!==u||y!==v)){
-      if(o.line)o.pts[1]=[x,y,1]
+      if(o.line)o.pts[1]=[...land(g,x,y),1]
       else{
         if(g.stab)follow(g,x,y,g.pen[2],spread(g.trace.at(-1)[2],[e.timeStamp])[0])
         else{g.raw.push([x,y,w]);g.filter.times.push(e.timeStamp)}

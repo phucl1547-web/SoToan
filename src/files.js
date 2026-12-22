@@ -77,6 +77,15 @@ export async function backup(b){
   for(let id of refs(b))files[id]=new Uint8Array(await assets.get(id).arrayBuffer())
   download(new Blob([zipSync(files,{level:0})]),b.title+'.sotoan')
 }
+// Figures made of drawn lines carry their own faces and lines, which must refer to points that exist
+const sound=o=>{
+  const n=o.pts.length+o.aux.length,ids=a=>Array.isArray(a)&&a.every(i=>Number.isInteger(i)&&i>=0&&i<n),hex=v=>/^#[a-f0-9]{6}$/i.test(v)
+  if(o.type!=='sketch'&&!o.wires&&!o.tint)return true
+  return o.solid===true&&o.pts.every(p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite))&&o.names.length===o.pts.length&&(o.pen===undefined||valid(o.pen))
+    &&[o.yaw,o.pitch].every(Number.isFinite)&&o.faces.every(f=>ids(f)&&f.length>2&&f.every(i=>i<o.pts.length))&&o.aux.every(a=>ids(a.ids)&&(a.mode!=='on'||Number.isFinite(a.t)))
+    &&(o.wires||[]).length<=500&&(o.wires||[]).every(w=>ids(w.slice(0,2))&&w.length===3&&['','dash','dot','dashdot'].includes(w[2]))&&Object.values(o.tint||{}).every(hex)
+}
+const valid=n=>Number.isFinite(n)&&n>0&&n<=20000
 export async function restore(file){
   let total=0
   const data=unzipSync(new Uint8Array(await file.arrayBuffer()),{filter:f=>{
@@ -85,7 +94,6 @@ export async function restore(file){
     return true
   }})
   const b=JSON.parse(strFromU8(data['book.json']))
-  const valid=n=>Number.isFinite(n)&&n>0&&n<=20000
   if(!b.pages?.length||b.pages.length>800||typeof b.title!=='string')throw Error('Tệp sổ không hợp lệ')
   if(b.pages.length>1&&b.pages.some(p=>p.board))throw Error('Tệp sổ không hợp lệ')
   for(let p of b.pages){
@@ -94,7 +102,7 @@ export async function restore(file){
       if(!['stroke','geo','graph','text','formula','image'].includes(o.kind)||!/^#[a-f0-9]{6}$/i.test(o.color))throw Error('Đối tượng không hợp lệ')
       if(o.kind==='graph')curves(o.expr)
       if(p.board&&(o.kind==='stroke'?!Array.isArray(o.pts)||!o.pts.length||!o.pts.every(q=>q.length===3&&q.every(Number.isFinite)):![o.x,o.y,o.w,o.h].every(Number.isFinite)))throw Error('Đối tượng không hợp lệ')
-      if(o.kind==='geo'&&(!Object.hasOwn(shapes,o.type)||o.pts.length>150||o.aux.length>250))throw Error('Hình không hợp lệ')
+      if(o.kind==='geo'&&(!(Object.hasOwn(shapes,o.type)||o.size>0&&['poly','pill'].includes(o.type)||o.type==='sketch')||o.pts.length>150||o.aux.length>250||!sound(o)))throw Error('Hình không hợp lệ')
     }
   }
   const map=new Map()
