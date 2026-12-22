@@ -1,4 +1,4 @@
-import {createIcons,ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Scissors,CircleDashed,Menu,Infinity as Endless} from 'lucide'
+import {createIcons,ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Scissors,CircleDashed,Menu,Library,Palette,Folder,FolderPlus,FolderInput,Volume2,VolumeX,Gauge,Brush,Infinity as Endless} from 'lucide'
 import * as F from './files.js'
 import {geometry,makeGeo,mesh,movePoint,thickness,shapes,is3,commands} from './geo.js'
 import {graph,curves} from './math.js'
@@ -6,17 +6,26 @@ import {predict} from './predict.js'
 import {smooth} from './smooth.js'
 import {widths,lift} from './nib.js'
 import {stabilizer,stabilize,spread,averaging,preprocessors,ranges,recommended,restore,active} from './stabilizer.js'
-import {bounds,parts,transform,turn,spin,hit,object,sheet,render,prepare,ink,measure,blank,samples,textObj,region,cover,meets,extent,tiles,renderArea,easing,spill} from './render.js'
+import {bounds,parts,transform,turn,spin,hit,object,sheet,render,prepare,ink,measure,blank,samples,textObj,region,cover,meets,extent,tiles,renderArea,easing,spill,spacing} from './render.js'
 import {pack,points} from './pack.js'
 import {palette,ends,icon,makeFigure,shortest} from './figures.js'
-import {enclosed,nearly} from './lasso.js'
+import {enclosed,nearly,drawnAt} from './lasso.js'
 import {reorder} from './reorder.js'
 import {tabStrip} from './tabs.js'
 import {pointer,ring} from './cursors.js'
 import {rub,crossings,stretch as between,struck,scratched,union} from './eraser.js'
 import {linesOf,edgeAt,without,slider,slide,fit} from './sketch.js'
+import {hardness,shade} from './pencil.js'
+import {rub as scrape,hush} from './sound.js'
+import {themes,roles,accents,recall,colours,wear} from './theme.js'
+import {styles,spines,ages,dyes,clean,draw as drawCover,wearOf} from './covers.js'
+import {shelfView} from './shelf.js'
+import {slates,woods} from './slate.js'
+import {grounds,setGround,onGround,dark,tone} from './ground.js'
 import {plain,solid,targets,snap,pieces,gather,assemble} from './join.js'
-const icons={ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Scissors,CircleDashed,Menu,Infinity:Endless}
+const icons={ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Scissors,CircleDashed,Menu,Library,Palette,Folder,FolderPlus,FolderInput,Volume2,VolumeX,Gauge,Brush,Infinity:Endless,
+  // Lucide's pencil looks just like its pen, so this one has wood, a dark tip and a line it has drawn
+  Graphite:[['path',{d:'M8.2 17.6 4 19l1.4-4.2L16.2 4a1.7 1.7 0 0 1 2.4 0l.4.4a1.7 1.7 0 0 1 0 2.4z'}],['path',{d:'m5.4 14.8 2.8 2.8M14 6.2 16.8 9M10 14.7 15.2 9.4'}],['path',{d:'m4 19 .7-2.1 1.4 1.4z',fill:'currentColor'}],['path',{d:'M10 20.5c1.6-1.6 2.6-1.6 3.6-.4s2 1.2 3.4-.2 2.4-1.2 3.5-.2'}]]}
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const update=()=>createIcons({icons,nameAttr:'data-i'})
 const ico=n=>n?`<i data-i="${n}"></i>`:''
@@ -26,7 +35,7 @@ const sep='<div class="sep"></div>', row=a=>a.map(v=>btn(...v)).join('')
 const stage=$('#stage'),paper=$('#paper'),base=$('#sheet'),dock=$('#dock'),pop=$('#pop'),dialog=$('dialog'),title=$('#title input')
 let live=$('#live')
 const colors=['#183750','#2060cf','#dc473e','#087664','#904ac4','#ef961e']
-const tools=[['select','lasso-select','Chọn'],['pan','hand','Di chuyển'],['pen','pen','Bút'],['fountain','pen-tool','Bút máy'],['marker','highlighter','Tô sáng'],['erase','eraser','Tẩy'],['line','slash','Đường và hình'],['shapes','shapes','Hình học'],['graph','chart-spline','Đồ thị'],['formula','sigma','Công thức'],['text','type','Chữ'],['img','image-plus','Ảnh'],['laser','mouse-pointer-click','Laser']]
+const tools=[['select','lasso-select','Chọn'],['pan','hand','Di chuyển'],['pen','pen','Bút'],['fountain','pen-tool','Bút máy'],['pencil','graphite','Bút chì'],['marker','highlighter','Tô sáng'],['erase','eraser','Tẩy'],['line','slash','Đường và hình'],['shapes','shapes','Hình học'],['graph','chart-spline','Đồ thị'],['formula','sigma','Công thức'],['text','type','Chữ'],['img','image-plus','Ảnh'],['laser','mouse-pointer-click','Laser']]
 const modes=tools.map(t=>t[0]),papers={dots:'Chấm',grid:'Ô vuông',lines:'Kẻ ngang',white:'Trắng'}
 let book,idx=0,mode='pen'
 // Mac keyboards use Command where Windows uses Ctrl
@@ -38,18 +47,20 @@ const styleRow=v=>Object.entries(strokeStyles).map(([k,[n,d]])=>`<button data-c=
 const rubbers={whole:['eraser','Cả nét'],part:['circle-dashed','Từng phần'],trim:['scissors','Tới giao điểm']}
 const limits={all:'Mọi nét',color:'Chỉ một màu',marker:'Chỉ nét tô sáng',recent:'Nét viết 30 giây qua'}
 const prefsKey='so-toan:pen:v1'
-// The two pens for writing. The last one used is what other tools return to
-const writes=m=>m==='pen'||m==='fountain'
+// The pens for writing. The last one used is what other tools return to
+const writes=m=>m==='pen'||m==='fountain'||m==='pencil'
+// With one of these in the hand a tap selects what is under it and the tool stays: a press beside it writes on
+const inks=m=>writes(m)||m==='marker'||m==='line',holding=()=>inks(mode)?mode:'select'
 function penPreferences(){
-  const defaults={color:colors[0],marker:'#ffda40',size:3,broad:23,nibSize:4,flair:70,writer:'pen',penOnly:true,pressure:true,straight:true,foresee:true,catching:true,scratch:true,silky:true,strength:60,fast:false,style:'solid',lineStyle:'solid',figure:'line',rubber:'whole',wipe:12,steady:restore()}
+  const defaults={color:colors[0],marker:'#ffda40',size:3,broad:23,nibSize:4,flair:70,leadColor:'#3b3f45',leadSize:3.5,lead:55,sound:true,volume:50,amp:100,hand:0,writer:'pen',penOnly:true,pressure:true,straight:true,foresee:true,catching:true,scratch:true,tapping:true,silky:true,strength:60,fast:false,style:'solid',lineStyle:'solid',figure:'line',rubber:'whole',wipe:12,steady:restore()}
   try{
     const saved=JSON.parse(localStorage.getItem(prefsKey))
     if(saved){
       for(const [k,v] of Object.entries(defaults)){
         if(typeof v==='boolean'&&typeof saved[k]==='boolean')defaults[k]=saved[k]
       }
-      for(const k of ['color','marker'])if(typeof saved[k]==='string'&&/^#[a-f0-9]{6}$/i.test(saved[k]))defaults[k]=saved[k]
-      for(const [k,min,max] of [['size',1,14],['nibSize',1,14],['flair',0,100],['broad',8,60],['strength',1,100],['wipe',4,40]]){
+      for(const k of ['color','marker','leadColor'])if(typeof saved[k]==='string'&&/^#[a-f0-9]{6}$/i.test(saved[k]))defaults[k]=saved[k]
+      for(const [k,min,max] of [['size',1,14],['nibSize',1,14],['flair',0,100],['leadSize',1,14],['lead',0,100],['volume',0,100],['amp',100,300],['hand',-100,100],['broad',8,60],['strength',1,100],['wipe',4,40]]){
         if(Number.isFinite(saved[k])&&saved[k]>=min&&saved[k]<=max)defaults[k]=saved[k]
       }
       for(const k of ['style','lineStyle'])if(Object.hasOwn(strokeStyles,saved[k]))defaults[k]=saved[k]
@@ -61,13 +72,15 @@ function penPreferences(){
   }catch{}
   return defaults
 }
-let {color,marker,size,nibSize,flair,writer,broad,penOnly,pressure,straight,foresee,catching,scratch,silky,strength,steady,fast,style,lineStyle,figure,rubber,wipe}=penPreferences()
+let {color,marker,size,nibSize,flair,leadColor,leadSize,lead,sound,volume,amp,hand,writer,broad,penOnly,pressure,straight,foresee,catching,scratch,tapping,silky,strength,steady,fast,style,lineStyle,figure,rubber,wipe}=penPreferences()
 function savePen(){
-  try{localStorage.setItem(prefsKey,JSON.stringify({color,marker,size,nibSize,flair,writer,broad,penOnly,pressure,straight,foresee,catching,scratch,silky,strength,steady,fast,style,lineStyle,figure,rubber,wipe}))}
+  try{localStorage.setItem(prefsKey,JSON.stringify({color,marker,size,nibSize,flair,leadColor,leadSize,lead,sound,volume,amp,hand,writer,broad,penOnly,pressure,straight,foresee,catching,scratch,tapping,silky,strength,steady,fast,style,lineStyle,figure,rubber,wipe}))}
   catch{toast('Không lưu được cài đặt bút cho lần mở sau.')}
 }
 mode=writer
 let selected=null,construction='',picks=[],rotate=false,zoom=1,scale=1,ratio=1,gesture,history=[],future=[],rev=0,saved=0,saving=null,saveTimer,toastTimer,thumbTimer,submit,token=0,busy=false,clickPos=null
+// The colour of the tool in the hand
+const tinted=()=>mode==='marker'?marker:mode==='pencil'?leadColor:color
 const pg=()=>book.pages[idx], list=()=>pg().objs, board=()=>!!book?.pages[idx]?.board
 const clamp=(x,l,h)=>Math.min(h,Math.max(l,x))
 function toast(s,ms=2600,undo=false){const t=$('#toast');t.hidden=false;t.textContent=s;if(undo)t.insertAdjacentHTML('beforeend','<button data-c="restore">Hoàn tác</button>');clearTimeout(toastTimer);if(ms)toastTimer=setTimeout(()=>t.hidden=true,ms)}
@@ -81,7 +94,7 @@ function popup(el,html){
   pop.style.top=clamp(b.top>innerHeight/2?b.top-h-7:b.bottom+7,6,innerHeight-h-7)+'px'
 }
 function modal(name,html,fn,label='Chèn'){
-  close();$('h2').textContent=name;$('#body').innerHTML=html;$('#ok').textContent=label;$('#error').textContent='';submit=fn;dialog.showModal()
+  close();dialog.className='';$('h2').textContent=name;$('#body').innerHTML=html;$('#ok').textContent=label;$('#error').textContent='';submit=fn;dialog.showModal()
   $('#body input, #body textarea')?.focus()
 }
 $('#cancel').onclick=()=>dialog.close()
@@ -158,6 +171,8 @@ function handlesOf(b){
   const keep=([x,y])=>seen?[clamp(x,a.x+r,a.x+a.w-r),clamp(y,a.y+r,a.y+a.h-r)]:[x,y]
   return [keep([b.x+b.w+4,b.y+b.h+4]),keep([b.x+b.w+4+11/scale,b.y-4-11/scale])]
 }
+// Frames and handles, light on the chalk background
+const mark=()=>dark()?'#8df0db':'#0c8e7e'
 function overlay(){
   const c=ctx(live);c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,live.width,live.height);aim(c)
   if(selected){
@@ -173,12 +188,12 @@ function overlay(){
     }else if(gesture?.type==='resize'&&o.kind==='group'){for(const q of o.items)if(q.kind==='stroke')ink(c,q,0,Infinity,null,easing(ratio));else object(c,q)}
     else object(c,o,!roomy(o)?0:board()?Math.max(1,1/scale):1,picks)
     if(turning&&!pic)lean()
-    c.save();c.lineWidth=1.4/scale;c.strokeStyle='#0c8e7e';c.setLineDash([6/scale,4/scale])
+    c.save();c.lineWidth=1.4/scale;c.strokeStyle=mark();c.setLineDash([6/scale,4/scale])
     c.strokeRect(b.x-4,b.y-4,b.w+8,b.h+8);c.setLineDash([])
     const [[x,y],[u,v]]=handlesOf(b)
-    c.beginPath();c.arc(x,y,7/scale,0,7);c.fillStyle='white';c.fill();c.stroke()
+    c.beginPath();c.arc(x,y,7/scale,0,7);c.fillStyle=dark()?'#12332b':'white';c.fill();c.stroke()
     c.translate(u,v);c.scale(1/scale,1/scale);c.beginPath();c.arc(0,0,10,0,7);c.fill();c.stroke()
-    c.beginPath();c.arc(0,0,5,-.6,4.1);c.stroke();c.beginPath();c.moveTo(6.9,-5.2);c.lineTo(5.9,.4);c.lineTo(1.4,-3);c.closePath();c.fillStyle='#0c8e7e';c.fill()
+    c.beginPath();c.arc(0,0,5,-.6,4.1);c.stroke();c.beginPath();c.moveTo(6.9,-5.2);c.lineTo(5.9,.4);c.lineTo(1.4,-3);c.closePath();c.fillStyle=mark();c.fill()
     c.restore();c.restore()
   }
   if(doomed){
@@ -187,11 +202,11 @@ function overlay(){
     c.strokeStyle='#ffffffc0';c.lineWidth=doomed.size+5/scale;c.stroke();c.strokeStyle='#e5484d';c.lineWidth=doomed.size+1/scale;c.setLineDash([7/scale,6/scale]);c.stroke();c.restore()
   }
   if(gesture?.type==='erase'&&rubber==='part'&&gesture.pointer!=='mouse'){
-    c.save();c.beginPath();c.arc(gesture.x,gesture.y,wipe/scale,0,7);c.fillStyle='#ffffff80';c.fill();c.lineWidth=1.5/scale;c.strokeStyle='#0c8e7e';c.stroke();c.restore()
+    c.save();c.beginPath();c.arc(gesture.x,gesture.y,wipe/scale,0,7);c.fillStyle='#ffffff80';c.fill();c.lineWidth=1.5/scale;c.strokeStyle=mark();c.stroke();c.restore()
   }
   if(gesture?.type==='lasso'&&gesture.loop.length>1){
     c.save();c.beginPath();for(const p of gesture.loop)c.lineTo(...p)
-    c.fillStyle='#0c8e7e14';c.fill();c.lineWidth=1.8/scale;c.strokeStyle='#0c8e7e';c.lineJoin=c.lineCap='round';c.setLineDash([6/scale,5/scale]);c.stroke();c.restore()
+    c.fillStyle=mark()+'1c';c.fill();c.lineWidth=1.8/scale;c.strokeStyle=mark();c.lineJoin=c.lineCap='round';c.setLineDash([6/scale,5/scale]);c.stroke();c.restore()
   }
 }
 // An endless board has no pages. Its canvases are only as large as the window, whatever the size of the
@@ -425,7 +440,7 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('aside'))holdPa
 // Add, move or remove pages while the page being read stays where it is on screen
 function rearrange(change){
   const p=pg(),top=seat.el.getBoundingClientRect().top,y=$('#pages').scrollTop
-  record();change(book.pages);if(!book.pages.length)book.pages.push(blank(p.paper))
+  record();change(book.pages);if(!book.pages.length)book.pages.push(blank(p.paper,p.rule))
   const to=book.pages.indexOf(p)
   if(to<0)show(idx)
   else{show(to,false);stage.scrollBy(0,seat.el.getBoundingClientRect().top-top)}
@@ -444,6 +459,7 @@ async function show(i,reset=true){
   stash();clearTimeout(indexTimer);glide=0
   idx=clamp(i,0,book.pages.length-1);book.index=idx;selected=null;construction='';picks=[];hint('')
   if(board()){
+    dress();cursor()
     for(const l of leaves){nearby.unobserve(l.el);l.el.remove()}
     leaves=[];seat=whole=null;keepCamera();pages();controls();layout();return
   }
@@ -510,7 +526,7 @@ async function switchBook(b,stored=false){
   title.value=b.title;history=room?.history||[];future=room?.future||[];historyUI();zoom=at?.zoom||1
   idx=clamp(at?.i??b.index??0,0,b.pages.length-1);view={x:0,y:0};shown=null;clearTimeout(camTimer)
   if(board()&&Array.isArray(pg().cam)&&pg().cam.length===3&&pg().cam.every(Number.isFinite)){const [x,y,z]=pg().cam;view={x,y};zoom=clamp(z,farthest,8)}
-  document.body.classList.toggle('board',board());bars()
+  document.body.classList.toggle('board',board());dress();bars()
   const shownAll=show(idx,!at)
   if(at){const s=stage.getBoundingClientRect(),a=seat.el.getBoundingClientRect();stage.scrollBy(a.left-s.left+at.x*a.width,a.top-s.top+at.y*a.height)}
   await shownAll
@@ -518,7 +534,7 @@ async function switchBook(b,stored=false){
 }
 function fresh(name,pages){return {id:F.uid(),title:name,pages,index:0}}
 function insert(o){
-  record();list().push(...parts(o));setMode('select',o);changed()
+  record();list().push(...parts(o));setMode(selected?holding():'select',o);changed()
 }
 function place(o,old){
   let b=paper.getBoundingClientRect(),s=stage.getBoundingClientRect()
@@ -531,7 +547,7 @@ function place(o,old){
       const [u,v]=spin([old.x,old.y],[old.x+old.w/2,old.y+old.h/2],old.angle),[p,q]=spin([o.w/2,o.h/2],[0,0],old.angle)
       o.angle=old.angle;o.x=u+p-o.w/2;o.y=v+q-o.h/2
     }
-    setMode('select',o);changed();return
+    setMode(holding(),o);changed();return
   }
   if(board()){
     // New things appear at the same size on screen at any zoom
@@ -545,17 +561,50 @@ function editable(){
   selected=structuredClone(selected);parts(selected).forEach((o,i)=>{list()[at.get(old[i])]=o;if(born.has(old[i]))born.set(o,born.get(old[i]))})
   return selected
 }
+// Holding the key of a tool borrows it: letting go brings the last tool back. What is selected stays selected,
+// whether it was before or has been chosen meanwhile, until a press beside it.
+// A short press changes the tool for good.
+const toolKeys={b:'pen',f:'fountain',e:'erase',v:'select',h:'pan',l:'line',m:'marker',p:'pencil'},brief=250
+let borrowed=null,due=null
+function borrow(id,code,at){
+  if(id===mode)return command(id)
+  const back=borrowed?.back||{mode,selected,since,writer}
+  command(id);if(id==='pan'&&back.selected)setMode(id,back.selected)
+  borrowed={code,at,back}
+}
+function giveBack(){
+  if(!borrowed)return
+  // What is being drawn or erased is finished first
+  if(gesture){borrowed.over=true;return}
+  const {back}=borrowed,here=new Set(list()),o=selected||(mode==='select'?null:back.selected);borrowed=null
+  if(writer!==back.writer){writer=back.writer;savePen()}
+  const kept=o&&parts(o).every(q=>here.has(q))?o:null
+  // The eraser and the laser cannot hold a selection, so then the selection tool stays
+  setMode(kept&&!inks(back.mode)?'select':back.mode,kept);since=back.since
+}
+// Keys that were pressed or let go during a gesture count once it is over
+function catchUp(){
+  if(gesture)return
+  if(borrowed?.over)giveBack()
+  if(due){const d=due;due=null;borrow(...d)}
+}
+// Drop the selection; a tool that writes stays in the hand
+const letGo=()=>setMode(selected&&inks(mode)?mode:writer)
 function setMode(m,o=null){
+  if(m!==mode)borrowed=null
   // The last 30 seconds are counted back from when the eraser is picked up, not from every touch
   if(m==='erase'&&mode!=='erase')since=Date.now()-30000
   if(writes(m)&&m!==writer){writer=m;savePen()}
   mode=m;selected=o;rotate=false;construction='';picks=[];doomed=null;hint('')
   controls();cursor();draw()
 }
-function cursor(){
-  const v=mode==='pan'?'grab':mode==='select'?'default'
+let gripped=''
+const grips={move:'move',turn:'grab',rotate:'grab',point:'pointer',resize:'nwse-resize'}
+function cursor(on=''){
+  gripped=on
+  const v=on?grips[on]:mode==='pan'?'grab':mode==='select'?'default'
     :mode==='erase'?rubber==='part'?ring(wipe):pointer(rubber==='trim'?'scissors':'eraser')
-    :mode==='marker'?pointer('marker',marker):mode==='laser'?pointer('laser'):pointer(mode==='fountain'?'fountain':'pen',color)
+    :mode==='marker'?pointer('marker',tone(marker)):mode==='laser'?pointer('laser'):pointer(mode==='fountain'||mode==='pencil'?mode:'pen',tone(tinted()))
   stage.style.setProperty('--cursor',v)
 }
 function controls(){
@@ -575,22 +624,22 @@ function controls(){
     if(['formula','graph','text'].includes(o.kind))html+=btn('edit','pen-line','Sửa',true)
     if(o.kind==='group')html+=`<small>Đã chọn ${o.items.length}</small>`
     const tinted=paintable(o),strokes=stylable(o)
-    if(tinted.length)html+=`<input id="paint" type="color" title="Màu" value="${tinted[0].color}">`
+    if(tinted.length)html+=`<input id="paint" type="color" title="Màu" value="${tone(tinted[0].color)}">`
     if(strokes.length)html+=sep+styleRow(strokes.every(s=>s.dash===strokes[0].dash)?strokes[0].dash||'solid':'')
     const lined=inked(o);if(lined.length){const v=Math.round(widthOf(lined[0])*10)/10;html+=sep+`<input type="range" min="1" max="14" step="0.5" value="${v}" id="thick" title="Độ dày"><small id="width">${v}</small>`}
     html+=sep+row([['copy','copy','Nhân đôi'],['remove','trash-2','Xóa'],['done','check','Xong']])
-  }else if(['pen','fountain','marker','line'].includes(mode)){
-    let high=mode==='marker',v=high?marker:color,wide=high?broad:mode==='fountain'?nibSize:size
-    for(const k of high?['#ffda40','#66eda2','#67d4ff','#ffa9cd','#f99a42']:colors)
-      html+=`<button class="swatch ${v===k?'on':''}" data-c="${k}" aria-label="Màu ${k}" style="--col:${k};background:${k}">${v===k?ico('check'):''}</button>`
-    html+=`<input id="paint" type="color" title="Màu khác" value="${v}">${sep}<input type="range" min="${high?8:1}" max="${high?60:14}" step="0.5" value="${wide}" id="thick" title="Độ dày"><small id="width">${wide}</small>`+(high?'':mode==='fountain'?`${sep}<small>Thanh đậm</small><input type="range" min="0" max="100" step="5" value="${flair}" id="flair" title="Độ chênh giữa nét thanh và nét đậm">${sep}`:sep+styleRow(mode==='line'?lineStyle:style)+sep)+btn('settings','settings-2','Cài đặt bút')
+  }else if(inks(mode)){
+    let high=mode==='marker',v=tinted(),wide=high?broad:mode==='fountain'?nibSize:mode==='pencil'?leadSize:size
+    for(const k of high?['#ffda40','#66eda2','#67d4ff','#ffa9cd','#f99a42']:mode==='pencil'?['#3b3f45',...colors.slice(1)]:colors)
+      html+=`<button class="swatch ${v===k?'on':''}" data-c="${k}" aria-label="Màu ${k}" style="--col:${tone(k)};background:${tone(k)}">${v===k?ico('check'):''}</button>`
+    html+=`<input id="paint" type="color" title="Màu khác" value="${tone(v)}">${sep}<input type="range" min="${high?8:1}" max="${high?60:14}" step="0.5" value="${wide}" id="thick" title="Độ dày"><small id="width">${wide}</small>`+(high?'':mode==='fountain'?`${sep}<small>Thanh đậm</small><input type="range" min="0" max="100" step="5" value="${flair}" id="flair" title="Độ chênh giữa nét thanh và nét đậm">${sep}`:mode==='pencil'?`${sep}<small>Độ đậm</small><input type="range" min="0" max="100" value="${lead}" id="lead" title="Độ đậm nhạt của ruột chì"><small id="leadName">${hardness(lead)}</small>${sep}`+btn('sound',sound?'volume-2':'volume-x',sound?'Tắt tiếng bút chì':'Bật tiếng bút chì'):sep+styleRow(mode==='line'?lineStyle:style)+sep)+btn('settings','settings-2','Cài đặt bút')
   }else if(mode==='erase'){
     html+=row(Object.entries(rubbers).map(([k,[i,n]])=>['rub-'+k,i,n,true,rubber===k]))
     if(rubber==='part')html+=sep+`<input type="range" min="4" max="40" value="${wipe}" id="wipe" title="Cỡ tẩy"><small id="width">${wipe}</small>`
     html+=sep+`<select id="only" title="Tẩy những nét nào">${Object.entries(limits).map(([k,n])=>`<option value="${k}" ${only===k?'selected':''}>${n}</option>`).join('')}</select>`
     if(only==='color'){
       const used=usedColors();if(!used.includes(onlyColor))onlyColor=used.includes(color)?color:used[0]||color
-      for(const k of used.length?used:[onlyColor])html+=`<button class="swatch ${onlyColor===k?'on':''}" data-c="only-${k}" aria-label="Chỉ tẩy màu ${k}" title="Chỉ tẩy màu này" style="--col:${k};background:${k}">${onlyColor===k?ico('check'):''}</button>`
+      for(const k of used.length?used:[onlyColor])html+=`<button class="swatch ${onlyColor===k?'on':''}" data-c="only-${k}" aria-label="Chỉ tẩy màu ${k}" title="Chỉ tẩy màu này" style="--col:${tone(k)};background:${tone(k)}">${onlyColor===k?ico('check'):''}</button>`
     }
   }else html+=btn(...tools.find(t=>t[0]===writer),true)+sep+row([...board()?[]:[['prev','chevron-left','Trang trước'],['next','chevron-right','Trang sau']],['settings','settings-2','Cài đặt bút']])
   dock.innerHTML=html
@@ -607,8 +656,9 @@ function controls(){
     $('#thick').onchange=()=>{begun=false;changed()}
     update();return
   }
-  if($('#thick'))$('#thick').oninput=e=>{let val=+e.target.value;if(mode==='marker')broad=val;else if(mode==='fountain')nibSize=val;else size=val;$('#width').textContent=val}
+  if($('#thick'))$('#thick').oninput=e=>{let val=+e.target.value;if(mode==='marker')broad=val;else if(mode==='fountain')nibSize=val;else if(mode==='pencil')leadSize=val;else size=val;$('#width').textContent=val}
   if($('#thick'))$('#thick').onchange=savePen
+  if($('#lead')){$('#lead').oninput=e=>{lead=+e.target.value;$('#leadName').textContent=hardness(lead)};$('#lead').onchange=savePen}
   if($('#flair'))$('#flair').oninput=e=>{flair=+e.target.value;savePen()}
   update()
 }
@@ -623,7 +673,7 @@ function paintable(o){
   return plain.length?plain:all
 }
 const inked=o=>parts(o).filter(q=>q.kind==='stroke'&&!q.marker||q.kind==='geo'),widthOf=o=>o.kind==='geo'?thickness(o):o.size
-const stylable=o=>parts(o).filter(q=>q.kind==='stroke'&&!q.marker&&!q.nib||q.kind==='geo'&&q.size)
+const stylable=o=>parts(o).filter(q=>q.kind==='stroke'&&!q.marker&&!q.nib&&q.lead===undefined||q.kind==='geo'&&q.size)
 function restyle(v){
   if(selected){
     for(const o of stylable(editable())){if(v==='solid')delete o.dash;else o.dash=v}
@@ -634,6 +684,7 @@ function restyle(v){
 function recolor(v){
   if(selected){for(const o of paintable(editable())){o.color=v;delete o.tint}changed()}
   else if(mode==='marker')marker=v
+  else if(mode==='pencil')leadColor=v
   else color=v
   if(!selected)savePen()
   controls();cursor()
@@ -645,13 +696,16 @@ function penMenu(el){
     <small>0% giữ nét gốc · 100% lọc mạnh</small></div>`
   popup(el,'<strong>Nét viết</strong>'+btn('smooth',silky?'check':'minus','Làm mượt khi viết',true)+slider+
     btn('steady','settings-2','Ổn định nét (nâng cao)',true)+
+    btn('force','gauge','Lực nhấn cho bảng vẽ'+(amp>100||hand?' · đang chỉnh':''),true)+
     btn('touch',penOnly?'hand':'pointer',penOnly?'Chạm để kéo trang':'Chạm để viết',true)+
     btn('pressure',pressure?'check':'minus','Nhận lực nhấn',true)+btn('straight',straight?'check':'minus','Giữ để kẻ thẳng',true)+
     btn('catch',catching?'check':'minus','Bắt điểm khi vẽ đường',true)+
-    btn('scratch',scratch?'check':'minus','Gạch bỏ để xóa',true)+
+    btn('scratch',scratch?'check':'minus','Gạch bỏ để xóa',true)+btn('tapping',tapping?'check':'minus','Nhấn giữ để chọn',true)+
     btn('predict',foresee?'check':'minus','Dự đoán nét',true)+
-    btn('fast',fast?'check':'minus','Độ trễ thấp',true)+'<hr>'+
+    btn('fast',fast?'check':'minus','Độ trễ thấp',true)+`<div class="smoothing"><label for="volume">Tiếng bút chì <output for="volume">${sound?volume:0}%</output></label><input id="volume" type="range" min="0" max="100" value="${sound?volume:0}"></div><hr>`+
     btn('smoothPage','pen-line','Làm mượt nét cũ trên trang',true)+btn('help','lightbulb','Cách dùng',true))
+  $('#volume').oninput=e=>{const v=e.target.valueAsNumber;sound=v>0;if(sound)volume=v;$('output[for=volume]').textContent=v+'%';savePen();scrape(1.6,.6,v/100)}
+  $('#volume').onchange=()=>{if(mode==='pencil')controls()}
   const sliderEl=$('#strength')
   sliderEl.oninput=()=>{
     const n=sliderEl.valueAsNumber
@@ -690,12 +744,12 @@ function steadyMenu(){
     ${s.avg==='none'?'':bar('window','Cửa sổ')}${s.avg==='gauss'?bar('sigma','Độ rộng Gauss'):''}</div>
     <div class="smoothing steady"><label><span>Giữ góc nhọn</span><input id="corners" type="checkbox" ${s.corners?'checked':''}></label></div>
     <button id="best">${ico('check-check')}<span>Dùng mức khuyên dùng</span></button>`)
-  const trial=()=>{
+  const trial=()=>onGround(null,()=>{
     const c=$('#trial').getContext('2d'),o={kind:'stroke',size:2.4,color:'#8a9aa6',pts:shaky}
     c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,270,120);ink(c,o);c.translate(0,60)
     const pts=stabilize(shaky,steady)
     ink(c,{...o,color,smooth:true,crisp:true,pts:smooth(pts,{scale:1,level:strength,times:pts.map(p=>p[3])}).pts})
-  }
+  })
   const change=(k,v,redraw)=>{steady={...steady,[k]:v};savePen();if(redraw){steadyMenu();$('#'+k).focus()}else trial()}
   for(const k of ['pre','avg'])$('#'+k).onchange=e=>change(k,e.target.value,true)
   for(const k in ranges)if($('#'+k))$('#'+k).oninput=e=>{const v=e.target.valueAsNumber;$('#'+k+'Value').textContent=v+units[k];change(k,v)}
@@ -704,6 +758,189 @@ function steadyMenu(){
   trial()
 }
 
+// How strongly the pressure of a pen counts, with a place to try it
+function forceMenu(){
+  popup($('[data-c=settings]')||$('#library'),`<strong>Lực nhấn cho bảng vẽ</strong><div class="smoothing steady">
+    <canvas id="trial" width="540" height="240" aria-label="Viết thử ở đây"></canvas><div id="meter"><i></i></div>
+    <small id="reading">Viết thử bằng bút của bạn vào ô trên.</small></div>
+    <div class="smoothing steady"><label for="amp">Khuếch đại <output for="amp">${amp}%</output></label><input id="amp" type="range" min="100" max="300" step="5" value="${amp}">
+    <small>Càng cao, nhấn nhẹ càng mảnh và nhấn mạnh càng đậm.</small></div>
+    <div class="smoothing steady"><label for="hand">Lực tay <output for="hand">${handName()}</output></label><input id="hand" type="range" min="-100" max="100" step="5" value="${hand}">
+    <small>Kéo sang trái nếu nhấn mãi nét vẫn mảnh, sang phải nếu nét dễ bị quá đậm.</small></div>
+    <button id="best">${ico('check-check')}<span>Về mặc định</span></button>${pressure?'':'<div class="smoothing steady"><small>Nhận lực nhấn đang tắt trong Cài đặt bút, nên nét viết sẽ đều.</small></div>'}`)
+  const el=$('#trial'),c=el.getContext('2d');let pts=null,done=[]
+  const wavy=()=>({kind:'stroke',size:3,color,smooth:true,crisp:true,pts:Array.from({length:60},(_,i)=>[22+i*3.85,60+16*Math.sin(i/5),weigh(i/59)])})
+  const paint=()=>onGround(null,()=>{c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,270,120);for(const q of done.length||pts?done:[wavy()])ink(c,{...q,pts:q.raw?q.raw.map(([x,y,f])=>[x,y,weigh(f)]):q.pts});if(pts)ink(c,{kind:'stroke',size:3,color,pts:pts.map(([x,y,f])=>[x,y,weigh(f)])})})
+  const at=e=>{const r=el.getBoundingClientRect(),f=e.pointerType==='pen'?e.pressure:.533;$('#meter i').style.width=f*100+'%'
+    $('#reading').textContent=e.pointerType==='pen'?`Lực bút báo về ${Math.round(f*100)}% · nét dày ${Math.round(weigh(f)*100)}%`:'Chuột và ngón tay không báo lực nhấn. Hãy thử bằng bút.'
+    return [(e.clientX-r.left)*270/r.width,(e.clientY-r.top)*120/r.height,f]}
+  el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);pts=[at(e)];paint()}
+  el.onpointermove=e=>{if(!pts)return;for(const v of e.getCoalescedEvents?.()||[e])pts.push(at(v));paint()}
+  el.onpointerup=el.onpointercancel=()=>{if(!pts)return;done=[...done,{kind:'stroke',size:3,color,raw:pts}].slice(-6);pts=null;paint()}
+  $('#amp').oninput=e=>{amp=e.target.valueAsNumber;$('output[for=amp]').textContent=amp+'%';savePen();paint()}
+  $('#hand').oninput=e=>{hand=e.target.valueAsNumber;$('output[for=hand]').textContent=handName();savePen();paint()}
+  $('#best').onclick=()=>{amp=100;hand=0;savePen();forceMenu()}
+  paint()
+}
+const handName=()=>!hand?'Vừa':(hand<0?'Nhẹ tay ':'Mạnh tay ')+Math.abs(hand)
+// Paper: its kind, and how far apart the ruling is
+const sizes={small:['Nhỏ',.7],medium:['Vừa',1],large:['Lớn',1.45]}
+const mm=.21,gapOf=(p,k=p.rule||1)=>spacing({...p,rule:k})*mm
+const faces={'':'Giấy trắng',green:'Bảng phấn xanh'}
+function paperMenu(el){
+  const p=pg(),now=p.rule||1,least=Math.ceil(gapOf(p,.35)*2)/2,most=Math.floor(gapOf(p,4)*2)/2,vi=v=>String(+v.toFixed(1)).replace('.',',')
+  popup(el,(board()?`<strong>Mặt bảng</strong><div class="faces">${Object.entries(faces).map(([k,n])=>`<button data-ground="${k}" class="${(p.ground||'')===k?'on':''}"><i></i>${n}</button>`).join('')}</div>`:'')+`<strong>${board()?'Đường kẻ':'Nền giấy'}</strong>`+Object.entries(papers).map(([k,n])=>btn('paper-'+k,p.paper===k?'check':'grid-2x2',board()&&k==='white'?'Không kẻ':n,true)).join('')+(p.paper==='white'?'':
+    `<div class="smoothing ruler"><label for="gap">${p.paper==='dots'?'Khoảng cách chấm':p.paper==='grid'?'Cỡ ô':'Khoảng cách dòng'} <output for="gap">${vi(gapOf(p))} mm</output></label>
+    <div class="seg">${Object.entries(sizes).map(([k,[n,v]])=>`<button data-size="${k}" class="${Math.abs(now-v)<.004?'on':''}">${n}</button>`).join('')}</div>
+    <input id="gap" type="range" min="${least}" max="${most}" step="0.1" value="${gapOf(p)}">
+    <label for="exact">Tự nhập <span><input id="exact" type="number" min="${least}" max="${most}" step="0.1" value="${+gapOf(p).toFixed(1)}"> mm</span></label></div>`)
+    +(board()?'':`<button id="everywhere">${ico('book-open')}<span>Dùng nền này cho cả sổ</span></button>`))
+  for(const b of all('#pop [data-ground]'))b.onclick=()=>{
+    record();if(b.dataset.ground)p.ground=b.dataset.ground;else delete p.ground
+    dress();draw();cursor();controls();dirty();for(const q of all('#pop [data-ground]'))q.classList.toggle('on',q===b)
+  }
+  let begun=false
+  const set=(k,from)=>{
+    if(!begun){record();begun=true}
+    k=clamp(k,.2,5);if(Math.abs(k-1)<.002)delete p.rule;else p.rule=k
+    $('output[for=gap]').textContent=vi(gapOf(p))+' mm';if(from!=='gap')$('#gap').value=gapOf(p);if(from!=='exact')$('#exact').value=+gapOf(p).toFixed(1)
+    for(const b of all('#pop [data-size]'))b.classList.toggle('on',Math.abs((p.rule||1)-sizes[b.dataset.size][1])<.004)
+    draw();dirty();thumbSoon()
+  }
+  for(const b of all('#pop [data-size]'))b.onclick=()=>set(sizes[b.dataset.size][1])
+  if($('#gap')){
+    const unit=gapOf(p,1);$('#gap').oninput=e=>set(e.target.valueAsNumber/unit,'gap')
+    $('#exact').oninput=e=>{const v=e.target.valueAsNumber;if(v>=least&&v<=most)set(v/unit,'exact')}
+    $('#exact').onchange=e=>{e.target.value=+gapOf(p).toFixed(1)}
+  }
+  if($('#everywhere'))$('#everywhere').onclick=()=>{
+    close();record();let n=0
+    // Pages of a PDF have their own background
+    for(const q of book.pages)if(!q.bg){q.paper=p.paper;if(p.rule)q.rule=p.rule;else delete q.rule;n++}
+    for(const l of leaves)l.drawn=null
+    draw();refresh();pages();dirty();toast(`Đã đổi nền ${n} trang`,3000,true)
+  }
+}
+// ---- Colours of the app
+let theme=recall()
+function themeMenu(){
+  const set=t=>{theme=t;wear(theme);mark()},el=shelfEl.hidden?$('#library'):$('#shelf [data-c=theme]')
+  popup(el,`<strong>Giao diện</strong><div class="themes">${Object.entries(themes).map(([k,[n,panel,desk,fg,accent]])=>`<button data-theme="${k}" title="${n}"><i style="background:${desk}"><b style="background:${panel}"></b><s style="background:${accent}"></s><u style="background:${fg}"></u></i>${n}</button>`).join('')}</div>
+    <div class="smoothing palette"><label>Màu nhấn</label><div class="dyes">${accents.map(v=>`<button data-accent="${v}" style="background:${v}" title="Màu nhấn ${v}" aria-label="Màu nhấn ${v}"></button>`).join('')}</div>
+    <div class="roles">${Object.entries(roles).map(([k,n])=>`<label>${n}<input type="color" data-role="${k}"></label>`).join('')}</div></div>
+    <button id="best">${ico('undo-2')}<span>Về màu gốc của giao diện</span></button>`)
+  const mark=()=>{
+    const c=colours(theme);for(const b of all('[data-theme]'))b.classList.toggle('on',b.dataset.theme===theme.id)
+    for(const b of all('[data-accent]'))b.classList.toggle('on',b.dataset.accent===c.accent);for(const i of all('[data-role]'))i.value=c[i.dataset.role]
+    $('#best').disabled=!Object.keys(theme.own).length
+  }
+  for(const b of all('[data-theme]'))b.onclick=()=>set({id:b.dataset.theme,own:{}})
+  for(const b of all('[data-accent]'))b.onclick=()=>set({...theme,own:{...theme.own,accent:b.dataset.accent}})
+  for(const i of all('[data-role]'))i.oninput=()=>set({...theme,own:{...theme.own,[i.dataset.role]:i.value}})
+  $('#best').onclick=()=>set({id:theme.id,own:{}})
+  mark()
+}
+// ---- The shelf
+const shelfEl=$('#shelf')
+const shelf=shelfView(shelfEl,{icon:ico,escape,update,ready:()=>!busy&&!dialog.open,picture:firstPage,
+  open:id=>job(async()=>{await goTab(id);closeShelf()},''),
+  move:(id,folder)=>arrange(()=>F.mark(id,{folder}),folder?'Đã chuyển vào '+shelf.find(folder).title:'Đã đưa ra giá sách')})
+const reloadShelf=async()=>{if(!shelfEl.hidden)shelf.show(await F.books(),await F.folders())}
+async function arrange(change,say){await change();await reloadShelf();if(say)toast(say,1800)}
+async function openShelf(){
+  if(gesture)return
+  if(board()&&keepCamera())dirty()
+  await flush();shelf.forget(book.id);shelfEl.hidden=false;document.body.classList.add('shelved')
+  // It opens where it was left, at the shelf or in a folder
+  const [books,folders]=[await F.books(),await F.folders()];shelf.show(books,folders)
+}
+function closeShelf(){close();shelfEl.hidden=true;shelfEl.innerHTML='';document.body.classList.remove('shelved')}
+// A small picture of the first page, kept until the book is opened again
+async function firstPage(b){
+  let src=b.id!==book.id&&b.thumb?.at===b.at?b.thumb.src:null
+  if(!src){
+    const full=b.id===book.id?book:rooms.get(b.id)?.book||await F.read(b.id);if(!full)return null
+    await F.initAssets(full);const p=full.pages[0];let c
+    if(p.board){const a=p.objs.length?extent(p):{x:0,y:0,w:900,h:1200};c=await renderArea(p,a,260/a.w)}
+    else{await prepare(p);c=F.canvas(260,260*p.h/p.w);const x=c.getContext('2d');x.scale(260/p.w,260/p.w);sheet(x,p);F.evict()}
+    src=c.toDataURL('image/jpeg',.82);if(b.id!==book.id)await F.mark(b.id,{thumb:{src,at:b.at}})
+  }
+  const im=document.createElement('img');im.src=src;await im.decode();return im
+}
+// Choosing how a book looks. `get` gives the choice, `title` may follow an input
+function maker(cover,{id,title,thumb=null,made=Date.now(),board=false}){
+  let v={...cover}
+  const age=`<label for="age">Vết thời gian</label><select id="age">${Object.entries(ages).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select>`,dye=board?'frame':'color'
+  const seg=(name,all)=>`<div class="seg">${Object.entries(all).map(([k,n])=>`<button type="button" data-${name}="${k}">${n}</button>`).join('')}</div>`
+  return {html:board?`<div class="maker"><canvas id="cover"></canvas><div><label>Hình bảng trên giá sách</label><div class="kinds slates">${Object.entries(slates).map(([k,{name}])=>`<button type="button" data-slate="${k}"><canvas></canvas>${name}</button>`).join('')}</div>
+    <label>Màu khung</label><div class="dyes">${woods.map(k=>`<button type="button" data-dye="${k}" style="background:${k}" aria-label="Khung màu ${k}"></button>`).join('')}<input type="color" id="dye" title="Màu khác"></div>${age}</div></div>`
+    :`<div class="maker"><canvas id="cover"></canvas><div><label>Kiểu bìa</label><div class="kinds">${Object.entries(styles).map(([k,n])=>`<button type="button" data-kind="${k}" title="${n}" aria-label="${n}"><canvas></canvas></button>`).join('')}</div>
+    <label>Màu bìa</label><div class="dyes">${dyes.map(k=>`<button type="button" data-dye="${k}" style="background:${k}" aria-label="Màu ${k}"></button>`).join('')}<input type="color" id="dye" title="Màu khác"></div>
+    <label>Gáy sổ</label>${seg('spine',spines)}${age}</div></div>`,
+  wire(){
+    const paint=()=>{
+      const o={...v,id,thumb,board,wear:wearOf(v,made)},now=board?v.frame||slates[v.slate].frame:v.color;drawCover($('#cover'),150,200,{...o,title:title()})
+      for(const b of all('[data-kind]')){b.classList.toggle('on',b.dataset.kind===v.style);drawCover(b.firstChild,42,56,{...o,style:b.dataset.kind,title:'',wear:0})}
+      for(const b of all('[data-dye]'))b.classList.toggle('on',b.dataset.dye===now);for(const b of all('[data-spine]'))b.classList.toggle('on',b.dataset.spine===v.spine)
+      for(const b of all('[data-slate]')){b.classList.toggle('on',b.dataset.slate===v.slate);drawCover(b.firstChild,66,84,{...o,slate:b.dataset.slate,small:true,wear:0})}
+      $('#dye').value=now;$('#age').value=v.age
+    }
+    const on=(k,q)=>{v={...v,[k]:q};paint()}
+    for(const b of all('[data-kind]'))b.onclick=()=>on('style',b.dataset.kind);for(const b of all('[data-dye]'))b.onclick=()=>on(dye,b.dataset.dye);for(const b of all('[data-slate]'))b.onclick=()=>on('slate',b.dataset.slate)
+    for(const b of all('[data-spine]'))b.onclick=()=>on('spine',b.dataset.spine);$('#dye').oninput=e=>on(dye,e.target.value);$('#age').onchange=e=>on('age',e.target.value)
+    paint();return paint
+  },get:()=>v}
+}
+function newBook(endless){
+  const here=shelfEl.hidden?null:shelf.inside,name=endless?'Bảng vô hạn':'Sổ mới',id=F.uid(),typed=()=>$('#name')?.value.trim()||name
+  const m=maker(clean(null,id),{id,title:typed,board:endless})
+  modal(endless?'Tạo bảng vô hạn':'Tạo sổ mới',`<label>${endless?'Tên bảng':'Tên sổ'}</label><input maxlength="72" id="name" placeholder="${endless?'Bảng của tôi':'Sổ Toán của tôi'}"><div class="two"><div><label>${endless?'Nền':'Kiểu giấy'}</label><select id="paperType">${Object.keys(papers).map(t=>`<option value="${t}">${papers[t]}</option>`).join('')}</select></div>
+    <div><label>Cỡ kẻ</label><select id="ruleSize">${Object.entries(sizes).map(([k,[n]])=>`<option value="${k}" ${k==='medium'?'selected':''}>${n}</option>`).join('')}</select></div></div>${endless?`<label for="face">Mặt bảng</label><select id="face">${Object.entries(faces).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select>`:''}`+m.html,async()=>{
+    const p=blank($('#paperType').value,sizes[$('#ruleSize').value][1]),ground=$('#face')?.value,b={...fresh(typed(),[endless?{...p,board:true,...ground&&{ground}}:p]),id}
+    await switchBook(b);await F.mark(id,{cover:m.get(),folder:here});closeShelf()
+    if(endless)toast('Lăn chuột, dùng bàn tay hoặc ngón tay để đi mọi hướng. Ctrl + lăn để thu phóng.'.replace('Ctrl',mac?'⌘':'Ctrl'),5000)
+  },endless?'Tạo bảng':'Tạo sổ')
+  dialog.className='wide';$('#name').oninput=m.wire()
+}
+async function renameBook(id,name){
+  if(id===book.id){book.title=title.value=name;dirty();await flush()}
+  else{const b=rooms.get(id)?.book;if(b)b.title=name;await F.retitle(id,name)}
+  const t=tabs.find(t=>t.id===id);if(t){t.title=name;showTabs()}
+}
+async function discard(id){
+  if(id===book.id){
+    const next=tabs.find(t=>t.id!==id)?.id||(await F.books()).find(b=>b.id!==id)?.id
+    if(next)await goTab(next);else await switchBook(fresh('Sổ mới',[blank()]))
+    if(id===book.id)throw Error('Chưa chuyển được sang sổ khác, hãy thử lại')
+  }
+  tabs=tabs.filter(t=>t.id!==id);rooms.delete(id);showTabs();await F.remove(id)
+}
+async function shelfCommand(what){
+  const [,act,id='']=/^([a-z]+)-?(.*)$/.exec(what),it=id&&shelf.find(id),spot=()=>shelfEl.querySelector(`[data-c="bk-menu-${id}"]`)
+  if(act==='new'||act==='board')return newBook(act==='board')
+  if(act==='import')return pick('.pdf,.sotoan',true)
+  if(act==='close')return closeShelf()
+  if(act==='folder'){
+    modal('Tạo thư mục','<label>Tên thư mục</label><input maxlength="60" id="name" placeholder="Hình học lớp 11">',async()=>{
+      const f=await F.addFolder($('#name').value.trim()||'Thư mục mới');if(id)await F.mark(id,{folder:f.id});await reloadShelf()},'Tạo');return
+  }
+  if(act==='into'){const book=id.slice(0,36),folder=id.slice(37)||null;return arrange(()=>F.mark(book,{folder}),folder?'Đã chuyển vào '+shelf.find(folder).title:'Đã đưa ra giá sách')}
+  if(!it)return
+  const dir=it.kind==='folder'
+  if(act==='menu')popup(spot(),dir?btn('bk-name-'+id,'pen-line','Đổi tên thư mục',true)+btn('bk-drop-'+id,'ungroup','Bỏ thư mục',true)
+    :btn('bk-cover-'+id,'brush',it.board?'Trang trí bảng':'Trang trí bìa',true)+btn('bk-name-'+id,'pen-line','Đổi tên',true)+btn('bk-move-'+id,'folder-input','Chuyển vào thư mục',true)+'<hr>'+btn('bk-drop-'+id,'trash-2','Xóa sổ',true))
+  else if(act==='move')popup(spot(),'<strong>Chuyển vào</strong>'+(it.folder?btn(`bk-into-${id}-`,'library','Giá sách',true):'')+shelf.folders.filter(f=>f.id!==it.folder).map(f=>btn(`bk-into-${id}-${f.id}`,'folder',escape(f.title),true)).join('')+btn('bk-folder-'+id,'folder-plus','Thư mục mới…',true))
+  else if(act==='name'){
+    modal(dir?'Đổi tên thư mục':'Đổi tên sổ',`<label>Tên</label><input maxlength="72" id="name" value="${escape(it.title)}">`,async()=>{
+      const v=$('#name').value.trim();if(!v)throw Error('Hãy nhập tên');await (dir?F.mark(id,{title:v}):renameBook(id,v));await reloadShelf()},'Lưu');$('#name').select()
+  }else if(act==='cover'){
+    const v=clean(it.cover,id,it.pdf?'pdf':''),m=maker(v,{id,title:()=>it.title,made:it.made||it.at,board:it.board,thumb:await firstPage(it).catch(()=>null)})
+    modal(it.board?'Trang trí bảng':'Trang trí bìa',m.html,async()=>{await F.mark(id,{cover:m.get()});await reloadShelf()},'Lưu');dialog.className='wide';m.wire()
+  }else if(act==='drop'){
+    if(dir)return arrange(()=>F.dropFolder(id),'Đã bỏ thư mục, các sổ trở về giá sách')
+    modal('Xóa sổ này?',`<p>“${escape(it.title)}” sẽ bị xóa hẳn khỏi máy, không hoàn tác được. Nếu còn cần, hãy mở sổ và tải tệp .sotoan trước.</p>`,async()=>{await discard(id);await reloadShelf()},'Xóa hẳn')
+  }
+}
 // Lines and shapes to draw by dragging
 const chosen=()=>figure==='line'&&lineStyle!=='solid'?'line-'+lineStyle:figure
 function figureMenu(el){
@@ -720,7 +957,7 @@ function shapeMenu(el,three){
   popup(el,`<div class="row">${btn('two','','Hình phẳng',true,!three)+btn('three','','Không gian',true,three)}</div><div class="grid">${types.map(t=>`<button data-c="shape-${t}"><canvas width="128" height="128"></canvas>${shapes[t]}</button>`).join('')}</div>`)
   all('#pop canvas').forEach((c,i)=>{
     const g=makeGeo(types[i],0,0,124,'#216959');g.labels=false
-    const a=c.getContext('2d');a.translate(2,(128-g.h)/2);geometry(a,g)
+    const a=c.getContext('2d');a.translate(2,(128-g.h)/2);onGround(null,()=>geometry(a,g))
   })
 }
 function editor(kind,old){
@@ -747,7 +984,7 @@ function editor(kind,old){
     let v=++version
     try{
       const target=$('#preview')
-      if(fn){let el=F.canvas(400,240);graph(el.getContext('2d'),{...spec(),w:400,h:240});target.replaceChildren(el)}
+      if(fn){let el=F.canvas(400,240);onGround(null,()=>graph(el.getContext('2d'),{...spec(),w:400,h:240}));target.replaceChildren(el)}
       else {const svg=await F.formula($('#source').value,col);if(v===version)target.replaceChildren(svg)}
     }catch{if(v===version&&$('#preview'))$('#preview').textContent='Đang chờ biểu thức hợp lệ…'}
   }
@@ -758,10 +995,10 @@ function editor(kind,old){
 function pick(accept,several=false){
   const input=$('#file');input.value='';input.accept=accept;input.multiple=several;input.click()
 }
-async function job(fn){
+async function job(fn,say='Đã xong'){
   if(busy)return
   busy=true;close()
-  try{await fn();toast('Đã xong',1200)}
+  try{await fn();if(say)toast(say,1200)}
   catch(e){console.error(e);toast(e.name==='PasswordException'?'Hãy mở khóa PDF trước khi nhập.':e.message||'Không mở được tệp',5000)}
   finally{busy=false}
 }
@@ -775,13 +1012,20 @@ $('#file').onchange=e=>{
     if(failed.length)throw Error('Không mở được: '+failed.join(', '))
   })
 }
+// While the shelf is open, files are put there without opening them
+async function receive(b,extra){
+  const props={...b.shelf,...extra};delete b.shelf
+  if(shelfEl.hidden)await switchBook(b)
+  else{await F.save(b);props.folder=shelf.inside}
+  await F.mark(b.id,props);await reloadShelf()
+}
 async function openFile(file,which){
   if(file.size>360e6)throw Error('Tệp quá lớn')
-  if(/\.sotoan$/i.test(file.name))return switchBook(await F.restore(file))
-  if(!/\.pdf$/i.test(file.name))return insertImage(file)
+  if(/\.sotoan$/i.test(file.name))return receive(await F.restore(file))
+  if(!/\.pdf$/i.test(file.name)){if(!shelfEl.hidden)throw Error('Chỉ thêm được PDF hoặc tệp .sotoan vào giá sách');return insertImage(file)}
   toast(which+'Đang đọc PDF…',0)
   const out=await F.pdfPages(file,(n,m)=>toast(`${which}Đang nhập PDF · trang ${n}/${m}`,0))
-  await switchBook(fresh(file.name.slice(0,-4),out));setMode(writer)
+  await receive(fresh(file.name.slice(0,-4),out),{pdf:true});if(shelfEl.hidden)setMode(writer)
 }
 async function insertImage(file){
   const img=F.add(file),im=await F.load(img)
@@ -789,7 +1033,7 @@ async function insertImage(file){
   place({kind:'image',img,color,w:k*im.width,h:k*im.height})
 }
 document.onpaste=e=>{
-  if(busy||dialog.open||document.activeElement===title)return
+  if(busy||dialog.open||!shelfEl.hidden||document.activeElement===title)return
   const file=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'))
   if(file){e.preventDefault();job(()=>insertImage(file))}
 }
@@ -797,6 +1041,7 @@ async function command(id,el){
   if(busy||!book||gesture)return
   close()
   if(id.startsWith('#'))return recolor(id)
+  if(id.startsWith('bk-'))return shelfCommand(id.slice(3))
   if(id.startsWith('style-'))return restyle(id.slice(6))
   if(['graph','formula','text'].includes(id))return editor(id)
   if(id==='img')return pick('image/png,image/jpeg,image/webp')
@@ -825,25 +1070,24 @@ async function command(id,el){
   switch(id){
     case 'library':case 'openTab':{
       const books=await F.books()
-      popup(el,btn('new','book-plus','Tạo sổ mới',true)+btn('newBoard','infinity','Tạo bảng vô hạn',true)+btn('import','folder-open','Mở PDF hoặc tệp sổ',true)+(id==='library'?btn('rename','pen-line','Đổi tên sổ này',true):'')+'<hr><strong>Sổ trên máy</strong>'+books.map(b=>`<button class="book ${book.id===b.id?'on':''}" data-c="open-${b.id}">${ico(b.board?'infinity':'book-open')}<span>${escape(b.title)}</span><small>${b.board?'Bảng':b.n+' tr.'}</small></button>`).join('')+'<hr>'+btn('help','lightbulb','Cách dùng',true));break
+      popup(el,btn('shelf','library','Giá sách',true)+btn('new','book-plus','Tạo sổ mới',true)+btn('newBoard','infinity','Tạo bảng vô hạn',true)+btn('import','folder-open','Mở PDF hoặc tệp sổ',true)+(id==='library'?btn('rename','pen-line','Đổi tên sổ này',true):'')+'<hr><strong>Sổ trên máy</strong>'+books.map(b=>`<button class="book ${book.id===b.id?'on':''}" data-c="open-${b.id}">${ico(b.board?'infinity':'book-open')}<span>${escape(b.title)}</span><small>${b.board?'Bảng':b.n+' tr.'}</small></button>`).join('')+'<hr>'+(id==='library'?btn('theme','palette','Giao diện',true):'')+btn('help','lightbulb','Cách dùng',true));break
     }
-    case 'new':
-      modal('Tạo sổ mới','<label>Tên sổ</label><input maxlength="72" id="name" placeholder="Sổ Toán của tôi"><label>Kiểu giấy</label><select id="paperType">'+Object.keys(papers).map(t=>`<option value="${t}">${papers[t]}</option>`).join('')+'</select>',()=>switchBook(fresh($('#name').value.trim()||'Sổ mới',[blank($('#paperType').value)])),'Tạo sổ');break
-    case 'newBoard':
-      modal('Tạo bảng vô hạn','<label>Tên bảng</label><input maxlength="72" id="name" placeholder="Bảng của tôi"><label>Nền</label><select id="paperType">'+Object.keys(papers).map(t=>`<option value="${t}">${papers[t]}</option>`).join('')+'</select>',async()=>{
-        await switchBook(fresh($('#name').value.trim()||'Bảng vô hạn',[{...blank($('#paperType').value),board:true}]))
-        toast('Lăn chuột, dùng bàn tay hoặc ngón tay để đi mọi hướng. Ctrl + lăn để thu phóng.'.replace('Ctrl',mac?'⌘':'Ctrl'),5000)
-      },'Tạo bảng');break
+    case 'new':case 'newBoard':newBook(id==='newBoard');break
+    case 'shelf':await openShelf();break
+    case 'theme':themeMenu();break
+    case 'force':forceMenu();break
+    case 'sound':sound=!sound;if(sound&&!volume)volume=50;savePen();controls();break
     case 'overview':overview();break
     case 'rename':rename();break
     case 'help':
-      modal('Cách dùng',keys('<p>Viết bằng bút hoặc chuột. Bút máy (F) cho nét thanh nét đậm. Dùng một ngón tay để kéo trang, hai ngón để thu phóng. Giữ nét cuối khoảng nửa giây để kẻ thẳng.</p><p>Vẽ từng cạnh bằng Đường và hình, các đầu cạnh tự chụm vào nhau. Sau đó dùng Chọn nhấn vào hình: các cạnh thành một khối kéo đỉnh và xoay được.</p><p>Ở chế độ Chọn, khoanh trọn những nét cần chọn rồi kéo đi, đổi màu, nhân đôi hoặc xóa. Nét nào còn lòi ra ngoài vùng khoanh thì không được chọn. Nhấn vào một đối tượng để chọn riêng.</p><p>Chọn hình rồi kéo đỉnh, kéo góc dưới để đổi cỡ, kéo mũi tên vòng ở góc trên để xoay. Đổi cỡ không làm đổi độ dày nét. Chọn Xoay để xoay khối trong không gian. Chọn Dựng rồi chạm các điểm theo thứ tự.</p><p>Bảng vô hạn: mở từ nút ☰ ở góc trái. Lăn chuột hoặc kéo để đi mọi hướng, nút khung ngắm cạnh số % để xem toàn bảng.</p><p>Đường và hình (L): chọn đường, mũi tên hoặc hình rồi kéo để vẽ. Giữ Shift để vẽ vuông, tròn đều.</p><p>Mỗi sổ mở trong một tab ở trên cùng. Nhấn + để mở thêm sổ hoặc nhiều tệp cùng lúc, nhấn × để đóng tab. Đóng tab không xóa sổ.</p><p>Thanh trang bên trái: kéo một trang lên xuống để xếp lại. Kéo trang ra ngoài thanh, hoặc nhấn vào trang rồi nhấn Delete, để xóa.</p><p>Tẩy (E): xóa cả nét, từng phần, hoặc khúc thừa tới giao điểm gần nhất. Khi viết, gạch qua lại nhiều lần lên nét cũng xóa được.</p><p>B · Bút &nbsp; E · Tẩy &nbsp; V · Chọn &nbsp; H · Kéo trang<br>Ctrl + Z / Y · Hoàn tác / Làm lại<br>Ctrl + S · Tải bản sao có thể sửa<br>Esc · Bỏ chọn hoặc thoát trình chiếu</p><p>Sổ tự lưu trong trình duyệt trên máy. Tải tệp .sotoan trước khi xóa dữ liệu trình duyệt, chuyển máy hoặc đổi hồ sơ.</p>'),()=>{},'Đã hiểu');break
+      modal('Cách dùng',keys('<p>Viết bằng bút hoặc chuột. Bút máy (F) cho nét thanh nét đậm, bút chì (P) có vân giấy và tiếng viết. Dùng một ngón tay để kéo trang, hai ngón để thu phóng. Giữ nét cuối khoảng nửa giây để kẻ thẳng.</p><p>Vẽ từng cạnh bằng Đường và hình, các đầu cạnh tự chụm vào nhau. Sau đó dùng Chọn nhấn vào hình: các cạnh thành một khối kéo đỉnh và xoay được.</p><p>Ở chế độ Chọn, khoanh trọn những nét cần chọn rồi kéo đi, đổi màu, nhân đôi hoặc xóa. Nét nào còn lòi ra ngoài vùng khoanh thì không được chọn. Nhấn vào một đối tượng để chọn riêng.</p><p>Đang viết, nhấn giữ vào hình, ảnh, chữ hoặc nét khoảng nửa giây, thấy hiện khung thì thả ra là chọn được: kéo để di chuyển, kéo mũi tên vòng để xoay. Nhấn ra ngoài là viết tiếp. Nhấn nhanh, hoặc giữ quá 2 giây, thì vẫn là chấm mực.</p><p>Chọn hình rồi kéo đỉnh, kéo góc dưới để đổi cỡ, kéo mũi tên vòng ở góc trên để xoay. Đổi cỡ không làm đổi độ dày nét. Chọn Xoay để xoay khối trong không gian. Chọn Dựng rồi chạm các điểm theo thứ tự.</p><p>Bảng vô hạn: mở từ nút ☰ ở góc trái. Lăn chuột hoặc kéo để đi mọi hướng, nút khung ngắm cạnh số % để xem toàn bảng.</p><p>Đường và hình (L): chọn đường, mũi tên hoặc hình rồi kéo để vẽ. Giữ Shift để vẽ vuông, tròn đều.</p><p>Giá sách (nút cạnh ☰): xem mọi quyển sổ, gom vào thư mục, chọn kiểu bìa và màu bìa. Sổ để lâu bìa sẽ cũ dần.</p><p>Mỗi sổ mở trong một tab ở trên cùng. Nhấn + để mở thêm sổ hoặc nhiều tệp cùng lúc, nhấn × để đóng tab. Đóng tab không xóa sổ.</p><p>Thanh trang bên trái: kéo một trang lên xuống để xếp lại. Kéo trang ra ngoài thanh, hoặc nhấn vào trang rồi nhấn Delete, để xóa.</p><p>Tẩy (E): xóa cả nét, từng phần, hoặc khúc thừa tới giao điểm gần nhất. Khi viết, gạch qua lại nhiều lần lên nét cũng xóa được.</p><p>B · Bút &nbsp; E · Tẩy &nbsp; V · Chọn &nbsp; H · Kéo trang<br>Giữ phím công cụ · Dùng tạm, thả ra là về công cụ cũ<br>Ctrl + Z / Y · Hoàn tác / Làm lại<br>Ctrl + cộng, trừ, 0 · Phóng to, thu nhỏ, về 100%<br>Ctrl + S · Tải bản sao có thể sửa<br>Esc · Bỏ chọn hoặc thoát trình chiếu</p><p>Sổ tự lưu trong trình duyệt trên máy. Tải tệp .sotoan trước khi xóa dữ liệu trình duyệt, chuyển máy hoặc đổi hồ sơ.</p>'),()=>{},'Đã hiểu');break
     case 'settings':penMenu(el);break
     case 'steady':steadyMenu();break
     case 'pressure':pressure=!pressure;savePen();toast(pressure?'Đã bật lực nhấn':'Nét đều');break
     case 'touch':penOnly=!penOnly;savePen();toast(penOnly?'Dùng ngón tay để di chuyển':'Có thể viết bằng ngón tay');break
     case 'straight':straight=!straight;savePen();toast(straight?'Giữ để kẻ thẳng':'Đã tắt kẻ thẳng tự động');break
     case 'scratch':scratch=!scratch;savePen();toast(scratch?'Dùng bút gạch qua lại nhiều lần lên nét để xóa':'Đã tắt gạch bỏ để xóa',3500);break
+    case 'tapping':tapping=!tapping;savePen();toast(tapping?'Đang viết, nhấn giữ vào hình hoặc nét tới khi hiện khung rồi thả ra để chọn':'Đã tắt nhấn giữ để chọn',3500);break
     case 'catch':catching=!catching;savePen();toast(catching?'Đầu đường thẳng tự bắt vào đỉnh, trung điểm, giao điểm':'Đã tắt bắt điểm');break
     case 'predict':foresee=!foresee;savePen();toast(foresee?'Đã bật dự đoán nét':'Đã tắt dự đoán nét');break
     case 'fast':fast=!fast;savePen();lowLatency();toast(fast?'Đã bật độ trễ thấp. Tắt nếu thấy nét nhấp nháy.':'Đã tắt độ trễ thấp',3500);break
@@ -852,11 +1096,10 @@ async function command(id,el){
     case 'focus':document.body.classList.toggle('focus');controls();requestAnimationFrame(resize);break
     case 'sidebar':document.body.classList.toggle('closed');break
     case 'append':idx=book.pages.length-1
-    case 'add':record();book.pages.splice(idx+1,0,blank(pg().paper));show(idx+1);dirty();break
+    case 'add':record();book.pages.splice(idx+1,0,blank(pg().paper,pg().rule));show(idx+1);dirty();break
     case 'page':
       popup(el,row([['duplicate','copy','Nhân đôi trang',true],['earlier','arrow-up','Đưa lên',true],['later','arrow-down','Đưa xuống',true],['deletePage','trash-2','Xóa trang',true]]));break
-    case 'paper':
-      popup(el,'<strong>Nền giấy</strong>'+Object.entries(papers).map(([k,n])=>btn('paper-'+k,pg().paper===k?'check':'grid-2x2',n,true)).join(''));break
+    case 'paper':paperMenu(el);break
     case 'duplicate':record();book.pages.splice(idx+1,0,structuredClone(pg()));show(idx+1);dirty();break
     case 'earlier':case 'later':{
       const to=idx+(id==='earlier'?-1:1);if(!book.pages[to])return
@@ -868,23 +1111,23 @@ async function command(id,el){
     case 'dropPage':removePage(idx);break
     case 'undo':case 'redo':historyStep(id==='undo');break
     case 'restore':historyStep(true);break
-    case 'done':setMode(writer);break
+    case 'done':letGo();break
     case 'copy':{const o=structuredClone(selected);const d=board()?22/scale:22;transform(o,selected,d,d);insert(o);break}
-    case 'remove':{const gone=new Set(parts(selected));record();pg().objs=list().filter(o=>!gone.has(o));setMode('select');changed();break}
+    case 'remove':{const gone=new Set(parts(selected));record();pg().objs=list().filter(o=>!gone.has(o));setMode(holding());changed();break}
     case 'rotate':rotate=!rotate;construction='';picks=[];hint(rotate?spinHint:'');controls();overlay();break
     case 'join':{const made=offer(selected,true);if(made)combine(made);break}
     case 'split':split();break
     case 'labels':editable().labels=!selected.labels;controls();changed();break
     case 'construct':
-      if(construction){setMode('select',selected);break}
+      if(construction){setMode(holding(),selected);break}
       popup(el,'<strong>Dựng theo điểm</strong>'+Object.entries(commands).map(([k,[n]])=>btn('aux-'+k,'triangle',n,true)).join(''));break
     case 'edit':editor(selected.kind,selected);break
     case 'fit':magnify(1);break
     case 'plus':case 'minus':magnify(zoom*(id==='plus'?1.2:1/1.2));break
     case 'import':pick('.pdf,.sotoan',true);break
-    case 'export':popup(el,row([['backup','book-marked','Tệp sổ có thể sửa',true],['pdf','file-text',board()?'PDF cả bảng':'PDF toàn bộ sổ',true],['png','image',board()?'Ảnh PNG cả bảng':'Ảnh PNG trang này',true]]));break
+    case 'export':popup(el,row([['backup','book-marked','Tệp sổ có thể sửa',true],['pdf','file-text',board()?'PDF cả bảng':'PDF toàn bộ sổ',true],...dark()?[['pdfPrint','file-text','PDF nền trắng để in',true]]:[],['png','image',board()?'Ảnh PNG cả bảng':'Ảnh PNG trang này',true]]));break
     case 'backup':job(async()=>{toast('Đang đóng gói…',0);await F.backup(book)});break
-    case 'pdf':case 'png':if(board()){exportBoard(id);break}
+    case 'pdf':case 'pdfPrint':case 'png':if(board()){exportBoard(id);break}
       if(id==='pdf')job(()=>F.exportPdf(book,render,(i,n)=>toast(`Đang xuất PDF · ${i}/${n}`,0)))
       else job(async()=>F.download(await F.encode(await render(pg())),book.title+'-'+(idx+1)+'.png'));break
   }
@@ -893,7 +1136,7 @@ function exportBoard(id){
   job(async()=>{
     if(!list().length)throw Error('Bảng chưa có gì để xuất')
     const p=pg(),a=extent(p)
-    if(id==='pdf')return F.exportBoard(book,a,tiles(p,a),renderArea,(i,n)=>toast(`Đang xuất PDF · ${i}/${n}`,0))
+    if(id!=='png')return F.exportBoard(id==='pdf'?book:{...book,pages:[{...p,ground:undefined}]},a,tiles(p,a),renderArea,(i,n)=>toast(`Đang xuất PDF · ${i}/${n}`,0))
     const k=Math.min(2,Math.sqrt(16e6/a.w/a.h),12000/Math.max(a.w,a.h))
     F.download(await F.encode(await renderArea(p,a,k)),book.title+'.png')
   })
@@ -912,13 +1155,22 @@ function pickVertex(i){
   o.aux.push({mode:construction,ids:picks.slice(),name})
   if(!mesh(o).points.at(-1)&&construction!=='join'){picks=[];constructionHint();overlay();return toast('Không có điểm duy nhất. Kiểm tra các đường đã chọn.')}
   if(o.aux.length>100)return toast('Hình đã có 100 phép dựng.')
-  record();list()[list().indexOf(selected)]=o;setMode('select',o);changed()
+  record();list()[list().indexOf(selected)]=o;setMode(holding(),o);changed()
 }
 
 const touches=new Map()
 let pinch=null,lastPen=0,hold
 function xy(e){const r=(board()?stage:paper).getBoundingClientRect();return [(e.clientX-r.left)/scale+view.x,(e.clientY-r.top)/scale+view.y]}
-function pressureVal(e){return pressure&&e.pointerType==='pen'?clamp(.28+e.pressure*1.35,.32,1.65):1}
+// From the force a pen reports to the weight of the line. Amplifying it moves light and heavy further apart
+const force=f=>hand?f**(2**(hand/100)):f
+function weigh(f){const w=.28+force(f)*1.35;return amp>100?clamp(1+(w-1)*amp/100,.1,2):clamp(w,.32,1.65)}
+function pressureVal(e){return pressure&&e.pointerType==='pen'?weigh(e.pressure):1}
+// The pencil is heard, louder with more force and speed
+function hear(g,e){
+  if(!sound||g.obj.lead===undefined)return
+  const t=g.trace,[x,y,at]=t.at(-1);let j=t.length-1;while(j>0&&at-t[j][2]<28)j--
+  scrape(Math.hypot(x-t[j][0],y-t[j][1])*scale/Math.max(6,at-t[j][2]),e.pointerType==='pen'?clamp(force(e.pressure)*(1+(amp-100)/300),0,1):.5,volume/100)
+}
 // The end of a stroke in progress is wet: the last few points may still be smoothed, and a predicted
 // tail may run ahead of them. It is repainted on every sample; the tail never enters o.pts.
 function area(p,from,to,size){
@@ -1033,7 +1285,7 @@ function land(g,x,y,from=g.obj.pts[0]){
 function lay(g){
   overlay();const c=ctx(live);ink(c,g.obj)
   if(!g.caught)return
-  c.save();c.beginPath();c.arc(g.caught[0],g.caught[1],7/scale,0,7);c.lineWidth=2/scale;c.strokeStyle='#0c8e7e';c.fillStyle='#ffffffb0';c.fill();c.stroke();c.restore()
+  c.save();c.beginPath();c.arc(g.caught[0],g.caught[1],7/scale,0,7);c.lineWidth=2/scale;c.strokeStyle=mark();c.fillStyle='#ffffffb0';c.fill();c.stroke();c.restore()
 }
 function write(g,e,batch){
   const [x,y]=xy(e),dx=x-g.x,dy=y-g.y,o=g.obj,was=dry(g);let moved=false
@@ -1058,13 +1310,13 @@ function write(g,e,batch){
         retract(g);o.line=true;delete o.nib;o.pts=[[...land(g,p[0][0],p[0][1],null),1]];o.pts[1]=[...land(g,p.at(-1)[0],p.at(-1)[1]),1];lay(g)
       }},580)
     }
-    soften(g)
+    hear(g,e);soften(g)
     if(!o.marker&&dry(g)>was)ink(ctx(live),o,was,dry(g),o.dash&&measure(o,g.run,dry(g)))
     extend(g)
   }
   g.painted=performance.now()
   // The system trail is opaque and unbroken, so it would show through a highlighter and fill in dashes
-  if(presenter&&!o.marker&&!o.dash)try{presenter.updateInkTrailStartPoint(e,{color:o.color,diameter:Math.max(1,o.size*(o.nib?o.pts.at(-1):g.pen)[2]*scale)})}catch{}
+  if(presenter&&!o.marker&&!o.dash&&o.lead===undefined)try{presenter.updateInkTrailStartPoint(e,{color:o.color,diameter:Math.max(1,o.size*(o.nib?o.pts.at(-1):g.pen)[2]*scale)})}catch{}
 }
 // A finished laser stroke moves to a small canvas of its own, stays for a moment, then fades away.
 // The browser fades it, so writing goes on undisturbed.
@@ -1094,9 +1346,11 @@ const spinHint='Kéo để xoay khối. Chạm Xoay lần nữa để di chuyể
 function endGesture(cancel=false){
   const g=gesture;gesture=null;clearTimeout(hold)
   if(!g)return
+  const offered=!!g.offer;unoffer(g);if(g.obj?.lead!==undefined)hush()
   if(g.type==='ink'){
     retract(g)
     if(g.laser){if(!cancel)afterglow(g.obj);uncover(1);steadyGlows(false);return}
+    if(!cancel&&tapped(g,offered))return
     if(!cancel&&!(g.obj.tip&&g.obj.pts.length<2)){
       if(scratch&&writes(mode)&&!g.obj.line){const gone=scratched(g.obj.pts,list(),1/scale);if(gone.length)return strike(gone)}
       if(g.obj.nib&&g.times)lift(g.obj.pts,g.times,performance.now(),{scale:g.filter.scale,size:g.obj.size,flair})
@@ -1104,27 +1358,54 @@ function endGesture(cancel=false){
       ink(ctx(base),list().at(-1),0,Infinity,null,board()?easing(ratio):0);uncover(g.obj.marker?1:2);dirty();thumbSoon();if(plain(g.obj))closed()
     }else overlay()
   }else if(g.type==='figure'){
+    if(!cancel&&!g.obj&&tapped(g,offered))return
     if(cancel||!g.obj)return overlay()
     record();list().push(g.obj);born.set(g.obj,Date.now());object(ctx(base),g.obj);uncover(2);dirty();thumbSoon()
   }else if(g.type==='erase'){if(g.mutated){changed();if(mode==='erase'&&only==='color')controls()}else overlay()}
   else if(g.mutated){if(g.type==='turn'){if(g.pic&&g.turn!==undefined)turn(selected,g.original,g.turn,...g.pivot);hint(rotate?spinHint:'')}if((g.type==='point'||g.type==='rotate')&&solid(selected))fit(selected);changed()}
   else if(g.type==='lasso'){if(cancel)overlay();else choose(g)}
-  else if(g.type==='move'&&!cancel&&(selected.kind==='group'||!hit(selected,g.x,g.y)))choose(g)
+  else if(g.type==='move'&&!cancel&&!inks(mode)&&(selected.kind==='group'||!hit(selected,g.x,g.y)))choose(g)
 }
 function stretch(g,x,y,even){
   g.obj=Math.hypot(x-g.x,y-g.y)*scale<6?null:makeFigure(figure,g.x,g.y,x,y,{color,size,dash:lineStyle},even)
   overlay();if(g.obj)object(ctx(live),g.obj)
 }
+// While writing only what is right under the pen counts, and inside an empty figure there is nothing
+const tapHits=(o,x,y)=>inks(mode)?drawnAt(o,x,y,6/scale):hit(o,x,y,9/scale)
+// A pen held still on something offers to select it: a frame appears, and letting go then selects. Before the
+// frame it is a dot, held on until the frame is gone it is a dot again, and moving always writes.
+const offerAt=400,inkAgain=2000,steadyHand=6
+function ponder(g){
+  if(!tapping)return
+  g.wait=setTimeout(()=>{
+    const o=gesture===g&&g.reach<steadyHand&&list().findLast(o=>tapHits(o,g.x,g.y));if(!o)return
+    const b=bounds(o),el=document.createElement('div'),q={el,x:b.x-4,y:b.y-4,w:b.w+8,h:b.h+8,p:pg()}
+    el.className='offer';(board()?paper:seat.el).append(el);seatGlow(q);g.offer=el
+    g.wait=setTimeout(()=>unoffer(g),inkAgain-offerAt)
+  },offerAt)
+}
+function unoffer(g){clearTimeout(g.wait);g.offer?.remove();g.offer=null}
+function reached(g,e){
+  g.reach=Math.max(g.reach,Math.hypot(e.clientX-g.cx,e.clientY-g.cy))
+  if(g.reach>=steadyHand)unoffer(g)
+}
+// What a press without a stroke does. One that only let go of a selection leaves no dot.
+function tapped(g,offered){
+  if(!g.ended||!(g.reach<steadyHand))return false
+  if(offered){choose({...g,loop:[[g.x,g.y]]});cursor('move');return true}
+  if(!g.fresh||g.ended-g.at>=inkAgain)return false
+  overlay();return true
+}
 // A loop selects what it surrounds; a tap selects the object under it
 function choose(g){
   const {x,y,loop}=g,tap=loop.every(([a,b])=>Math.hypot(a-x,b-y)*scale<6)
-  const on=tap?[list().findLast(o=>hit(o,x,y,9/scale))].filter(Boolean):enclosed(list(),loop,scale)
+  const on=tap?[list().findLast(o=>tapHits(o,x,y))].filter(Boolean):enclosed(list(),loop,scale)
   if(!tap&&!on.length&&nearly(list(),loop))toast('Khoanh trọn cả nét hoặc hình thì mới chọn được',3500)
   // Lines that meet and close a shape become one figure, with corners to pull and a depth to turn in
   if(on.length&&on.every(o=>plain(o)&&!o.loose||solid(o))){
     const made=joined(on[0]);if(made&&(tap||made.used.length===on.length&&on.every(o=>made.used.includes(o))))return combine(made)
   }
-  setMode('select',on.length>1?{kind:'group',items:on}:on[0]||null)
+  setMode(holding(),on.length>1?{kind:'group',items:on}:on[0]||null)
 }
 function joined(o,free=false){
   const found=gather(list(),o,1/scale,free),made=found&&assemble(found,1/scale)
@@ -1146,13 +1427,13 @@ function offer(o,again){
 function combine({made,used}){
   record();const gone=new Set(used),at=list().findLastIndex(o=>gone.has(o))
   pg().objs=list().flatMap((o,i)=>i===at?[made]:gone.has(o)?[]:[o])
-  told=2;setMode('select',made);changed();toast('Đã ghép thành hình. Kéo đỉnh để chỉnh, chọn Xoay để xoay.',3600)
+  told=2;setMode(holding(),made);changed();toast('Đã ghép thành hình. Kéo đỉnh để chỉnh, chọn Xoay để xoay.',3600)
 }
 const strokeOf=(s,loose)=>{const o={kind:'stroke',color:s.color,size:s.size,line:true,pts:[[...s.a,1],[...s.b,1]]};if(s.dash)o.dash=s.dash;if(loose)o.loose=true;return board()?pack(o):o}
 function split(){
   const o=selected,{points:p,helpers}=mesh(o),at=i=>[p[i][0]+o.x,p[i][1]+o.y]
   const items=[...linesOf(o),...helpers.filter(([i,j])=>p[i]&&p[j]).map(([i,j])=>({a:at(i),b:at(j),color:'#de6244',size:o.pen,dash:'dash'}))].map(s=>strokeOf(s,true))
-  record();pg().objs=list().flatMap(q=>q===o?items:[q]);setMode('select',{kind:'group',items});changed()
+  record();pg().objs=list().flatMap(q=>q===o?items:[q]);setMode(holding(),{kind:'group',items});changed()
 }
 // Say once or twice what a closed shape can become
 let told=0
@@ -1233,9 +1514,26 @@ function pinchState(){
   const [[x,y],[a,b]]=Array.from(touches.values())
   return {dist:Math.hypot(x-a,y-b)||1,cx:(x+a)/2,cy:(y+b)/2}
 }
+// Which part of the selection is at (x,y), if any
+function grip(x,y){
+  const b=selected&&bounds(selected);let type='',vertex=-1
+  if(!b)return {type,vertex}
+  if(selected.kind==='geo'&&!selected.round&&selected.pts.length>1&&roomy(selected)){
+    vertex=mesh(selected).points.findIndex(v=>v&&Math.hypot(v[0]+b.x-x,v[1]+b.y-y)<Math.max(11,16/scale))
+    if(vertex>=0&&(vertex<selected.pts.length||slider(selected,vertex))&&!rotate)type='point'
+  }
+  const [end,knob]=handlesOf(b)
+  if(Math.hypot(x-knob[0],y-knob[1])<16/scale)return {type:'turn',vertex}
+  const within=x>b.x-7&&y>b.y-7&&x<b.x+b.w+7&&y<b.y+b.h+7
+  // On something small the handle would cover it all, so inside its frame a drag always moves it
+  const small=Math.min(b.w,b.h)*scale<48&&x<b.x+b.w&&y<b.y+b.h
+  if(Math.hypot(x-end[0],y-end[1])<18/scale&&!small)type='resize'
+  else if(type!=='point'&&within)type=rotate&&selected.solid?'rotate':'move'
+  return {type,vertex}
+}
 stage.onpointerdown=e=>{
   if(e.target.closest('button')||busy||e.button>0&&e.button!==2&&e.button!==5&&!(e.button===1&&board()))return
-  close();glide=0
+  close();glide=0;if(borrowed)borrowed.used=true
   if(e.pointerType==='pen'){
     lastPen=Date.now()
     if(gesture?.touch)endGesture(true)
@@ -1252,47 +1550,40 @@ stage.onpointerdown=e=>{
   if(mode==='pan'||(touch&&penOnly)||!leaf&&!free||e.button===1){
     gesture={id:e.pointerId,touch,type:'pan',cx:e.clientX,cy:e.clientY,sx:free?view.x:stage.scrollLeft,sy:free?view.y:stage.scrollTop,path:[[e.clientY,e.timeStamp,e.clientX]]};return
   }
+  const had=!!selected
   if(!free)activate(leaf.i)
   else if(blurry)draw()
   else if(pending)travel()
-  const [x,y]=xy(e),g={id:e.pointerId,touch,x,y,cx:e.clientX,cy:e.clientY}
+  const [x,y]=xy(e),g={id:e.pointerId,touch,x,y,cx:e.clientX,cy:e.clientY,at:e.timeStamp,reach:0}
   if(mode==='erase'||e.button===2||e.button===5){
-    if(selected)setMode('select')
+    if(selected)setMode(holding())
     gesture={...g,type:'erase',pointer:e.pointerType};doomed=null
     if(rubber!=='whole'&&list().findLast(o=>allowed(o)&&under(o,x,y))?.fill)toast('Hình tô đặc chỉ xóa được bằng Cả nét')
     erase(gesture,x,y);overlay();return
   }
-  if(mode==='select'){
-    const b=selected&&bounds(selected);let type='lasso',vertex=-1
-    if(selected?.kind==='geo'&&!selected.round&&selected.pts.length>1&&roomy(selected)){
-      vertex=mesh(selected).points.findIndex(v=>v&&Math.hypot(v[0]+b.x-x,v[1]+b.y-y)<Math.max(11,16/scale))
-      if(construction)return pickVertex(vertex)
-      if(vertex>=0&&(vertex<selected.pts.length||slider(selected,vertex))&&!rotate)type='point'
-    }
-    const [end,knob]=b?handlesOf(b):[]
-    if(b&&Math.hypot(x-knob[0],y-knob[1])<16/scale){gesture={...g,type:'turn',pivot:[b.x+b.w/2,b.y+b.h/2],original:selected};return}
-    if(b){
-      const within=x>b.x-7&&y>b.y-7&&x<b.x+b.w+7&&y<b.y+b.h+7
-      // On something small the handle would cover it all, so inside its frame a drag always moves it
-      const small=Math.min(b.w,b.h)*scale<48&&x<b.x+b.w&&y<b.y+b.h
-      if(Math.hypot(x-end[0],y-end[1])<18/scale&&!small)type='resize'
-      else if(type!=='point'&&within)type=rotate&&selected.solid?'rotate':'move'
-    }
-    if(type==='lasso'&&selected)setMode('select')
-    gesture={...g,type,vertex,original:selected,loop:[[x,y]]};return
+  if(mode==='select'||selected){
+    const {type,vertex}=grip(x,y)
+    if(construction)return pickVertex(vertex)
+    if(type==='turn'){const b=bounds(selected);gesture={...g,type,pivot:[b.x+b.w/2,b.y+b.h/2],original:selected};return}
+    if(selected&&!type)setMode(mode)
+    if(type||mode==='select'){gesture={...g,type:type||'lasso',vertex,original:selected,loop:[[x,y]]};return}
   }
+  g.fresh=had
   const laser=mode==='laser',high=mode==='marker'
-  if(mode==='line'&&!(figure in ends)){gesture={...g,type:'figure',obj:null};overlay();return}
+  if(mode==='line'&&!(figure in ends)){gesture={...g,type:'figure',obj:null};ponder(gesture);overlay();return}
   if(laser)steadyGlows(true)
-  const obj={kind:'stroke',color:laser?'#fb354b':high?marker:color,size:laser?5:high?broad:mode==='fountain'?nibSize:size,marker:high,line:mode==='line',smooth:silky&&mode!=='line',pts:[[x,y,pressureVal(e)]]}
+  const obj={kind:'stroke',color:laser?'#fb354b':tinted(),size:laser?5:high?broad:mode==='fountain'?nibSize:mode==='pencil'?leadSize:size,marker:high,line:mode==='line',smooth:silky&&mode!=='line',pts:[[x,y,pressureVal(e)]]}
   if(obj.smooth)obj.crisp=true
+  if(laser)obj.bare=true
   if(mode==='fountain')obj.nib=true
-  const dash=laser||high||obj.nib?'solid':obj.line?lineStyle:style
+  if(mode==='pencil')obj.lead=lead/100
+  const dash=laser||high||obj.nib||mode==='pencil'?'solid':obj.line?lineStyle:style
   if(dash!=='solid')obj.dash=dash
   if(obj.line&&ends[figure])obj.tip=ends[figure]
   gesture={...g,type:'ink',laser,obj,raw:obj.pts.slice(),pen:obj.pts[0],done:0,run:[0],trace:[[x,y,e.timeStamp]],late:[],painted:0,
     stab:obj.smooth&&active(steady)?stabilizer(steady,scale,...obj.pts[0],e.timeStamp):null,
     filter:{scale,level:strength,times:[e.timeStamp]}}
+  if(!laser)ponder(gesture)
   if(obj.line){obj.pts[0]=[...land(gesture,x,y,null),1];lay(gesture)}
   else{overlay();ink(ctx(live),obj)}
 }
@@ -1314,7 +1605,9 @@ stage.onpointermove=e=>{
   }
   const g=gesture
   if(!g&&mode==='erase'&&rubber==='trim'&&e.pointerType!=='touch')return hover(e)
+  if(!g&&selected&&inks(mode)&&e.pointerType!=='touch'){const {type}=grip(...xy(e));if(type!==gripped)cursor(type);return}
   if(!g||e.pointerId!==g.id)return
+  reached(g,e)
   let [x,y]=xy(e),dx=x-g.x,dy=y-g.y
   if(g.type==='pan'){
     if(board())camera(g.sx+(g.cx-e.clientX)/scale,g.sy+(g.cy-e.clientY)/scale)
@@ -1397,10 +1690,11 @@ function flick(path,now){
 function up(e){
   touches.delete(e.pointerId);if(touches.size<2)pinch=null
   const g=gesture
-  if(g?.id!==e.pointerId)return
+  if(g?.id!==e.pointerId)return catchUp()
   if(g.type==='pan'&&g.touch&&e.type==='pointerup')flick(g.path,e.timeStamp)
   if(g.late?.length)write(g,g.late.at(-1),g.late)
   if(g.type==='figure'&&e.type==='pointerup')stretch(g,...xy(e),e.shiftKey)
+  if(e.type==='pointerup'){g.ended=e.timeStamp;reached(g,e)}
   // Only a real pointerup carries a final pen position. Capture loss and
   // cancellation may contain synthetic (0,0) coordinates. Keep contact pressure.
   if(e.type==='pointerup'&&g.type==='ink'){
@@ -1414,10 +1708,10 @@ function up(e){
       }
     }
   }
-  endGesture()
+  endGesture();catchUp()
 }
 stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=up
-window.onblur=()=>{endGesture();touches.clear();pinch=null}
+window.onblur=()=>{endGesture();due=null;giveBack();touches.clear();pinch=null}
 stage.onwheel=e=>{
   glide=0
   // A Mac trackpad reports pinching as Ctrl + wheel with small steps
@@ -1437,26 +1731,40 @@ document.addEventListener('click',e=>{
   if(el)command(el.dataset.c,el).catch(err=>{console.error(err);toast(err.message)})
 })
 document.onkeydown=e=>{
+  // The browser would enlarge the whole app instead of the paper
+  const zoomed=mod(e)&&!e.altKey&&{'+':'plus','=':'plus','-':'minus','_':'minus','0':'fit'}[e.key]
+  if(zoomed){e.preventDefault();if(!gesture&&!busy&&!dialog.open&&shelfEl.hidden)command(zoomed);return}
+  if(!shelfEl.hidden){if(e.key==='Escape'&&!dialog.open){e.preventDefault();if(pop.hidden)closeShelf();else close()}return}
   if((e.ctrlKey&&e.key==='Tab'||mod(e)&&e.key.toLowerCase()==='w')&&tabs.length>1&&!dialog.open){
     e.preventDefault();if(gesture||busy||sorter.busy())return
     title.blur();if(e.key!=='Tab')return e.repeat||command('shut-'+book.id)
     const i=tabs.findIndex(t=>t.id===(turning?wanted:book.id)),n=tabs.length
     return void command('tab-'+tabs[(i+(e.shiftKey?n-1:1))%n].id)
   }
-  if(dialog.open||e.target.matches('input,textarea,select')||gesture||busy)return
+  if(dialog.open||e.target.matches('input,textarea,select')||busy)return
   let k=e.key.toLowerCase()
+  const tool=!mod(e)&&!e.metaKey&&!e.altKey&&toolKeys[k]
+  if(gesture){if(tool&&!e.repeat)due=[tool,e.code,e.timeStamp];return}
   if(sorter.busy()){e.preventDefault();if(k==='escape')sorter.cancel();return}
   if(k==='escape'){
     if(!pop.hidden)close()
     else if(document.body.classList.contains('focus'))command('focus')
-    else setMode(writer)
+    else letGo()
     return
   }
+  if(tool){e.preventDefault();if(!e.repeat)borrow(tool,e.code,e.timeStamp);return}
   // Holding the key down must not empty the book
   const gone=selected?'remove':held&&!e.repeat?'dropPage':null
   const id=mod(e)?{z:e.shiftKey?'redo':'undo',y:'redo',s:'backup',o:'import',d:selected?'copy':null}[k]:
-  {b:'pen',f:'fountain',e:'erase',v:'select',h:'pan',l:'line',m:'marker',pageup:'prev',pagedown:'next',delete:gone,backspace:mac?gone:null}[k]
+  {pageup:'prev',pagedown:'next',delete:gone,backspace:mac?gone:null}[k]
   if(id&&!e.altKey){e.preventDefault();command(id)}
+}
+document.onkeyup=e=>{
+  if(due?.[1]===e.code)due=null
+  // A Mac does not report letters let go while Command is down
+  if(!borrowed||e.code!==borrowed.code&&e.key!=='Meta')return
+  if(!borrowed.used&&e.timeStamp-borrowed.at<brief)borrowed=null
+  else giveBack()
 }
 title.onchange=()=>{
   title.value=book.title=title.value.trim()||'Sổ mới';dirty()
@@ -1467,6 +1775,8 @@ title.onblur=()=>title.hidden=true
 $('#plus').dataset.c='add'
 $('#actions').innerHTML=row([['undo','undo-2','Hoàn tác'],['redo','redo-2','Làm lại']])+sep+row([['focus','maximize-2','Trình chiếu'],['import','file-up','Mở tệp',true],['export','download','Xuất',true]])
 $('[data-c=import]').id='import'
+// The background of the board in view decides how all ink on it looks
+function dress(){const g=board()&&pg().ground||'';setGround(g);document.body.dataset.ground=g}
 function bars(){
   $('#bar').innerHTML=(board()?btn('paper','grid-2x2','Nền giấy'):btn('sidebar','panel-left','Các trang'))+sep+tools.map(([k,i,n])=>(['pen','shapes','img'].includes(k)?sep:'')+btn(k,i,n,!['pan','line','img','laser'].includes(k))).join('')
   $('#zoom').innerHTML=row([...board()?[['overview','scan','Xem toàn bảng']]:[],['minus','minus','Thu nhỏ'],['fit','','100%',true],['plus','plus','Phóng to']])
@@ -1496,6 +1806,7 @@ async function start(){
     await new Promise(()=>{})
   })
 }
+wear(theme)
 if(fast)lowLatency()
 start().catch(async err=>{
   console.error(err);toast('Không truy cập được sổ trên máy. Hãy lưu bản sao .sotoan.',7000)

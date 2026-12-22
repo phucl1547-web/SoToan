@@ -1,3 +1,4 @@
+import {dark,tone,paint} from './ground.js'
 const operations={sin:Math.sin,cos:Math.cos,tan:Math.tan,cot:x=>1/Math.tan(x),abs:Math.abs,sqrt:Math.sqrt,exp:Math.exp,log:Math.log10,ln:Math.log,asin:Math.asin,acos:Math.acos,atan:Math.atan,floor:Math.floor,ceil:Math.ceil}
 export function parse(raw){
   const s=raw.toLowerCase().replace(/\s+/g,'').replace(/^y=/,'').replaceAll('π','pi').replaceAll('²','^2').replaceAll('³','^3').replace(/[×·]/g,'*').replaceAll('÷','/').replaceAll('−','-')
@@ -36,19 +37,19 @@ export function curves(s){
 export function graph(c,o){
   const {w,h,range:r}=o,unit=w/(2*r),mx=w/2,my=h/2
   const step=[.1,.2,.5,1,2,5,10,20,50,100].find(s=>s*unit>=30)||100
-  c.save();c.beginPath();c.rect(0,0,w,h);c.clip();c.fillStyle='rgba(255,255,255,.85)';c.fillRect(0,0,w,h)
+  c.save();c.beginPath();c.rect(0,0,w,h);c.clip();const night=dark(),rule=night?'rgba(255,255,255,.17)':'#dce5eb',axis=tone('#334155');c.fillStyle=night?'rgba(0,0,0,.14)':'rgba(255,255,255,.85)';c.fillRect(0,0,w,h)
   function line(a,b,d,e,color){c.strokeStyle=color;c.beginPath();c.moveTo(a,b);c.lineTo(d,e);c.stroke()}
-  c.font='13px "Segoe UI",system-ui,sans-serif';c.textAlign='center';c.fillStyle='#53637b';c.lineWidth=1
+  c.font='13px "Segoe UI",system-ui,sans-serif';c.textAlign='center';c.fillStyle=night?'#cfd8d2':'#53637b';c.lineWidth=1
   for(let i=-Math.floor(r/step);i<=r/step;i++){
     let x=mx+i*unit*step,y=my-i*unit*step,v=+(i*step).toFixed(3)
-    line(x,0,x,h,i?'#dce5eb':'#334155')
+    line(x,0,x,h,i?rule:axis)
     if(i) c.fillText(v,x,my+17)
-    if(y>0&&y<h){line(0,y,w,y,i?'#dce5eb':'#334155');if(i)c.fillText(v,mx-17,y+5)}
+    if(y>0&&y<h){line(0,y,w,y,i?rule:axis);if(i)c.fillText(v,mx-17,y+5)}
   }
   c.fillText('x',w-9,my-8);c.fillText('y',mx+12,14);c.fillText('O',mx-10,my+16)
   let off=10
   curves(o.expr).forEach(([name,f],k)=>{
-    let color=[o.color,'#e05250','#079c7b','#9054c5'][k]
+    let color=paint(c,[o.color,'#e05250','#079c7b','#9054c5'][k])
     c.strokeStyle=c.fillStyle=color;c.lineWidth=2.6;c.beginPath()
     let last=NaN
     for(let i=0;i<=900;i++){

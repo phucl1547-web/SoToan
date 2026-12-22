@@ -5,12 +5,17 @@ import {canvas,load,img,evict} from './files.js'
 import {points,pack} from './pack.js'
 import {pattern,tips,tipSize,touches} from './figures.js'
 import {covers} from './sketch.js'
+import {graphite,shade} from './pencil.js'
+import {dark,base,tone,paint,surface,onGround} from './ground.js'
 export function textObj(text,x,y,size=26,color='#183750',bold=false){
   const c=canvas(2,2).getContext('2d');c.font=(bold?'600 ':'')+size+'px "Segoe UI",system-ui,sans-serif'
   const lines=text.split('\n')
   return {kind:'text',text,x,y,size,bold,color,w:Math.max(16,...lines.map(l=>c.measureText(l).width))+2,h:size*1.4*lines.length}
 }
-export const blank=(paper='dots')=>({paper,w:1000,h:1294,objs:[]})
+// How far apart the ruling is, in page units (a page is 1000 wide, like 210 mm). `rule` is a factor that a page
+// may carry, so the size chosen stays when lines become squares
+export const spacing=p=>(p.paper==='lines'?40:25)*(p.rule||1)
+export const blank=(paper='dots',rule=1)=>({paper,w:1000,h:1294,objs:[],...rule&&rule!==1&&{rule}})
 export function samples(){
   const p=blank('dots'),q=blank('white')
   const a=makeGeo('pyr4',95,205,405)
@@ -138,10 +143,13 @@ export function ink(c,o,start=0,end=Infinity,run=null,ease=0){
   if(o.q)o={...o,q:null,pts:points(o)}
   const p=o.pts,to=i=>o.smooth?c.bezierCurveTo(...handles(p,i,!!o.crisp),p[i][0],p[i][1]):c.lineTo(p[i][0],p[i][1])
   const dashes=pattern(o),from=Math.max(1,start)
-  c.save();c.strokeStyle=c.fillStyle=o.color;c.lineCap='round';c.lineJoin='round'
+  c.save();c.strokeStyle=c.fillStyle=o.marker?tone(o.color):o.bare?o.color:paint(c,o.color);c.lineCap='round';c.lineJoin='round'
   if(dashes){c.setLineDash(dashes);c.lineDashOffset=o.phase||0}
-  if(o.marker){c.globalAlpha=.38;c.globalCompositeOperation='multiply'}
-  if(p.length===1){c.beginPath();c.arc(p[0][0],p[0][1],o.size/2,0,7);c.fill()}
+  // Multiplying would leave nothing to see on a dark board
+  if(o.marker){c.globalAlpha=.38;if(!dark())c.globalCompositeOperation='multiply'}
+  if(p.length===1&&o.lead!==undefined)graphite(c,o,p,from,end,to,tone(o.color),base())
+  else if(p.length===1){c.beginPath();c.arc(p[0][0],p[0][1],o.size/2,0,7);c.fill()}
+  else if(o.lead!==undefined)graphite(c,o,p,from,end,to,tone(o.color),base())
   else if(o.tip){
     const [a,b]=tips(c,o,p[0],p.at(-1))
     c.beginPath();c.lineWidth=o.size;c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()
@@ -172,6 +180,16 @@ export function stand(c,o){
   c.translate(o.x,o.y)
   if(o.angle){c.translate(o.w/2,o.h/2);c.rotate(o.angle);c.translate(-o.w/2,-o.h/2)}
 }
+// Formulas are pictures in the ink they were made with
+const dyed=new WeakMap()
+function tinted(im,color){
+  let d=dyed.get(im)
+  if(d?.color!==color){
+    const el=canvas(im.width,im.height),x=el.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-in';x.fillStyle=color;x.fillRect(0,0,el.width,el.height)
+    dyed.set(im,d={color,el})
+  }
+  return d.el
+}
 export function object(c,o,sel=false,picks=[]){
   if(o.kind==='group'){for(const q of o.items)object(c,q);return}
   if(o.kind==='stroke'){ink(c,o);return}
@@ -179,10 +197,10 @@ export function object(c,o,sel=false,picks=[]){
   if(o.kind==='geo')geometry(c,o,sel,picks)
   if(o.kind==='graph')graph(c,o)
   if(o.kind==='text'){
-    c.fillStyle=o.color;c.textBaseline='top';c.font=(o.bold?'600 ':'')+o.size+'px "Segoe UI",system-ui,sans-serif'
+    c.fillStyle=paint(c,o.color);c.textBaseline='top';c.font=(o.bold?'600 ':'')+o.size+'px "Segoe UI",system-ui,sans-serif'
     o.text.split('\n').forEach((l,i)=>c.fillText(l,0,i*o.size*1.4))
   }
-  if(o.img&&img(o.img))c.drawImage(img(o.img),0,0,o.w,o.h)
+  if(o.img&&img(o.img))c.drawImage(o.kind==='formula'&&dark()?tinted(img(o.img),tone(o.color)):img(o.img),0,0,o.w,o.h)
   c.restore()
 }
 // How far an object may draw outside its frame: ink has width and curves bulge, figures carry names
@@ -197,7 +215,7 @@ export const cover=o=>frame(framed(o))
 function distant(c,o,ratio){
   const {q,x,y,w,h}=o,k=q instanceof Uint16Array?1/65535:1,n=q.length,gap=1.5/ratio
   let sum=0,a=Infinity,b=Infinity
-  c.save();c.strokeStyle=o.color;c.lineCap=c.lineJoin='round';c.beginPath()
+  c.save();c.strokeStyle=o.lead===undefined||dark()?tone(o.color):shade(o.color,o.lead*.7);c.lineCap=c.lineJoin='round';c.beginPath()
   for(let j=0;j<n;j+=3){
     const u=x+q[j]*k*w,v=y+q[j+1]*k*h;sum+=q[j+2]
     if(j&&j<n-3&&Math.abs(u-a)+Math.abs(v-b)<gap)continue
@@ -208,32 +226,33 @@ function distant(c,o,ratio){
   c.lineWidth=Math.max(o.size*sum*k*6/n,.8/ratio);c.stroke();c.restore()
 }
 // Paper ruling over any area; it thins out when zoomed away so it never turns grey
-function ruling(c,paper,{x,y,w,h,scale}){
-  if(paper==='white')return
-  const px=1/scale;let step=paper==='lines'?40:25;while(step*scale<14)step*=2
+function ruling(c,p,{x,y,w,h,scale}){
+  const {paper}=p;if(paper==='white')return
+  const px=1/scale;let step=spacing(p);while(step*scale<14)step*=2
   const first=v=>Math.ceil((v-px)/step)*step
   if(paper==='dots'){
-    c.fillStyle='#ccdadd'
+    c.fillStyle=dark()?'#ffffff3d':'#ccdadd'
     for(let X=first(x);X<x+w+px;X+=step)for(let Y=first(y);Y<y+h+px;Y+=step)c.fillRect(X-px,Y-px,2*px,2*px)
     return
   }
-  c.strokeStyle='#c7ddea';c.lineWidth=.85*px;c.beginPath()
+  c.strokeStyle=dark()?'#ffffff29':'#c7ddea';c.lineWidth=.85*px;c.beginPath()
   for(let Y=first(y);Y<y+h+px;Y+=step){c.moveTo(x-px,Y);c.lineTo(x+w+px,Y)}
   if(paper==='grid')for(let X=first(x);X<x+w+px;X+=step){c.moveTo(X,y-px);c.lineTo(X,y+h+px)}
   c.stroke()
 }
 // One area of an endless board, {x,y,w,h} at `ratio` device pixels a unit: only what lies in it is drawn
-export function region(c,p,a,skip=null){
+export const region=(c,p,a,skip=null)=>onGround(p.ground,()=>part(c,p,a,skip))
+function part(c,p,a,skip){
   const hidden=new Set(skip?parts(skip):[])
-  c.save();c.fillStyle='#ffffff';c.fillRect(a.x,a.y,a.w,a.h);ruling(c,p.paper,a)
+  c.save();if(dark())surface(c,a);else{c.fillStyle='#ffffff';c.fillRect(a.x,a.y,a.w,a.h)}ruling(c,p,a)
   for(const o of p.objs){
     if(!meets(o,a)||hidden.has(o))continue
     if(Math.max(o.w,o.h)*a.ratio<2){
       // Too small to see: leave a mark, so the overview still shows where things are
-      const m=4.5/a.scale;c.fillStyle=o.color;c.fillRect(o.x+(o.w-m)/2,o.y+(o.h-m)/2,m,m);continue
+      const m=4.5/a.scale;c.fillStyle=tone(o.color);c.fillRect(o.x+(o.w-m)/2,o.y+(o.h-m)/2,m,m);continue
     }
     if(o.q&&!o.marker&&!o.tip&&o.size*a.ratio<2)distant(c,o,a.ratio)
-    else if(o.img&&!img(o.img)){c.save();stand(c,o);c.fillStyle='#edf1f2';c.fillRect(0,0,o.w,o.h);c.restore()}
+    else if(o.img&&!img(o.img)){c.save();stand(c,o);c.fillStyle=dark()?'#ffffff20':'#edf1f2';c.fillRect(0,0,o.w,o.h);c.restore()}
     else if(o.kind==='stroke')ink(c,o,0,Infinity,null,easing(a.ratio))
     else object(c,o)
   }
@@ -258,17 +277,19 @@ export async function renderArea(p,a,scale){
   const el=canvas(a.w*scale,a.h*scale),c=el.getContext('2d')
   c.scale(scale,scale);c.translate(-a.x,-a.y);region(c,{...p,paper:'white'},{...a,ratio:scale,scale});evict();return el
 }
-export function sheet(c,p,skip=null,area=null){
+export const sheet=(c,p,skip=null,area=null)=>onGround(null,()=>leaf(c,p,skip,area))
+function leaf(c,p,skip,area){
   const {paper,w,h}=p,hidden=new Set(skip?parts(skip):[])
   c.save();c.fillStyle='#ffffff';c.fillRect(0,0,w,h)
   if(p.bg&&img(p.bg))c.drawImage(img(p.bg),0,0,w,h)
+  const step=spacing(p)
   if(paper==='dots'){
     c.fillStyle='#ccdadd'
-    for(let x=25;x<w;x+=25)for(let y=25;y<h;y+=25)c.fillRect(x-1,y-1,2,2)
+    for(let x=step;x<w;x+=step)for(let y=step;y<h;y+=step)c.fillRect(x-1,y-1,2,2)
   }else if(paper!=='white'){
     c.strokeStyle='#c7ddea';c.lineWidth=.85;c.beginPath()
-    for(let y=40;y<h;y+=paper==='lines'?40:25){c.moveTo(0,y);c.lineTo(w,y)}
-    if(paper==='grid')for(let x=25;x<w;x+=25){c.moveTo(x,0);c.lineTo(x,h)}
+    for(let y=paper==='lines'?step:step*1.6;y<h;y+=step){c.moveTo(0,y);c.lineTo(w,y)}
+    if(paper==='grid')for(let x=step;x<w;x+=step){c.moveTo(x,0);c.lineTo(x,h)}
     c.stroke()
   }
   for(const o of p.objs)if(!hidden.has(o)&&(!area||meets(framed(o),area)))object(c,o)

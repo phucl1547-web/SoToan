@@ -1,4 +1,5 @@
 import {trace,pattern} from './figures.js'
+import {paint,tone} from './ground.js'
 export const shapes={
   tri:'Tam giác',right:'Vuông',equal:'Đều',quad:'Tứ giác',rect:'Chữ nhật',square:'Hình vuông',diamond:'Hình thoi',trap:'Hình thang',para:'Bình hành',pent:'Ngũ giác',hex:'Lục giác',circle:'Tròn',ellipse:'Elip',axes:'Trục Oxy',
   pyr3:'Chóp tam giác',pyr4:'Chóp tứ giác',pyr6:'Chóp lục giác',cube:'Lập phương',box:'Hộp chữ nhật',prism3:'Lăng trụ 3',prism5:'Lăng trụ 5',prism6:'Lăng trụ 6',frustum:'Chóp cụt',cylinder:'Trụ',cone:'Hình nón',sphere:'Hình cầu'
@@ -113,7 +114,7 @@ export function mesh(o){
 export const thickness=o=>o.size||o.pen||Math.max(1.4,o.w/150)
 export function geometry(c,o,select=false,picks=[]){
   const {points:p,edges,faces,helpers,names,still,center}=mesh(o)
-  const {w,h,type,color}=o
+  const {w,h,type}=o,color=paint(c,o.color)
   c.save();c.strokeStyle=color;c.fillStyle=color;c.lineJoin='round';c.lineCap='round';c.lineWidth=thickness(o)
   function line(i,j,dash){
     if(!p[i]||!p[j])return
@@ -139,9 +140,9 @@ export function geometry(c,o,select=false,picks=[]){
     if(o.solid&&!o.round)for(const f of faces){
       c.beginPath();f.forEach(i=>c.lineTo(...p[i]));c.closePath();c.globalAlpha=.045+(f[0]%3)*.025;c.fill();c.globalAlpha=1
     }
-    for(const [i,j,d] of edges){c.strokeStyle=o.tint?.[Math.min(i,j)+'-'+Math.max(i,j)]||color;line(i,j,d)}
+    for(const [i,j,d] of edges){const own=o.tint?.[Math.min(i,j)+'-'+Math.max(i,j)];c.strokeStyle=own?paint(c,own):color;line(i,j,d)}
   }
-  c.strokeStyle='#de6244';c.lineWidth=Math.max(1.5,o.pen?o.pen*.88:w/170)
+  c.strokeStyle=paint(c,'#de6244');c.lineWidth=Math.max(1.5,o.pen?o.pen*.88:w/170)
   for(const [i,j] of helpers)line(i,j,true)
   c.setLineDash([]);c.font='italic '+Math.min(25,Math.max(15,w*.064))+'px Georgia'
   c.textAlign='center';c.textBaseline='middle'
@@ -149,7 +150,7 @@ export function geometry(c,o,select=false,picks=[]){
     if(!v||!names[i])return
     let [x,y]=v,th=Math.atan2(y-center[1],x-center[0])
     if(i>=o.pts.length||names[i]==='O')th=-.82
-    c.fillStyle=i>=o.pts.length?'#d95334':color
+    c.fillStyle=i>=o.pts.length?tone('#d95334'):color
     // A constructed point keeps its dot when names are hidden, or it could not be seen at all
     if(o.labels||o.marks&&i>=o.pts.length&&!still.has(i)){c.beginPath();c.arc(x,y,3.2,0,tau);c.fill()}
     if(o.labels){

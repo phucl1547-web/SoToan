@@ -5,7 +5,7 @@ import {points} from './pack.js'
 import {along,meet,build,attach,linesOf,straightParts} from './sketch.js'
 const len=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),on=(p,s)=>{const q=along(p,s.a,s.b);return q.t>=0&&q.t<=1?q.d:Math.min(len(p,s.a),len(p,s.b))}
 const single=o=>{const p=points(o);return {a:p[0].slice(0,2),b:p.at(-1).slice(0,2),color:o.color,size:o.size,dash:o.dash}}
-export const plain=o=>o.kind==='stroke'&&!!o.line&&!o.marker&&!o.tip&&(o.q?o.q.length:o.pts.length*3)===6
+export const plain=o=>o.kind==='stroke'&&!!o.line&&o.lead===undefined&&!o.marker&&!o.tip&&(o.q?o.q.length:o.pts.length*3)===6
 export const solid=o=>o.kind==='geo'&&!!o.solid&&!o.round&&(o.type==='sketch'||o.faces.length>0)
 const cornered=o=>o.kind==='geo'&&!o.round&&o.pts.length>1
 // ---- Catching: corners first, then crossings, feet of perpendiculars, middles, then any point of a line

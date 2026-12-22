@@ -5,12 +5,13 @@
 <script defer src="config.js"></script><script defer src="math.js"></script><script defer src="main.js"></script></head>
 <body>
 <div id="tabs"><div id="strip"></div><button id="openTab" data-c="openTab" title="Mở thêm sổ" aria-label="Mở thêm sổ"><i data-i="plus"></i></button><div id="title"><input aria-label="Tên sổ" maxlength="72" hidden><small id="status">Đang mở…</small></div></div>
-<header><button id="library" data-c="library" title="Sổ của bạn, mở tệp, trợ giúp" aria-label="Menu"><i data-i="menu"></i></button><nav id="bar"></nav><div id="actions"></div></header>
+<header><button id="library" data-c="library" title="Sổ của bạn, mở tệp, trợ giúp" aria-label="Menu"><i data-i="menu"></i></button><button data-c="shelf" title="Giá sách" aria-label="Giá sách"><i data-i="library"></i></button><nav id="bar"></nav><div id="actions"></div></header>
 <main><aside><div id="pagesTitle"><b>Trang</b><small id="count"></small><button id="plus" title="Thêm trang"><i data-i="plus"></i></button></div>
 <div id="pages"></div><div id="pageBar"></div></aside>
 <section id="stage"><div id="spacer"><button id="append" data-c="append"><i data-i="plus"></i>Thêm trang</button></div><div id="paper"><canvas id="sheet"></canvas><canvas id="live"></canvas></div></section>
 <div id="zoom"></div><div id="dock"></div><div id="tip" hidden></div>
 </main>
+<section id="shelf" aria-label="Giá sách" hidden></section>
 <div id="pop" hidden></div><dialog><form method="dialog" id="form"><div id="heading"><h2></h2><button type="button" id="cancel" aria-label="Đóng"><i data-i="x"></i></button></div><div id="body"></div><div id="error"></div><button id="ok" class="primary">Chèn</button></form></dialog>
 <div id="toast" hidden></div><input type="file" hidden id="file">
 </body></html>

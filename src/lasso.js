@@ -1,6 +1,6 @@
 // Which objects a hand-drawn loop picks up: only those that lie inside it with all that is drawn of them
-import {mesh} from './geo.js'
-import {bounds,cover,object,spin,stand} from './render.js'
+import {mesh,thickness} from './geo.js'
+import {bounds,cover,hit,object,spin,stand} from './render.js'
 import {canvas,img} from './files.js'
 import {points} from './pack.js'
 import {inside,rim} from './figures.js'
@@ -28,6 +28,28 @@ export function outline(o){
   if(o.kind==='stroke')return along(points(o))
   if(o.size&&o.kind==='geo'){const p=rim(o);return along([...p,p[0]])}
   return (o.kind==='geo'?drawn(o):grid.flatMap(x=>grid.map(y=>[x*o.w,y*o.h]))).map(([x,y])=>[x+o.x,y+o.y])
+}
+// Smallest convex outline round some points
+function hull(p){
+  const s=[...p].sort((a,b)=>a[0]-b[0]||a[1]-b[1]),half=q=>{
+    const h=[];for(const c of q){while(h.length>1){const [a,b]=h.slice(-2);if((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])>0)break;h.pop()}h.push(c)}
+    return h.slice(0,-1)}
+  return [...half(s),...half(s.reverse())]
+}
+// Is there something drawn at this point? Ready-made figures count only by their lines, solids by their body
+// too, so that writing goes on inside an empty figure and next to a solid within its frame.
+export function drawnAt(o,x,y,pad){
+  if(o.kind!=='geo'||o.size||o.type==='sketch')return hit(o,x,y,pad)
+  if(o.angle)[x,y]=spin([x,y],[o.x+o.w/2,o.y+o.h/2],-o.angle)
+  const {type,w,h}=o,at=[x-o.x,y-o.y];let ends
+  if(['circle','ellipse','sphere'].includes(type)){
+    const p=Array.from({length:49},(_,i)=>[w/2+w*.425*Math.cos(i*Math.PI/24),h/2+h*.425*Math.sin(i*Math.PI/24)]);ends=p.slice(1).map((q,i)=>[p[i],q])
+  }else if(type==='axes')ends=[[[w*.04,h/2],[w*.96,h/2]],[[w/2,h*.96],[w/2,h*.04]]]
+  else{const {points:p,edges,helpers}=mesh(o);ends=[...edges,...helpers].map(([i,j])=>[p[i],p[j]]).filter(([a,b])=>a&&b)}
+  return ends.some(([[a,b],[u,v]])=>{
+    const dx=u-a,dy=v-b,t=Math.max(0,Math.min(1,((at[0]-a)*dx+(at[1]-b)*dy)/(dx*dx+dy*dy||1)))
+    return Math.hypot(at[0]-a-t*dx,at[1]-b-t*dy)<=pad+thickness(o)/2
+  })||!!o.solid&&inside(hull(ends.flat()),...at)
 }
 const box=p=>{const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]);return {l:Math.min(...xs),r:Math.max(...xs),t:Math.min(...ys),b:Math.max(...ys)}}
 let paper=null

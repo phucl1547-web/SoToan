@@ -19,6 +19,10 @@ const shapes={
     const nib='<path d="M0 0C4-.9 7.5-4 12-4V4C7.5 4 4 .9 0 0z"/>',body='<path d="M12-3.4H33.4A2.4 2.4 0 0 1 35.8-1V1a2.4 2.4 0 0 1-2.4 2.4H12z"/>'
     return draw([2,29],held(2,29.5,rim('<path stroke-linecap="butt" d="M6-2.4C8-3.4 10-4 12-4M6 2.4C8 3.4 10 4 12 4"/>'+body)+`<g stroke="${dark}" stroke-width="1.3"><g fill="${color}">${body}</g><path fill="${dark}" d="M12-3.4h4.5v6.8H12z"/><g fill="#f5c451">${nib}</g><path d="M1 0H7.6" fill="none" stroke-width="1"/><circle cx="8.4" cy="0" r="1" fill="${dark}" stroke="none"/></g>`))
   },
+  pencil(color){
+    const body='<path d="M9.5-3.6H32a2.4 2.4 0 0 1 2.4 2.4v2.4A2.4 2.4 0 0 1 32 3.6H9.5z"/>'
+    return draw([2,29],held(2,29.5,rim('<path stroke-linecap="butt" d="M5-1.9 9.5-3.6M5 1.9 9.5 3.6"/>'+body)+`<g stroke="${dark}" stroke-width="1.3"><g fill="#f2b632">${body}</g><path fill="#f7dcae" d="M0 0 9.5-3.6V3.6z"/><path fill="#ec8f9b" d="M30-3.6h2a2.4 2.4 0 0 1 2.4 2.4v2.4A2.4 2.4 0 0 1 32 3.6h-2z"/><path d="M10-1.1H29.5" fill="none" stroke-width=".8" opacity=".55"/></g><path fill="${color}" stroke="${dark}" stroke-width=".8" d="M0 0 4.2-1.6V1.6z"/>`))
+  },
   marker(color){
     const all='<path d="M0-1.6 6.5-3.2 10.5-5H31a2.4 2.4 0 0 1 2.4 2.4v5.2A2.4 2.4 0 0 1 31 5H10.5L6.5 3.2H0z"/>'
     return draw([3,28],held(3,28.5,rim(all)+`<g stroke="${dark}" stroke-width="1.4"><g fill="white">${all}</g><path fill="${color}" d="M0-1.6 6.5-3.2V3.2H0zM14.5-5H25.5V5H14.5z"/></g>`))

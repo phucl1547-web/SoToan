@@ -25,10 +25,33 @@ BẮT ĐẦU
   Delete. Không hỏi lại; nhấn Hoàn tác trên thông báo hoặc Ctrl + Z để lấy lại.
   Phím Esc bỏ dở khi đang kéo.
 • Dấu + thêm một trang sau trang hiện tại. Dấu … dưới danh sách trang có thêm
-  nhân đôi trang. Nền giấy có bốn lựa chọn.
+  nhân đôi trang.
+• Nền giấy: chấm, ô vuông, kẻ ngang hoặc trắng. Cỡ kẻ có Nhỏ, Vừa, Lớn, hoặc kéo thanh
+  trượt, nhập số mm (tính theo trang rộng 210 mm). Dùng nền này cho cả sổ đổi mọi trang,
+  trừ trang PDF. Trang thêm mới theo cỡ của trang đang xem.
 • Mở tệp → PDF tạo một sổ riêng. Viết trực tiếp lên trang đề, tệp gốc
   được giữ nguyên. Chọn Ảnh hoặc dán ảnh bằng Ctrl + V để chèn vào bài.
 • Nhấn biểu tượng hai mũi tên ở góc trên để ẩn thanh công cụ. Esc để trở lại.
+
+GIÁ SÁCH
+• Nút hình các quyển sách cạnh ☰. Nhấn vào một quyển để mở, Esc để đóng giá sách.
+• Sổ mới: đặt tên, chọn giấy, cỡ kẻ, kiểu bìa, màu bìa và gáy. Đổi bìa sau bằng nút …
+  trên quyển sổ → Trang trí bìa. Kiểu Trang đầu lấy trang 1 làm bìa, PDF dùng sẵn kiểu này.
+• Bảng vô hạn hiện trên giá là một tấm bảng treo trong khung, không phải quyển sách. Chọn
+  bảng xanh, bảng đen hoặc bảng trắng và màu khung khi tạo, hoặc đổi sau bằng nút … →
+  Trang trí bảng. Chỉ hình trên giá sách đổi, mặt bảng khi viết giữ nguyên.
+• Thư mục: tạo bằng nút Thư mục, rồi kéo sổ vào, hoặc nhấn … → Chuyển vào thư mục. Kéo
+  sổ lên chữ Giá sách để đưa ra ngoài. Bỏ thư mục không xóa sổ bên trong.
+• Thêm PDF, tệp sổ: chọn nhiều tệp cùng lúc, tệp vào thư mục đang mở.
+• Vết thời gian: sau tuần đầu, bìa bắt đầu ngả màu, sờn mép, có nếp gấp, đốm ố, có quyển
+  dính vệt cốc cà phê. Khoảng nửa năm thì thấy rõ. Có thể chọn Luôn như mới hoặc Cũ sẵn.
+  Chỉ bìa cũ đi, trang viết không đổi. Sổ có từ trước tính tuổi từ lần mở gần nhất.
+• Xóa sổ trong nút … là xóa hẳn khỏi máy, không hoàn tác được.
+
+GIAO DIỆN
+• ☰ → Giao diện, hoặc nút bảng màu ở giá sách. Có tám bộ màu, gồm ba bộ tối. Chọn thêm
+  màu nhấn, hoặc tự đặt màu thanh công cụ, mặt bàn và chữ. Chữ khó đọc trên nền đã chọn
+  sẽ tự đậm hoặc sáng lên. Giấy luôn trắng để bài viết, bản in và máy khác giống nhau.
 
 VIẾT
 • Viết bằng bút cảm ứng hoặc chuột. Bảng màu ở dưới có nút cài đặt bút.
@@ -39,6 +62,14 @@ VIẾT
   cả với chuột. Có bút cảm ứng thì nhấn mạnh nét đậm hơn. Thanh Thanh đậm ở dưới
   chỉnh độ chênh, kéo về 0 thì nét đều. Bút máy nhớ độ dày riêng. App mở lên với
   loại bút dùng gần nhất.
+• Bút chì (cạnh Bút máy, phím P) cho nét đều, dễ đọc, có hạt mịn như chì thật: nhấn nhẹ
+  thì nhạt, nhấn mạnh thì đậm dần. Thanh Độ đậm chỉnh ruột chì từ 4H tới 6B. Bút chì có tiếng
+  viết, to nhỏ theo lực nhấn và tốc độ; tắt bằng nút loa, chỉnh âm lượng trong Cài đặt
+  bút. Chuột không có lực nhấn nên tiếng chỉ đổi theo tốc độ. Bản Sổ Toán cũ mở sổ có
+  nét chì sẽ hiện thành nét bút thường.
+• Bảng vẽ: Cài đặt bút → Lực nhấn cho bảng vẽ. Khuếch đại làm nét nhẹ mảnh hơn và nét
+  mạnh đậm hơn. Lực tay chỉnh cho người nhấn nhẹ hoặc nhấn mạnh. Có ô viết thử, hiện
+  lực bút đang báo về.
 • Con trỏ có hình công cụ đang cầm: cây bút mang màu mực đang chọn, bút tô sáng, cục
   tẩy, kéo, chấm laser. Mực ra đúng ở đầu nhọn của cây bút.
 • Nét liền, đứt, chấm, gạch chấm nằm cạnh thanh độ dày. Bút và Đường và hình nhớ
@@ -79,6 +110,15 @@ VIẾT
   chuyển cả nhóm, kéo nút tròn để đổi cỡ, hoặc đổi màu, nhân đôi, xóa. Đổi màu cả
   nhóm không đụng tới nét tô sáng. Nhấn vào một đối tượng để chọn riêng nó, nhấn
   chỗ trống để bỏ chọn. Mỗi lần chỉ khoanh được trong một trang.
+• Chọn ngay khi đang viết: cầm Bút, Bút máy, Tô sáng hoặc Đường và hình, nhấn giữ
+  yên bút vào ảnh, chữ, nét, khối không gian hoặc hình tô đặc khoảng nửa giây. Thấy
+  hiện khung xanh thì thả ra là chọn được. Sau đó kéo trong khung để di chuyển, kéo
+  nút mũi tên vòng để xoay. Nhấn hoặc viết ra ngoài
+  khung là bỏ chọn và viết tiếp, bút vẫn ở trên tay.
+  - Hình rỗng thì nhấn giữ vào đường viền, bên trong vẫn viết được.
+  - Nhấn nhanh là chấm mực như thường, kể cả đè lên hình hay nét. Giữ quá 2 giây thì
+    khung biến mất và lại là nét viết. Đang giữ mà đưa bút đi cũng là viết.
+  - Tắt được ở Cài đặt bút → Nhấn giữ để chọn.
 • Xoay phần đang chọn: kéo nút mũi tên vòng ở góc trên bên phải khung. Dùng được
   cho chữ viết, hình, ảnh, công thức và cả nhóm. Giữ Shift để xoay từng 15°; góc
   tự bắt nhẹ vào 45°, 90°. Với hình không gian, nút Xoay ở thanh dưới xoay trong
@@ -104,6 +144,10 @@ VIẾT
   thì các nét chờ nhau và cùng mờ đi.
 
 BẢNG VÔ HẠN
+• Mặt bảng: giấy trắng hoặc bảng phấn xanh có hạt phấn li ti. Chọn khi tạo bảng, hoặc đổi
+  bất cứ lúc nào ở nút Nền giấy trên thanh công cụ. Trên bảng phấn, mực đậm hiện thành
+  phấn trắng, màu khác thành phấn màu. Màu gốc không mất: đổi về giấy trắng là như cũ.
+  Xuất ảnh và PDF giữ nền xanh, có thêm PDF nền trắng để in.
 • Nút ☰ ở góc trái → Tạo bảng vô hạn. Bảng là một tờ giấy không có mép, viết
   được về mọi phía. Bút, lasso, hình học, đồ thị, ảnh dùng như trong sổ.
 • Lăn chuột để đi lên xuống, Shift + lăn để đi ngang, Ctrl + lăn để thu phóng.
@@ -172,6 +216,11 @@ E  Tẩy           V  Chọn         H  Kéo trang    Delete  Xóa đối tượ
 Ctrl + D  Nhân đôi đối tượng     Ctrl + O  Mở tệp     Ctrl + S  Sao lưu
 Ctrl + Tab  Sang tab kế tiếp     Ctrl + W  Đóng tab đang mở
 Ctrl + Z / Ctrl + Y  Hoàn tác / Làm lại          Page Up / Down  Đổi trang
+Ctrl và +, −, 0  Phóng to, thu nhỏ, về 100%       P  Bút chì
+Dùng tạm một công cụ: giữ phím của nó (B F P M L E V H), làm việc cần làm rồi thả ra
+là về công cụ cũ. Ví dụ đang viết, giữ E để tẩy. Nhấn nhanh rồi thả thì đổi hẳn.
+Giữ V để khoanh rồi thả phím: phần đã chọn vẫn được chọn, bút trở lại trên tay. Nhấn một
+lần ra ngoài khung là bỏ chọn, không để lại chấm. Đặt bút ra ngoài và viết là viết luôn.
 
 Đây là ứng dụng độc lập. Không sửa ứng dụng khác, không đồng bộ đám mây.
 Mã nguồn trong src và giấy phép thư viện trong app\LICENSES.txt.
@@ -182,10 +231,11 @@ vào thư mục phát triển (npm install --no-save playwright), sau đó chạ
 Kiểm thử bút riêng trong Edge bằng node pen.test.cjs, ổn định nét bằng
 node stabilizer.test.mjs và node steady.test.cjs, độ trễ thấp bằng
 node latency.test.cjs, cuộn trang bằng node scroll.test.cjs, khoanh vùng và kiểu nét bằng
-node select.test.cjs, bảng vô hạn bằng node board.test.cjs,
+node select.test.cjs, giữ phím và chọn khi đang viết bằng node hold.test.cjs, bút chì và lực nhấn bằng
+node pencil.test.cjs, giá sách, giao diện và cỡ kẻ bằng node shelf.test.cjs, bảng vô hạn bằng node board.test.cjs,
 đường và hình bằng node figures.test.cjs, ghép cạnh thành khối bằng
 node sketch.test.cjs, xoay và độ dày nét bằng node turn.test.cjs,
 bút laser bằng node laser.test.cjs, tẩy bằng node eraser.test.mjs và
 node eraser.test.cjs, thanh trang bằng node pages.test.cjs, tab bằng node tabs.test.cjs, con trỏ bằng
 node cursors.test.cjs, bút máy bằng node nib.test.mjs và node fountain.test.cjs.
-Bản cho Mac: npm run build:mac tạo SoToan-Mac.zip, kiểm tra bằng node mac.test.cjs.
+Bản cho Mac: npm run build tạo SoToan.app, npm run zip tạo SoToan-Mac.zip để gửi đi, kiểm tra bằng node mac.test.cjs.

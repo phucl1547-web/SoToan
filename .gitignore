@@ -1,6 +1,7 @@
 node_modules/
-# Kết quả dựng: npm ci, rồi .\build.ps1 (Windows) hoặc npm run build:mac (Mac)
+# Kết quả dựng: npm ci, rồi .\build.ps1 (Windows) hoặc npm run build (Mac)
 /app/
+/SoToan.app/
 *.exe
 *.zip
 # Tệp sinh ra khi chạy kiểm thử

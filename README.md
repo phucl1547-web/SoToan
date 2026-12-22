@@ -64,11 +64,11 @@ cd SoToan
 
 ```sh
 npm ci
-npm run build:mac
-open SoToan-Mac.zip
+npm run build
+open SoToan.app
 ```
 
-Trong thư mục vừa giải nén, kéo `SoToan.app` vào **Applications**. Bản tự dựng chưa được Apple xác nhận. Xem [hướng dẫn dành cho Mac](HUONG-DAN-MAC.txt) nếu gặp thông báo khi mở lần đầu.
+Có thể kéo `SoToan.app` vào **Applications**. Để gửi cho người khác, chạy `npm run zip` để tạo `SoToan-Mac.zip`. Máy nhận sẽ chặn ứng dụng tải về ở lần mở đầu, cách mở có trong [hướng dẫn dành cho Mac](HUONG-DAN-MAC.txt) kèm trong tệp zip.
 
 ### Windows
 
@@ -92,7 +92,7 @@ Các bài kiểm thử giao diện dùng Playwright và Microsoft Edge. Sau `npm
 
 ```sh
 npm install --no-save playwright
-npm run build:mac
+npm run zip
 npm test
 node mac.test.cjs
 ```

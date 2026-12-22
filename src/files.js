@@ -1,10 +1,12 @@
-import { PDFDocument } from 'pdf-lib'
+import { PDFDocument,rgb } from 'pdf-lib'
 import * as pdf from 'pdfjs-dist/build/pdf.mjs'
 import 'pdfjs-dist/build/pdf.worker.mjs'
 import {zipSync,unzipSync,strToU8,strFromU8} from 'fflate'
 import {curves} from './math.js'
 import {shapes} from './geo.js'
 import {pack,unpack} from './pack.js'
+import {clean} from './covers.js'
+import {grounds} from './ground.js'
 
 export const uid=()=>crypto.randomUUID()
 export const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:Math.round(w),height:Math.round(h)})
@@ -22,7 +24,40 @@ async function query(table,op,key){
   const req=(await db).transaction(table).objectStore(table)[op](key)
   return new Promise((ok,no)=>{req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error)})
 }
-export const books=async()=> (await query('info','getAll')).sort((a,b)=>b.at-a.at)
+// What the shelf knows about each book (cover, folder, when it was made) lies in the small `info` records, next
+// to the folders themselves, so nothing large is read or written to show or arrange it
+const records=async()=>(await query('info','getAll')).sort((a,b)=>b.at-a.at)
+export const books=async()=>(await records()).filter(b=>b.kind!=='folder')
+export const folders=async()=>(await records()).filter(b=>b.kind==='folder').sort((a,b)=>a.title.localeCompare(b.title,'vi'))
+export const about=id=>query('info','get',id)
+const finished=tx=>new Promise((ok,no)=>{tx.oncomplete=()=>ok();tx.onabort=()=>no(tx.error)})
+// Change what is known about a book or folder, inside a transaction, keeping everything else
+function note(tx,id,change){
+  const all=tx.objectStore('info'),req=all.get(id)
+  req.onsuccess=()=>{const now=change(req.result);if(now)all.put(now,id)}
+}
+export async function mark(id,props){const tx=(await db).transaction('info','readwrite');note(tx,id,was=>was&&{...was,...props});return finished(tx)}
+export async function addFolder(title){
+  const f={id:uid(),kind:'folder',title,at:Date.now()},tx=(await db).transaction('info','readwrite');tx.objectStore('info').put(f,f.id);await finished(tx);return f
+}
+// The books of a folder that goes return to the shelf
+export async function dropFolder(id){
+  const inside=(await books()).filter(b=>b.folder===id),tx=(await db).transaction('info','readwrite')
+  for(const b of inside)note(tx,b.id,was=>was&&{...was,folder:null})
+  tx.objectStore('info').delete(id);return finished(tx)
+}
+export async function retitle(id,title){
+  const tx=(await db).transaction(['books','info'],'readwrite'),all=tx.objectStore('books'),req=all.get(id)
+  req.onsuccess=()=>{if(req.result)all.put({...req.result,title},id)}
+  note(tx,id,was=>was&&{...was,title});return finished(tx)
+}
+export async function remove(id){
+  const b=await read(id),tx=(await db).transaction(['books','info','img'],'readwrite')
+  tx.objectStore('books').delete(id);tx.objectStore('info').delete(id)
+  // Every book has its own copies of its pictures
+  if(b)for(const i of refs(b)){tx.objectStore('img').delete(i);assets.delete(i);dirty.delete(i)}
+  return finished(tx)
+}
 export const read=id=>query('books','get',id)
 export const assets=new Map()
 const dirty=new Set(),thumbs=new Map(),natural=new Map()
@@ -36,17 +71,18 @@ export function evict(keep=12){
 }
 export const refs=b=>[...new Set(b.pages.flatMap(p=>[p.bg,...p.objs.map(o=>o.img)]).filter(Boolean))]
 const card=b=>({id:b.id,title:b.title,n:b.pages.length,board:!!b.pages[0].board,at:Date.now()})
+const renew=(tx,b)=>note(tx,b.id,was=>({made:was?.at||Date.now(),...was,...card(b)}))
 // Note that a book was opened, without writing all of it again
 export async function touch(b){
-  const tx=(await db).transaction('info','readwrite');tx.objectStore('info').put(card(b),b.id)
-  return new Promise((ok,no)=>{tx.oncomplete=ok;tx.onabort=()=>no(tx.error)})
+  const tx=(await db).transaction('info','readwrite');renew(tx,b)
+  return finished(tx)
 }
 export async function save(b){
   const con=await db
   const tx=con.transaction(['books','img','info'],'readwrite')
   const ids=refs(b).filter(id=>dirty.has(id))
   tx.objectStore('books').put(b,b.id)
-  tx.objectStore('info').put(card(b),b.id)
+  renew(tx,b)
   for(const id of ids)tx.objectStore('img').put(assets.get(id),id)
   return new Promise((ok,no)=>{
     tx.oncomplete=()=>{ids.forEach(id=>dirty.delete(id));ok()}
@@ -78,7 +114,8 @@ export async function load(id,px=Infinity){
   return img(id)
 }
 export async function backup(b){
-  const plain={...b,pages:b.pages.map(p=>p.board?{...p,objs:p.objs.map(unpack)}:p)}
+  const {cover,made,pdf}=await about(b.id)||{}
+  const plain={...b,cover,made,pdf,pages:b.pages.map(p=>p.board?{...p,objs:p.objs.map(unpack)}:p)}
   const files={'book.json':strToU8(JSON.stringify(plain))}
   for(let id of refs(b))files[id]=new Uint8Array(await assets.get(id).arrayBuffer())
   download(new Blob([zipSync(files,{level:0})]),b.title+'.sotoan')
@@ -104,12 +141,15 @@ export async function restore(file){
   if(b.pages.length>1&&b.pages.some(p=>p.board))throw Error('Tệp sổ không hợp lệ')
   for(let p of b.pages){
     if(!valid(p.w)||!valid(p.h)||!Array.isArray(p.objs))throw Error('Trang không hợp lệ')
+    if(p.rule!==undefined&&!(p.rule>=.2&&p.rule<=5))delete p.rule
+    if(p.ground!==undefined&&!(p.board&&Object.hasOwn(grounds,p.ground)))delete p.ground
     for(let o of p.objs){
       if(!['stroke','geo','graph','text','formula','image'].includes(o.kind)||!/^#[a-f0-9]{6}$/i.test(o.color))throw Error('Đối tượng không hợp lệ')
       if(o.kind==='graph')curves(o.expr)
       if(p.board&&(o.kind==='stroke'?!Array.isArray(o.pts)||!o.pts.length||!o.pts.every(q=>q.length===3&&q.every(Number.isFinite)):![o.x,o.y,o.w,o.h].every(Number.isFinite)))throw Error('Đối tượng không hợp lệ')
       if(o.kind==='geo'&&(!(Object.hasOwn(shapes,o.type)||o.size>0&&['poly','pill'].includes(o.type)||o.type==='sketch')||o.pts.length>150||o.aux.length>250||!sound(o)))throw Error('Hình không hợp lệ')
       if(o.angle!==undefined&&!Number.isFinite(o.angle)||o.pen!==undefined&&!valid(o.pen))throw Error('Đối tượng không hợp lệ')
+      if(o.lead!==undefined&&!(o.lead>=0&&o.lead<=1))throw Error('Đối tượng không hợp lệ')
     }
   }
   const map=new Map()
@@ -122,7 +162,9 @@ export async function restore(file){
     if(p.bg)p.bg=map.get(p.bg);for(const o of p.objs)if(o.img)o.img=map.get(o.img)
     if(p.board)p.objs=p.objs.map(o=>o.kind==='stroke'?pack(o):o)
   }
-  b.id=uid();b.index=0;return b
+  // Goes to the shelf with the book, see main.js
+  const {cover,made,pdf}=b;delete b.cover;delete b.made;delete b.pdf
+  b.id=uid();b.index=0;b.shelf={...cover&&{cover:clean(cover,b.id)},...made>0&&made<=Date.now()&&{made},...pdf&&{pdf:true}};return b
 }
 export async function pdfPages(file,report){
   // Use the bundled parser directly for local file URLs (no CDN or server).
@@ -156,11 +198,14 @@ export async function exportPdf(b,render,report){
 }
 // A board becomes one large PDF page made of tiles, so only one tile is in memory at a time
 export async function exportBoard(b,area,list,render,report){
+  const p=b.pages[0],back=grounds[p.ground]
   const doc=await PDFDocument.create(),k=Math.min(.595,14000/Math.max(area.w,area.h)),page=doc.addPage([area.w*k,area.h*k])
+  // Tiles with nothing on them are left out, so the colour of the board lies below
+  if(back)page.drawRectangle({x:0,y:0,width:area.w*k,height:area.h*k,color:rgb(...[1,3,5].map(i=>parseInt(back.slice(i,i+2),16)/255))})
   for(const [i,t] of list.entries()){
     report(i+1,list.length)
     // One unit of overlap hides the seams
-    const a={...t,w:t.w+1,h:t.h+1},c=await render(b.pages[0],a,2)
+    const a={...t,w:t.w+1,h:t.h+1,flat:true},c=await render(p,a,2)
     const image=await doc.embedJpg(await (await encode(c,'image/jpeg')).arrayBuffer());c.width=0
     page.drawImage(image,{x:(a.x-area.x)*k,y:(area.y+area.h-a.y-a.h)*k,width:a.w*k,height:a.h*k})
   }
