@@ -43,7 +43,7 @@ await evt('mousePressed',x,y+95);await evt('mouseMoved',x+15,y+95);await evt('mo
 await evt('mousePressed',x,y+135);await evt('mouseMoved',x+30,y+135);await evt('mouseMoved',x+60,y+135);await evt('mouseMoved',x+90,y+135);await p.waitForTimeout(665);await evt('mouseReleased',x+90,y+135)
 let test=await strokes()
 assert(Math.abs(stats(test)[2].x*box.width/1000-32)<.01)
-assert.equal(test[2].pts.at(-1)[2],test[2].pts.at(-2)[2])
+assert(Math.abs(test[2].pts.at(-1)[2]-test[2].pts.at(-2)[2])<1e-9)
 assert(test.at(-1).line)
 const slider=async(id,val)=>p.locator('#'+id).evaluate((el,value)=>{
   el.value=value;el.dispatchEvent(new Event('input'));el.dispatchEvent(new Event('change'))

@@ -24,6 +24,9 @@ VIẾT
   Bật lại Làm mượt khi viết để trở về mức gần nhất. Bộ lọc thích ứng với tốc độ
   viết và giữ góc gấp. Khi viết ký hiệu nhỏ, thử 30–45%. Nếu tay rung nhiều,
   thử 70–85%. Thanh này chỉ áp dụng cho nét mới.
+• Độ trễ thấp (tắt sẵn, trong cài đặt bút) vẽ mực ngay khi nhận điểm bút, không
+  chờ khung hình. Nếu máy hỗ trợ, hệ thống vẽ thêm phần mực sát đầu bút. Hiệu quả
+  tùy máy, màn hình và bút. Tắt nếu thấy nét nhấp nháy hoặc có vệt lạ.
 • Cài đặt bút → Ổn định nét (nâng cao) chỉnh hai bước lọc, có nét mẫu để xem
   trước. Mặc định là mức khuyên dùng, nhấn Dùng mức khuyên dùng để trở về.
   - Tiền xử lý: Quán tính cho nét lượn đều, Khối lượng lớn thì êm hơn, Lực cản
@@ -92,5 +95,6 @@ Kiểm tra toán bằng node math.test.mjs, nét bút bằng node predict.test.m
 và node smooth.test.mjs. Để chạy kiểm thử giao diện, cài Playwright
 vào thư mục phát triển (npm install --no-save playwright), sau đó chạy npm test.
 Kiểm thử bút riêng trong Edge bằng node pen.test.cjs, ổn định nét bằng
-node stabilizer.test.mjs và node steady.test.cjs.
+node stabilizer.test.mjs và node steady.test.cjs, độ trễ thấp bằng
+node latency.test.cjs.
 Bản cho Mac: npm run build:mac tạo SoToan-Mac.zip, kiểm tra bằng node mac.test.cjs.

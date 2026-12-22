@@ -13,7 +13,8 @@ const ico=n=>n?`<i data-i="${n}"></i>`:''
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn=(id,ic,name,show=false,on=false)=>`<button data-c="${id}" title="${name}" aria-label="${name}" class="${on?'on':''}">${ico(ic)}${show?'<span>'+name+'</span>':''}</button>`
 const sep='<div class="sep"></div>', row=a=>a.map(v=>btn(...v)).join('')
-const stage=$('#stage'),paper=$('#paper'),base=$('#sheet'),live=$('#live'),dock=$('#dock'),pop=$('#pop'),dialog=$('dialog'),title=$('#title input')
+const stage=$('#stage'),paper=$('#paper'),base=$('#sheet'),dock=$('#dock'),pop=$('#pop'),dialog=$('dialog'),title=$('#title input')
+let live=$('#live')
 const colors=['#183750','#2060cf','#dc473e','#087664','#904ac4','#ef961e']
 const tools=[['select','mouse-pointer-2','Chọn'],['pan','hand','Di chuyển'],['pen','pen-tool','Bút'],['marker','highlighter','Tô sáng'],['erase','eraser','Tẩy'],['line','slash','Đoạn thẳng'],['shapes','shapes','Hình học'],['graph','chart-spline','Đồ thị'],['formula','sigma','Công thức'],['text','type','Chữ'],['img','image-plus','Ảnh'],['laser','mouse-pointer-click','Laser']]
 const modes=tools.map(t=>t[0]),papers={dots:'Chấm',grid:'Ô vuông',lines:'Kẻ ngang',white:'Trắng'}
@@ -23,7 +24,7 @@ const mac=/Mac/.test(navigator.platform),mod=e=>e.ctrlKey||mac&&e.metaKey
 const keys=s=>mac?s.replaceAll('Ctrl + Z / Y','⌘ Z / ⇧ ⌘ Z').replaceAll('Ctrl + ','⌘ '):s
 const prefsKey='so-toan:pen:v1'
 function penPreferences(){
-  const defaults={color:colors[0],marker:'#ffda40',size:3,broad:23,penOnly:true,pressure:true,straight:true,foresee:true,silky:true,strength:60,steady:restore()}
+  const defaults={color:colors[0],marker:'#ffda40',size:3,broad:23,penOnly:true,pressure:true,straight:true,foresee:true,silky:true,strength:60,fast:false,steady:restore()}
   try{
     const saved=JSON.parse(localStorage.getItem(prefsKey))
     if(saved){
@@ -39,9 +40,9 @@ function penPreferences(){
   }catch{}
   return defaults
 }
-let {color,marker,size,broad,penOnly,pressure,straight,foresee,silky,strength,steady}=penPreferences()
+let {color,marker,size,broad,penOnly,pressure,straight,foresee,silky,strength,steady,fast}=penPreferences()
 function savePen(){
-  try{localStorage.setItem(prefsKey,JSON.stringify({color,marker,size,broad,penOnly,pressure,straight,foresee,silky,strength,steady}))}
+  try{localStorage.setItem(prefsKey,JSON.stringify({color,marker,size,broad,penOnly,pressure,straight,foresee,silky,strength,steady,fast}))}
   catch{toast('Không lưu được cài đặt bút cho lần mở sau.')}
 }
 let selected=null,construction='',picks=[],rotate=false,zoom=1,scale=1,ratio=1,gesture,history=[],future=[],rev=0,saved=0,saving=null,saveTimer,toastTimer,thumbTimer,submit,token=0,busy=false,clickPos=null
@@ -98,7 +99,8 @@ function historyStep(back){
   show(prev.idx,!same);historyUI();dirty()
 }
 function changed(){F.pin(pg());draw();dirty();clearTimeout(thumbTimer);thumbTimer=setTimeout(()=>thumb(idx),180)}
-function ctx(el){let c=el.getContext('2d');c.setTransform(ratio,0,0,ratio,0,0);return c}
+// The browser may show a desynchronized canvas without waiting for the rest of the page
+function ctx(el){let c=el.getContext('2d',{desynchronized:fast&&el===live});c.setTransform(ratio,0,0,ratio,0,0);return c}
 function draw(){
   if(!book)return
   sheet(ctx(base),pg(),selected)
@@ -220,7 +222,8 @@ function penMenu(el){
     btn('steady','settings-2','Ổn định nét (nâng cao)',true)+
     btn('touch',penOnly?'hand':'pointer',penOnly?'Chạm để kéo trang':'Chạm để viết',true)+
     btn('pressure',pressure?'check':'minus','Nhận lực nhấn',true)+btn('straight',straight?'check':'minus','Giữ để kẻ thẳng',true)+
-    btn('predict',foresee?'check':'minus','Dự đoán nét',true)+'<hr>'+
+    btn('predict',foresee?'check':'minus','Dự đoán nét',true)+
+    btn('fast',fast?'check':'minus','Độ trễ thấp',true)+'<hr>'+
     btn('smoothPage','pen-line','Làm mượt nét cũ trên trang',true)+btn('help','lightbulb','Cách dùng',true))
   const sliderEl=$('#strength')
   sliderEl.oninput=()=>{
@@ -381,6 +384,7 @@ async function command(id,el){
     case 'touch':penOnly=!penOnly;savePen();toast(penOnly?'Dùng ngón tay để di chuyển':'Có thể viết bằng ngón tay');break
     case 'straight':straight=!straight;savePen();toast(straight?'Giữ để kẻ thẳng':'Đã tắt kẻ thẳng tự động');break
     case 'predict':foresee=!foresee;savePen();toast(foresee?'Đã bật dự đoán nét':'Đã tắt dự đoán nét');break
+    case 'fast':fast=!fast;savePen();lowLatency();toast(fast?'Đã bật độ trễ thấp. Tắt nếu thấy nét nhấp nháy.':'Đã tắt độ trễ thấp',3500);break
     case 'smooth':silky=!silky;savePen();toast(silky?'Độ mượt '+strength+'%':'Đã tắt làm mượt nét');break
     case 'smoothPage':smoothPage();break
     case 'focus':document.body.classList.toggle('focus');controls();requestAnimationFrame(resize);break
@@ -506,6 +510,60 @@ function smoothPage(){
   record();pg().objs=list().map(o=>rough(o)?{...o,smooth:true,crisp:true,pts:smooth(o.pts,{scale,level:strength}).pts}:o)
   changed();toast(keys(`Đã làm mượt ${n} nét. Ctrl + Z để hoàn tác`))
 }
+// A low-latency canvas can be cleared on screen before the page shows the finished stroke below it.
+// Keep the wet stroke up for a frame or two so the ink never blinks.
+function uncover(frames){
+  if(!fast||!frames){if(gesture?.type!=='ink')overlay();return}
+  requestAnimationFrame(()=>uncover(frames-1))
+}
+let presenter=null
+function lowLatency(){
+  stage.onpointerrawupdate=fast?early:null
+  // How a canvas is shown is fixed when it is first used, so switching needs a new one
+  presenter=null
+  const next=live.cloneNode();live.replaceWith(next);live=next
+  // Where supported, the system itself draws ink between our last point and the pen
+  if(fast)navigator.ink?.requestPresenter({presentationArea:next}).then(p=>{if(live===next)presenter=p}).catch(()=>{})
+  if(book)resize()
+}
+// Pen samples as soon as they arrive instead of once per frame. Fast mice report 1000 times a
+// second, so samples are gathered and painted at most every 4 ms.
+function early(e){
+  const g=gesture
+  if(g?.type!=='ink'||e.pointerId!==g.id)return
+  const all=e.getCoalescedEvents?.()||[]
+  g.early=true;g.late.push(...(all.length?all:[e]))
+  if(performance.now()-g.painted>=4)write(g,e,g.late)
+}
+function write(g,e,batch){
+  const [x,y]=xy(e),dx=x-g.x,dy=y-g.y,o=g.obj,was=dry(g);let moved=false
+  g.late=[]
+  if(o.line){o.pts[1]=[x,y,1];overlay();ink(ctx(live),o)}
+  else{
+    retract(g)
+    const times=spread(g.trace.at(-1)[2],batch.map(ev=>ev.timeStamp))
+    batch.forEach((ev,i)=>{
+      const [a,b]=xy(ev),[u,v,w]=g.pen
+      if(Math.hypot(a-u,b-v)>.55/scale){
+        moved=true;g.pen=[a,b,w*.45+pressureVal(ev)*.55]
+        if(!g.stab){g.raw.push(g.pen);g.filter.times.push(ev.timeStamp)}
+      }
+      if(g.stab)follow(g,a,b,g.pen[2],times[i])
+      g.trace.push([a,b,ev.timeStamp])
+    })
+    if(g.trace.length>64)g.trace.splice(0,g.trace.length-64)
+    if(straight&&!g.laser&&Math.hypot(dx,dy)>48&&moved){
+      clearTimeout(hold)
+      hold=setTimeout(()=>{const p=g.whole||g.raw;if(gesture===g&&nearlyStraight(p)){retract(g);o.pts=[p[0],p.at(-1)];o.line=true;overlay();ink(ctx(live),o)}},580)
+    }
+    soften(g)
+    if(!o.marker&&dry(g)>was)ink(ctx(live),o,was,dry(g))
+    extend(g)
+  }
+  g.painted=performance.now()
+  // The system trail is opaque, so it would show through a highlighter
+  if(presenter&&!o.marker)try{presenter.updateInkTrailStartPoint(e,{color:o.color,diameter:Math.max(1,o.size*g.pen[2]*scale)})}catch{}
+}
 function endGesture(cancel=false){
   const g=gesture;gesture=null;clearTimeout(hold)
   if(!g)return
@@ -514,7 +572,7 @@ function endGesture(cancel=false){
     if(g.laser){extend(g,false);clearTimeout(fade);fade=setTimeout(overlay,840);return}
     if(!cancel){
       record();list().push(g.obj)
-      ink(ctx(base),g.obj);overlay();dirty();clearTimeout(thumbTimer);thumbTimer=setTimeout(()=>thumb(idx),180)
+      ink(ctx(base),g.obj);uncover(g.obj.marker?1:2);dirty();clearTimeout(thumbTimer);thumbTimer=setTimeout(()=>thumb(idx),180)
     }else overlay()
   }else if(g.mutated)changed()
 }
@@ -569,7 +627,7 @@ stage.onpointerdown=e=>{
   const laser=mode==='laser',high=mode==='marker'
   const obj={kind:'stroke',color:laser?'#fb354b':high?marker:color,size:laser?5:high?broad:size,marker:high,line:mode==='line',smooth:silky&&mode!=='line',pts:[[x,y,pressureVal(e)]]}
   if(obj.smooth)obj.crisp=true
-  gesture={...g,type:'ink',laser,obj,raw:obj.pts.slice(),pen:obj.pts[0],done:0,trace:[[x,y,e.timeStamp]],
+  gesture={...g,type:'ink',laser,obj,raw:obj.pts.slice(),pen:obj.pts[0],done:0,trace:[[x,y,e.timeStamp]],late:[],painted:0,
     stab:obj.smooth&&active(steady)?stabilizer(steady,scale,...obj.pts[0],e.timeStamp):null,
     filter:{scale,level:strength,times:[e.timeStamp]}}
   overlay();ink(ctx(live),obj)
@@ -595,30 +653,10 @@ stage.onpointermove=e=>{
     g.x=x;g.y=y;return
   }
   if(g.type==='ink'){
-    const o=g.obj,was=dry(g);let moved=false
-    if(o.line){o.pts[1]=[x,y,1];overlay();ink(ctx(live),o)}
-    else{
-      retract(g)
-      const events=e.getCoalescedEvents?.()||[]
-      const batch=events.length?events:[e],times=spread(g.trace.at(-1)[2],batch.map(ev=>ev.timeStamp))
-      batch.forEach((ev,i)=>{
-        const [a,b]=xy(ev),[u,v,w]=g.pen
-        if(Math.hypot(a-u,b-v)>.55/scale){
-          moved=true;g.pen=[a,b,w*.45+pressureVal(ev)*.55]
-          if(!g.stab){g.raw.push(g.pen);g.filter.times.push(ev.timeStamp)}
-        }
-        if(g.stab)follow(g,a,b,g.pen[2],times[i])
-        g.trace.push([a,b,ev.timeStamp])
-      })
-      if(g.trace.length>64)g.trace.splice(0,g.trace.length-64)
-      if(straight&&!g.laser&&Math.hypot(dx,dy)>48&&moved){
-        clearTimeout(hold)
-        hold=setTimeout(()=>{const p=g.whole||g.raw;if(gesture===g&&nearlyStraight(p)){retract(g);o.pts=[p[0],p.at(-1)];o.line=true;overlay();ink(ctx(live),o)}},580)
-      }
-      soften(g)
-      if(!o.marker&&dry(g)>was)ink(ctx(live),o,was,dry(g))
-      extend(g)
-    }
+    const all=e.getCoalescedEvents?.()||[]
+    // Samples that already came in early arrive here again: only finish what is still waiting
+    if(!g.early)write(g,e,all.length?all:[e])
+    else if(g.late.length)write(g,e,g.late)
     return
   }
   if(!g.mutated){
@@ -645,6 +683,7 @@ function up(e){
   touches.delete(e.pointerId);if(touches.size<2)pinch=null
   const g=gesture
   if(g?.id!==e.pointerId)return
+  if(g.late?.length)write(g,g.late.at(-1),g.late)
   // Only a real pointerup carries a final pen position. Capture loss and
   // cancellation may contain synthetic (0,0) coordinates. Keep contact pressure.
   if(e.type==='pointerup'&&g.type==='ink'){
@@ -715,6 +754,7 @@ async function start(){
     await new Promise(()=>{})
   })
 }
+if(fast)lowLatency()
 start().catch(async err=>{
   console.error(err);toast('Không truy cập được sổ trên máy. Hãy lưu bản sao .sotoan.',7000)
   book=fresh('Sổ tạm',[blank()]);title.value=book.title;await show(0);historyUI();status('Sổ tạm')

@@ -36,10 +36,15 @@ export function stabilizer(options,scale,x,y,p,t){
   // Pen samples waiting to be checked for a corner, and those already used
   let queue=[],past=[[x,y,p]],since=Infinity
 
-  function lead(s,x,y,p,out){
+  // step: how far the pen moved in this tick. Once it has (almost) stopped, brake instead of
+  // swinging past it, which would leave a small hook at the end of the stroke.
+  function lead(s,x,y,p,out,step){
     if(pre==='inertia'){
-      s.vx+=(x-s.x)*pull*pull-s.vx*damp/(1+damp);s.vy+=(y-s.y)*pull*pull-s.vy*damp/(1+damp)
-      s.x+=s.vx;s.y+=s.vy;s.p+=(p-s.p)*Math.min(1,pull)
+      const a=x-s.x,b=y-s.y,brake=step<.25*Math.hypot(s.vx,s.vy),grip=brake?Math.max(damp,2*pull):damp
+      s.vx+=a*pull*pull-s.vx*grip/(1+grip);s.vy+=b*pull*pull-s.vy*grip/(1+grip)
+      if(brake&&(a-s.vx)*a+(b-s.vy)*b<=0){s.x=x;s.y=y;s.vx=s.vy=0}
+      else{s.x+=s.vx;s.y+=s.vy}
+      s.p+=(p-s.p)*Math.min(1,pull)
     }else if(pre==='deadzone'){
       const dx=x-s.x,dy=y-s.y,d=Math.hypot(dx,dy)
       if(d>radius){s.x+=dx*(1-radius/d);s.y+=dy*(1-radius/d);s.p=p}
@@ -79,24 +84,24 @@ export function stabilizer(options,scale,x,y,p,t){
       c.x=x;c.y=y
     }
     for(let i=0;i<150;i++){
-      if(pre==='inertia')lead(c,x,y,p,out);else average(c,x,y,p,out)
+      if(pre==='inertia')lead(c,x,y,p,out,0);else average(c,x,y,p,out)
       const q=out.at(-1)
       if(Math.hypot(q[0]-x,q[1]-y)<near&&Math.hypot(c.x-x,c.y-y)<near)break
     }
   }
   function take(out){
-    const [a,b,c]=queue[0],was=past.at(-1)
+    const [a,b,c,step]=queue[0],was=past.at(-1)
     since+=Math.hypot(a-was[0],b-was[1])
     if(isCorner()){
       // Finish the stroke up to the corner, then start afresh from it
       settle(s,a,b,c,out);out.push([a,b,c,true])
       Object.assign(s,{x:a,y:b,p:c,vx:0,vy:0,buf:[[a,b,c]]});since=0
-    }else lead(s,a,b,c,out)
+    }else lead(s,a,b,c,out,step)
     past.push(queue.shift());if(past.length>120)past.shift()
   }
-  function feed(x,y,p,out){
-    if(!corners){lead(s,x,y,p,out);return}
-    queue.push([x,y,p])
+  function feed(x,y,p,out,step){
+    if(!corners){lead(s,x,y,p,out,step);return}
+    queue.push([x,y,p,step])
     while(queue.length>100||queue.length&&Math.hypot(x-queue[0][0],y-queue[0][1])>arm*1.7)take(out)
   }
   const thin=(points,from)=>points.filter(q=>{
@@ -109,12 +114,13 @@ export function stabilizer(options,scale,x,y,p,t){
       const out=[],[a,b,c]=s.pen;let dt=t-s.t
       if(dt>PAUSE){
         // No events: the pen was resting, so let the filters catch up with it
-        for(let i=Math.min(150,Math.floor((dt-2*STEP)/STEP));i>0;i--)feed(a,b,c,out)
+        for(let i=Math.min(150,Math.floor((dt-2*STEP)/STEP));i>0;i--)feed(a,b,c,out,0)
         dt=2*STEP;s.left=0
       }
       if(dt>0){
         s.left+=dt
-        while(s.left>=STEP){s.left-=STEP;const f=1-s.left/dt;feed(a+(x-a)*f,b+(y-b)*f,c+(p-c)*f,out)}
+        const step=Math.hypot(x-a,y-b)*STEP/dt
+        while(s.left>=STEP){s.left-=STEP;const f=1-s.left/dt;feed(a+(x-a)*f,b+(y-b)*f,c+(p-c)*f,out,step)}
       }
       s.pen=[x,y,p];s.t=Math.max(s.t,t)
       const kept=thin(out,last)

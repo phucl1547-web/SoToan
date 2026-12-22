@@ -38,6 +38,12 @@ assert.deepEqual(spread(0,[4,8]),[4,8]);assert.deepEqual(spread(10,[26,26]),[18,
 // After a rest the filter has caught up with the pen
 const rest=stabilizer({...recommended,corners:false},1,0,0,1,0);for(let t=4;t<=200;t+=4)rest.push(t,0,1,t)
 assert(rest.push(200,3,1,1200).some(p=>gap(p,[200,0])<1))
+// Lifting or stopping the pen at full speed, with uneven timing, leaves no hook at the end
+for(const drag of [0,30,100])for(let n=0;n<20;n++){
+  const p=[[0,0,1,0]];while(p.length<60){const l=p.at(-1);p.push([l[0]+3,0,1,l[3]+1+4*(rnd()+1)])}
+  if(n%3){const l=p.at(-1);p.push([l[0],0,1,l[3]+(n%3)*30])} // held still before lifting
+  assert(Math.max(...stabilize(p,{...recommended,drag}).map(q=>q[0]))<=p.at(-1)[0]+.05)
+}
 // Damaged settings fall back to the recommended ones
 assert.deepEqual(restore(null),recommended);assert.deepEqual(restore({avg:'x',pre:'toString',window:1e9,mass:'5',corners:1}),recommended)
 assert.equal(restore({avg:'none',sigma:20}).sigma,20)
