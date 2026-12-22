@@ -139,7 +139,7 @@ export function ink(c,o,start=0,end=Infinity,run=null,ease=0){
   c.restore()
 }
 // Put the pen in the frame of o
-function stand(c,o){
+export function stand(c,o){
   c.translate(o.x,o.y)
   if(o.angle){c.translate(o.w/2,o.h/2);c.rotate(o.angle);c.translate(-o.w/2,-o.h/2)}
 }

@@ -1,6 +1,7 @@
-// Which objects a hand-drawn loop picks up: those with more than half of what is drawn inside it
+// Which objects a hand-drawn loop picks up: only those that lie inside it with all that is drawn of them
 import {mesh} from './geo.js'
-import {bounds,spin} from './render.js'
+import {bounds,cover,object,spin,stand} from './render.js'
+import {canvas,img} from './files.js'
 import {points} from './pack.js'
 import {inside,rim} from './figures.js'
 // Evenly spaced points along a stroke, however unevenly the pen reported it
@@ -28,13 +29,33 @@ export function outline(o){
   if(o.size&&o.kind==='geo'){const p=rim(o);return along([...p,p[0]])}
   return (o.kind==='geo'?drawn(o):grid.flatMap(x=>grid.map(y=>[x*o.w,y*o.h]))).map(([x,y])=>[x+o.x,y+o.y])
 }
-export function enclosed(objs,loop){
-  if(loop.length<3)return []
-  const xs=loop.map(p=>p[0]),ys=loop.map(p=>p[1]),l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys)
-  return objs.filter(o=>{
-    const q=bounds(o)
-    if(q.x>r||q.x+q.w<l||q.y>b||q.y+q.h<t)return false
-    const pts=outline(o)
-    return pts.filter(([x,y])=>inside(loop,x,y)).length>pts.length/2
-  })
+const box=p=>{const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]);return {l:Math.min(...xs),r:Math.max(...xs),t:Math.min(...ys),b:Math.max(...ys)}}
+let paper=null
+// Draw the object, take the loop away, and see whether any ink is left. `scale` is screen pixels a unit.
+function sticksOut(o,a,loop,scale){
+  const k=Math.min(scale,1600/Math.max(a.w,a.h)),w=Math.ceil(a.w*k)+2,h=Math.ceil(a.h*k)+2
+  paper??=canvas(1,1);paper.width=w;paper.height=h
+  const c=paper.getContext('2d',{willReadFrequently:true})
+  c.setTransform(k,0,0,k,1-a.x*k,1-a.y*k)
+  if(o.img&&!img(o.img)){c.save();stand(c,o);c.fillRect(0,0,o.w,o.h);c.restore()}else object(c,o)
+  // The loop itself is a line on the screen: ink that only touches it is not outside
+  c.globalCompositeOperation='destination-out';c.lineWidth=2/k;c.lineJoin='round'
+  c.beginPath();for(const p of loop)c.lineTo(...p);c.closePath();c.fill();c.stroke()
+  const d=c.getImageData(0,0,w,h).data;for(let i=3;i<d.length;i+=4)if(d[i]>45)return true
+  return false
 }
+export function enclosed(objs,loop,scale=1){
+  if(loop.length<3)return []
+  const L=box(loop),sides=loop.map((p,i)=>box([p,loop[(i||loop.length)-1]])),slack=1/scale
+  const on=objs.filter(o=>{
+    // A stroke has ink at its very ends, while frames of figures are wider than what is drawn in them
+    const q=bounds(o),m=o.kind==='stroke'?slack:Infinity
+    if(q.x>L.r||q.x+q.w<L.l||q.y>L.b||q.y+q.h<L.t||q.x<L.l-m||q.x+q.w>L.r+m||q.y<L.t-m||q.y+q.h>L.b+m)return false
+    const a=cover(o),near=sides.some(s=>s.r>=a.x&&s.l<=a.x+a.w&&s.b>=a.y&&s.t<=a.y+a.h)
+    return near?!sticksOut(o,a,loop,scale):inside(loop,a.x,a.y)
+  })
+  if(paper)paper.width=paper.height=1
+  return on
+}
+// Did the loop go round most of something without taking in all of it?
+export const nearly=(objs,loop)=>loop.length>2&&objs.some(o=>{const p=outline(o);return p.filter(([x,y])=>inside(loop,x,y)).length>p.length/2})

@@ -66,11 +66,11 @@ VIẾT
   giữ nguyên dù bạn dừng bút giữa chừng.
 • Mặc định kéo trang bằng ngón tay, chụm hai ngón để thu phóng. Với chuột,
   dùng bàn tay để kéo, Ctrl + lăn để zoom hoặc nhấn % để vừa chiều ngang.
-• Chọn → khoanh quanh phần cần chọn. Đối tượng có hơn nửa nằm trong vùng khoanh
-  sẽ được chọn. Kéo trong khung để di chuyển cả nhóm, kéo nút tròn để đổi cỡ,
-  hoặc đổi màu, nhân đôi, xóa. Đổi màu cả nhóm không đụng tới nét tô sáng.
-  Nhấn vào một đối tượng để chọn riêng nó, nhấn chỗ trống để bỏ chọn. Mỗi lần
-  chỉ khoanh được trong một trang.
+• Chọn → khoanh trọn phần cần chọn. Chỉ những gì nằm hẳn trong vùng khoanh mới
+  được chọn; nét, hình hay chữ còn lòi ra ngoài thì không. Kéo trong khung để di
+  chuyển cả nhóm, kéo nút tròn để đổi cỡ, hoặc đổi màu, nhân đôi, xóa. Đổi màu cả
+  nhóm không đụng tới nét tô sáng. Nhấn vào một đối tượng để chọn riêng nó, nhấn
+  chỗ trống để bỏ chọn. Mỗi lần chỉ khoanh được trong một trang.
 • Xoay phần đang chọn: kéo nút mũi tên vòng ở góc trên bên phải khung. Dùng được
   cho chữ viết, hình, ảnh, công thức và cả nhóm. Giữ Shift để xoay từng 15°; góc
   tự bắt nhẹ vào 45°, 90°. Với hình không gian, nút Xoay ở thanh dưới xoay trong

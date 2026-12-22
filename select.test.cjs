@@ -50,6 +50,36 @@ const shot=process.argv[2]
     await path(box(700,500,800,600));assert.equal(await p.locator('[data-c=remove]').count(),0)
     await done();console.log('lasso ok')
   }
+  // All of it or nothing: whatever sticks out of the loop, however little, stays behind
+  const whole=async()=>{
+    const {p,click,objs,path,snap,done}=await open();await click('add')
+    const count=async()=>{const t=await p.locator('#dock').innerText(),n=/Đã chọn (\d+)/.exec(t);return n?+n[1]:await p.locator('[data-c=remove]').count()},off=async()=>{await path([[960,40],[960,40]]);assert.equal(await count(),0)}
+    const loop=async(pts,n,m)=>{await path(pts);assert.equal(await count(),n,m);await off()},toast=()=>p.evaluate(()=>{const t=document.querySelector('#toast');return t.hidden?'':t.innerText})
+    await path([[100,100],[300,100]]);await path([[120,130],[200,130]]);await click('select')
+    await loop(box(80,80,320,150),2,'both inside');await loop(box(80,80,292,150),1,'the long one sticks out a little');await loop(box(80,115,320,150),1);await loop(box(80,80,200,110),0,'half');await path(box(80,80,290,110));assert.match(await toast(),/Khoanh trọn/);await off()
+    // Both ends inside, but the loop has a bay that cuts the middle
+    await loop([[80,80],[190,80],[195,108],[205,108],[210,80],[320,80],[320,118],[80,118],[80,84]],0,'cut in the middle');await loop([[80,80],[190,80],[195,94],[205,94],[210,80],[320,80],[320,118],[80,118],[80,84]],1,'a bay that stops short')
+    // Round shapes, corners and the width of a highlighter
+    await click('line');await click('fig-circle');await path([[100,200],[220,320]]);await click('line');await click('fig-tri');await path([[300,200],[420,320]]);await click('marker');await path([[520,260],[700,260]]);const size=(await objs()).at(-1).size;await click('select')
+    await loop(box(90,190,230,330),1,'circle');await loop(box(90,190,216,330),0,'circle, edge out');await loop([[160,185],[235,260],[160,335],[85,260],[158,187]],0,'corners of the loop inside the circle');await loop(box(290,190,430,330),1,'triangle');await loop(box(290,206,430,330),0,'tip out');await loop(box(290,190,414,330),0,'corner out')
+    const h=size/2;await loop(box(500,260-h-4,720,260+h+4),1,'highlighter');await loop(box(500,260-h*.5,720,260+h*.5),0,'its edges out')
+    await path(box(80,80,416,340),false);await snap('-strict');await p.mouse.up();assert.equal(await count(),3,'the triangle stays behind');await snap('-strict2');await off()
+    // Typed words, and names of corners once they show
+    await click('text');await p.locator('#body textarea').fill('Tam giác ABC');await p.click('#ok');let t=(await objs()).at(-1);await off();await loop(box(t.x-6,t.y-6,t.x+t.w+6,t.y+t.h+6),1,'text');await loop(box(t.x-6,t.y-6,t.x+t.w-8,t.y+t.h+6),0,'last letter out')
+    await p.keyboard.press('Control+z');await click('shapes');await click('shape-pyr4');const o=(await objs()).at(-1),{mesh}=await import(pathToFileURL(resolve('src/geo.js')).href),q=mesh(o).points.map(v=>[v[0]+o.x,v[1]+o.y]),x=q.map(v=>v[0]),y=q.map(v=>v[1]),snug=box(Math.min(...x)-6,Math.min(...y)-6,Math.max(...x)+6,Math.max(...y)+6);await off();await path(snug);assert.equal(await count(),1,'solid');await click('labels');await off();await loop(snug,0,'names out')
+    assert.equal((await objs()).length,6);await done();console.log('whole ok')
+  }
+  // A full page answers at once, and only what is entirely inside comes along
+  const crowd=async()=>{
+    const {p,click,path,ready,done}=await open(),N=3000
+    await p.evaluate(async N=>{const db=await new Promise(r=>indexedDB.open('SoToanOffline').onsuccess=e=>r(e.target.result)),st=m=>db.transaction('books',m).objectStore('books'),b=await new Promise(r=>st('readonly').getAll().onsuccess=e=>r(e.target.result[0]))
+      b.index=0;b.pages=[{paper:'white',w:1000,h:1294,objs:Array.from({length:N},(_,i)=>({kind:'stroke',color:'#183750',size:2,smooth:true,pts:Array.from({length:20},(_,k)=>[40+i%60*15+k*.6,40+(i/60|0)*14+4*Math.sin(k/3+i),.6])}))}];await new Promise(r=>st('readwrite').put(b,b.id).onsuccess=r);db.close()},N)
+    await p.reload();await ready();await click('select');await p.evaluate(()=>{window.T=0;const s=document.querySelector('#stage'),f=s.onpointerup;s.onpointerup=e=>{const t=performance.now();f(e);T=performance.now()-t}})
+    // An ellipse, which cuts through many of them
+    const at=i=>[500+330*Math.cos(i*Math.PI/60),320+220*Math.sin(i*Math.PI/60)];await path(Array.from({length:121},(_,i)=>at(i)));await p.waitForTimeout(100)
+    const n=+/Đã chọn (\d+)/.exec(await p.locator('#dock').innerText())[1],ms=await p.evaluate(()=>T);let must=0,may=0;for(let i=0;i<N;i++){const X=40+i%60*15,Y=40+(i/60|0)*14,far=g=>Math.max(...[[X,Y-4],[X+11.4,Y-4],[X,Y+4],[X+11.4,Y+4]].map(([x,y])=>Math.hypot((x-500)/(330+g),(y-320)/(220+g))));if(far(-4)<1)must++;if(far(5)<1.02)may++}
+    assert(n>=must&&n<=may,`${must} <= ${n} <= ${may}`);console.log('crowd ok',n,'of',N,Math.round(ms)+' ms');assert(ms<1500);await done()
+  }
   const figures=async()=>{
     const {p,click,objs,path,snap,done}=await open();await click('add')
     await click('shapes');await click('shape-pyr4');let o=(await objs())[0];assert.equal(o.labels,false);await snap('-pyramid')
@@ -96,5 +126,5 @@ const shot=process.argv[2]
     assert.deepEqual(await objs(),all);await click('marker');assert.equal(await p.locator('#dock [data-c^=style]').count(),0)
     await done();console.log('styles ok')
   }
-  try{await lasso();await figures();await styles();console.log('Passed lasso, stroke styles and figure names')}finally{await browser.close()}
+  try{const bad=(await Promise.allSettled([lasso(),figures(),whole()])).filter(r=>r.reason);for(const r of bad)console.error(r.reason);if(bad.length)throw Error(bad.length+' failed');await crowd();await styles();console.log('Passed lasso, stroke styles and figure names')}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
