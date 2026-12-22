@@ -23,6 +23,15 @@ const shot=process.argv[2]
   const near=(a,b,m,d=1.5)=>assert(Math.abs(a-b)<d,`${m}: ${a} ≠ ${b}`)
   const keys=async()=>{
     const {p,click,objs,path,tap,mode,is,wait,at,done}=await open(),K=p.keyboard;await click('add')
+    // Holding H is enough to hold the page: it follows the mouse without a button, and is let go with the key
+    {
+      const top=()=>p.locator('#stage').evaluate(s=>s.scrollTop),from=await at([500,500]);await p.mouse.move(...from);const was=await top(),n=(await objs()).length;await K.down('h');assert.match(await p.evaluate(()=>document.querySelector('#stage').style.getPropertyValue('--cursor')),/grabbing/);for(let i=1;i<=6;i++)await p.mouse.move(from[0],from[1]-i*20);await wait(60);const now=await top();assert(Math.abs(now-was-120)<3,`${was} ${now}`)
+      for(let i=1;i<=3;i++)await p.mouse.move(from[0],from[1]-120+i*20);await wait(60);assert(Math.abs(await top()-was-60)<3,'and back');await K.up('h');assert.equal(await mode(),'pen','a tool only borrowed');await p.mouse.move(from[0],from[1]+100,{steps:4});await wait(60);assert(Math.abs(await top()-was-60)<3,'let go');assert.equal((await objs()).length,n,'and nothing is drawn')
+      // With the button as before
+      await K.down('h');await p.mouse.down();await p.mouse.move(from[0],from[1]+60,{steps:4});await wait(60);assert(Math.abs(await top()-was-100)<4);await p.mouse.up();await K.up('h');assert.equal(await mode(),'pen')
+      // A short press takes up the hand; held again it leads, too
+      await K.press('h');assert.equal(await mode(),'pan');const here=await top();await p.mouse.move(600,500);await p.mouse.move(600,450);await wait(40);assert.equal(await top(),here,'the hand alone needs the button');await K.down('h');await p.mouse.move(600,440);await p.mouse.move(600,400);await wait(60);assert((await top())>here+30);await K.up('h');assert.equal(await mode(),'pan');await K.press('b');await p.locator('#stage').evaluate((s,v)=>s.scrollTop=v,was);await wait(200)
+    }
     // A short press changes the tool for good
     await K.press('e');assert.equal(await mode(),'erase');await K.press('b');assert.equal(await mode(),'pen')
     // Held, every tool goes away with its key, also when the key repeats
@@ -131,10 +140,10 @@ const shot=process.argv[2]
     await done();console.log('figures ok')
   }
   const board=async()=>{
-    const {p,click,objs,path,tap,pick,offered,is,wait,ready,done}=await open(),K=p.keyboard
+    const {p,click,objs,path,tap,pick,offered,is,wait,ready,at,done}=await open(),K=p.keyboard
     await click('library');await click('newBoard');await p.click('#ok');await wait(500);await ready()
     await path([[300,300],[500,300]]);await pick(400,300);await is('pen',1);const a=await objs();assert.equal(a.length,1);await path([[400,300],[400,420]]);const b=await objs();assert.equal(b.length,1);assert.notDeepEqual(b,a);await tap(700,600);await is('pen',0);assert.equal((await objs()).length,1)
-    await K.down('h');await path([[400,500],[500,600]]);await K.up('h');await is('pen',0);await pick(500,520);await is('pen',1,'after moving the view');await done();console.log('board ok')
+    await p.mouse.move(...await at([400,500]));await K.down('h');await path([[400,500],[500,600]]);await K.up('h');await is('pen',0);await pick(500,520);await is('pen',1,'after moving the view');await done();console.log('board ok')
   }
   // A pen, a finger and the eraser end of the pen
   const pens=async()=>{

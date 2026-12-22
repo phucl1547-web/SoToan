@@ -22,15 +22,17 @@ chọn Mở tệp. Hai máy không tự đồng bộ, mỗi lần nhập tạo m
 Phông chữ trên Mac khác Windows nên khung chữ có thể rộng hẹp hơn đôi chút.
 
 CHIA ĐÔI VÀ GIÃN DÒNG
-• Nhấn nút hai cột ở góc trên bên phải rồi chọn thứ đặt cạnh sổ này: một sổ khác
-  đang mở, hoặc một tệp PDF để vừa đọc vừa ghi chú. Nhấn nút lần nữa để thôi.
-• Hai sổ cạnh nhau: cũng có thể kéo một tab xuống nửa trang. Viết được ở cả hai bên,
-  thanh công cụ đi theo bên đang dùng, bút và màu dùng chung. Hai sổ nằm chung một
-  tab; kéo nửa này qua nửa kia, hoặc kéo tab sang bên kia trang, để đổi chỗ.
-• Cạnh PDF: trong sổ PDF, ứng dụng mở một sổ ghi chú riêng và giữ nguyên sổ gốc.
+• Hai sổ cạnh nhau: kéo một tab xuống nửa trái hoặc nửa phải của trang rồi thả. Viết
+  được ở cả hai bên, thanh công cụ đi theo bên đang dùng, bút và màu dùng chung.
+• Hai sổ đó nằm chung một tab. Nhấn tab khác thì xem riêng sổ ấy; nhấn lại tab đôi thì
+  hai bên trở về như cũ. Có thể có nhiều cặp như vậy, mở app lần sau vẫn còn.
+• Kéo nửa tab này qua nửa kia để đổi chỗ. Kéo vạch giữa để chỉnh tỉ lệ, nhấn đúp để chia
+  đều. Để thôi chia đôi: kéo hai nửa tab rời nhau, hoặc kéo vạch giữa sát mép.
+• Cạnh một tệp PDF: kéo tệp từ máy thả vào trang để vừa đọc vừa ghi chú. Thả lên hàng tab
+  thì mở thành sổ riêng. Trong sổ PDF, Tùy chọn trang → Sổ ghi chú cho PDF này mở một sổ
+  ghi chú riêng và giữ nguyên sổ gốc.
   Hai bên cuộn riêng, chỉ bật Đồng bộ khi cần. Dùng nút mở rộng để xem riêng PDF,
-  nhấn × để chỉ xem trang viết.
-• Kéo vạch giữa để chỉnh tỉ lệ, nhấn đúp để về như đầu.
+  nhấn × để chỉ xem trang viết; hiện lại bằng Tùy chọn trang → Hiện PDF đi kèm.
 • Chọn Cắt vùng, kéo khoanh một phần PDF rồi kéo sang trang viết hoặc nhấn Chèn.
   Xuất tệp .sotoan để giữ cả tài liệu tham chiếu lẫn bài viết.
 • Nhấn Giãn dòng rồi kéo giữa hai dòng. Kéo xuống để chèn chỗ trống, kéo lên

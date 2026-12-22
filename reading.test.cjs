@@ -18,7 +18,9 @@ const {unzipSync,strFromU8}=require('fflate'),fs=require('fs')
     p.setDefaultTimeout(6000)
     p.on('pageerror',e=>{errors.push(e.message);console.error(e)})
     p.on('console',msg=>{if(msg.type()==='error')console.error(msg.text().slice(0,200))})
-    const wait=ms=>p.waitForTimeout(ms),el=id=>p.locator('[data-c="'+id+'"]').first(),click=async id=>{if(id==='reading'){await p.click('#twin');if(!await p.locator('#pop [data-c=reading]').isVisible())return}await el(id).click()}
+    const wait=ms=>p.waitForTimeout(ms),el=id=>p.locator('[data-c="'+id+'"]').first(),click=async id=>id==='reading'?half():el(id).click()
+    const half=async()=>{if(await p.locator('#readerBar [data-c=refClose]').isVisible())return p.click('#readerBar [data-c=refClose]');if(await p.evaluate(()=>document.body.classList.contains('simple')))await p.locator('#float [data-c=more]').click();else await p.evaluate(()=>document.querySelector('#pageBar [data-c=page]').click());await p.locator('#pop [data-c=reading]').click()}
+    const drop=async f=>{const data=[...f.buffer];await p.evaluate(({data,name})=>{const d=new DataTransfer();d.items.add(new File([new Uint8Array(data)],name,{type:'application/pdf'}));for(const t of ['dragover','drop'])document.querySelector('#stage').dispatchEvent(new DragEvent(t,{bubbles:true,cancelable:true,dataTransfer:d}))},{data,name:f.name})}
     const ready=()=>p.waitForFunction(()=>document.querySelector('#status').textContent.includes('✓'))
     const file=async(id,f)=>{const [c]=await Promise.all([p.waitForEvent('filechooser'),click(id)]);await c.setFiles(f)}
     const box=s=>p.locator(s).first().boundingBox()
@@ -158,7 +160,7 @@ const {unzipSync,strFromU8}=require('fflate'),fs=require('fs')
     await snap('split-mobile')
     await p.setViewportSize({width:1240,height:830});await wait(200)
     await p.locator('.tab .name').first().click();await wait(250)
-    await file('reading',demo);await p.waitForSelector('.slide.active');await ready()
+    await drop(demo);await p.waitForSelector('.slide.active');await ready()
     const sample=(await data()).find(b=>b.title==='Sổ tay Toán học')
     assert.equal(await linked(),'false')
     assert(sample.pages[0].objs.length>0);assert.equal(sample.pages.length,4)

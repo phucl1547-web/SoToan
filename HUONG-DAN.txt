@@ -5,15 +5,17 @@ Mở SoToan.exe. Nếu dùng bản ZIP, hãy giải nén cả thư mục trướ
 Giữ tệp exe cạnh thư mục app. Không cần Node.js để sử dụng.
 
 CHIA ĐÔI VÀ GIÃN DÒNG
-• Nhấn nút hai cột ở góc trên bên phải rồi chọn thứ đặt cạnh sổ này: một sổ khác
-  đang mở, hoặc một tệp PDF để vừa đọc vừa ghi chú. Nhấn nút lần nữa để thôi.
-• Hai sổ cạnh nhau: cũng có thể kéo một tab xuống nửa trang. Viết được ở cả hai bên,
-  thanh công cụ đi theo bên đang dùng, bút và màu dùng chung. Hai sổ nằm chung một
-  tab; kéo nửa này qua nửa kia, hoặc kéo tab sang bên kia trang, để đổi chỗ.
-• Cạnh PDF: trong sổ PDF, ứng dụng mở một sổ ghi chú riêng và giữ nguyên sổ gốc.
+• Hai sổ cạnh nhau: kéo một tab xuống nửa trái hoặc nửa phải của trang rồi thả. Viết
+  được ở cả hai bên, thanh công cụ đi theo bên đang dùng, bút và màu dùng chung.
+• Hai sổ đó nằm chung một tab. Nhấn tab khác thì xem riêng sổ ấy; nhấn lại tab đôi thì
+  hai bên trở về như cũ. Có thể có nhiều cặp như vậy, mở app lần sau vẫn còn.
+• Kéo nửa tab này qua nửa kia để đổi chỗ. Kéo vạch giữa để chỉnh tỉ lệ, nhấn đúp để chia
+  đều. Để thôi chia đôi: kéo hai nửa tab rời nhau, hoặc kéo vạch giữa sát mép.
+• Cạnh một tệp PDF: kéo tệp từ máy thả vào trang để vừa đọc vừa ghi chú. Thả lên hàng tab
+  thì mở thành sổ riêng. Trong sổ PDF, Tùy chọn trang → Sổ ghi chú cho PDF này mở một sổ
+  ghi chú riêng và giữ nguyên sổ gốc.
   Hai bên cuộn riêng, chỉ bật Đồng bộ khi cần. Dùng nút mở rộng để xem riêng PDF,
-  nhấn × để chỉ xem trang viết.
-• Kéo vạch giữa để chỉnh tỉ lệ, nhấn đúp để về như đầu.
+  nhấn × để chỉ xem trang viết; hiện lại bằng Tùy chọn trang → Hiện PDF đi kèm.
 • Chọn Cắt vùng, kéo khoanh một phần PDF rồi kéo sang trang viết hoặc nhấn Chèn.
   Xuất tệp .sotoan để giữ cả tài liệu tham chiếu lẫn bài viết.
 • Nhấn Giãn dòng (ở giao diện đơn giản: nút ⋯) rồi kéo giữa hai dòng. Kéo xuống để chèn chỗ trống, kéo lên
@@ -61,6 +63,8 @@ GIAO DIỆN ĐƠN GIẢN
 • Các tab treo từ mép trên xuống trang, cùng chất liệu với thanh công cụ: kính lỏng, đặc,
   còn hộp bút thì thanh gỗ, hộp thiếc thì thanh kim loại. Viết sát mép trên thì chúng tự rút
   lên rồi thả xuống lại. Chấm xanh ở góc phải là đã lưu, chấm cam là đang lưu.
+• Nút ở đầu hàng tab mở ngăn các trang bằng kính, trượt ra từ bên trái: nhấn để sang trang,
+  kéo để xếp lại, kéo ra ngoài để xóa, + để thêm. Nhấn lần nữa để cất đi.
 • Nút … chứa phần còn lại: hình học, đồ thị, công thức, chữ, ảnh, laser, nền giấy, giá
   sách, xuất tệp. Phím tắt vẫn dùng như cũ, Ctrl và +, − để thu phóng.
 
@@ -203,7 +207,8 @@ BẢNG VÔ HẠN
 • Lăn chuột để đi lên xuống, Shift + lăn để đi ngang, Ctrl + lăn để thu phóng.
   Cũng có thể kéo bằng bàn tay, ngón tay hoặc giữ nút giữa chuột. Page Up / Down
   đi một màn hình.
-• Nút khung ngắm cạnh số % cho xem toàn bảng, dùng khi bị lạc. Thu rất nhỏ thì
+• Nút tâm ngắm cạnh nút Dấu vị trí đưa về giữa bảng, chỗ bắt đầu, ở mức 100%. Nút khung
+  ngắm cho xem toàn bảng, dùng khi bị lạc. Thu rất nhỏ thì
   mỗi đối tượng hiện thành một dấu. Hoàn tác tự đưa tới chỗ vừa thay đổi.
 • Sổ hơn 20 trang chỉ nạp các trang quanh trang đang xem (5 trang mỗi phía), đi tới đâu
   nạp tới đó, và mỗi nét chỉ lưu trang vừa viết. Bản Sổ Toán cũ không mở được sổ dài đã
@@ -272,6 +277,7 @@ Ctrl + Z / Ctrl + Y  Hoàn tác / Làm lại          Page Up / Down  Đổi tra
 Ctrl và +, −, 0  Phóng to, thu nhỏ, về 100%       P  Bút chì
 Dùng tạm một công cụ: giữ phím của nó (B F P M L E V H), làm việc cần làm rồi thả ra
 là về công cụ cũ. Ví dụ đang viết, giữ E để tẩy. Nhấn nhanh rồi thả thì đổi hẳn.
+Giữ H rồi rê chuột là kéo trang, không cần nhấn chuột.
 Giữ V để khoanh rồi thả phím: phần đã chọn vẫn được chọn, bút trở lại trên tay. Nhấn một
 lần ra ngoài khung là bỏ chọn, không để lại chấm. Đặt bút ra ngoài và viết là viết luôn.
 

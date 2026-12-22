@@ -7,19 +7,19 @@ export const looks={glass:'Kính lỏng',solid:'Đặc',case:'Hộp bút'},stuff
 export const dyes=['#2f6b5e','#2f5d93','#8a4f9e','#c04a63','#cf6a34','#d6a53a','#5b4636','#3a434b']
 // The tools the bar may hold, in the order they stand in, by group
 export const kits=[['pan','select'],['pen','marker','erase','line','space','laser'],['shapes','graph','formula','text','img','marks']]
-const usual=['pan','select','pen','marker','erase','line']
+const usual=['pan','select','pen','marker','erase','line','marks']
 export function recall(){
   const at={on:false,side:'left',spot:'middle',look:'glass',clear:70,size:'medium',stuff:'canvas',dye:dyes[0],tools:usual}
   try{const s=JSON.parse(localStorage.getItem(key));at.on=s?.on===true;if(sides.includes(s?.side))at.side=s.side;if(spots.includes(s?.spot))at.spot=s.spot
     for(const [k,all] of [['look',looks],['stuff',stuffs],['size',heights]])if(Object.hasOwn(all,s?.[k]))at[k]=s[k]
     if(s?.clear>=0&&s.clear<=100)at.clear=s.clear;if(/^#[a-f0-9]{6}$/i.test(s?.dye))at.dye=s.dye
-    if(Array.isArray(s?.tools))at.tools=kits.flat().filter(t=>s.tools.includes(t))}catch{}
+    if(Array.isArray(s?.tools))at.tools=kits.flat().filter(t=>s.tools.includes(t)||t==='marks'&&!s.marks)}catch{}
   return at
 }
 export function floatBar(root,panel,room,{lifted,placed,avoid,at}){
   const calm=matchMedia('(prefers-reduced-motion:reduce)'),bar=root.querySelector('.strip'),tab=root.querySelector('.flare'),ghost=root.nextElementSibling
   let open=false,pinned=false,timer=0,d=null,last=-1e9
-  const save=()=>{try{localStorage.setItem(key,JSON.stringify(at))}catch{}}
+  const save=()=>{try{localStorage.setItem(key,JSON.stringify({...at,marks:true}))}catch{}}
   const upright=()=>at.side==='left'||at.side==='right'
   const dock=(el,{side,spot})=>{el.dataset.side=side;el.dataset.spot=spot}
   const active=()=>bar.querySelector('.on')

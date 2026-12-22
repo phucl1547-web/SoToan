@@ -3,16 +3,29 @@
 // where: a book is never open in both. The halves speak in small messages.
 const key='so-toan-split'
 export const pane=new URLSearchParams(location.search).get('pane')
-export const saved=()=>{try{const s=JSON.parse(localStorage.getItem(key));return typeof s?.id==='string'?{id:s.id,main:s.main,side:s.side==='left'?'left':'right',part:s.part>=.25&&s.part<=.75?s.part:.5}:null}catch{return null}}
+// Two books that stand side by side are a pair: which one this window has (`main`), which one is in the frame, on
+// what side that is and how wide. `shown` tells whether the last one read was beside its partner.
+export function recallPairs(){
+  try{
+    const s=JSON.parse(localStorage.getItem(key)),seen=new Set(),pairs=[]
+    for(const p of Array.isArray(s?.pairs)?s.pairs:s?.id?[s]:[]){
+      if(typeof p?.id!=='string'||typeof p.main!=='string'||p.id===p.main||seen.has(p.id)||seen.has(p.main))continue
+      seen.add(p.id).add(p.main);pairs.push({main:p.main,id:p.id,side:p.side==='left'?'left':'right',part:p.part>=.25&&p.part<=.75?p.part:.5})
+    }
+    return {pairs,shown:typeof s?.shown==='string'?s.shown:s?.id?s.main:null}
+  }catch{return {pairs:[],shown:null}}
+}
+export const keepPairs=(pairs,shown)=>{try{pairs.length?localStorage.setItem(key,JSON.stringify({pairs,shown})):localStorage.removeItem(key)}catch{}}
 // The half in the frame speaks to the window round it
 export function guestLine(on){
   addEventListener('message',e=>{if(e.source===parent&&e.data?.pane)on(e.data)})
   return m=>parent.postMessage({pane:true,...m},'*')
 }
-export function splitter(desk,{calm,said,changed}){
+export function splitter(desk,{calm,said,changed,moved,pushed}){
   const bar=desk.querySelector('#divide'),zone=desk.querySelector('#zone')
-  let frame=null,id=null,main=null,side='right',part=.5,active=false,waiting=new Map(),chain=Promise.resolve()
-  const save=(now=main)=>{main=now;try{id?localStorage.setItem(key,JSON.stringify({id,main,side,part})):localStorage.removeItem(key)}catch{}}
+  // Folded away the frame keeps its book, with its undo steps, and is only out of sight
+  let folded=false,frame=null,id=null,side='right',part=.5,active=false,waiting=new Map(),chain=Promise.resolve()
+  const on=()=>!!frame&&!folded
   const tell=m=>frame?.contentWindow?.postMessage({pane:true,...m},'*')
   // Ask for something and wait until the other half says that it is done
   const ask=(m,answer,ms=9000)=>new Promise((ok,no)=>{
@@ -25,51 +38,58 @@ export function splitter(desk,{calm,said,changed}){
     said(e.data)
   })
   function seat(){
-    desk.classList.toggle('two',!!frame);desk.dataset.side=side;desk.style.setProperty('--part',(side==='left'?part:1-part)*100+'%');bar.hidden=!frame
+    desk.classList.toggle('two',on());desk.classList.toggle('folded',folded);desk.dataset.side=side;desk.style.setProperty('--part',(side==='left'?part:1-part)*100+'%');bar.hidden=!on()
   }
   // One thing after another, however quickly they are asked for
   const inTurn=fn=>chain=chain.catch(()=>{}).then(fn)
-  const open=(book,where=side)=>inTurn(async()=>{
+  const open=(book,where=side,share=part)=>inTurn(async()=>{
+    const slide=()=>calm()||frame.animate([{translate:side==='left'?'-60px 0':'60px 0',opacity:0},{translate:'0 0',opacity:1}],{duration:320,easing:'cubic-bezier(.2,1,.3,1)'})
     if(!frame){
-      side=where;frame=document.createElement('iframe');frame.id='pane';frame.title='Nửa màn hình thứ hai'
-      const ready=ask(null,'opened',20000);frame.src=location.pathname.split('/').pop()+'?pane='+encodeURIComponent(book);id=book;desk.append(frame);seat();changed()
-      if(!calm())frame.animate([{translate:side==='left'?'-60px 0':'60px 0',opacity:0},{translate:'0 0',opacity:1}],{duration:320,easing:'cubic-bezier(.2,1,.3,1)'})
+      side=where;part=share;folded=false;frame=document.createElement('iframe');frame.id='pane';frame.title='Nửa màn hình thứ hai'
+      const ready=ask(null,'opened',20000);frame.src=location.pathname.split('/').pop()+'?pane='+encodeURIComponent(book);id=book;desk.append(frame);seat();changed();slide()
       const got=await ready.catch(()=>null);if(got!==book){drop();throw Error('Không mở được sổ ở nửa bên kia')}
-    }else if(book!==id){
-      const was=id;id=book;changed()
-      const got=await ask({open:book},'opened').catch(()=>null);if(got!==book){id=was;changed();throw Error('Chưa đổi được sổ ở nửa bên kia')}
+    }else{
+      const was={id,folded,side,part};side=where;part=share;folded=false;id=book
+      if(book!==was.id)frame.style.opacity=0
+      seat();changed()
+      if(book!==was.id){
+        const got=await ask({open:book},'opened').catch(()=>null);frame.style.opacity=''
+        if(got!==book){({id,folded,side,part}=was);seat();changed();throw Error('Chưa đổi được sổ ở nửa bên kia')}
+      }
+      if(was.folded||book!==was.id)slide()
     }
-    save();changed()
+    changed()
   })
-  function drop(){frame?.remove();frame=null;id=null;active=false;save();seat();changed()}
+  function fold(){if(!on())return;tell({active:false});folded=true;active=false;seat();changed()}
+  function drop(){frame?.remove();frame=null;id=null;active=folded=false;seat();changed()}
   // Everything there is written to the disk first
   const close=()=>inTurn(async()=>{
     if(!frame)return
     if(!await ask({release:true},'released').catch(()=>false))throw Error('Nửa bên kia chưa lưu xong, hãy thử lại')
     drop()
   })
-  const flip=()=>{side=side==='left'?'right':'left';part=1-part;save();seat();changed()}
+  const flip=()=>{side=side==='left'?'right':'left';part=1-part;seat();changed()}
   // ---- The line between them
-  let held=null,due=0
+  let held=null,due=0,gone=''
   bar.addEventListener('pointerdown',e=>{if(e.button)return;held=e.pointerId;bar.setPointerCapture(held);desk.classList.add('dividing')})
   bar.addEventListener('pointermove',e=>{
     if(e.pointerId!==held)return
-    const r=desk.getBoundingClientRect(),v=(e.clientX-r.left)/r.width,least=Math.max(.25,300/r.width);part=Math.min(1-least,Math.max(least,Math.abs(v-.5)<.015?.5:v))
+    const r=desk.getBoundingClientRect(),v=(e.clientX-r.left)/r.width,least=Math.max(.25,300/r.width);gone=v<.1?'left':v>.9?'right':'';desk.dataset.gone=gone;part=Math.min(1-least,Math.max(least,Math.abs(v-.5)<.015?.5:v))
     due||=requestAnimationFrame(()=>{due=0;seat()})
   })
-  for(const t of ['pointerup','pointercancel','lostpointercapture'])bar.addEventListener(t,()=>{if(held===null)return;held=null;desk.classList.remove('dividing');save()})
-  bar.addEventListener('dblclick',()=>{part=.5;save();seat()})
-  bar.addEventListener('keydown',e=>{const d={ArrowLeft:-.05,ArrowRight:.05}[e.key];if(d){e.preventDefault();e.stopPropagation();part=Math.min(.75,Math.max(.25,part+d));save();seat()}})
+  for(const t of ['pointerup','pointercancel','lostpointercapture'])bar.addEventListener(t,()=>{if(held===null)return;const over=t==='pointerup'&&gone;held=null;gone=desk.dataset.gone='';desk.classList.remove('dividing');over?pushed(over):moved()})
+  bar.addEventListener('dblclick',()=>{part=.5;seat();moved()})
+  bar.addEventListener('keydown',e=>{const d={ArrowLeft:-.05,ArrowRight:.05}[e.key];if(d){e.preventDefault();e.stopPropagation();part=Math.min(.75,Math.max(.25,part+d));seat();moved()}})
   // ---- Where a tab would open
   function aim(x,y){
     const r=desk.getBoundingClientRect();if(y<r.top+4||y>r.bottom||x<r.left||x>r.right){zone.hidden=true;return null}
-    const at=(x-r.left)/r.width<(frame?part:.5)?'left':'right';return at
+    const at=(x-r.left)/r.width<(on()?part:.5)?'left':'right';return at
   }
   function show(at){
     const fresh=zone.hidden;zone.hidden=!at;if(!at)return
-    const p=frame?part:.5;zone.style.left=at==='left'?0:p*100+'%';zone.style.width=(at==='left'?p:1-p)*100+'%'
+    const p=on()?part:.5;zone.style.left=at==='left'?0:p*100+'%';zone.style.width=(at==='left'?p:1-p)*100+'%'
     if(fresh&&!calm())zone.animate([{opacity:0,scale:.94},{opacity:1,scale:1}],{duration:200,easing:'cubic-bezier(.2,1,.3,1)'})
   }
-  return {open,close,flip,tell,aim,show,save,get on(){return !!frame},get id(){return id},get side(){return side},get active(){return active&&!!frame},
-    set active(v){active=v},focus(){frame?.contentWindow.focus()},recall(s){side=s.side;part=s.part}}
+  return {open,close,fold,flip,tell,aim,show,get on(){return on()},get id(){return id},get side(){return side},get part(){return part},get active(){return active&&on()},
+    set active(v){active=v},focus(){frame?.contentWindow.focus()}}
 }

@@ -33,8 +33,10 @@ export function tabStrip(strip,{icon,escape,reorder,shut,rename,pulled}){
   const end=e=>{
     if(d?.id!==e.pointerId)return
     const {el,on,out,at}=d;d=null;if(!on)return
-    if(out){out.remove();el.classList.remove('away');pulled.over(null);if(at&&e.type==='pointerup')pulled.drop(el.dataset.id,at)}
-    el.style.transform='';el.classList.remove('moving');last=performance.now();reorder(ids(),el.dataset.id)
+    el.style.transform='';el.classList.remove('moving');last=performance.now()
+    if(!out)return reorder(ids(),el.dataset.id)
+    // Let go outside the strip its place there does not change
+    const id=el.dataset.id;out.remove();el.classList.remove('away');pulled.over(null);reorder(null);if(at&&e.type==='pointerup')pulled.drop(id,at)
   }
   for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,end)
   strip.addEventListener('click',e=>{if(performance.now()-last<80){e.stopPropagation();e.preventDefault()}},true)
@@ -44,9 +46,10 @@ export function tabStrip(strip,{icon,escape,reorder,shut,rename,pulled}){
   strip.addEventListener('dblclick',e=>{if(e.target.closest('.tab.on .name'))rename()})
   strip.addEventListener('wheel',e=>{strip.scrollLeft+=e.deltaY||e.deltaX},{passive:true})
   let was=null
-  return (tabs,on,where=()=>'')=>{
+  return (tabs,on,where=()=>'',beside=null)=>{
     const fresh=was&&was!==on;was=on
-    strip.innerHTML=tabs.map(t=>`<div class="tab ${t.id===on?fresh?'on fresh':'on':where(t.id)?'aside':''} ${where(t.id)?'pair':''}" data-side="${where(t.id)}" data-id="${t.id}"><button class="name" data-c="tab-${t.id}" title="${escape(t.title)}" ${t.id===on?'aria-current="page"':''}>${icon(where(t.id)?'panel-'+where(t.id):t.board?'infinity':'book-open')}<span>${escape(t.title)}</span></button>${tabs.length>1?`<button class="shut" data-c="shut-${t.id}" title="Đóng tab" aria-label="Đóng tab ${escape(t.title)}">${icon('x')}</button>`:''}</div>`).join('')
+    strip.innerHTML=tabs.map(t=>`<div class="tab ${t.id===on?fresh?'on fresh':'on':t.id===beside?'aside':''} ${where(t.id)?beside&&(t.id===on||t.id===beside)?'pair live':'pair':''}" data-side="${where(t.id)}" data-id="${t.id}"><button class="name" data-c="tab-${t.id}" title="${escape(t.title)}
+${where(t.id)?"Kéo hai nửa rời nhau để thôi chia đôi":"Kéo xuống trang để chia đôi màn hình"}" ${t.id===on?'aria-current="page"':''}>${icon(where(t.id)?'panel-'+where(t.id):t.board?'infinity':'book-open')}<span>${escape(t.title)}</span></button>${tabs.length>1?`<button class="shut" data-c="shut-${t.id}" title="Đóng tab" aria-label="Đóng tab ${escape(t.title)}">${icon('x')}</button>`:''}</div>`).join('')
     strip.querySelector('.on')?.scrollIntoView({block:'nearest',inline:'nearest'})
   }
 }

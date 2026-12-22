@@ -13,7 +13,7 @@ const shot=process.argv[2]
   await p.goto(pathToFileURL(resolve('app/index.html')).href);await ready();const first=await p.locator('.tab.on').getAttribute('data-id')
   await file(()=>p.click('#import'),demo);await p.waitForFunction(()=>document.querySelectorAll('.leaf').length===26,null,{timeout:60000});await ready()
   // Its own notes, a page for every page of the PDF, both kept page by page
-  await p.click('#twin');assert.match(await p.locator('#pop [data-c=reading]').innerText(),/ghi chú/i);await p.click('#pop [data-c=reading]');await p.waitForSelector('.slide.active',{timeout:40000});await ready();let n=await load('Dai · Ghi chú');assert.equal(n.slides,26);assert(n.split);assert.equal(n.at[25],25)
+  await p.click('#pageBar [data-c=page]');assert.match(await p.locator('#pop [data-c=reading]').innerText(),/ghi chú/i);await p.click('#pop [data-c=reading]');await p.waitForSelector('.slide.active',{timeout:40000});await ready();let n=await load('Dai · Ghi chú');assert.equal(n.slides,26);assert(n.split);assert.equal(n.at[25],25)
   await wait(500);let held=await pictures();assert(held>=1&&held<=9,'only the slides near the view: '+held);await p.locator('#slides').evaluate(s=>s.scrollTop=s.children[20].offsetTop);await wait(700);held=await pictures();assert(held>=1&&held<=9,'after scrolling: '+held);assert(await p.evaluate(()=>document.querySelectorAll('.slide img')[20].naturalWidth>0))
   // Room between two lines on a far page: what does not fit gets a page of its own, before the next page, which has something on it
   const go=i=>p.evaluate(i=>document.querySelector(`#pages [data-c="p${i}"]`).click(),i)
@@ -22,7 +22,7 @@ const shot=process.argv[2]
   await ready();n=await load('Dai · Ghi chú');assert.equal(n.at.length,27,'a page was added');assert.deepEqual([15,16,17].map(i=>n.objs[i].length),[1,1,1]);assert.equal(n.at[16],15);assert.equal(n.objs[17][0],next,'the next page is as it was');await K.press('Control+z');await wait(300);await ready();n=await load('Dai · Ghi chú');assert.equal(n.at.length,26);assert.deepEqual([15,16].map(i=>n.objs[i].length),[2,1])
   // Another notebook dragged beside it takes the place of the PDF, which returns afterwards
   const t=await p.locator(`.tab[data-id="${first}"]`).boundingBox();await p.mouse.move(t.x+50,t.y+14);await p.mouse.down();await p.mouse.move(700,300,{steps:5});await p.mouse.move(1100,400,{steps:5});await p.mouse.up();await p.waitForSelector('#pane');await wait(2200);assert(!await seen('#reference'),'only two halves');assert.equal(await p.locator('.tab.pair').count(),2)
-  await p.click('#twin');await p.waitForFunction(()=>!document.querySelector('#pane'));await wait(400);assert(await seen('#reference'),'the PDF is back');assert(await p.locator('#twin').evaluate(b=>b.classList.contains('on')))
+  {const d=await box('#divide');await p.mouse.move(d.x+5,400);await p.mouse.down();await p.mouse.move(1292,400,{steps:8});await p.mouse.up()}await p.waitForFunction(()=>!document.querySelector('#pane'));await wait(400);assert(await seen('#reference'),'the PDF is back')
   // In the simple view the bar floats over the half for writing
   await p.click('#plain');await wait(400);const w=await box('#writing'),f=await box('#float .strip');assert(f.x>w.x&&f.x+f.width<w.x+w.width,'bar over the notes');assert(await seen('#reference'));await p.locator('#float [data-c=pen]').click();await wait(200);const d=await box('#dock');assert(d.x>w.x&&d.x+d.width<w.x+w.width,'and its panel');await snap()
   await p.locator('#float [data-c=more]').click();await p.click('#pop [data-c=space]');await wait(100);assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('#stage')).getPropertyValue('--cursor').trim()),'ns-resize');await K.press('Escape');await p.click('#plain');await wait(300)
@@ -30,6 +30,6 @@ const shot=process.argv[2]
   await p.reload();await ready();await wait(700);assert(await seen('.slide.active'));assert(await pictures()>0)
   const orig=(await load('Dai')).id;await p.click('[data-c=shelf]');await wait(400);await p.locator(`[data-c="bk-menu-${orig}"]`).click();await p.locator(`[data-c="bk-drop-${orig}"]`).click();await p.click('#ok');await wait(700);await K.press('Escape');await p.reload();await ready();await wait(700);assert.equal(await load('Dai'),null);await p.waitForFunction(()=>[...document.querySelectorAll('.slide img')].some(i=>i.naturalWidth>0))
   // Closed by the button, too
-  await p.click('#twin');await wait(200);assert(!await seen('#reference'));assert.deepEqual(errors,[]);await browser.close();console.log('beside ok')
+  await p.click('[data-c=refClose]');await wait(200);assert(!await seen('#reference'));assert.deepEqual(errors,[]);await browser.close();console.log('beside ok')
   async function snap(){if(shot)await p.screenshot({path:shot+'-simple.png'})}
 })().catch(e=>{console.error(e);process.exit(1)})

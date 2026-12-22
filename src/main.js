@@ -1,4 +1,4 @@
-import {createIcons,ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,PanelRight,Columns2,UnfoldVertical,Link2,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Blend,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Scissors,CircleDashed,Menu,Library,Palette,Folder,FolderPlus,FolderInput,Volume2,VolumeX,Gauge,Brush,Feather,GripVertical,PanelsTopLeft,Bookmark,BookmarkPlus,MapPin,MapPinPlus,SlidersHorizontal,Infinity as Endless} from 'lucide'
+import {createIcons,ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,PanelRight,Columns2,UnfoldVertical,Link2,LocateFixed,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Blend,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Scissors,CircleDashed,Menu,Library,Palette,Folder,FolderPlus,FolderInput,Volume2,VolumeX,Gauge,Brush,Feather,GripVertical,PanelsTopLeft,Bookmark,BookmarkPlus,MapPin,MapPinPlus,SlidersHorizontal,Infinity as Endless} from 'lucide'
 import {createReader} from './reader.js'
 import {gapAt,applyGap} from './spacing.js'
 import * as F from './files.js'
@@ -20,7 +20,7 @@ import {linesOf,edgeAt,without,slider,slide,fit} from './sketch.js'
 import {hardness,shade} from './pencil.js'
 import {rub as scrape,hush,tick,knock} from './sound.js'
 import {colourWheel,splash} from './wheel.js'
-import {pane,saved as savedSplit,guestLine,splitter} from './split.js'
+import {pane,recallPairs,keepPairs,guestLine,splitter} from './split.js'
 import {themes,roles,accents,recall,colours,wear} from './theme.js'
 import {styles,spines,ages,dyes,clean,draw as drawCover,wearOf} from './covers.js'
 import {shelfView} from './shelf.js'
@@ -30,7 +30,7 @@ import {thing,drawn,grind} from './gear.js'
 import {appear,swap,glider,pop as bounce,still as calm} from './motion.js'
 import {grounds,setGround,onGround,dark,tone} from './ground.js'
 import {plain,solid,targets,snap,pieces,gather,assemble} from './join.js'
-const icons={ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,PanelRight,Columns2,UnfoldVertical,Link2,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Blend,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Scissors,CircleDashed,Menu,Library,Palette,Folder,FolderPlus,FolderInput,Volume2,VolumeX,Gauge,Brush,Feather,GripVertical,PanelsTopLeft,Bookmark,BookmarkPlus,MapPin,MapPinPlus,SlidersHorizontal,Infinity:Endless,
+const icons={ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,PanelRight,Columns2,UnfoldVertical,Link2,LocateFixed,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Blend,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Scissors,CircleDashed,Menu,Library,Palette,Folder,FolderPlus,FolderInput,Volume2,VolumeX,Gauge,Brush,Feather,GripVertical,PanelsTopLeft,Bookmark,BookmarkPlus,MapPin,MapPinPlus,SlidersHorizontal,Infinity:Endless,
   // Lucide's pencil looks just like its pen, so this one has wood, a dark tip and a line it has drawn
   Graphite:[['path',{d:'M8.2 17.6 4 19l1.4-4.2L16.2 4a1.7 1.7 0 0 1 2.4 0l.4.4a1.7 1.7 0 0 1 0 2.4z'}],['path',{d:'m5.4 14.8 2.8 2.8M14 6.2 16.8 9M10 14.7 15.2 9.4'}],['path',{d:'m4 19 .7-2.1 1.4 1.4z',fill:'currentColor'}],['path',{d:'M10 20.5c1.6-1.6 2.6-1.6 3.6-.4s2 1.2 3.4-.2 2.4-1.2 3.5-.2'}]]}
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
@@ -487,7 +487,7 @@ function pages(){
 }
 // After a click in the list of pages, Delete is about that page, until something else is touched
 let held=false
-function holdPage(v){held=v&&!document.body.classList.contains('closed');$('#pages').classList.toggle('held',held)}
+function holdPage(v){held=v&&(simple()?leafing():!document.body.classList.contains('closed'));$('#pages').classList.toggle('held',held)}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('aside'))holdPage(false)},true)
 // Add, move or remove pages while the page being read stays where it is on screen
 function rearrange(change){
@@ -523,12 +523,30 @@ async function show(i,reset=true){
   settle();await have(seq)
 }
 // ---- Two books side by side, see split.js
-const halves=pane?{on:false,id:null,active:false,tell(){},close(){},show(){},aim(){}}:splitter($('#desk'),{calm,changed(){if(!book)return;/* what stays on the screen is what opens next time */if(!halves.on)F.touch(book).catch(console.error);if(book.slides)reader.mount(book);showTabs();view2();lit()},said:heard})
+const halves=pane?{on:false,id:null,active:false,tell(){},close(){},fold(){},show(){},aim(){}}:splitter($('#desk'),{calm,moved(){noted()},pushed:gone=>pushed(gone).catch(sorry),changed(){if(!book)return;noted();/* what stays on the screen is what opens next time */if(!halves.on)F.touch(book).catch(console.error);if(book.slides)reader.mount(book);showTabs();view2();lit()},said:heard})
+// Books that stand side by side belong together: their tabs are joined, and choosing one brings both back. Any
+// other tab is shown alone meanwhile.
+let pairs=[]
+const pairOf=id=>pairs.find(p=>p.main===id||p.id===id)
+function noted(){
+  if(pane)return
+  const p=halves.on&&pairOf(book.id);if(p){p.side=halves.side;p.part=halves.part}
+  keepPairs(pairs,p?p.main:null)
+}
+// The book in the frame must be let go before this window may open it
+async function dissolve(p){if(halves.id===p.id)await halves.close();pairs=pairs.filter(q=>q!==p);showTabs()}
+async function bringBack(p,id=p.main){
+  await goTab(p.main);if(book.id!==p.main)return
+  rooms.delete(p.id);await halves.open(p.id,p.side,p.part);halves.tell({tools:tooling()})
+  // Something else was chosen in the meantime
+  if(pairOf(book.id)!==p)return halves.fold()
+  if(id===p.id){halves.active=true;halves.tell({active:true});halves.focus();lit()}
+}
 const sorry=e=>{console.error(e);toast(e.message,4500)}
 // The bar stands in the half that is being used. The tools in it are the same for both.
 function lit(){
   const away=pane?!awakeHere:halves.active;document.body.classList.toggle('elsewhere',away);if(away)float.set(false);else if(simple()&&book){float.seat();highlight(true)}
-  if(!pane)status(said,halves.active?theirStatus:'')
+  if(!pane){status(said,halves.active?theirStatus:'');lightLeaves()}
 }
 let awakeHere=false,theirStatus='',theirGround='',deaf=false
 function wakeHere(){
@@ -541,6 +559,7 @@ const tell=pane?guestLine(async m=>{
   if('active' in m){awakeHere=m.active;if(!m.active&&gesture?.type!=='ink'&&selected)letGo();lit()}
   if(m.title){book.title=m.title;dirty(false)}
   if(m.open){try{await goTab(m.open)}catch(e){sorry(e)}tabs=tabs.filter(t=>t.id===book.id);tell({opened:book.id})}
+  if(m.do)command(m.do).catch(sorry)
   if(m.release){if(gesture)endGesture();if(board()&&keepCamera())dirty();tell({released:await flush()})}
 }):m=>halves.tell(m)
 function heard(m){
@@ -549,7 +568,9 @@ function heard(m){
   if(m.status){theirStatus=m.status;status(said,theirStatus)}
   if(m.step)step(m.step,halves.id)
   if('tuck' in m)tuck(m.tuck)
+  if(m.files)openFiles(m.files)
   if('ground' in m){theirGround=m.ground;hang()}
+  if(m.half){theirHalf=m.half;lightLeaves()}
   if(m.do)command(m.do,m.do==='openTab'||m.do==='library'?$('#openTab'):null).catch(sorry)
 }
 // The same pens, colours and looks in both halves
@@ -572,10 +593,14 @@ function take({mode:m,kept}){
 }
 // Show a book: where it is already, or in the half that is being used
 async function reach(id){
-  if(!halves.on)return goTab(id)
-  if(id===halves.id){halves.active=true;halves.tell({active:true});halves.focus();return lit()}
-  if(id===book.id||!halves.active){wakeHere();return goTab(id)}
-  rooms.delete(id);await halves.open(id)
+  const p=pairOf(id)
+  if(halves.on&&id===halves.id){halves.active=true;halves.tell({active:true});halves.focus();return lit()}
+  if(halves.on&&id===book.id)return wakeHere()
+  if(!p)return goTab(id)
+  if(innerWidth>=640)return bringBack(p,id)
+  // Too narrow for both
+  if(id===halves.id)await halves.close()
+  return goTab(id)
 }
 function step(by,from=turning?wanted:book.id){
   const i=tabs.findIndex(t=>t.id===from),n=tabs.length;if(n>1)command('tab-'+tabs[(i+by+n)%n].id).catch(sorry)
@@ -583,31 +608,34 @@ function step(by,from=turning?wanted:book.id){
 const roomForTwo=()=>innerWidth>=640||void toast('Cửa sổ hơi hẹp để chia đôi, hãy kéo rộng ra',3000)
 async function beside(id,side){
   if(!roomForTwo())return
-  rooms.delete(id);await halves.open(id,side);halves.tell({tools:tooling()})
+  for(const q of [pairOf(id),pairOf(book.id)])if(q)await dissolve(q)
+  const p={main:book.id,id,side,part:.5};pairs.push(p);rooms.delete(id)
+  try{await halves.open(id,side,.5)}catch(e){pairs=pairs.filter(q=>q!==p);showTabs();throw e}
+  halves.tell({tools:tooling()});if(pairOf(book.id)!==p)halves.fold()
+}
+// Another book takes the place of one of the two
+async function replace(id,at){
+  const p=pairOf(book.id),q=pairOf(id);if(q)await dissolve(q)
+  if(at===halves.side){const was=p.id;p.id=id;rooms.delete(id);try{await halves.open(id)}catch(e){p.id=was;throw e}}
+  else{p.main=id;wakeHere();await goTab(id)}
+  showTabs()
 }
 // What letting go of a tab over a half would do, if anything
 function dropping(id,at){
   if(!halves.on){
     if(id!==book.id)return ()=>beside(id,at)
-    const i=tabs.findIndex(t=>t.id===id),other=tabs[i+1]||tabs[i-1];return other&&(()=>beside(other.id,at==='left'?'right':'left'))
+    const i=tabs.findIndex(t=>t.id===id),near=[...tabs.slice(i+1),...tabs.slice(0,i).reverse()],other=near.find(t=>!pairOf(t.id))||near[0];return other&&(()=>beside(other.id,at==='left'?'right':'left'))
   }
-  if(id===halves.id)return at!==halves.side&&(async()=>halves.flip())
-  if(id===book.id)return at===halves.side&&(async()=>halves.flip())
-  return at===halves.side?async()=>{rooms.delete(id);await halves.open(id)}:async()=>{wakeHere();await goTab(id)}
+  if(id===halves.id||id===book.id)return (id===halves.id)===(at!==halves.side)&&(async()=>halves.flip())
+  return ()=>replace(id,at)
 }
-async function twin(){
-  if(halves.on)return halves.close()
-  if(reader.active())return toggleReading()
-  const others=tabs.filter(t=>t.id!==book.id)
-  popup($('#twin'),'<strong>Đặt cạnh sổ này</strong>'+(board()?'':btn('reading','file-text',book.slides?'PDF đi kèm sổ này':book.pages.some(p=>p.bg)?'Sổ ghi chú cho PDF này':'Một tệp PDF để đọc…',true)+'<hr>')
-    +(others.length?others.map(t=>`<button class="book" data-c="beside-${t.id}">${ico(t.board?'infinity':'book-open')}<span>${escape(t.title)}</span></button>`).join(''):'<small class="none">Mở thêm một sổ bằng nút + để đặt hai sổ cạnh nhau.</small>'))
+// The line pushed all the way to an edge closes the half that it was pushed over
+async function pushed(gone){
+  const p=pairOf(book.id);if(!p)return
+  const left=gone===halves.side?null:p.id;await dissolve(p);if(left)await goTab(left)
 }
 // As it was when the app was closed
-async function bookInPlace(){
-  const s=savedSplit();if(!s)return
-  halves.recall(s);if(s.id===book.id||!tabs.some(t=>t.id===s.id)||innerWidth<640)return halves.save()
-  await beside(s.id,s.side).catch(sorry)
-}
+async function bookInPlace(){const p=pairOf(book.id);if(p&&innerWidth>=640)await bringBack(p).catch(sorry)}
 // ---- Open books, one tab each
 const tabsKey='so-toan-tabs'
 let tabs=[],wanted=null,turning=null
@@ -616,21 +644,25 @@ let tabs=[],wanted=null,turning=null
 const rooms=new Map(),awake=pane?0:3
 const strip=tabStrip($('#strip'),{icon:ico,escape,rename,
   reorder(ids,moved){
+    if(!ids)return showTabs()
     tabs.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id))
     // Within the shared tab the sides change places
-    const i=ids.indexOf(halves.id),j=ids.indexOf(book.id);if(halves.on&&Math.abs(i-j)===1&&(i<j)!==(halves.side==='left')&&(moved===halves.id||moved===book.id))return halves.flip()
-    showTabs(moved===halves.id?moved:book.id)
+    const p=pairOf(moved),i=p&&ids.indexOf(p.id),j=p&&ids.indexOf(p.main)
+    if(p&&Math.abs(i-j)===1&&(i<j)!==(p.side==='left')){if(halves.on&&halves.id===p.id)return halves.flip();p.side=p.side==='left'?'right':'left';p.part=1-p.part}
+    // Pulled apart they are two books again
+    if(p&&Math.abs(i-j)>1)return void dissolve(p).catch(sorry)
+    showTabs(moved)
   },
   pulled:{over(id,x,y){const at=id&&halves.aim(x,y);halves.show(at&&dropping(id,at)?at:null);return at},drop:(id,at)=>{const go=dropping(id,at);if(go&&!busy&&!gesture)go().catch(sorry)}},shut:id=>command('shut-'+id)})
 function showTabs(anchor=book.id){
   // Two notebooks side by side share one tab, in the order in which they stand
-  if(!pane&&halves.on){
-    const g=tabs.find(t=>t.id===halves.id),me=tabs.find(t=>t.id===book.id)
-    if(g&&me&&g!==me){const [stay,move]=anchor===g.id?[g,me]:[me,g];tabs=tabs.filter(t=>t!==move);const i=tabs.indexOf(stay);tabs.splice((move===g)===(halves.side==='left')?i:i+1,0,move)}
-  }
   if(pane)return
-  if(halves.on)halves.save(book.id)
-  strip(tabs,book.id,id=>!halves.on?'':id===halves.id?halves.side:id===book.id?halves.side==='left'?'right':'left':'');update()
+  pairs=pairs.filter(p=>[p.id,p.main].every(id=>tabs.some(t=>t.id===id)))
+  for(const p of pairs){
+    const g=tabs.find(t=>t.id===p.id),me=tabs.find(t=>t.id===p.main),[stay,move]=anchor===g.id?[g,me]:[me,g];tabs=tabs.filter(t=>t!==move);const i=tabs.indexOf(stay);tabs.splice((move===g)===(p.side==='left')?i:i+1,0,move)
+  }
+  noted()
+  strip(tabs,book.id,id=>{const p=pairOf(id);return !p?'':id===p.id?p.side:p.side==='left'?'right':'left'},halves.on?halves.id:null);update()
   try{localStorage.setItem(tabsKey,JSON.stringify(tabs.map(t=>t.id)))}catch{}
 }
 // The name is typed right on the tab
@@ -654,9 +686,10 @@ function goTab(id){
 }
 let shutBefore=false
 async function closeTab(id){
-  if(id===halves.id)await halves.close()
-  const i=tabs.findIndex(t=>t.id===id);if(i<0||tabs.length<2)return
-  if(id===book.id)await goTab((tabs[i+1]||tabs[i-1]).id)
+  const i=tabs.findIndex(t=>t.id===id),p=pairOf(id);if(i<0||tabs.length<2)return
+  const next=p?p.id===id?p.main:p.id:(tabs[i+1]||tabs[i-1]).id;if(p)await dissolve(p)
+  // Its partner stays, or its neighbour comes
+  if(id===book.id)await reach(next)
   if(id===book.id)return
   tabs=tabs.filter(t=>t.id!==id);rooms.delete(id);showTabs()
   if(!shutBefore)toast('Đã đóng tab. Sổ vẫn còn trên máy, mở lại từ nút +',3500);shutBefore=true
@@ -671,6 +704,8 @@ async function switchBook(b,stored=false){
     if(gesture)endGesture()
     if(rev===saved){park();break}
   }
+  // A book that does not belong beside the one in the frame is shown alone
+  if(halves.on&&pairOf(b.id)?.id!==halves.id)halves.fold()
   const room=rooms.get(b.id);rooms.delete(b.id)
   let tab=tabs.find(t=>t.id===b.id);if(!tab)tabs.push(tab={id:b.id})
   touched=new Set();book=b;tab.title=b.title;tab.board=!!b.pages[0].board;doomed=aimed=null;holdPage(false);showTabs()
@@ -722,6 +757,21 @@ function editable(){
 // A short press changes the tool for good.
 const toolKeys={b:'pen',f:'fountain',e:'erase',v:'select',h:'pan',l:'line',m:'marker',p:'pencil'},brief=250
 let borrowed=null,due=null
+// While the key of the hand is down the page is held: it follows the pointer without any button
+let leash=null,lately=null
+function haul(e){
+  if(e.pointerType==='touch')return
+  lately={x:e.clientX,y:e.clientY}
+  if(!leash)return
+  if(mode!=='pan'||gesture||e.buttons||dialog.open){leash.x=null;return}
+  const h=leash,{clientX:x,clientY:y}=e;if(h.x!=null){
+    glide=0;flight.now=null;scrollView(h.x-x,h.y-y);h.far+=Math.hypot(x-h.x,y-h.y)
+    // A short press still picks the hand for good, even if the mouse trembles
+    if(borrowed&&h.far>10)borrowed.used=true
+  }
+  h.x=x;h.y=y
+}
+document.addEventListener('pointermove',haul);document.documentElement.addEventListener('pointerleave',()=>{lately=null;if(leash)leash.x=null})
 function borrow(id,code,at){
   if(id===mode)return command(id)
   const back=borrowed?.back||{mode,selected,since,writer}
@@ -759,7 +809,7 @@ let gripped=''
 const grips={move:'move',turn:'grab',rotate:'grab',point:'pointer',resize:'nwse-resize'}
 function cursor(on=''){
   gripped=on
-  const v=on?grips[on]:mode==='space'?'ns-resize':mode==='pan'?'grab':mode==='select'?'default'
+  const v=on?grips[on]:mode==='space'?'ns-resize':mode==='pan'?leash?'grabbing':'grab':mode==='select'?'default'
     :mode==='erase'?rubber==='part'?ring(wipe):pointer(rubber==='trim'?'scissors':'eraser')
     :mode==='marker'?pointer('marker',tone(marker)):mode==='laser'?pointer('laser'):pointer(mode==='fountain'||mode==='pencil'?mode:'pen',tone(tinted()))
   stage.style.setProperty('--cursor',v)
@@ -774,6 +824,7 @@ function floating(){
   if(!simple())return
   const held=writes(mode)?mode:writer,pen=tools.find(t=>t[0]===held),inCase=float.at.look==='case',inks2={[held]:held==='pencil'?leadColor:color,marker,line:color}
   const tool=k=>{
+    if(k==='marks'&&board())return btn('marks','map-pin','Dấu vị trí')+btn('home','locate-fixed','Về giữa bảng, 100%')
     if(k==='space')return board()?'':btn('space','unfold-vertical','Giãn dòng',false,mode==='space')
     const id=k==='pen'?held:k,[,ic,n]=k==='pen'?pen:k==='marks'?[,board()?'map-pin':'bookmark',board()?'Dấu vị trí':'Dấu trang']:tools.find(t=>t[0]===k),col=inks2[id],real=inCase&&drawn(id)
     return `<button data-c="${id}" title="${n}" aria-label="${n}" class="${id===mode?'on':''} ${real?'gear':''}" ${id===mode?'aria-pressed="true"':''}>${real?thing(id,col&&tone(col)):k==='line'?icon(chosen()):ico(ic)}${col&&!real?`<u style="background:${tone(col)}"></u>`:''}</button>`
@@ -802,17 +853,12 @@ function setSimple(on){
 // Two halves are too narrow for the full view, so there the simple one is used whatever was chosen
 function view2(){
   const on=simple(),top=!!book&&!board()&&stage.scrollTop<3;close();float.set(false);document.body.classList.remove('focus');document.body.classList.toggle('simple',on)
-  lightTwin()
+  $('#plain').hidden=halves.on
   if(!on)dock.style.left=dock.style.top=''
   hang()
   const b=$('#plain');b.innerHTML=ico(on?'panels-top-left':'feather');b.title=on?'Giao diện đầy đủ':'Giao diện đơn giản';b.setAttribute('aria-label',b.title)
   // At the very top one stays there, clear of the tabs
   if(book){controls();resize();if(top)stage.scrollTop=0;float.seat();highlight()}else update()
-}
-// One button for both ways of dividing the window: two notebooks, or a PDF beside the notes
-const divided=()=>!!pane||halves.on||reader.active()
-function lightTwin(){
-  const two=$('#twin'),on=divided();two.innerHTML=ico('columns-2');two.title=on?'Bỏ chia đôi màn hình':'Chia đôi màn hình. Cũng có thể kéo một tab vào trang';two.setAttribute('aria-label',two.title);two.classList.toggle('on',on);$('#plain').hidden=halves.on;update()
 }
 // In the simple view there is no bar for the tabs: they hang from the upper edge over the page, on a plate of the
 // same make as the toolbar. A pencil case goes with wood, one of tin with metal.
@@ -821,10 +867,35 @@ function hang(){
   const {look,stuff,clear}=float.at,t=$('#tabs');t.dataset.lid=look==='case'?stuff==='tin'?'metal':'wood':look;t.style.setProperty('--clear',clear/100)
   // Each plate suits the half that it hangs over
   const mine=board()&&pg().ground||'',far=halves.on?theirGround:mine;all('.lid').forEach((l,i)=>{l.dataset.over=!halves.on||(i===0)===(halves.side==='right')?mine:far})
+  lightLeaves()
   if(!simple()||look!=='glass')return
   all('#tabs .lid').forEach((l,i)=>{const w=l.offsetWidth,h=l.offsetHeight;if(w)grind('lid'+i,w,h,{radius:Math.min(20,h/2),rim:18,bend:22,frost:(1-clear/100)*8+1.2})})
 }
 new ResizeObserver(()=>hang()).observe($('#strip'))
+// The pages of the simple view: a glass drawer that slides in from the left over the half in use. The toolbar steps
+// aside with it.
+const leafing=()=>document.body.classList.contains('leafing')
+let theirHalf={}
+function leaf(v=!leafing()){
+  // With two halves the button above is about the one in use
+  if(halves.active){halves.tell({do:'leaves'});halves.focus();return}
+  if(board())v=false
+  if(v===leafing())return
+  float.set(false);if(v)placeLeaves();document.body.classList.toggle('leafing',v);lightLeaves()
+  if(v){current();if(!calm())[...$('#pages').children].filter(b=>{const r=b.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight}).slice(0,9).forEach((b,i)=>b.animate([{translate:'-26px 0',opacity:0},{translate:'0 0',opacity:1}],{duration:440,delay:60+i*28,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'}))}
+  else holdPage(false)
+}
+function lightLeaves(){
+  const open=leafing()&&!board();if(pane)return tell({half:{board:board(),open}})
+  const h=halves.active?theirHalf:{board:!!book&&board(),open},b=$('#leaves');b.hidden=!simple()||!!h.board;b.classList.toggle('on',!!h.open);b.setAttribute('aria-expanded',!!h.open)
+}
+// Beside a PDF it belongs to the half for writing
+function placeLeaves(){
+  if(!simple())return
+  const el=$('aside'),m=$('main').getBoundingClientRect(),w=$('#writing').getBoundingClientRect();el.style.setProperty('--from',w.left-m.left+'px');el.style.setProperty('--down',w.top-m.top+'px')
+  const h=Math.round(w.height-66);if(h>80&&innerWidth)grind('leaves-glass',190,h,{radius:24,rim:22,bend:28,frost:3.2})
+}
+new ResizeObserver(()=>{if(leafing())placeLeaves()}).observe($('main'))
 // They draw back while something is written right below them
 let tucked=0
 function tuck(v){
@@ -833,8 +904,8 @@ function tuck(v){
 }
 function moreMenu(el){
   popup(el,'<strong>Chèn</strong><div class="tiles">'+[['shapes','shapes','Hình học'],['graph','chart-spline','Đồ thị'],['formula','sigma','Công thức'],['text','type','Chữ'],['img','image-plus','Ảnh'],['laser','mouse-pointer-click','Laser'],...board()?[]:[['space','unfold-vertical','Giãn dòng']]].map(v=>btn(...v,true,mode===v[0])).join('')+'</div><hr>'
-    +btn('paper','grid-2x2','Nền giấy',true)+(board()?btn('overview','scan','Xem toàn bảng',true)+btn('marks','map-pin','Dấu vị trí',true):btn('add','plus','Thêm trang sau trang này',true)+btn('marks','bookmark','Dấu trang',true))+btn('shelf','library','Giá sách',true)+btn('import','file-up','Mở tệp',true)+btn('export','download','Xuất',true)+btn('theme','palette','Màu giao diện',true)+btn('help','lightbulb','Cách dùng',true)
-    +'<hr>'+btn('dress','sliders-horizontal','Tùy chỉnh thanh này',true)+btn('twin','columns-2',divided()?'Bỏ chia đôi màn hình':'Chia đôi màn hình',true)+(pane||halves.on?'':btn('plain','panels-top-left','Giao diện đầy đủ',true)))
+    +btn('paper','grid-2x2','Nền giấy',true)+(board()?btn('overview','scan','Xem toàn bảng',true)+btn('marks','map-pin','Dấu vị trí',true)+btn('home','locate-fixed','Về giữa bảng, 100%',true):btn('add','plus','Thêm trang sau trang này',true)+btn('marks','bookmark','Dấu trang',true))+notesItem()+btn('shelf','library','Giá sách',true)+btn('import','file-up','Mở tệp',true)+btn('export','download','Xuất',true)+btn('theme','palette','Màu giao diện',true)+btn('help','lightbulb','Cách dùng',true)
+    +'<hr>'+btn('dress','sliders-horizontal','Tùy chỉnh thanh này',true)+(pane||halves.on?'':btn('plain','panels-top-left','Giao diện đầy đủ',true)))
 }
 // How the bar looks and what it holds
 function dressMenu(){
@@ -888,6 +959,9 @@ function goMark(id){
     dirty()
   }
 }
+const marksButton=()=>all('#float [data-c=marks],#zoom [data-c=marks],#float [data-c=more]').find(b=>b.getClientRects().length)
+// Back to the place where the board began, at full size
+function goHome(){if(board())fly(0,0,1)}
 function markMenu(el){
   const all=markList(),here=!board()&&pg().mark
   popup(el,`<strong>${board()?'Dấu vị trí':'Dấu trang'}</strong>`+btn('mk-toggle',board()?'map-pin-plus':here?'bookmark':'bookmark-plus',board()?'Đánh dấu chỗ đang xem':here?'Bỏ dấu trang này':'Đánh dấu trang này',true,!!here)+(all.length?'<hr>':`<small class="none">${board()?'Dấu nhớ cả vị trí lẫn mức thu phóng.':'Chưa có trang nào được đánh dấu.'}</small>`)
@@ -1252,10 +1326,10 @@ async function renameBook(id,name){
   const t=tabs.find(t=>t.id===id);if(t){t.title=name;showTabs()}
 }
 async function discard(id){
-  if(id===halves.id)await halves.close()
+  const p=pairOf(id);if(p)await dissolve(p)
   if(id===book.id){
     const next=tabs.find(t=>t.id!==id)?.id||(await F.books()).find(b=>b.id!==id)?.id
-    if(next)await goTab(next);else await switchBook(fresh('Sổ mới',[blank()]))
+    if(next)await reach(next);else await switchBook(fresh('Sổ mới',[blank()]))
     if(id===book.id)throw Error('Chưa chuyển được sang sổ khác, hãy thử lại')
   }
   tabs=tabs.filter(t=>t.id!==id);rooms.delete(id);showTabs();await F.remove(id)
@@ -1339,7 +1413,7 @@ function editor(kind,old){
 }
 // PDF and writing have independent geometry. The slide number travels with the note
 // through duplication, sorting, continuation pages, Undo and .sotoan backups.
-const reader=createReader({btn,update,dirty:()=>dirty(false),toast,allowed:()=>!pane&&!halves.on,changed(){lightTwin();if(simple()&&book&&seat)float.seat()},canEdit:()=>!busy&&!gesture&&!dialog.open&&!sorter.busy()&&shelfEl.hidden,
+const reader=createReader({btn,update,dirty:()=>dirty(false),toast,allowed:()=>!pane&&!halves.on,changed(){if(simple()&&book&&seat)float.seat()},canEdit:()=>!busy&&!gesture&&!dialog.open&&!sorter.busy()&&shelfEl.hidden,
   goNote(i,create){
     let n=book.pages.findIndex(p=>p.slide===i)
     if(n===-1){
@@ -1369,6 +1443,8 @@ function attach(b,slides){
   while(b.pages.length<slides.length)b.pages.push(blank())
   b.pages.forEach((p,i)=>p.slide=Math.min(i,slides.length-1))
 }
+// What a book has to do with a PDF: notes of its own for it, or the one it was written beside
+const notesItem=()=>board()||pane||halves.on||reader.active()||!book.slides&&!book.pages.some(p=>p.bg)?'':btn('reading','notebook-pen',book.slides?'Hiện PDF đi kèm':'Sổ ghi chú cho PDF này',true)
 function toggleReading(){
   if(board())return
   if(book.slides){
@@ -1380,7 +1456,7 @@ function toggleReading(){
     const n=Math.max(0,pdf.indexOf(pg()))
     if(existing){
       const slide=pg().bg
-      await goTab(existing.id)
+      await reach(existing.id);if(book.id!==existing.id)return
       if(book.reader){
         if(!book.reader.open){book.reader.open=true;reader.mount(book);dirty()}
         const i=existing.originals?.indexOf(slide)??-1
@@ -1398,19 +1474,29 @@ function toggleReading(){
     }
     setMode(writer)
   },'')
-  const input=document.createElement('input')
-  input.type='file';input.accept='.pdf,application/pdf'
-  input.onchange=()=>{
-    const f=input.files[0];if(!f)return
-    job(async()=>{
-      if(f.size>360e6)throw Error('Tệp quá lớn')
-      const pdf=await F.pdfPages(f,(i,n)=>toast('Đang nhập PDF · '+i+'/'+n,0))
-      record();attach(book,pdf);reader.mount(book);await show(idx);dirty()
-      toast('Đã ghép PDF với từng trang ghi chú',3000,true)
-    },'')
-  }
-  input.click()
 }
+// A PDF let go over the page is read beside it. Over the tabs it opens as a book, as other files do anywhere.
+async function attachPdf(f){
+  if(f.size>360e6)throw Error('Tệp quá lớn')
+  const pdf=await F.pdfPages(f,(i,n)=>toast('Đang nhập PDF · '+i+'/'+n,0))
+  record();attach(book,pdf);reader.mount(book);await show(idx);dirty()
+  toast('Đã đặt PDF cạnh trang viết',3000,true)
+}
+const carriesFiles=e=>[...e.dataTransfer?.types||[]].includes('Files')
+const besideHere=e=>!pane&&!halves.on&&book&&!board()&&!book.slides&&shelfEl.hidden&&!dialog.open&&!e.target.closest?.('#tabs')&&!book.pages.some(p=>p.bg)
+document.addEventListener('dragover',e=>{
+  if(!carriesFiles(e))return
+  // Otherwise the browser would leave the app to show the file
+  e.preventDefault();const pdf=[...e.dataTransfer.items].length===1&&[...e.dataTransfer.items][0].type==='application/pdf';halves.show(pdf&&besideHere(e)?'left':null)
+})
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)halves.show(null)})
+document.addEventListener('drop',e=>{
+  if(!carriesFiles(e))return
+  e.preventDefault();halves.show(null);const files=[...e.dataTransfer.files];if(!files.length||busy||dialog.open||gesture)return
+  if(files.length===1&&/\.pdf$/i.test(files[0].name)&&besideHere(e))return void job(()=>attachPdf(files[0]),'')
+  if(pane&&!files.every(f=>f.type.startsWith('image/')))return tell({files})
+  openFiles(files)
+})
 
 function pick(accept,several=false){
   const input=$('#file');input.value='';input.accept=accept;input.multiple=several;input.click()
@@ -1423,8 +1509,10 @@ async function job(fn,say='Đã xong'){
   finally{busy=false}
 }
 $('#file').onchange=e=>{
-  const files=[...e.target.files];if(!files.length)return
-  // Several files open in a tab each. One that fails does not stop the others
+  const files=[...e.target.files];if(files.length)openFiles(files)
+}
+// Several files open in a tab each. One that fails does not stop the others
+function openFiles(files){
   job(async()=>{
     const failed=[];let why
     for(const [i,file] of files.entries())try{await openFile(file,files.length>1?`${i+1}/${files.length} · `:'')}catch(e){console.error(e);why=e;failed.push(file.name)}
@@ -1458,7 +1546,7 @@ document.onpaste=e=>{
   if(file){e.preventDefault();job(()=>insertImage(file))}
 }
 // What concerns the tabs and the shelf is done by the window that has them
-const ours=/^(open|tab|shut)-|^(library|openTab|shelf|new|newBoard|import|twin|rename)$/
+const ours=/^(open|tab|shut)-|^(library|openTab|shelf|new|newBoard|import|rename)$/
 async function command(id,el){
   if(busy||!book||gesture)return
   close()
@@ -1469,11 +1557,12 @@ async function command(id,el){
   if(pg().away)await bring(pg())
   if(id.startsWith('#'))return recolor(id)
   if(id.startsWith('bk-'))return shelfCommand(id.slice(3))
-  if(id==='marks')return markMenu(el?.getClientRects().length?el:$('#zoom [data-c=marks]'))
+  if(id==='marks')return markMenu(el?.getClientRects().length?el:marksButton())
+  if(id==='home')return goHome()
   if(id==='mk-toggle')return toggleMark()
   if(id.startsWith('mk-go-'))return goMark(id.slice(6))
   if(id.startsWith('mk-edit-'))return editMark(id.slice(8))
-  if(id.startsWith('mk-drop-')){writeMark(id.slice(8),null);return markMenu($('#zoom [data-c=marks]'))}
+  if(id.startsWith('mk-drop-')){writeMark(id.slice(8),null);return markMenu(marksButton())}
   if(id.startsWith('style-'))return restyle(id.slice(6))
   if(['graph','formula','text'].includes(id))return editor(id)
   if(id==='img')return pick('image/png,image/jpeg,image/webp')
@@ -1498,8 +1587,6 @@ async function command(id,el){
     construction=id.slice(4);picks=[];rotate=false;controls();overlay();constructionHint();return
   }
   if(/^(open|tab)-/.test(id))return reach(id.replace(/^\w+-/,''))
-  if(id==='twin')return twin()
-  if(id.startsWith('beside-'))return beside(id.slice(7),'right')
   if(id.startsWith('shut-'))return closeTab(id.slice(5))
   if(id.startsWith('paper-')){record();pg().paper=id.slice(6);changed();return}
   switch(id){
@@ -1518,7 +1605,7 @@ async function command(id,el){
     case 'overview':overview();break
     case 'rename':rename();break
     case 'help':
-      modal('Cách dùng',keys('<p><b>Chia đôi</b> (nút hai cột ở góc trên bên phải) đặt sổ này cạnh một sổ khác, viết được cả hai bên, hoặc cạnh một tệp PDF để vừa đọc vừa ghi chú. Cũng có thể kéo một tab xuống nửa trang. Kéo vạch giữa để đổi tỉ lệ. Cạnh PDF, bật Đồng bộ nếu muốn chuyển trang cùng nhau; chọn Cắt vùng, khoanh một phần PDF rồi kéo sang trang viết hoặc nhấn Chèn.</p><p><b>Giãn dòng</b> cho phép kéo xuống giữa hai dòng để chèn chỗ trống, kéo lên để thu lại. Phần không vừa sẽ sang trang tiếp theo. Ctrl + Z để hoàn tác.</p><p>Viết bằng bút hoặc chuột. Bút máy (F) cho nét thanh nét đậm, bút chì (P) có vân giấy và tiếng viết. Dùng một ngón tay để kéo trang, hai ngón để thu phóng. Giữ nét cuối khoảng nửa giây để kẻ thẳng.</p><p>Vẽ từng cạnh bằng Đường và hình, các đầu cạnh tự chụm vào nhau. Sau đó dùng Chọn nhấn vào hình: các cạnh thành một khối kéo đỉnh và xoay được.</p><p>Ở chế độ Chọn, khoanh trọn những nét cần chọn rồi kéo đi, đổi màu, nhân đôi hoặc xóa. Nét nào còn lòi ra ngoài vùng khoanh thì không được chọn. Nhấn vào một đối tượng để chọn riêng.</p><p>Đang viết, nhấn giữ vào hình, ảnh, chữ hoặc nét khoảng nửa giây, thấy hiện khung thì thả ra là chọn được: kéo để di chuyển, kéo mũi tên vòng để xoay. Nhấn ra ngoài là viết tiếp. Nhấn nhanh vẫn là chấm mực. Giữ yên hơn một giây thì vòng màu mở ra quanh bút: đưa bút về phía một màu rồi thả để đổi, về giữa rồi thả để thôi.</p><p>Chọn hình rồi kéo đỉnh, kéo góc dưới để đổi cỡ, kéo mũi tên vòng ở góc trên để xoay. Đổi cỡ không làm đổi độ dày nét. Chọn Xoay để xoay khối trong không gian. Chọn Dựng rồi chạm các điểm theo thứ tự.</p><p>Bảng vô hạn: mở từ nút ☰ ở góc trái. Lăn chuột hoặc kéo để đi mọi hướng, nút khung ngắm cạnh số % để xem toàn bảng.</p><p>Đường và hình (L): chọn đường, mũi tên hoặc hình rồi kéo để vẽ. Giữ Shift để vẽ vuông, tròn đều.</p><p>Giá sách (nút cạnh ☰): xem mọi quyển sổ, gom vào thư mục, chọn kiểu bìa và màu bìa. Sổ để lâu bìa sẽ cũ dần.</p><p>Nút lông vũ ở góc trên bên phải: giao diện đơn giản, chỉ còn một thanh nổi. Kéo thanh tới bốn cạnh để đổi chỗ, nó tự bám vào góc hoặc giữa cạnh. Nhấn lại công cụ đang dùng, hoặc rê vào nút mũi tên cạnh nó, để chọn màu, độ dày, kiểu nét.</p><p>Mỗi sổ mở trong một tab ở trên cùng. Nhấn + để mở thêm sổ hoặc nhiều tệp cùng lúc, nhấn × để đóng tab. Đóng tab không xóa sổ.</p><p>Thanh trang bên trái: kéo một trang lên xuống để xếp lại. Kéo trang ra ngoài thanh, hoặc nhấn vào trang rồi nhấn Delete, để xóa.</p><p>Tẩy (E): xóa cả nét, từng phần, hoặc khúc thừa tới giao điểm gần nhất. Khi viết, gạch qua lại nhiều lần lên nét cũng xóa được.</p><p>B · Bút &nbsp; E · Tẩy &nbsp; V · Chọn &nbsp; H · Kéo trang<br>Giữ phím công cụ · Dùng tạm, thả ra là về công cụ cũ<br>Ctrl + Z / Y · Hoàn tác / Làm lại<br>Ctrl + B · Đánh dấu trang hoặc vị trí<br>Ctrl + cộng, trừ, 0 · Phóng to, thu nhỏ, về 100%<br>Ctrl + S · Tải bản sao có thể sửa<br>Esc · Bỏ chọn hoặc thoát trình chiếu</p><p>Sổ tự lưu trong trình duyệt trên máy. Tải tệp .sotoan trước khi xóa dữ liệu trình duyệt, chuyển máy hoặc đổi hồ sơ.</p>'),()=>{},'Đã hiểu');break
+      modal('Cách dùng',keys('<p><b>Chia đôi màn hình</b>: kéo một tab xuống nửa trái hoặc nửa phải của trang. Viết được ở cả hai bên. Nhấn tab khác để xem riêng sổ đó, nhấn lại tab đôi để trở về hai bên. Kéo hai nửa tab rời nhau, hoặc kéo vạch giữa sát mép, để thôi. Kéo một tệp PDF từ máy vào trang để vừa đọc vừa ghi chú: bật Đồng bộ nếu muốn chuyển trang cùng nhau; chọn Cắt vùng, khoanh một phần PDF rồi kéo sang trang viết hoặc nhấn Chèn.</p><p><b>Giãn dòng</b> cho phép kéo xuống giữa hai dòng để chèn chỗ trống, kéo lên để thu lại. Phần không vừa sẽ sang trang tiếp theo. Ctrl + Z để hoàn tác.</p><p>Viết bằng bút hoặc chuột. Bút máy (F) cho nét thanh nét đậm, bút chì (P) có vân giấy và tiếng viết. Dùng một ngón tay để kéo trang, hai ngón để thu phóng. Giữ nét cuối khoảng nửa giây để kẻ thẳng.</p><p>Vẽ từng cạnh bằng Đường và hình, các đầu cạnh tự chụm vào nhau. Sau đó dùng Chọn nhấn vào hình: các cạnh thành một khối kéo đỉnh và xoay được.</p><p>Ở chế độ Chọn, khoanh trọn những nét cần chọn rồi kéo đi, đổi màu, nhân đôi hoặc xóa. Nét nào còn lòi ra ngoài vùng khoanh thì không được chọn. Nhấn vào một đối tượng để chọn riêng.</p><p>Đang viết, nhấn giữ vào hình, ảnh, chữ hoặc nét khoảng nửa giây, thấy hiện khung thì thả ra là chọn được: kéo để di chuyển, kéo mũi tên vòng để xoay. Nhấn ra ngoài là viết tiếp. Nhấn nhanh vẫn là chấm mực. Giữ yên hơn một giây thì vòng màu mở ra quanh bút: đưa bút về phía một màu rồi thả để đổi, về giữa rồi thả để thôi.</p><p>Chọn hình rồi kéo đỉnh, kéo góc dưới để đổi cỡ, kéo mũi tên vòng ở góc trên để xoay. Đổi cỡ không làm đổi độ dày nét. Chọn Xoay để xoay khối trong không gian. Chọn Dựng rồi chạm các điểm theo thứ tự.</p><p>Bảng vô hạn: mở từ nút ☰ ở góc trái. Lăn chuột hoặc kéo để đi mọi hướng, nút khung ngắm cạnh số % để xem toàn bảng.</p><p>Đường và hình (L): chọn đường, mũi tên hoặc hình rồi kéo để vẽ. Giữ Shift để vẽ vuông, tròn đều.</p><p>Giá sách (nút cạnh ☰): xem mọi quyển sổ, gom vào thư mục, chọn kiểu bìa và màu bìa. Sổ để lâu bìa sẽ cũ dần.</p><p>Nút lông vũ ở góc trên bên phải: giao diện đơn giản, chỉ còn một thanh nổi. Kéo thanh tới bốn cạnh để đổi chỗ, nó tự bám vào góc hoặc giữa cạnh. Nhấn lại công cụ đang dùng, hoặc rê vào nút mũi tên cạnh nó, để chọn màu, độ dày, kiểu nét.</p><p>Mỗi sổ mở trong một tab ở trên cùng. Nhấn + để mở thêm sổ hoặc nhiều tệp cùng lúc, nhấn × để đóng tab. Đóng tab không xóa sổ.</p><p>Thanh trang bên trái: kéo một trang lên xuống để xếp lại. Kéo trang ra ngoài thanh, hoặc nhấn vào trang rồi nhấn Delete, để xóa.</p><p>Tẩy (E): xóa cả nét, từng phần, hoặc khúc thừa tới giao điểm gần nhất. Khi viết, gạch qua lại nhiều lần lên nét cũng xóa được.</p><p>B · Bút &nbsp; E · Tẩy &nbsp; V · Chọn &nbsp; H · Kéo trang (giữ H rồi rê chuột, không cần nhấn)<br>Giữ phím công cụ · Dùng tạm, thả ra là về công cụ cũ<br>Ctrl + Z / Y · Hoàn tác / Làm lại<br>Ctrl + B · Đánh dấu trang hoặc vị trí<br>Ctrl + cộng, trừ, 0 · Phóng to, thu nhỏ, về 100%<br>Ctrl + S · Tải bản sao có thể sửa<br>Esc · Bỏ chọn hoặc thoát trình chiếu</p><p>Sổ tự lưu trong trình duyệt trên máy. Tải tệp .sotoan trước khi xóa dữ liệu trình duyệt, chuyển máy hoặc đổi hồ sơ.</p>'),()=>{},'Đã hiểu');break
     case 'settings':penMenu(el);break
     case 'steady':steadyMenu();break
     case 'pressure':pressure=!pressure;savePen();toast(pressure?'Đã bật lực nhấn':'Nét đều');break
@@ -1534,11 +1621,12 @@ async function command(id,el){
     case 'smooth':silky=!silky;savePen();toast(silky?'Độ mượt '+strength+'%':'Đã tắt làm mượt nét');break
     case 'smoothPage':smoothPage();break
     case 'focus':document.body.classList.toggle('focus');controls();requestAnimationFrame(resize);break
+    case 'leaves':leaf();break
     case 'sidebar':document.body.classList.toggle(reader.active()?'showPages':'closed');break
     case 'append':idx=book.pages.length-1
     case 'add':record();book.pages.splice(idx+1,0,notePage(pg()));show(idx+1);dirty();break
     case 'page':
-      popup(el,row([['duplicate','copy','Nhân đôi trang',true],['earlier','arrow-up','Đưa lên',true],['later','arrow-down','Đưa xuống',true],['deletePage','trash-2','Xóa trang',true]]));break
+      popup(el,row([['duplicate','copy','Nhân đôi trang',true],['earlier','arrow-up','Đưa lên',true],['later','arrow-down','Đưa xuống',true],['deletePage','trash-2','Xóa trang',true]])+notesItem());break
     case 'paper':paperMenu(el);break
     case 'duplicate':record();book.pages.splice(idx+1,0,{...structuredClone(pg()),mark:undefined,key:undefined});show(idx+1);dirty();break
     case 'earlier':case 'later':{
@@ -2242,7 +2330,7 @@ function up(e){
   endGesture();catchUp()
 }
 stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=up
-window.onblur=()=>{if(halves.on)close();endGesture();due=null;giveBack();touches.clear();pinch=null}
+window.onblur=()=>{leash=null;if(halves.on)close();endGesture();due=null;giveBack();touches.clear();pinch=null}
 stage.onwheel=e=>{
   glide=0;flight.now=null
   // A Mac trackpad reports pinching as Ctrl + wheel with small steps
@@ -2277,6 +2365,7 @@ document.onkeydown=e=>{
   let k=e.key.toLowerCase()
   const tool=!mod(e)&&!e.metaKey&&!e.altKey&&toolKeys[k]
   if(k==='escape'&&gesture?.type==='space'){endGesture(true);return}
+  if(tool==='pan'&&!e.repeat){leash={x:null,...lately,far:0,code:e.code};cursor()}
   if(gesture){if(tool&&!e.repeat)due=[tool,e.code,e.timeStamp];return}
   if(sorter.busy()){e.preventDefault();if(k==='escape')sorter.cancel();return}
   if(k==='escape'){
@@ -2294,6 +2383,7 @@ document.onkeydown=e=>{
   if(id&&!e.altKey){e.preventDefault();command(id)}
 }
 document.onkeyup=e=>{
+  if(leash&&(e.code===leash.code||e.key==='Meta')){leash=null;if(mode==='pan')cursor()}
   if(due?.[1]===e.code)due=null
   // A Mac does not report letters let go while Command is down
   if(!borrowed||e.code!==borrowed.code&&e.key!=='Meta')return
@@ -2310,10 +2400,10 @@ $('#plus').dataset.c='add'
 $('#actions').innerHTML=row([['undo','undo-2','Hoàn tác'],['redo','redo-2','Làm lại']])+sep+row([['focus','maximize-2','Trình chiếu'],['import','file-up','Mở tệp',true],['export','download','Xuất',true]])
 $('[data-c=import]').id='import'
 // The background of the board in view decides how all ink on it looks
-function dress(){const g=board()&&pg().ground||'';setGround(g);document.body.dataset.ground=g;if(pane)tell({ground:g});else if(book)hang()}
+function dress(){const g=board()&&pg().ground||'';setGround(g);document.body.dataset.ground=g;if(pane){tell({ground:g});lightLeaves()}else if(book)hang()}
 function bars(){
   $('#bar').innerHTML=(board()?btn('paper','grid-2x2','Nền giấy'):btn('sidebar','panel-left','Các trang')+btn('space','unfold-vertical','Giãn dòng'))+sep+tools.map(([k,i,n])=>(['pen','shapes','img'].includes(k)?sep:'')+btn(k,i,n,!['pan','line','img','laser'].includes(k))).join('')
-  $('#zoom').innerHTML=row([['marks',board()?'map-pin':'bookmark',board()?'Dấu vị trí':'Dấu trang'],...board()?[['overview','scan','Xem toàn bảng']]:[],['minus','minus','Thu nhỏ'],['fit','','100%',true],['plus','plus','Phóng to']])
+  $('#zoom').innerHTML=row([['marks',board()?'map-pin':'bookmark',board()?'Dấu vị trí':'Dấu trang'],...board()?[['home','locate-fixed','Về giữa bảng, 100%'],['overview','scan','Xem toàn bảng']]:[],['minus','minus','Thu nhỏ'],['fit','','100%',true],['plus','plus','Phóng to']])
   update()
 }
 bars();cursor()
@@ -2326,9 +2416,10 @@ async function init(){
   const list=await F.books(),known=new Map(list.map(b=>[b.id,b]));let ids=[]
   try{ids=[...new Set(JSON.parse(localStorage.getItem(tabsKey)))]}catch{}
   tabs=ids.filter(id=>known.has(id)).map(id=>({id,title:known.get(id).title,board:known.get(id).board}))
-  // The book of the second half stays there
-  const beside=savedSplit(),mine=list.filter(b=>b.id!==beside?.id).sort((a,b)=>(b.id===beside?.main)-(a.id===beside?.main))
-  await switchBook(list.length?await F.read((mine[0]||list[0]).id):fresh('Sổ tay Toán học',samples()),!!list.length)
+  // What was on the screen last. If that was one of two books side by side, it takes the place it had.
+  const was=recallPairs(),open=id=>tabs.some(t=>t.id===id);pairs=was.pairs.filter(p=>open(p.id)&&open(p.main))
+  const last=pairs.some(p=>p.main===was.shown)?was.shown:list[0]&&(pairOf(list[0].id)?.main||list[0].id)
+  await switchBook(last?await F.read(last):fresh('Sổ tay Toán học',samples()),!!list.length)
 }
 async function start(){
   if(pane){

@@ -13,7 +13,7 @@ const shot=process.argv[2]
   const make=async name=>{await p.click('#openTab');await p.click('#pop [data-c=new]');await p.fill('#name',name);await p.click('#ok');await ready()}
   await p.goto(pathToFileURL(resolve('app/index.html')).href);await ready()
   // One book alone cannot be split
-  await drag(0,1000,400,false);assert(!await p.locator('#zone').isVisible());await p.mouse.up();await p.click('#twin');await wait(200);assert.equal(await p.locator('#pop [data-c^=beside]').count(),0);assert(await p.locator('#pop [data-c=reading]').isVisible());await p.keyboard.press('Escape')
+  await drag(0,1000,400,false);assert(!await p.locator('#zone').isVisible());await p.mouse.up();assert.equal(await p.locator('#pane').count(),0)
   await make('Hai');await make('Ba');const [a,b,t]=await ids(),n=(await objs(a)).length
   // Let go in the strip again it is only moved
   await drag(0,1000,400,false);assert(await p.locator('#zone').isVisible());assert.equal(await p.locator('#carried').innerText(),'Sổ tay Toán học');await snap('-zone');await p.mouse.move(60,15,{steps:4});assert(!await p.locator('#zone').isVisible());await p.mouse.up();assert.equal(await p.locator('#pane').count(),0);assert.deepEqual(await ids(),[a,b,t])
@@ -22,6 +22,9 @@ const shot=process.argv[2]
   // The two share one tab, joined without a gap, in the order in which they stand
   const joined=async(l,r)=>{const [u,v]=[await tab(l).boundingBox(),await tab(r).boundingBox()];assert(Math.abs(u.x+u.width-v.x)<1.5,`joined: ${u.x+u.width} ${v.x}`);assert.equal(await p.locator('.tab.pair').count(),2)};await joined(t,a);assert.deepEqual(await ids(),[b,t,a])
   const f=await p.locator('#pane').boundingBox();assert(Math.abs(f.x-655)<12&&f.x+f.width>1298&&f.y<40,JSON.stringify(f));assert(await p.locator('#float').isVisible());assert(!await pane().locator('#float').isVisible(),'one bar')
+  // The line between them passes below the tabs, wherever it stands
+  {const d=await p.locator('#divide').boundingBox();for(const [q,name] of [['.tab','tab'],['#openTab','plus']])for(const b of await p.locator(q).all()){const r=await b.boundingBox();if(r.x>d.x+d.width||r.x+r.width<d.x)continue;assert.equal(await p.evaluate(([x,y])=>document.elementFromPoint(x,y).closest('#tabs,#divide')?.id,[Math.max(r.x,d.x)+2,r.y+r.height/2]),'tabs',name)}
+    await p.mouse.move(d.x+5,500);await p.mouse.down();await p.mouse.move(420,500,{steps:5});await p.mouse.up();await wait(200);const e=await p.locator('#divide').boundingBox();assert.equal(await p.evaluate(x=>document.elementFromPoint(x,18).closest('#tabs,#divide')?.id,e.x+5),'tabs','over the line');await snap('-line');await p.locator('#divide').dblclick();await wait(200)}
   // Written in at once, both of them, and the bar goes along
   await line(900,560,1100,600);await wait(250);assert(await pane().locator('#float').isVisible());assert(!await p.locator('#float').isVisible());await ready();await wait(400);assert.equal((await objs(a)).length,n+1,'right');assert.equal((await objs(t)).length,0)
   await line(250,400,450,430);await ready();assert.equal((await objs(t)).length,1,'left');assert.equal((await objs(a)).length,n+1);assert(await p.locator('#float').isVisible());assert(!await pane().locator('#float').isVisible())
@@ -42,16 +45,30 @@ const shot=process.argv[2]
   await p.locator('#float [data-c=pen]').click();await p.click('#dock [data-c="#dc473e"]');await wait(150);await line(900,640,1100,660);await wait(700);let l=(await objs(a)).at(-1);assert.equal(l.color,'#dc473e');await K.press('m');await wait(100);await line(250,500,450,500);await ready();l=(await objs(t)).at(-1);assert.equal(l.marker,true,'the tool chosen there');await K.press('b');await wait(100)
   // The tab of the other half goes there instead of opening the book again
   await tab(a).locator('.name').click();await wait(200);assert(await pane().locator('#float').isVisible());assert.deepEqual(await where(),{left:'Ba',right:'Sổ tay Toán học'})
-  // Another tab opens in the half in use, and the book that was there may then be opened on the left, with all that was written
-  await tab(b).locator('.name').click();await two();await wait(300);assert.deepEqual(await where(),{left:'Ba',right:'Hai'});await line(900,500,1100,500);await wait(700);assert.equal((await objs(b)).length,1)
-  await p.mouse.click(300,650);await ready();await tab(a).locator('.name').click();await ready();assert.deepEqual(await where(),{left:'Sổ tay Toán học',right:'Hai'});const m=(await objs(a)).length;await line(200,600,400,600);await ready();assert.equal((await objs(a)).length,m+1,'nothing written there is lost');assert.equal(m,n+2)
-  // Ctrl + Tab from the frame, too
-  await line(900,550,1100,550);await wait(600);await K.press('Control+Tab');await two();await wait(300);if((await where()).right!=='Ba'){await K.press('Control+Tab');await two();await wait(300)}assert.deepEqual(await where(),{left:'Sổ tay Toán học',right:'Ba'})
+  // Another tab is shown alone; choosing one of the two brings both back, as they were, with their undo steps
+  const alone=async()=>{assert(!await p.locator('#divide').isVisible());assert(!await p.locator('#pane').isVisible());assert.equal(await p.locator('.tab.live').count(),0);assert.equal(await p.locator('.tab.pair').count(),2,'still joined')}
+  await line(900,560,1100,600);await wait(600);const m=(await objs(a)).length;await tab(b).locator('.name').click();await ready();await alone();assert(await p.locator('header').isVisible(),'the full view, alone');assert.equal(await p.locator('.tab.on').getAttribute('data-id'),b);await line(600,500,800,520);await ready();assert.equal((await objs(b)).length,1);assert.equal((await objs(a)).length,m);assert((await p.locator('main').boundingBox()).width>1290)
+  await tab(a).locator('.name').click();await two();assert.deepEqual(await where(),{left:'Ba',right:'Sổ tay Toán học'});assert(await p.locator('#divide').isVisible());assert(await pane().locator('#float').isVisible(),'the one chosen is in use');await K.press('Control+z');await wait(700);assert.equal((await objs(a)).length,m-1,'its undo steps are still there');await K.press('Control+y');await wait(700)
+  await tab(b).locator('.name').click();await ready();await tab(t).locator('.name').click();await two();assert(await p.locator('#float').isVisible());await line(250,560,450,560);await ready()
+  // Quickly there and back again
+  await tab(b).locator('.name').click();await tab(a).locator('.name').click();await tab(b).locator('.name').click();await wait(1500);assert.equal(await p.locator('.tab.on').getAttribute('data-id'),b);await alone();await tab(t).locator('.name').click();await two()
+  // Dragged onto a half another book takes the place of the one there, which goes back to its own tab
+  await drag(b,1000,400);await two();await wait(400);assert.deepEqual(await where(),{left:'Ba',right:'Hai'});await line(900,500,1100,500);await wait(700);assert.equal((await objs(b)).length,2)
+  await drag(a,250,400);await ready();await wait(300);assert.deepEqual(await where(),{left:'Sổ tay Toán học',right:'Hai'});const m2=(await objs(a)).length;assert.equal(m2,m);await line(200,600,400,600);await ready();assert.equal((await objs(a)).length,m2+1,'nothing written there is lost')
+  // Ctrl + Tab leaves them, too
+  await line(900,550,1100,550);await wait(600);await K.press('Control+Tab');await ready();await wait(300);await alone();assert.equal(await p.locator('.tab.on').getAttribute('data-id'),t)
+  // A second pair beside the first is a workspace of its own
+  await make('Bốn');const q=await p.locator('.tab.on').getAttribute('data-id');await drag(t,1000,400);await two();await wait(300);assert.equal(await p.locator('.tab.pair').count(),4);assert.equal(await p.locator('.tab.live').count(),2);await tab(a).locator('.name').click();await two();await wait(500);assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.tab.live')].map(x=>x.innerText.trim())),['Sổ tay Toán học','Hai']);await line(900,600,1100,600);await wait(700);assert.equal((await objs(b)).length,4)
+  await tab(q).locator('.name').click();await two();await wait(500);assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.tab.live')].map(x=>x.innerText.trim())),['Bốn','Ba'])
+  // Closing one of a pair leaves the other alone. Back to the first two for the rest
+  await tab(q).locator('.shut').click();await p.waitForFunction(()=>document.querySelectorAll('.tab').length===3);await ready();assert.equal(await p.locator('.tab.on').getAttribute('data-id'),t);assert.equal(await p.locator('.tab.live').count(),0);await tab(a).locator('.name').click();await two();await drag(t,1000,400);await two();await wait(400);assert.deepEqual(await where(),{left:'Sổ tay Toán học',right:'Ba'})
   // The sides change places
   await joined(a,t);await drag(t,200,400);await wait(250);assert.deepEqual(await where(),{left:'Ba',right:'Sổ tay Toán học'});assert((await p.locator('#pane').boundingBox()).x<5);await joined(t,a);await drag(t,1000,400);await wait(250);assert.deepEqual(await where(),{left:'Sổ tay Toán học',right:'Ba'})
-  // Also by dragging one half of the tab over the other; dragged elsewhere the other half comes along
+  // Also by dragging one half of the tab over the other
   {const u=await tab(a).boundingBox(),v=await tab(t).boundingBox();await p.mouse.move(v.x+60,v.y+14);await p.mouse.down();await p.mouse.move(u.x+30,v.y+14,{steps:10});await p.mouse.up();await wait(300);assert.deepEqual(await where(),{left:'Ba',right:'Sổ tay Toán học'});await joined(t,a);await drag(t,1000,400);await wait(250);await joined(a,t)}
-  {const v=await tab(b).boundingBox(),u=await tab(t).boundingBox(),to=(await ids())[0]===b?v.x+20:v.x+v.width-20;await p.mouse.move(u.x+60,u.y+14);await p.mouse.down();await p.mouse.move(to,u.y+14,{steps:12});await p.mouse.up();await wait(300);await joined(a,t);assert.deepEqual(await where(),{left:'Sổ tay Toán học',right:'Ba'})}
+  // Pulled apart they are two books again
+  {const v=await tab(b).boundingBox(),o=await ids(),end=o[0]===b;const u=await tab(end?t:a).boundingBox();await p.mouse.move(u.x+60,u.y+14);await p.mouse.down();await p.mouse.move(end?v.x+20:v.x+v.width-20,u.y+14,{steps:14});await p.mouse.up();await wait(900);assert.equal(await p.locator('.tab.pair').count(),0);assert(!await p.locator('#divide').isVisible());await ready();assert.equal(await p.locator('.tab.on').getAttribute('data-id'),a)}
+  await drag(t,1000,400);await two();assert.deepEqual(await where(),{left:'Sổ tay Toán học',right:'Ba'})
   // The line between them
   const d=await p.locator('#divide').boundingBox();await p.mouse.move(d.x+5,400);await p.mouse.down();await p.mouse.move(860,400,{steps:6});await p.mouse.up();await wait(300);assert(Math.abs((await p.locator('#pane').boundingBox()).x-865)<8)
   // Closed and opened again, all is as it was
@@ -61,9 +78,12 @@ const shot=process.argv[2]
   await line(1000,500,1200,520);await wait(800);assert.equal(await p.evaluate(async id=>{const db=await new Promise(r=>indexedDB.open('SoToanOffline').onsuccess=e=>r(e.target.result)),b=await new Promise(r=>db.transaction('books').objectStore('books').get(id).onsuccess=e=>r(e.target.result));db.close();return b.title},t),'Ba mới','the name stays')
   // Closing its tab ends the split, right after writing, and saves
   const k=(await objs(t)).length;await line(1000,380,1200,400);await tab(t).locator('.shut').click();await p.waitForFunction(()=>!document.querySelector('#pane'));await ready();assert.equal((await objs(t)).length,k+1,'saved before it went');assert.equal((await ids()).length,2);assert(await p.locator('header').isVisible(),'the full view is back');assert(!await p.locator('#divide').isVisible())
-  // The button does the same, there and back
-  await p.click('#twin');await p.click(`#pop [data-c="beside-${b}"]`);await two();assert.deepEqual(await where(),{left:'Sổ tay Toán học',right:'Hai'});await p.click('#twin');await p.waitForFunction(()=>!document.querySelector('#pane'));await p.reload();await ready();await wait(400);assert.equal(await p.locator('#pane').count(),0,'stays closed')
+  // The line pushed to the edge closes the half that it was pushed over, whichever that is
+  const push=async x=>{const d=await p.locator('#divide').boundingBox();await p.mouse.move(d.x+5,400);await p.mouse.down();await p.mouse.move(x,400,{steps:8});await p.mouse.up();await p.waitForFunction(()=>!document.querySelector('#pane'));await ready();await wait(300)}
+  await drag(b,1000,400);await two();await push(1290);assert.equal(await p.locator('.tab.on').getAttribute('data-id'),a);await drag(b,1000,400);await two();await push(10);assert.equal(await p.locator('.tab.on').getAttribute('data-id'),b);assert.equal(await p.locator('.tab.pair').count(),0);await p.reload();await ready();await wait(400);assert.equal(await p.locator('#pane').count(),0,'stays closed');await tab(a).locator('.name').click();await ready()
+  // Left while one book is shown alone, it opens so, and the two are found again
+  await make('Năm');const n5=await p.locator('.tab.on').getAttribute('data-id');await tab(a).locator('.name').click();await ready();await drag(b,1000,400);await two();await tab(n5).locator('.name').click();await ready();await p.reload();await ready();await wait(400);assert.equal(await p.locator('.tab.on').getAttribute('data-id'),n5);assert.equal(await p.locator('#pane').count(),0);assert.equal(await p.locator('.tab.pair').count(),2);await tab(b).locator('.name').click();await two();assert(await pane().locator('#float').isVisible());assert.deepEqual(await where(),{left:'Sổ tay Toán học',right:'Hai'});await tab(b).locator('.shut').click();await ready();await tab(n5).locator('.shut').click();await ready()
   // The book in use, dragged itself: it stays on that side and its neighbour comes beside it
-  await drag(a,200,400);await two();assert.deepEqual(await where(),{left:'Sổ tay Toán học',right:'Hai'})
+  await make('Sáu');await tab(a).locator('.name').click();await ready();await drag(a,200,400);await two();assert.deepEqual(await where(),{left:'Sổ tay Toán học',right:'Sáu'})
   assert.deepEqual(errors,[]);await browser.close();console.log('split ok')
 })().catch(e=>{console.error(e);process.exit(1)})

@@ -28,8 +28,9 @@ Sổ tay Toán học ngoại tuyến cho Windows và macOS. Bạn có thể mở
 
 ![Sổ Toán mở đề hình học bên trái, bên phải đang chèn bốn dòng vào bài giải](Ghi-chu.png)
 
-- Nhấn nút hai cột ở góc trên bên phải rồi chọn **Một tệp PDF để đọc** để mở PDF và vùng viết cạnh nhau. Nút này cũng đặt được hai sổ cạnh nhau, viết ở cả hai bên; hoặc kéo một tab xuống nửa trang. Trên màn hình hẹp, PDF nằm phía trên. Nếu đang đọc một sổ PDF, ứng dụng mở một sổ **Ghi chú** riêng, giữ nguyên các nét trên sổ gốc. Nếu đang viết trong sổ thường, hãy chọn tệp PDF để ghép theo thứ tự trang. Các trang viết cũ vẫn còn.
-- Kéo vạch giữa để chỉnh tỉ lệ. Hai bên cuộn riêng theo mặc định. Chỉ bật **Đồng bộ** khi muốn chuyển trang cùng nhau. Dùng nút mở rộng để xem riêng tài liệu, hoặc **×** để dành toàn bộ chỗ cho trang viết. Nhấn nút hai cột để hiện lại PDF.
+- Kéo một tệp PDF từ máy thả vào trang để mở PDF và vùng viết cạnh nhau. Trên màn hình hẹp, PDF nằm phía trên. Nếu đang đọc một sổ PDF, chọn **Tùy chọn trang → Sổ ghi chú cho PDF này** để mở một sổ **Ghi chú** riêng, giữ nguyên các nét trên sổ gốc.
+- Kéo một tab xuống nửa trang để đặt hai sổ cạnh nhau, viết ở cả hai bên. Nhấn tab khác để xem riêng, nhấn lại tab đôi để trở về hai bên.
+- Kéo vạch giữa để chỉnh tỉ lệ. Hai bên cuộn riêng theo mặc định. Chỉ bật **Đồng bộ** khi muốn chuyển trang cùng nhau. Dùng nút mở rộng để xem riêng tài liệu, hoặc **×** để dành toàn bộ chỗ cho trang viết. Chọn **Tùy chọn trang → Hiện PDF đi kèm** để hiện lại PDF.
 - Chọn **Cắt vùng**, kéo khoanh phần đề bài hoặc hình minh họa, rồi kéo vùng vừa chọn lên giấy. Bạn cũng có thể nhấn **Chèn**. Ảnh có thể di chuyển, đổi cỡ và xóa như ảnh thường.
 - Dùng **Xuất → Tệp sổ có thể sửa** để mang cả PDF tham chiếu và ghi chú sang máy khác. Xuất PDF từ sổ ghi chú chỉ lấy các trang viết và các ảnh đã chèn.
 
