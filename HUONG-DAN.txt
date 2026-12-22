@@ -7,6 +7,9 @@ Giữ tệp exe cạnh thư mục app. Không cần Node.js để sử dụng.
 BẮT ĐẦU
 • Lần đầu có sẵn hai trang bài mẫu. Chọn Sổ Toán ở góc trái để tạo sổ mới
   hoặc mở sổ đã lưu. Nhấn vào tên sổ phía trên để đổi tên.
+• Các trang nối liền nhau, lướt xuống là sang trang tiếp theo và viết được ngay.
+  Danh sách bên trái tự đánh dấu trang đang xem, nhấn vào để tới nhanh một trang.
+  Cuối sổ có nút Thêm trang.
 • Dấu + thêm một trang sau trang hiện tại. Dấu … dưới danh sách trang cho
   phép nhân đôi, đổi thứ tự hoặc xóa trang. Nền giấy có bốn lựa chọn.
 • Mở tệp → PDF tạo một sổ riêng. Viết trực tiếp lên trang đề, tệp gốc
@@ -17,6 +20,8 @@ VIẾT
 • Viết bằng bút cảm ứng hoặc chuột. Bảng màu ở dưới có nút cài đặt bút.
   Có thể bật/tắt lực nhấn, kẻ thẳng khi giữ nét và chế độ viết bằng ngón tay.
   Lực nhấn tùy bút, trình điều khiển và khả năng nhận diện của Edge.
+• Nét liền, nét đứt, nét chấm nằm cạnh thanh độ dày. Bút và Đoạn thẳng nhớ kiểu
+  riêng. Nét đã viết cũng đổi được kiểu: dùng Chọn, chọn nét rồi nhấn kiểu mới.
 • Dự đoán nét (bật sẵn, trong cài đặt bút) vẽ trước một đoạn ngắn theo hướng
   bút đang đi để mực bám sát đầu bút. Đoạn này chỉ hiện tạm và được thay bằng
   nét thật, không lưu vào bài.
@@ -43,10 +48,17 @@ VIẾT
   giữ nguyên dù bạn dừng bút giữa chừng.
 • Mặc định kéo trang bằng ngón tay, chụm hai ngón để thu phóng. Với chuột,
   dùng bàn tay để kéo, Ctrl + lăn để zoom hoặc nhấn % để vừa chiều ngang.
+• Chọn → khoanh quanh phần cần chọn. Đối tượng có hơn nửa nằm trong vùng khoanh
+  sẽ được chọn. Kéo trong khung để di chuyển cả nhóm, kéo nút tròn để đổi cỡ,
+  hoặc đổi màu, nhân đôi, xóa. Đổi màu cả nhóm không đụng tới nét tô sáng.
+  Nhấn vào một đối tượng để chọn riêng nó, nhấn chỗ trống để bỏ chọn. Mỗi lần
+  chỉ khoanh được trong một trang.
 • Tẩy xóa trọn nét. Dùng Chọn rồi nhấn thùng rác để xóa hình, chữ hoặc ảnh.
   Laser làm nổi nét trong chốc lát và không lưu nét vào bài.
 
 DỰNG HÌNH
+• Hình mới chèn không có tên đỉnh. Chọn hình rồi nhấn biểu tượng con mắt để hiện
+  hoặc ẩn tên điểm.
 • Hình học → Không gian → Chóp tứ giác. Chọn Xoay và kéo trên khối để xem
   góc khác. Tắt Xoay để di chuyển hoặc kéo đỉnh. Kéo nút tròn dưới bên phải
   khung chọn để thay đổi kích thước. Nút dấu tích đưa bạn về bút viết.
@@ -96,5 +108,6 @@ và node smooth.test.mjs. Để chạy kiểm thử giao diện, cài Playwright
 vào thư mục phát triển (npm install --no-save playwright), sau đó chạy npm test.
 Kiểm thử bút riêng trong Edge bằng node pen.test.cjs, ổn định nét bằng
 node stabilizer.test.mjs và node steady.test.cjs, độ trễ thấp bằng
-node latency.test.cjs.
+node latency.test.cjs, cuộn trang bằng node scroll.test.cjs, khoanh vùng và kiểu nét bằng
+node select.test.cjs.
 Bản cho Mac: npm run build:mac tạo SoToan-Mac.zip, kiểm tra bằng node mac.test.cjs.

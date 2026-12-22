@@ -26,7 +26,7 @@ export const read=id=>query('books','get',id)
 export const assets=new Map()
 const dirty=new Set(),thumbs=new Map()
 let pinned=new Set()
-export function pin(p){pinned=new Set([p.bg,...p.objs.map(o=>o.img)].filter(Boolean))}
+export function pin(ps){pinned=new Set(ps.flatMap(p=>[p.bg,...p.objs.map(o=>o.img)]).filter(Boolean))}
 export function evict(){
   if(thumbs.size<=12)return
   for(const id of thumbs.keys()){

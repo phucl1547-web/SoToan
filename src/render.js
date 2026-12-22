@@ -11,7 +11,7 @@ export const blank=(paper='dots')=>({paper,w:1000,h:1294,objs:[]})
 export function samples(){
   const p=blank('dots'),q=blank('white')
   const a=makeGeo('pyr4',95,205,405)
-  a.yaw=.34;a.pitch=-.41
+  a.yaw=.34;a.pitch=-.41;a.labels=true
   a.aux=[{mode:'mid',ids:[4,0],name:'M'},{mode:'mid',ids:[4,1],name:'N'},{mode:'join',ids:[5,6]}]
   p.objs=[textObj('01     /     HÌNH HỌC KHÔNG GIAN',78,56,17,'#087664',true),
     textObj('Đường trung bình trong hình chóp',76,93,40,'#182f41',true),
@@ -24,15 +24,24 @@ export function samples(){
     {kind:'graph',expr:'x^2 - 2x - 3; x + 1',range:7,x:116,y:227,w:766,h:590,color:'#2965bc'},textObj('Lời giải',78,865,25,'#097664',true)]
   return [p,q]
 }
+// Several objects selected together act as one: {kind:'group',items}. A group is never stored in a page.
+export const parts=o=>o.kind==='group'?o.items:[o]
 export function bounds(o){
-  if(o.kind!=='stroke')return o
+  if(o.kind!=='stroke'&&o.kind!=='group')return o
   let l=Infinity,t=Infinity,r=-Infinity,b=-Infinity
-  for(const [x,y] of o.pts){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}
+  if(o.kind==='group')for(const q of o.items.map(bounds)){l=Math.min(l,q.x);r=Math.max(r,q.x+q.w);t=Math.min(t,q.y);b=Math.max(b,q.y+q.h)}
+  else   for(const [x,y] of o.pts){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}
   return {x:l,y:t,w:Math.max(r-l,1),h:Math.max(b-t,1)}
 }
-export function move(o,dx,dy){
-  if(o.kind==='stroke')for(const p of o.pts){p[0]+=dx;p[1]+=dy}
-  else{o.x+=dx;o.y+=dy}
+// Put o where `from` (its earlier copy) was, scaled by k about (x0,y0), then moved by (dx,dy)
+export function transform(o,from,dx,dy,k=1,x0=0,y0=0){
+  if(o.kind==='group'){o.items.forEach((q,i)=>transform(q,from.items[i],dx,dy,k,x0,y0));return}
+  const X=x=>x0+(x-x0)*k+dx,Y=y=>y0+(y-y0)*k+dy
+  if(o.kind==='stroke'){o.pts=from.pts.map(([x,y,p])=>[X(x),Y(y),p]);o.size=from.size*k}
+  else{
+    o.x=X(from.x);o.y=Y(from.y);o.w=from.w*k;o.h=from.h*k
+    if(o.kind==='text')o.size=from.size*k
+  }
 }
 export function hit(o,x,y,pad=7){
   const b=bounds(o)
@@ -44,9 +53,21 @@ export function hit(o,x,y,pad=7){
     return Math.hypot(x-a-t*dx,y-b-t*dy)<=pad+o.size/2
   })
 }
-export function ink(c,o,start=0,end=Infinity){
+// Dashes are drawn piece by piece as the width changes, so each piece must know how far along it starts
+const pattern=o=>o.dash==='dash'?[o.size*2.6+4,o.size*2.2+5]:o.dash==='dot'?[.2,o.size*2.1+3]:null
+function span({pts:p,smooth,crisp},i){
+  const [a,b]=p[i-1],[x,y]=p[i],chord=Math.hypot(x-a,y-b)
+  if(!smooth)return chord
+  const [q,r,s,t]=handles(p,i,!!crisp)
+  return (chord+Math.hypot(q-a,r-b)+Math.hypot(s-q,t-r)+Math.hypot(x-s,y-t))/2
+}
+// Extend run, the distance from the start of the stroke to each point, to cover the first n points
+export function measure(o,run,n){for(let i=run.length;i<n;i++)run.push(run[i-1]+span(o,i));return run}
+export function ink(c,o,start=0,end=Infinity,run=null){
   const p=o.pts,to=i=>o.smooth?c.bezierCurveTo(...handles(p,i,!!o.crisp),p[i][0],p[i][1]):c.lineTo(p[i][0],p[i][1])
+  const dashes=pattern(o),from=Math.max(1,start)
   c.save();c.strokeStyle=c.fillStyle=o.color;c.lineCap='round';c.lineJoin='round'
+  if(dashes)c.setLineDash(dashes)
   if(o.marker){c.globalAlpha=.38;c.globalCompositeOperation='multiply'}
   if(p.length===1){c.beginPath();c.arc(p[0][0],p[0][1],o.size/2,0,7);c.fill()}
   else if(o.marker||o.line){
@@ -54,14 +75,17 @@ export function ink(c,o,start=0,end=Infinity){
     for(let i=1;i<p.length;i++)to(i)
     c.stroke()
   }else{
-    for(let i=Math.max(1,start);i<Math.min(p.length,end);i++){
+    let at=dashes?(run||measure(o,[0],from))[from-1]:0
+    for(let i=from;i<Math.min(p.length,end);i++){
       const [x,y,s]=p[i-1],t=p[i][2]
+      if(dashes){c.lineDashOffset=at%(dashes[0]+dashes[1]);at+=span(o,i)}
       c.beginPath();c.lineWidth=o.size*((s+t)*.5||1);c.moveTo(x,y);to(i);c.stroke()
     }
   }
   c.restore()
 }
 export function object(c,o,sel=false,picks=[]){
+  if(o.kind==='group'){for(const q of o.items)object(c,q);return}
   if(o.kind==='stroke'){ink(c,o);return}
   c.save();c.translate(o.x,o.y)
   if(o.kind==='geo')geometry(c,o,sel,picks)
@@ -74,7 +98,7 @@ export function object(c,o,sel=false,picks=[]){
   c.restore()
 }
 export function sheet(c,p,skip=null){
-  const {paper,w,h}=p
+  const {paper,w,h}=p,hidden=new Set(skip?parts(skip):[])
   c.save();c.fillStyle='#ffffff';c.fillRect(0,0,w,h)
   if(p.bg&&img(p.bg))c.drawImage(img(p.bg),0,0,w,h)
   if(paper==='dots'){
@@ -86,7 +110,7 @@ export function sheet(c,p,skip=null){
     if(paper==='grid')for(let x=25;x<w;x+=25){c.moveTo(x,0);c.lineTo(x,h)}
     c.stroke()
   }
-  for(const o of p.objs)if(o!==skip)object(c,o)
+  for(const o of p.objs)if(!hidden.has(o))object(c,o)
   c.restore()
 }
 export async function prepare(p){

@@ -11,7 +11,7 @@ const polygons={
   para:[[.28,.1],[.95,.1],[.72,.9],[.05,.9]],rect:[[.06,.08],[.94,.08],[.94,.92],[.06,.92]]
 }
 export function makeGeo(type,x,y,w,color='#24426a'){
-  const solid=is3(type),o={kind:'geo',type,x,y,w,h:w*(solid?1:type==='ellipse'?.61:['tri','right','rect','quad','para','trap','diamond'].includes(type)?.72:1),color,solid,yaw:.55,pitch:-.34,labels:true,aux:[],pts:[],faces:[],names:[]}
+  const solid=is3(type),o={kind:'geo',type,x,y,w,h:w*(solid?1:type==='ellipse'?.61:['tri','right','rect','quad','para','trap','diamond'].includes(type)?.72:1),color,solid,yaw:.55,pitch:-.34,labels:type==='axes',marks:true,aux:[],pts:[],faces:[],names:[]}
   if(!solid){
     let n={equal:3,pent:5,hex:6}[type]||4
     o.pts=structuredClone(polygons[type]||polygons.rect)
@@ -137,8 +137,9 @@ export function geometry(c,o,select=false,picks=[]){
     let [x,y]=v,th=Math.atan2(y-center[1],x-center[0])
     if(i>=o.pts.length||names[i]==='O')th=-.82
     c.fillStyle=i>=o.pts.length?'#d95334':color
-    if(o.labels||select){
-      c.beginPath();c.arc(x,y,3.2,0,tau);c.fill()
+    // A constructed point keeps its dot when names are hidden, or it could not be seen at all
+    if(o.labels||o.marks&&i>=o.pts.length){c.beginPath();c.arc(x,y,3.2,0,tau);c.fill()}
+    if(o.labels){
       c.fillText(names[i],x+17*Math.cos(th),y+17*Math.sin(th))
     }
     if(select&&p.length>1){
