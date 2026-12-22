@@ -1,0 +1,13 @@
+node_modules/
+# Kết quả dựng: npm ci, rồi .\build.ps1 (Windows) hoặc npm run build:mac (Mac)
+/app/
+*.exe
+*.zip
+# Tệp sinh ra khi chạy kiểm thử
+/desktop.png
+/menu.png
+/formula.png
+/pdf.png
+/mobile.png
+/test.*
+*.log

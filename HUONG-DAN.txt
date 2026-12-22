@@ -1,0 +1,87 @@
+SỔ TOÁN  •  Phiên bản 1.0  •  Windows x64 + Microsoft Edge
+
+Mở SoToan.exe. Nếu dùng bản ZIP, hãy giải nén cả thư mục trước khi mở.
+Ứng dụng chạy ngoại tuyến, không cần tài khoản và không có thời hạn dùng thử.
+Giữ tệp exe cạnh thư mục app. Không cần Node.js để sử dụng.
+
+BẮT ĐẦU
+• Lần đầu có sẵn hai trang bài mẫu. Chọn Sổ Toán ở góc trái để tạo sổ mới
+  hoặc mở sổ đã lưu. Nhấn vào tên sổ phía trên để đổi tên.
+• Dấu + thêm một trang sau trang hiện tại. Dấu … dưới danh sách trang cho
+  phép nhân đôi, đổi thứ tự hoặc xóa trang. Nền giấy có bốn lựa chọn.
+• Mở tệp → PDF tạo một sổ riêng. Viết trực tiếp lên trang đề, tệp gốc
+  được giữ nguyên. Chọn Ảnh hoặc dán ảnh bằng Ctrl + V để chèn vào bài.
+• Nhấn biểu tượng hai mũi tên ở góc trên để ẩn thanh công cụ. Esc để trở lại.
+
+VIẾT
+• Viết bằng bút cảm ứng hoặc chuột. Bảng màu ở dưới có nút cài đặt bút.
+  Có thể bật/tắt lực nhấn, kẻ thẳng khi giữ nét và chế độ viết bằng ngón tay.
+  Lực nhấn tùy bút, trình điều khiển và khả năng nhận diện của Edge.
+• Dự đoán nét (bật sẵn, trong cài đặt bút) vẽ trước một đoạn ngắn theo hướng
+  bút đang đi để mực bám sát đầu bút. Đoạn này chỉ hiện tạm và được thay bằng
+  nét thật, không lưu vào bài.
+• Vào Bút → Cài đặt bút → Độ mượt. Mặc định 60%. Kéo về 0% để giữ nét gốc.
+  Bật lại Làm mượt khi viết để trở về mức gần nhất. Bộ lọc thích ứng với tốc độ
+  viết và giữ góc gấp. Khi viết ký hiệu nhỏ, thử 30–45%. Nếu tay rung nhiều,
+  thử 70–85%. Thanh này chỉ áp dụng cho nét mới.
+• Làm mượt nét cũ trên trang dùng mức dương gần nhất cho các nét chưa được lọc.
+  Nhấn Ctrl + Z để hoàn tác. Các nét thẳng và nét đã lọc vẫn được giữ nguyên.
+• Máy tự nhớ màu và cỡ bút, màu và độ rộng tô sáng, độ mượt, lực nhấn, dự đoán
+  nét, chế độ cảm ứng và giữ để kẻ thẳng khi mở lại bằng cùng hồ sơ.
+• Giữ để kẻ thẳng chỉ áp dụng khi nét đã gần thẳng. Chữ viết và nét cong được
+  giữ nguyên dù bạn dừng bút giữa chừng.
+• Mặc định kéo trang bằng ngón tay, chụm hai ngón để thu phóng. Với chuột,
+  dùng bàn tay để kéo, Ctrl + lăn để zoom hoặc nhấn % để vừa chiều ngang.
+• Tẩy xóa trọn nét. Dùng Chọn rồi nhấn thùng rác để xóa hình, chữ hoặc ảnh.
+  Laser làm nổi nét trong chốc lát và không lưu nét vào bài.
+
+DỰNG HÌNH
+• Hình học → Không gian → Chóp tứ giác. Chọn Xoay và kéo trên khối để xem
+  góc khác. Tắt Xoay để di chuyển hoặc kéo đỉnh. Kéo nút tròn dưới bên phải
+  khung chọn để thay đổi kích thước. Nút dấu tích đưa bạn về bút viết.
+• Chọn hình có các đỉnh, nhấn Dựng → Trung điểm, chạm hai đỉnh. Dùng Nối
+  điểm để vẽ đường phụ. Đổi góc nhìn hoặc di chuyển đỉnh gốc, các điểm
+  phụ thuộc cũng đổi theo. Phép dựng chỉ áp dụng trong cùng một hình.
+• Vuông góc tạo chân đường vuông góc từ điểm thứ nhất xuống đường thẳng
+  qua hai điểm sau. Song song dựng đoạn cùng hướng và độ dài với đoạn mẫu.
+  Giao điểm xét hai đường thẳng, không lấy giao điểm chiếu của hai đường chéo nhau.
+• Các mẫu là hình khởi đầu. Kéo tự do có thể thay đổi tính đều, vuông góc
+  hoặc đồng phẳng. Cạnh khuất được ước tính cho khối lồi có các mặt phẳng.
+  Dùng hình để minh họa, kiểm tra lại lập luận và kết quả trước khi sử dụng.
+
+ĐỒ THỊ VÀ CÔNG THỨC
+• Đồ thị → nhập x^2-2x-3; x+1 để vẽ hai hàm trên cùng hệ trục. Tối đa
+  bốn hàm mỗi khung. Hỗ trợ sin(x), cos(x), tan(x), cot(x), sqrt(x),
+  abs(x), exp(x), ln(x), log(x) cơ số 10, pi. Góc tính theo radian.
+  Đây là đồ thị lấy mẫu, coi chừng gián đoạn và tiệm cận.
+• Công thức → nhập LaTeX, ví dụ \frac{-b\pm\sqrt{b^2-4ac}}{2a}.
+  Dùng Chọn → Sửa để đổi nội dung văn bản, đồ thị hoặc công thức.
+
+LƯU VÀ CHUYỂN MÁY
+• Chờ trạng thái Đã lưu trên máy. Tự lưu dùng IndexedDB trong hồ sơ Edge
+  riêng ở %LOCALAPPDATA%\SoToan\DuLieu. Mở bằng SoToan.exe mỗi lần để dùng
+  cùng hồ sơ. Không xóa hồ sơ khi chưa sao lưu. Chỉ mở một cửa sổ để chỉnh sửa.
+• Nhấn Ctrl + S hoặc Xuất → Tệp sổ có thể sửa. Tệp .sotoan chứa các trang,
+  nét bút, hình và ảnh. Để chuyển máy, chép cả bản ZIP ứng dụng lẫn các
+  tệp .sotoan, mở ứng dụng và chọn Mở tệp. Mỗi lần nhập tạo một bản mới.
+• Xuất → PDF toàn bộ sổ hoặc Ảnh PNG trang này để gửi bài. Trang PDF được
+  kết xuất thành ảnh, không giữ lớp văn bản tìm kiếm hoặc liên kết. Tệp .sotoan
+  là bản để chỉnh sửa. Không đọc định dạng riêng của NoteRenderer hay Scrble Ink.
+• Nên tách PDF lớn. Giới hạn nhập 300 trang, 360 MB, tỉ lệ chiều cao/rộng
+  từ 0,2 đến 5. PDF có mật khẩu cần được mở khóa trước. Một số phông chữ
+  hoặc hình ảnh PDF đặc biệt có thể không hiển thị đúng.
+
+PHÍM TẮT
+B  Bút           E  Tẩy          M  Tô sáng      L  Đoạn thẳng
+V  Chọn          H  Kéo trang    Delete  Xóa đối tượng đã chọn
+Ctrl + D  Nhân đôi đối tượng     Ctrl + O  Mở tệp     Ctrl + S  Sao lưu
+Ctrl + Z / Ctrl + Y  Hoàn tác / Làm lại          Page Up / Down  Đổi trang
+
+Đây là ứng dụng độc lập. Không sửa ứng dụng khác, không đồng bộ đám mây.
+Mã nguồn trong src và giấy phép thư viện trong app\LICENSES.txt.
+Dựng lại với Node.js, npm ci và .\build.ps1 trên Windows có .NET Framework 4.x.
+Kiểm tra toán bằng node math.test.mjs, nét bút bằng node predict.test.mjs
+và node smooth.test.mjs. Để chạy kiểm thử giao diện, cài Playwright
+vào thư mục phát triển (npm install --no-save playwright), sau đó chạy npm test.
+Kiểm thử bút riêng trong Edge bằng node pen.test.cjs.
+Bản cho Mac: npm run build:mac tạo SoToan-Mac.zip, kiểm tra bằng node mac.test.cjs.

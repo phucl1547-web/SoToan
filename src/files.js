@@ -1,0 +1,149 @@
+import { PDFDocument } from 'pdf-lib'
+import * as pdf from 'pdfjs-dist/build/pdf.mjs'
+import 'pdfjs-dist/build/pdf.worker.mjs'
+import {zipSync,unzipSync,strToU8,strFromU8} from 'fflate'
+import {curves} from './math.js'
+import {shapes} from './geo.js'
+
+export const uid=()=>crypto.randomUUID()
+export const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:Math.round(w),height:Math.round(h)})
+export const encode=(c,type='image/png')=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('Không tạo được ảnh')),type,.94))
+export function download(blob,name){
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name.replace(/[<>:"/\\|?*]/g,'-');a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+const db=new Promise((ok,no)=>{
+  let req=indexedDB.open('SoToanOffline',1)
+  req.onupgradeneeded=()=>{for(let name of ['books','info','img'])req.result.createObjectStore(name)}
+  req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error)
+})
+async function query(table,op,key){
+  const req=(await db).transaction(table).objectStore(table)[op](key)
+  return new Promise((ok,no)=>{req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error)})
+}
+export const books=async()=> (await query('info','getAll')).sort((a,b)=>b.at-a.at)
+export const read=id=>query('books','get',id)
+export const assets=new Map()
+const dirty=new Set(),thumbs=new Map()
+let pinned=new Set()
+export function pin(p){pinned=new Set([p.bg,...p.objs.map(o=>o.img)].filter(Boolean))}
+export function evict(){
+  if(thumbs.size<=12)return
+  for(const id of thumbs.keys()){
+    if(!pinned.has(id))thumbs.delete(id)
+    if(thumbs.size<=12)break
+  }
+}
+export const refs=b=>[...new Set(b.pages.flatMap(p=>[p.bg,...p.objs.map(o=>o.img)]).filter(Boolean))]
+export async function save(b){
+  const con=await db
+  const tx=con.transaction(['books','img','info'],'readwrite')
+  let time=Date.now(),ids=refs(b).filter(id=>dirty.has(id))
+  tx.objectStore('books').put(b,b.id)
+  tx.objectStore('info').put({id:b.id,title:b.title,n:b.pages.length,at:time},b.id)
+  for(const id of ids)tx.objectStore('img').put(assets.get(id),id)
+  return new Promise((ok,no)=>{
+    tx.oncomplete=()=>{ids.forEach(id=>dirty.delete(id));ok()}
+    tx.onabort=()=>no(tx.error)
+  })
+}
+export async function initAssets(b){
+  const ids=refs(b)
+  await Promise.all(ids.map(async id=>{if(!assets.has(id)){
+    const blob=await query('img','get',id)
+    if(!blob)throw Error('Thiếu ảnh của sổ')
+    assets.set(id,blob)
+  }}))
+}
+export function add(blob){const id=uid();assets.set(id,blob);dirty.add(id);return id}
+export const img=id=>thumbs.get(id)
+export async function load(id){
+  if(!thumbs.has(id)){
+    const im=await createImageBitmap(assets.get(id))
+    thumbs.set(id,im)
+  }
+  return img(id)
+}
+export async function backup(b){
+  const files={'book.json':strToU8(JSON.stringify(b))}
+  for(let id of refs(b))files[id]=new Uint8Array(await assets.get(id).arrayBuffer())
+  download(new Blob([zipSync(files,{level:0})]),b.title+'.sotoan')
+}
+export async function restore(file){
+  let total=0
+  const data=unzipSync(new Uint8Array(await file.arrayBuffer()),{filter:f=>{
+    total+=f.originalSize
+    if(total>360e6||!/^(book\.json|[a-f0-9-]{36})$/.test(f.name))throw Error('Tệp sổ không hợp lệ')
+    return true
+  }})
+  const b=JSON.parse(strFromU8(data['book.json']))
+  const valid=n=>Number.isFinite(n)&&n>0&&n<=20000
+  if(!b.pages?.length||b.pages.length>800||typeof b.title!=='string')throw Error('Tệp sổ không hợp lệ')
+  for(let p of b.pages){
+    if(!valid(p.w)||!valid(p.h)||!Array.isArray(p.objs))throw Error('Trang không hợp lệ')
+    for(let o of p.objs){
+      if(!['stroke','geo','graph','text','formula','image'].includes(o.kind)||!/^#[a-f0-9]{6}$/i.test(o.color))throw Error('Đối tượng không hợp lệ')
+      if(o.kind==='graph')curves(o.expr)
+      if(o.kind==='geo'&&(!Object.hasOwn(shapes,o.type)||o.pts.length>150||o.aux.length>250))throw Error('Hình không hợp lệ')
+    }
+  }
+  const map=new Map()
+  for(let id of refs(b)){
+    if(!data[id])throw Error('Thiếu ảnh')
+    const blob=new Blob([data[id]],{type:data[id][0]===137?'image/png':'image/jpeg'})
+    const tmp=await createImageBitmap(blob);tmp.close();map.set(id,add(blob))
+  }
+  for(const p of b.pages){if(p.bg)p.bg=map.get(p.bg);for(const o of p.objs)if(o.img)o.img=map.get(o.img)}
+  b.id=uid();b.index=0;return b
+}
+export async function pdfPages(file,report){
+  // Use the bundled parser directly for local file URLs (no CDN or server).
+  const task=pdf.getDocument({data:new Uint8Array(await file.arrayBuffer()),useWasm:false,isEvalSupported:false,useSystemFonts:true})
+  try{
+    const doc=await task.promise, out=[]
+    if(doc.numPages>300)throw Error('Hãy tách PDF thành từng phần tối đa 300 trang')
+    for(let n=1;n<=doc.numPages;n++){
+      report(n,doc.numPages)
+      const page=await doc.getPage(n),base=page.getViewport({scale:1})
+      if(base.height/base.width>5||base.height/base.width<.2)throw Error('Tỉ lệ trang PDF nằm ngoài phạm vi hỗ trợ')
+      const viewport=page.getViewport({scale:Math.min(2500/Math.max(base.width,base.height),1850/base.width)})
+      const c=canvas(viewport.width,viewport.height)
+      await page.render({canvas:c,canvasContext:c.getContext('2d'),viewport}).promise
+      out.push({w:1000,h:Math.round(1000*base.height/base.width),bg:add(await encode(c,'image/jpeg')),paper:'white',objs:[]})
+      c.width=0;page.cleanup()
+    }
+    return out
+  }finally{await task.destroy()}
+}
+export async function exportPdf(b,render,report){
+  const doc=await PDFDocument.create()
+  for(let i=0;i<b.pages.length;i++){
+    report(i+1,b.pages.length)
+    const p=b.pages[i],c=await render(p),w=595,h=595*p.h/p.w
+    const image=await doc.embedJpg(await (await encode(c,'image/jpeg')).arrayBuffer())
+    doc.addPage([w,h]).drawImage(image,{x:0,y:0,width:w,height:h})
+    c.width=0
+  }
+  download(new Blob([await doc.save()],{type:'application/pdf'}),b.title+'.pdf')
+}
+export async function formula(source,color){
+  const mj=window.MathJax
+  await mj.startup.promise
+  if(!source.trim()||source.length>1500||/\\(href|require|class|style|cssId|html|includegraphics|unicode|def|newcommand|renewcommand)/.test(source))throw Error('Kiểm tra cú pháp công thức')
+  const node=await mj.tex2svgPromise(source,{display:true})
+  const svg=node.querySelector('svg')
+  if(!svg||svg.querySelector('[data-mml-node="merror"]'))throw Error('Công thức LaTeX không hợp lệ')
+  svg.style.color=color;svg.setAttribute('xmlns','http://www.w3.org/2000/svg')
+  return svg
+}
+export async function formulaImage(svg){
+  const box=svg.getAttribute('viewBox').split(/\s+/).map(Number)
+  const w=Math.max(14,Math.min(800,box[2]*.034)),h=Math.max(10,w*box[3]/box[2])
+  if(!isFinite(h)||h>1000)throw Error('Công thức quá cao')
+  svg.setAttribute('width',Math.ceil(w*3));svg.setAttribute('height',Math.ceil(h*3))
+  const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg))
+  await im.decode()
+  const c=canvas(w*3,h*3);c.getContext('2d').drawImage(im,0,0,c.width,c.height)
+  const img=add(await encode(c));await load(img)
+  return {w,h,img}
+}

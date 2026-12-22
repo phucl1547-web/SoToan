@@ -1,0 +1,32 @@
+SỔ TOÁN  •  Phiên bản 1.0  •  macOS 11 trở lên
+
+CẦN CÓ
+Google Chrome, Microsoft Edge hoặc Brave. Safari không dùng được cho bản này.
+
+CÀI ĐẶT
+1. Chép SoToan-Mac.zip sang máy Mac, nhấn đúp để giải nén.
+2. Kéo SoToan.app vào thư mục Ứng dụng (Applications).
+3. Nhấn đúp SoToan.app. Lần đầu, macOS sẽ chặn vì ứng dụng chưa được Apple
+   xác nhận. Nhấn Xong (Done), không chọn Chuyển vào Thùng rác.
+4. Mở Cài đặt hệ thống → Quyền riêng tư & Bảo mật, kéo xuống phần Bảo mật,
+   nhấn Vẫn mở (Open Anyway) cạnh SoToan rồi xác nhận. Chỉ cần làm một lần.
+   Trên macOS 14 trở về trước, có thể nhấn chuột phải vào SoToan.app → Mở.
+
+NẾU VẪN KHÔNG MỞ ĐƯỢC
+Mở ứng dụng Terminal, dán dòng sau rồi nhấn Return:
+   bash /Applications/SoToan.app/Contents/MacOS/SoToan
+
+CHUYỂN SỔ TỪ WINDOWS
+Trên Windows: Xuất → Tệp sổ có thể sửa. Chép tệp .sotoan sang Mac, mở Sổ Toán,
+chọn Mở tệp. Hai máy không tự đồng bộ, mỗi lần nhập tạo một bản mới.
+Phông chữ trên Mac khác Windows nên khung chữ có thể rộng hẹp hơn đôi chút.
+
+THAO TÁC TRÊN MAC
+⌘ Z  Hoàn tác        ⇧ ⌘ Z  Làm lại        ⌘ S  Sao lưu      ⌘ O  Mở tệp
+⌘ D  Nhân đôi        ⌘ V  Dán ảnh          Delete  Xóa đối tượng đã chọn
+Chụm hai ngón trên trackpad để thu phóng, vuốt hai ngón để cuộn trang.
+Viết bằng chuột, trackpad hoặc bảng vẽ. Lực nhấn tùy bảng vẽ và trình điều khiển.
+
+DỮ LIỆU
+Sổ tự lưu tại ~/Library/Application Support/SoToan/DuLieu. Không xóa thư mục này
+khi chưa sao lưu. Sổ Toán ghi nhớ trình duyệt đã dùng lần đầu để mở đúng dữ liệu.
