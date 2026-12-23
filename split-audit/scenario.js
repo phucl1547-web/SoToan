@@ -23,7 +23,7 @@ window.qa={
     return e<0?null:[q.left+(x+a)/k,q.top+(y+c)/k,q.left+(x+e)/k,q.top+(y+f)/k]
   },
   pen:()=>({mode,leash:!!leash,borrowed:!!borrowed,cursor:(c=>/svg/.test(c)?'tool':c)(getComputedStyle(board()?stage:$('.leaf')).cursor)}),radius:()=>size*scale/2,blank(){pg().objs=[];draw()},centre(){if(!board())centreAcross()},roomAt:y=>board()||all('.leaf').some(l=>{const r=l.getBoundingClientRect();return r.top<y-12&&r.bottom>y+60}),
-  setMode,command,pages:()=>book.pages.map(p=>JSON.stringify(p.objs)),letGo:()=>letGo(),objs:()=>JSON.stringify(list()),stored:async()=>{const b=await F.read(book.id);return b&&JSON.stringify(b.pages[idx].objs)},end:c=>endGesture(c),busy:()=>gesture?.type||'',raw:()=>gesture?.raw?.map(p=>p[2]),weigh:f=>weigh(f),plainPen(){scratch=false;savePen()},choose:on=>{if(typeof useMetal==='function'&&useMetal()!==on)toggleRenderer()},
+  setMode,command,pages:()=>book.pages.map(p=>JSON.stringify(p.objs)),letGo:()=>letGo(),objs:()=>JSON.stringify(list()),stored:async()=>{const b=await F.read(book.id);return b&&JSON.stringify(b.pages[idx].objs)},end:c=>endGesture(c),busy:()=>gesture?.type||'',raw:()=>gesture?.raw?.map(p=>p[2]),weigh:f=>weigh(f),plainPen(){scratch=false;savePen()},
   button(k){const b=all(`[data-c="${k}"]`).find(b=>b.checkVisibility({visibilityProperty:true,opacityProperty:true}));if(!b)return null;const r=b.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}
 }
 if(!pane)setTimeout(async()=>{
@@ -218,7 +218,7 @@ if(!pane)setTimeout(async()=>{
   }
   try{
     if(!plan)return
-    if(run.i===0&&run.phase==='new')say('START',{agent:navigator.userAgent,size:[innerWidth,innerHeight,devicePixelRatio],webgl:(()=>{const g=document.createElement('canvas').getContext('webgl'),e=g?.getExtension('WEBGL_debug_renderer_info');return g?g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER):null})(),metal:typeof canUseMetal==='function'?canUseMetal():null,focus:document.hasFocus()})
+    if(run.i===0&&run.phase==='new')say('START',{agent:navigator.userAgent,size:[innerWidth,innerHeight,devicePixelRatio],webgl:(()=>{const g=document.createElement('canvas').getContext('webgl'),e=g?.getExtension('WEBGL_debug_renderer_info');return g?g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER):null})(),focus:document.hasFocus()})
     if(!simple()&&!sessionStorage.getItem('qa-view')){sessionStorage.setItem('qa-view','1')}
     scratch=false;style='solid'
     while(run.i<plan.length){
