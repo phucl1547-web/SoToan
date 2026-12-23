@@ -1,7 +1,7 @@
 #!/bin/bash
 set -eu
 cd "$(dirname "$0")"
-repo="${1:-$HOME/Documents/phucl/SoToan}"
+repo="$(cd "${1:-..}" && pwd)"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 cp -R . "$tmp/testsource"
@@ -11,6 +11,7 @@ from pathlib import Path
 p=Path('Lite.m')
 s=p.read_text().replace('    if(!msg.frameInfo.mainFrame', '''    if([msg.body isKindOfClass:NSString.class]){
         if([msg.body isEqual:@"hidden"]){reply(@(self.ink.hidden),nil);return;}
+        if([msg.body isEqual:@"gliding"]){reply(@(self.glide.gliding),nil);return;}
         if([msg.body hasPrefix:@"event"]){
             int i=[[msg.body substringFromIndex:5] intValue];
             NSPoint pt=NSMakePoint(370+i*10,320+35*sin(i*.3));
@@ -52,7 +53,7 @@ s=s.replace('    [command presentDrawable:surface];','''    if(data && memcmp(da
         NSLog(@"GPU %d pixels=%d bounds=%d,%d-%d,%d status=%ld",frameNumber,n,x0,y0,x1,y1,(long)cmd.status);
       }];
     }
-    [command presentDrawable:surface];''')
+    [command presentDrawable:surface];''',1)
 p.write_text(s)
 PY
 SOTOAN_METAL_TEST=qa bash build.sh "$repo" "$PWD/../qa"

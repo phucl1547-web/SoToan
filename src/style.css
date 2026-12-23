@@ -46,11 +46,11 @@ aside{width:182px;background:var(--side);display:flex;flex-direction:column;bord
 #pages canvas,#ghost canvas{width:100%;display:block;border:1px solid #d4dfe1;border-radius:4px;box-shadow:0 2px 3px #22313f0b;max-height:200px;object-fit:contain;background:#fff}
 #pageBar{justify-content:center;border-top:1px solid var(--border);padding:9px}
 #stage{overflow-anchor:none;flex:1;min-width:0;overflow:auto;touch-action:none;overscroll-behavior:none;scrollbar-width:thin;background:radial-gradient(color-mix(in srgb,var(--ondesk) 13%,var(--desk)) 0.75px,transparent 1px) 0 0/18px 18px}
-#spacer{display:flex;flex-direction:column;align-items:center;gap:18px;width:calc(var(--span,var(--w,0px)) + 40px);min-width:100%;min-height:100%;padding:22px 20px 106px}
+#spacer{display:flex;flex-direction:column;align-items:center;gap:18px;width:calc(max(100%,var(--span,var(--w,0px)) + 40px) + 2*var(--aside,0px));min-height:100%;padding:22px calc(20px + var(--aside,0px)) 106px}
 .leaf{position:relative;flex-shrink:0;width:var(--w);border-radius:4px;background:white;cursor:var(--cursor,crosshair);box-shadow:0 1px 5px #16273820,0 10px 30px #11283609}
 .leaf.wide{width:var(--wide);margin:var(--beside,0)}
 #pop .sheets{margin:2px 0 6px}#pop .sheets button{justify-content:center;gap:7px}#pop .sheets svg{width:17px;height:17px}
-.leaf #paper{position:absolute;inset:0}#stage>#paper{display:none}
+.leaf #paper{position:absolute;inset:0}.leaf #ferry{display:none}#stage>#paper{display:none}
 body.board aside,body.board #spacer{display:none}body.board #stage{position:relative;overflow:clip;background:white;cursor:var(--cursor,crosshair)}
 body.board #stage>#paper{display:block;position:absolute;inset:0}body.board #paper canvas{position:absolute;left:0;top:0;touch-action:none}
 #append{background:var(--panel);border:1px solid var(--border);color:var(--green);padding:0 16px}
@@ -276,3 +276,14 @@ body.readOnly #divider,body.readOnly #writing{visibility:hidden}
 .simple #float[data-side=left]{transition:left .31s cubic-bezier(.4,0,.75,.35),opacity .2s,scale .3s cubic-bezier(.3,1.5,.4,1),visibility .2s}.simple.leafing:not(.board) #float[data-side=left]{left:216px;transition:left .5s var(--spring),opacity .2s,scale .3s cubic-bezier(.3,1.5,.4,1),visibility .2s}
 .simple.leafing:not(.board) #float:is([data-side=top],[data-side=bottom])[data-spot=start]{left:216px;transition:left .5s var(--spring),opacity .2s,scale .3s cubic-bezier(.3,1.5,.4,1),visibility .2s}.simple #float:is([data-side=top],[data-side=bottom])[data-spot=start]{transition:left .31s cubic-bezier(.4,0,.75,.35),opacity .2s,scale .3s cubic-bezier(.3,1.5,.4,1),visibility .2s}
 .simple.leafing:not(.board) #landing:is([data-side=left],:is([data-side=top],[data-side=bottom])[data-spot=start]){left:216px}
+
+/* ---- WebKit takes the lenses above and draws nothing. There a pane is frosted, and bent by glass.js where it can be */
+.nolens [data-look=glass]>.strip{--bends:1;backdrop-filter:blur(calc((1 - var(--clear))*8px + 1.5px)) saturate(1.45) brightness(1.03)}
+.nolens .simple.simple #dock[data-look=glass]{--bends:1;backdrop-filter:blur(9px) saturate(1.5)}
+.nolens .simple [data-lid=glass] .lid.lid{--bends:1;backdrop-filter:blur(calc((1 - var(--clear))*8px + 1.5px)) saturate(1.45) brightness(1.03)}
+.nolens .simple.simple:not(.board) aside{--bends:1;backdrop-filter:blur(4px) saturate(1.5) brightness(1.03)}
+.nolens .bent{isolation:isolate}
+.nolens:not(.swaying) .bent.bent.bent.bent.bent{backdrop-filter:none!important}
+/* While the paper moves the frost takes over, see sway() */
+.swaying .behind{visibility:hidden}
+.behind{position:absolute;inset:0;width:100%;height:100%;z-index:-1;border-radius:inherit;pointer-events:none}

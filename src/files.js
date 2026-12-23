@@ -236,14 +236,14 @@ export async function restore(file){
   if(b.pages.length>1&&b.pages.some(p=>p.board))throw Error('Tệp sổ không hợp lệ')
   delete b.split
   if(b.slides!==undefined){
-    if(b.pages[0].board||!Array.isArray(b.slides)||!b.slides.length||b.slides.length>800||
+    if(!Array.isArray(b.slides)||!b.slides.length||b.slides.length>800||
       !b.slides.every(s=>s&&valid(s.w)&&valid(s.h)&&typeof s.bg==='string'&&/^[a-f0-9-]{36}$/.test(s.bg)))throw Error('Tài liệu tham chiếu không hợp lệ')
     const r=b.reader||{}
     b.reader={open:r.open!==false,linkedScroll:r.linkedScroll===true,ratio:r.ratio>=25&&r.ratio<=70?+r.ratio:45,zoom:r.zoom>=.4&&r.zoom<=5?+r.zoom:1,index:Number.isInteger(r.index)&&b.slides[r.index]?r.index:0}
   }else delete b.reader
   for(let p of b.pages){
     delete p.key;delete p.pics;delete p.away
-    if(!Number.isInteger(p.slide)||!b.slides?.[p.slide])delete p.slide
+    if(p.board||!Number.isInteger(p.slide)||!b.slides?.[p.slide])delete p.slide
     if(!valid(p.w)||!valid(p.h)||!Array.isArray(p.objs))throw Error('Trang không hợp lệ')
     if(p.rule!==undefined&&!(p.rule>=.2&&p.rule<=5))delete p.rule
     if(p.shrunk!==undefined&&!(p.shrunk>.01&&p.shrunk<1))delete p.shrunk

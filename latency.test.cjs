@@ -2,17 +2,19 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pathToFileURL}=require('url'),{resolve}=require('path')
 ;(async()=>{
   const browser=await chromium.launch({channel:'msedge',headless:true})
-  const run=async fast=>{
+  const run=async (fast,windows=false)=>{
     const c=await browser.newContext({viewport:{width:1300,height:850}}),p=await c.newPage(),errors=[];p.setDefaultTimeout(8000);p.on('pageerror',e=>errors.push(e.message))
-    await p.addInitScript(()=>{
-      const m=window.probe={wait:[],trail:0,failed:[],low:0,raw:0}
+    await p.addInitScript(windows=>{
+      const m=window.probe={wait:[],trail:0,failed:[],low:0,raw:0,asked:0}
+      if(windows)Object.defineProperty(navigator,'platform',{get:()=>'Win32'})
+      const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,o){if(o?.desynchronized)m.asked++;return get.call(this,t,o)}
       // Time from the pen sample to the moment its ink is on the live canvas
       let sample=0;for(const t of ['pointerrawupdate','pointermove'])addEventListener(t,e=>{sample=e.timeStamp;if(t==='pointerrawupdate')m.raw++},true)
       const stroke=CanvasRenderingContext2D.prototype.stroke
       CanvasRenderingContext2D.prototype.stroke=function(){if(this.canvas.id==='live'){m.low=this.getContextAttributes().desynchronized;if(sample){m.wait.push(performance.now()-sample);sample=0}}return stroke.apply(this,arguments)}
       if(window.DelegatedInkTrailPresenter){const D=DelegatedInkTrailPresenter.prototype,u=D.updateInkTrailStartPoint
         D.updateInkTrailStartPoint=function(...a){try{u.apply(this,a);m.trail++}catch(e){m.failed.push(e.message);throw e}}}
-    })
+    },windows)
     const ready=()=>p.waitForFunction(()=>document.querySelector('#status').innerText.includes('✓'))
     const click=k=>p.locator(`#dock [data-c="${k}"], #pop [data-c="${k}"], aside [data-c="${k}"], #bar [data-c="${k}"], #actions [data-c="${k}"]`).first().click()
     await p.goto(pathToFileURL(resolve('app/index.html')).href);await ready()
@@ -31,11 +33,13 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pat
     for(const o of [wave,mark]){for(let i=1;i<o.pts.length;i++)assert(o.pts[i][0]>o.pts[i-1][0]-1,'repeated samples');assert(Math.abs(o.pts.at(-1)[0]*b.width/1000-430)<1.2)}
     await click('undo');await click('undo');assert.equal((await objs()).length,1);assert(await clear())
     const m=await p.evaluate(()=>probe);assert.deepEqual(errors,[]);assert.deepEqual(m.failed,[])
-    assert.equal(!!m.low,fast);assert.equal(m.raw>50&&m.trail>20,fast)
+    // A desynchronized canvas can turn the page below it black, so it is never asked for, on Windows either
+    assert.equal(m.asked,0);assert(!m.low);assert.equal(m.raw>50&&m.trail>20,fast)
     m.wait.sort((a,b)=>a-b);await c.close();return {pts:wave.pts,wait:m.wait[m.wait.length>>1],late:m.wait[Math.floor(m.wait.length*.95)],trail:m.trail}
   }
   try{
     const off=await run(false),on=await run(true)
+    await run(true,true)
     // Same path either way
     for(const q of on.pts){let d=9;off.pts.slice(1).forEach((w,i)=>{const v=off.pts[i],dx=w[0]-v[0],dy=w[1]-v[1],t=Math.max(0,Math.min(1,((q[0]-v[0])*dx+(q[1]-v[1])*dy)/(dx*dx+dy*dy||1)));d=Math.min(d,Math.hypot(q[0]-v[0]-t*dx,q[1]-v[1]-t*dy))});assert(d<2,'shape '+d)}
     console.log(`Pen sample to canvas: ${off.wait.toFixed(1)} ms (95%: ${off.late.toFixed(1)}) -> ${on.wait.toFixed(1)} ms (95%: ${on.late.toFixed(1)}), system trail updates ${on.trail}`)

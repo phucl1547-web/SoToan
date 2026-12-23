@@ -9,6 +9,8 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allo
   let book,state,items=[],target=0,selecting=false,clip=null,drag=null,resizing=null
   const limit=(v,a,b)=>Math.max(a,Math.min(b,v))
   const button=k=>bar.querySelector('[data-c="'+k+'"]')
+  // An endless board has no pages that could follow those of the PDF
+  const endless=()=>!!book.pages[0].board
   const index=()=>book.pages[book.index]?.slide
   // Never while two notebooks stand side by side
   const active=()=>!!state&&state.open&&allowed()
@@ -23,7 +25,8 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allo
     button('refCut').classList.toggle('on',selecting)
     button('refWide').classList.toggle('on',body.classList.contains('readOnly'))
     button('refFit').firstElementChild.textContent=Math.round(state.zoom*100)+'%'
-    button('refAdd').hidden=book.pages.some(p=>p.slide===i)
+    button('refAdd').hidden=endless()||book.pages.some(p=>p.slide===i)
+    sync.hidden=endless()
     slides.querySelector('.active')?.classList.remove('active')
     items[i].classList.add('active')
   }
@@ -233,7 +236,7 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allo
     const {ghost}=drag;drag=null
     if(ghost){
       ghost.remove()
-      const leaf=document.elementFromPoint(e.clientX,e.clientY)?.closest('.leaf')?.leaf
+      const under=document.elementFromPoint(e.clientX,e.clientY),leaf=under?.closest('.leaf')?.leaf||under?.closest('.board #stage')
       if(leaf)insert(leaf,e.clientX,e.clientY)
       else toast('Thả vùng đã cắt lên trang viết hoặc nhấn Chèn')
     }else{

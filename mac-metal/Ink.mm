@@ -34,7 +34,7 @@ static Box readBox(NSArray *v,NSUInteger i){
     NSInteger stroke, inputStroke;
     NSTimeInterval contact;
     BOOL directPen;
-    BOOL failed;
+    BOOL failed, blank;
 }
 - (NSView *)hitTest:(NSPoint)p {return nil;}
 - (BOOL)isOpaque {return NO;}
@@ -68,9 +68,14 @@ static Box readBox(NSArray *v,NSUInteger i){
     if(!pipeline) NSLog(@"Metal pipeline %@",error);
     return pipeline!=nil;
 }
+// A hidden layer keeps its last picture and shows it for a frame or two when it
+// comes back. If the paper has been moved since, the last stroke would appear
+// beside the pen. So the layer is wiped first, and hidden once that is on screen.
 - (void)resetInk {
-    self.hidden=YES;
+    blank=!failed&&!self.hidden;
+    if(!blank)self.hidden=YES;
     stroke=inputStroke=0; pieces.clear(); offsets.clear();
+    if(blank)[self setNeedsDisplay:YES];
 }
 - (void)observeInput:(NSEvent *)event {
     switch(event.type){
@@ -121,7 +126,7 @@ static Box readBox(NSArray *v,NSUInteger i){
         inputStroke=contact && [m[@"native"] boolValue]?key:0;
         directPen=[m[@"pen"] boolValue];
     }
-    stroke=key;
+    stroke=key;blank=NO;
     scene.transform=readBox(v,0);
     scene.clip=readBox(v,4);scene.dock=readBox(v,8);scene.zoom=readBox(v,12);
     unsigned rgb=[m[@"color"] unsignedIntValue];
@@ -138,6 +143,7 @@ static Box readBox(NSArray *v,NSUInteger i){
     reply(@YES,nil);
 }
 - (void)drawRect:(NSRect)rect {
+    if(blank&&!stroke&&!failed){[self wipe];return;}
     if(!stroke||pieces.empty()||failed)return;
     MTLRenderPassDescriptor *pass=self.currentRenderPassDescriptor;
     id<CAMetalDrawable> surface=self.currentDrawable;
@@ -187,6 +193,20 @@ static Box readBox(NSArray *v,NSUInteger i){
             if(error)[self fallback];
         });
     }];
+    [command commit];
+}
+- (void)wipe {
+    blank=NO;
+    MTLRenderPassDescriptor *pass=self.currentRenderPassDescriptor;
+    id<CAMetalDrawable> surface=self.currentDrawable;
+    id<MTLCommandBuffer> command=[queue commandBuffer];
+    id<MTLRenderCommandEncoder> encoder=pass&&surface?[command renderCommandEncoderWithDescriptor:pass]:nil;
+    if(!encoder){self.hidden=YES;return;}
+    [encoder endEncoding];
+    [surface addPresentedHandler:^(id<MTLDrawable> d){
+        dispatch_async(dispatch_get_main_queue(),^{if(!self->stroke)self.hidden=YES;});
+    }];
+    [command presentDrawable:surface];
     [command commit];
 }
 @end

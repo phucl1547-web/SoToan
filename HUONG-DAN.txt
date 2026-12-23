@@ -8,7 +8,8 @@ CHIA ĐÔI VÀ GIÃN DÒNG
 • Nhấn Chia đôi cạnh dấu + hoặc dùng Ctrl + \. Nhấn lại để về một khung.
   Với hai sổ thường đang mở, mỗi sổ hiện ở một bên. Nếu có nhiều sổ để chọn,
   hãy chọn sổ bên phải. Nếu chỉ mở một sổ thường, bạn có thể chọn PDF để đọc
-  bên cạnh. Trong sổ PDF, nút này mở phần ghi chú của tài liệu.
+  bên cạnh. Trong sổ PDF, nút này mở phần ghi chú của tài liệu. Bảng vô hạn cũng mở
+  được PDF bên cạnh như vậy.
 • Hai sổ cạnh nhau: kéo một tab xuống nửa trái hoặc nửa phải của trang rồi thả. Viết
   được ở cả hai bên, thanh công cụ đi theo bên đang dùng, bút và màu dùng chung.
 • Hai sổ đó nằm chung một tab. Nhấn tab khác thì xem riêng sổ ấy; nhấn lại tab đôi thì
@@ -166,6 +167,7 @@ VIẾT
   giữ nguyên dù bạn dừng bút giữa chừng.
 • Mặc định kéo trang bằng ngón tay, chụm hai ngón để thu phóng. Với chuột,
   dùng bàn tay để kéo, Ctrl + lăn để zoom hoặc nhấn % để vừa chiều ngang.
+  Trang kéo được cả sang trái, phải dù chưa phóng to. Nhấn % để đưa về giữa.
 • Chọn → khoanh trọn phần cần chọn. Chỉ những gì nằm hẳn trong vùng khoanh mới
   được chọn; nét, hình hay chữ còn lòi ra ngoài thì không. Kéo trong khung để di
   chuyển cả nhóm, kéo nút tròn để đổi cỡ, hoặc đổi màu, nhân đôi, xóa. Đổi màu cả

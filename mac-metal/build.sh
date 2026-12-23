@@ -1,9 +1,7 @@
 #!/bin/bash
 set -eu
 cd "$(dirname "$0")"
-defaultRepo="$HOME/Documents/phucl/SoToan"
-if [ -f ../src/main.js ]; then defaultRepo="$(cd .. && pwd)"; fi
-repo="$(cd "${1:-$defaultRepo}" && pwd)"
+repo="$(cd "${1:-..}" && pwd)"
 dest="${2:-$PWD}"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -51,7 +49,7 @@ cat metal.css >> "$tmp/src/style.css"
 if [ -n "${SOTOAN_METAL_TEST:-}" ]; then cat smoke.js >> "$tmp/src/main.js"; fi
 (cd "$tmp" && node build.cjs)
 mv "$tmp/app" "$res/app"
-clang++ -Os -fobjc-arc -mmacosx-version-min=26.0 -framework Cocoa -framework WebKit -framework Metal -framework QuartzCore -framework MetalKit -x objective-c++ -std=c++17 Lite.m Ink.mm -o "$app/Contents/MacOS/SoToan"
+clang++ -Os -fobjc-arc -mmacosx-version-min=26.0 -framework Cocoa -framework WebKit -framework Metal -framework QuartzCore -framework MetalKit -x objective-c++ -std=c++17 Lite.m Ink.mm Glide.mm -o "$app/Contents/MacOS/SoToan"
 codesign --force --sign - "$app"
 mkdir -p "$dest"
 ditto "$app" "$dest/SoToan Metal.app"

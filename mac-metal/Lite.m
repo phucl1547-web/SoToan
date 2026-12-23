@@ -1,4 +1,5 @@
 #import "Ink.h"
+#import "Glide.h"
 #import <Cocoa/Cocoa.h>
 #import <WebKit/WebKit.h>
 
@@ -6,10 +7,12 @@
 // handwriting stroke receives native drag samples. All events still reach WebKit.
 @interface PenWindow : NSWindow
 @property(nonatomic,weak) Ink *inkLayer;
+@property(nonatomic,weak) Glide *glide;
 @end
 @implementation PenWindow
 - (void)sendEvent:(NSEvent *)event {
     [self.inkLayer observeInput:event];
+    [self.glide observeInput:event];
     [super sendEvent:event];
 }
 @end
@@ -19,6 +22,7 @@
 @property WKWebView *view;
 @property BOOL saving;
 @property Ink *ink;
+@property Glide *glide;
 @end
 @implementation Lite
 - (void)applicationDidFinishLaunching:(NSNotification *)note {
@@ -58,6 +62,9 @@
             [cfg.userContentController addScriptMessageHandlerWithReply:self.ink contentWorld:WKContentWorld.pageWorld name:@"metalInk"];
         } else self.ink=nil;
     }
+    self.glide=[[Glide alloc] initWithWeb:self.view];
+    ((PenWindow *)self.window).glide=self.glide;
+    [cfg.userContentController addScriptMessageHandlerWithReply:self.glide contentWorld:WKContentWorld.pageWorld name:@"glide"];
     [self.window center];
     [self.window makeKeyAndOrderFront:nil];
     [self.window makeFirstResponder:self.view];
@@ -91,6 +98,7 @@
 }
 - (void)webViewWebContentProcessDidTerminate:(WKWebView *)view {
     [self.ink resetInk];
+    [self.glide stop];
     [view reload];
 }
 - (BOOL)windowShouldClose:(NSWindow *)sender { [NSApp terminate:nil];return NO; }

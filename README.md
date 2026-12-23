@@ -29,7 +29,7 @@ Sổ tay Toán học ngoại tuyến cho Windows và macOS. Bạn có thể mở
 Nhấn **Chia đôi** cạnh dấu **+** trên hàng tab, hoặc dùng `Ctrl + \` trên Windows và `⌘ + \` trên Mac. Nhấn lại để về một khung. Nút này có trong cả giao diện đầy đủ và đơn giản.
 
 - Khi có hai sổ thường đang mở, ứng dụng đặt chúng cạnh nhau. Nếu có nhiều sổ để chọn, bạn chọn sổ bên phải.
-- Nếu chỉ mở một sổ thường, bạn có thể chọn PDF để đọc cạnh trang viết. Trong sổ PDF, nút này mở ghi chú của tài liệu.
+- Nếu chỉ mở một sổ thường, bạn có thể chọn PDF để đọc cạnh trang viết. Trong sổ PDF, nút này mở ghi chú của tài liệu. Bảng vô hạn cũng mở được PDF bên cạnh như vậy.
 
 ![Sổ Toán mở đề hình học bên trái, bên phải đang chèn bốn dòng vào bài giải](Ghi-chu.png)
 

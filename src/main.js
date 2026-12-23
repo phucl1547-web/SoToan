@@ -29,6 +29,8 @@ import {shelfView} from './shelf.js'
 import {slates,woods} from './slate.js'
 import {floatBar,recall as recallFloat,looks,stuffs,heights,kits,dyes as cases} from './float.js'
 import {thing,drawn,grind} from './gear.js'
+import * as ferry from './ferry.js'
+import {behind as backdrop,stir,renew,sway} from './glass.js'
 import {appear,swap,glider,pop as bounce,still as calm} from './motion.js'
 import {setGround,onGround,dark,tone,paint as stick,base as slate} from './ground.js'
 import {plain,solid,targets,snap,pieces,gather,assemble} from './join.js'
@@ -221,9 +223,13 @@ function thumbNow(){
   const all=[...behind];behind.clear();for(const p of all)thumb(book.pages.indexOf(p))
 }
 function changed(){if(!board())pinNear();draw();dirty();thumbSoon()}
-// The browser may show a desynchronized canvas without waiting for the rest of the page
-function ctx(el){let c=el.getContext('2d',{desynchronized:fast&&el===live});aim(c);return c}
-const aim=c=>c.setTransform(ratio,0,0,ratio,-view.x*ratio,-view.y*ratio)
+// Low latency must never ask for a desynchronized canvas. The browser may hand such a canvas to the screen as a layer that
+// knows no transparency, and as this one lies over the paper the whole page turns black, on Windows as on a Mac. It only
+// takes pen samples as soon as they arrive, and lets the system draw the last bit of ink where it can.
+function ctx(el){const c=el.getContext('2d');aim(c);return c}
+const aim=c=>{const m=c.canvas===base?rim():0;c.setTransform(ratio,0,0,ratio,m-view.x*ratio,m-view.y*ratio)}
+// How far the picture of a board reaches beyond the window, in its pixels
+const rim=()=>board()?Math.round(ferry.hem*devicePixelRatio):0
 // What the lower canvas shows at the moment, or null when that is not known. Changing the tool, erasing, undoing
 // or letting go of a selection then only draws what differs, which on a full page saves drawing every stroke again
 let onPaper=null
@@ -234,7 +240,7 @@ function showing(){
 }
 function stale(now){
   const was=onPaper;if(!was||was.key!==now.key||was.bg!==now.bg)return null
-  return differences(was,now,board()?visible():{x:0,y:0,w:pg().w,h:pg().h})
+  return differences(was,now,board()?drawnPart():{x:0,y:0,w:pg().w,h:pg().h})
 }
 // A new stroke was drawn on top. From far away a board shows strokes in a simpler way than that
 function laid(o){
@@ -258,7 +264,7 @@ function draw(){
     cancelAnimationFrame(pending);clearTimeout(crisp);pending=0;blurry=false
     if(areas)for(const a of areas)mend(a)
     else{const t=performance.now();paint(0,0,base.width,base.height);cost=performance.now()-t;clearTimeout(resting)}
-    onPaper=now;shown={...view,zoom};overlay();fetchView();return
+    onPaper=now;shown={...view,zoom};ferry.tag(paper);overlay();fetchView();return
   }
   if(areas)for(const a of areas)mend(a)
   else{const t=performance.now();sheet(ctx(base),pg(),selected);cost=performance.now()-t;clearTimeout(resting)}
@@ -313,12 +319,14 @@ function overlay(){
     c.save();c.beginPath();for(const p of gesture.loop)c.lineTo(...p)
     c.fillStyle=mark()+'1c';c.fill();c.lineWidth=1.8/scale;c.strokeStyle=mark();c.lineJoin=c.lineCap='round';c.setLineDash([6/scale,5/scale]);c.stroke();c.restore()
   }
+  if(gesture?.type!=='ink')stir()
 }
 // An endless board has no pages. Its canvases are only as large as the window, whatever the size of the
 // board, and a camera moves over the paper: `view` is the point in the top left corner.
 let view={x:0,y:0},shown=null,pending=0,crisp=0,blurry=false,cost=0,fetching=false,camTimer
 const farthest=.003
-const visible=()=>({x:view.x,y:view.y,w:base.width/ratio,h:base.height/ratio})
+const visible=()=>({x:view.x,y:view.y,w:live.width/ratio,h:live.height/ratio})
+const drawnPart=()=>({x:view.x-rim()/ratio,y:view.y-rim()/ratio,w:base.width/ratio,h:base.height/ratio})
 function camera(x,y,z=zoom){
   zoom=scale=z;ratio=z*devicePixelRatio
   // Whole device pixels, so a moved picture stays exact
@@ -335,8 +343,8 @@ const centre=b=>camera(b.x+b.w/2-stage.clientWidth/2/zoom,b.y+b.h/2-stage.client
 // Draw a rectangle of the canvas, given in device pixels
 function paint(x,y,w,h){
   if(w<=0||h<=0)return
-  const c=ctx(base);c.save();c.setTransform(1,0,0,1,0,0);c.beginPath();c.rect(x,y,w,h);c.clip();aim(c)
-  region(c,pg(),{x:view.x+x/ratio,y:view.y+y/ratio,w:w/ratio,h:h/ratio,ratio,scale},selected);c.restore()
+  const c=ctx(base),m=rim();c.save();c.setTransform(1,0,0,1,0,0);c.beginPath();c.rect(x,y,w,h);c.clip();aim(c)
+  region(c,pg(),{x:view.x+(x-m)/ratio,y:view.y+(y-m)/ratio,w:w/ratio,h:h/ratio,ratio,scale},selected);c.restore()
 }
 const patch=o=>mend(footprint(o))
 // Draw one area of a page again, at k pixels a unit: whole pixels, so that no seam is left
@@ -350,8 +358,8 @@ function mend(a){
   if(!board())return fix(base.getContext('2d'),pg(),ratio,a,selected)
   if(pending)travel()
   if(blurry)return
-  const x=Math.max(0,Math.floor((a.x-view.x)*ratio)),y=Math.max(0,Math.floor((a.y-view.y)*ratio))
-  paint(x,y,Math.min(base.width,Math.ceil((a.x+a.w-view.x)*ratio))-x,Math.min(base.height,Math.ceil((a.y+a.h-view.y)*ratio))-y)
+  const m=rim(),x=Math.max(0,Math.floor((a.x-view.x)*ratio)+m),y=Math.max(0,Math.floor((a.y-view.y)*ratio)+m)
+  paint(x,y,Math.min(base.width,Math.ceil((a.x+a.w-view.x)*ratio)+m)-x,Math.min(base.height,Math.ceil((a.y+a.h-view.y)*ratio)+m)-y)
 }
 // After the camera moved: shift the picture and draw only the strips that came into view
 function travel(){
@@ -362,9 +370,9 @@ function travel(){
   flags()
   const k=zoom/shown.zoom,dx=Math.round((shown.x-view.x)*ratio),dy=Math.round((shown.y-view.y)*ratio)
   const near=Math.abs(dx)<W&&Math.abs(dy)<H
-  if(k===1?!near:cost<8)return draw()
+  if(k===1?!near:cost<8){sway();return draw()}
   const c=base.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='copy'
-  c.drawImage(base,dx,dy,W*k,H*k);c.globalCompositeOperation='source-over'
+  const m=rim()*(1-k);c.drawImage(base,dx+m,dy+m,W*k,H*k);c.globalCompositeOperation='source-over'
   if(k===1){
     paint(dx>0?0:W+dx,0,Math.abs(dx),H);paint(0,dy>0?0:H+dy,W,Math.abs(dy))
     if(onPaper)onPaper.key=setting(pg())
@@ -372,7 +380,7 @@ function travel(){
   }else{blurry=true;onPaper=null}
   // While zooming over a lot of ink, stretch the last picture and redraw it once the fingers rest
   if(blurry){clearTimeout(crisp);crisp=setTimeout(draw,90)}
-  shown={...view,zoom};overlay();if(!blurry)fetchView()
+  shown={...view,zoom};ferry.tag(paper);overlay();if(!sway())renew();if(!blurry)fetchView()
 }
 // Decode the pictures in view, one at a time and no larger than shown, and let go of the others
 async function fetchView(){
@@ -380,7 +388,7 @@ async function fetchView(){
   fetching=true
   try{
     while(board()){
-      const a=visible(),near=list().filter(o=>o.img&&meets(o,a)),size=o=>2**Math.ceil(Math.log2(Math.max(64,o.w*ratio)))
+      const a=drawnPart(),near=list().filter(o=>o.img&&meets(o,a)),size=o=>2**Math.ceil(Math.log2(Math.max(64,o.w*ratio)))
       F.pin([{objs:near}]);if(!busy)F.evict(4)
       const o=near.find(o=>!F.sharp(o.img,size(o)))
       if(!o)break
@@ -398,6 +406,16 @@ function overview(){
   // A little higher than the middle, clear of the toolbar
   zoom=Math.min(1,z);centre({...a,y:a.y+30/zoom})
 }
+// The hand. A mouse can report far more often than the screen is drawn, so only the last place in a frame is gone to
+let hauling=null
+function haulTo(x,y){if(!hauling)requestAnimationFrame(arrive);hauling=[x,y]}
+function arrive(){
+  if(!hauling)return
+  const [x,y]=hauling;hauling=null
+  if(board()){const was=view;camera(x,y);ferry.carry((was.x-view.x)*scale,(was.y-view.y)*scale);travel()}else stage.scrollTo(x,y)
+}
+// Is the paper in the hand at the moment?
+const inHand=()=>gesture?.type==='pan'||leash?.x!=null
 // Move the view by a distance on the screen
 function scrollView(dx,dy){if(board())camera(view.x+dx/scale,view.y+dy/scale);else stage.scrollBy(dx,dy)}
 // Pages lie one below the other. Each has a leaf; the one being edited holds #paper (the seat), the
@@ -432,6 +450,9 @@ const nearby=new IntersectionObserver(entries=>{
   }
   if(book&&!board()){settle();pinNear();refresh()}
 },{root:stage,rootMargin:'70% 0px'})
+// There is room beside the pages too, so they can be moved out of the middle at any size. Half a window on either side
+// always leaves a part of the page in view
+let aside=0
 function spreadOut(){
   const room=$('#spacer').style,set=(k,v)=>room.setProperty(k,v)
   set('--w',pageWidth({w:1000})+'px')
@@ -439,7 +460,14 @@ function spreadOut(){
     const across=pageWidth({w:1600}),bar=besideBar()
     set('--wide',across+'px');set('--span',across+bar+'px');set('--beside',float.at.side==='left'?`0 0 0 ${bar}px`:`0 ${bar}px 0 0`)
   }else room.removeProperty('--span')
+  // More or less room on the left must not move what is on the screen
+  const was=aside;aside=Math.round(stage.clientWidth/2);set('--aside',aside+'px');if(aside!==was)stage.scrollLeft+=aside-was
+  laidOut={all:stage.scrollWidth,room:stage.clientWidth}
 }
+const centreAcross=()=>{stage.scrollLeft=(stage.scrollWidth-stage.clientWidth)/2}
+// Judged by the last layout, as the window may have changed since. `all` is the width of everything, `room` what is seen
+let laidOut={all:0,room:0}
+const centred=()=>Math.abs(stage.scrollLeft-(laidOut.all-laidOut.room)/2)<2,fits=()=>laidOut.all-2*aside<=laidOut.room+1
 function syncLeaves(){
   for(const q of glows)if(!book.pages.includes(q.p))douse(q)
   const now=new Set(book.pages),had=new Map(leaves.map(l=>[l.p,l])),spare=leaves.filter(l=>!now.has(l.p)),end=$('#append')
@@ -490,7 +518,7 @@ async function paintNext(){
   await bring(p).then(()=>prepare(p)).catch(console.error)
   if(l.p===p&&!p.away&&l.near&&l!==seat){
     const r=ratioOf(p),c=still(l,...pictureOf(p,r))
-    c.scale(r,r);sheet(c,p);l.drawn=p;l.ratio=r;F.evict()
+    c.scale(r,r);sheet(c,p);l.drawn=p;l.ratio=r;F.evict();stir()
   }
   requestAnimationFrame(paintNext)
 }
@@ -504,15 +532,19 @@ function layout(){
     const d=devicePixelRatio
     if(paper.parentNode!==stage)stage.append(paper)
     for(const c of [base,live]){
-      fitCanvas(c,Math.round(stage.clientWidth*d),Math.round(stage.clientHeight*d))
-      c.style.width=c.width/d+'px';c.style.height=c.height/d+'px'
+      const m=c===base?rim():0
+      fitCanvas(c,Math.round(stage.clientWidth*d)+2*m,Math.round(stage.clientHeight*d)+2*m)
+      c.style.width=c.width/d+'px';c.style.height=c.height/d+'px';c.style.left=c.style.top=m?-m/d+'px':''
     }
+    // WebKit cuts a layer down to what can be seen of it, unless it lies in something with a transform
+    if(ferry.hem)paper.style.transform='translateZ(0)'
     camera(view.x,view.y);draw();return
   }
   const p=pg(),w=pageWidth(p),l=leaves[idx]
   scale=w/p.w;ratio=ratioOf(p)
   spreadOut()
   if(seat!==l){l.el.append(paper);seat=l}
+  if(ferry.hem)paper.style.transform=base.style.left=base.style.top=''
   for(const c of [base,live]){fitCanvas(c,...pictureOf(p,ratio));exact(c,p)}
   for(const q of leaves)if(q.still)exact(q.still,q.p)
   $('[data-c=fit]').textContent=Math.round(zoom*100)+'%'
@@ -525,9 +557,11 @@ const leafAt=y=>leaves.find(l=>l.el.getBoundingClientRect().bottom+9>y)||leaves.
 // Change the layout but keep the same spot of the same page under (cx,cy)
 function anchored(change,cx,cy){
   const s=stage.getBoundingClientRect();cx??=s.left+s.width/2;cy??=s.top+s.height/2
-  const l=leafAt(cy),a=l.el.getBoundingClientRect(),x=(cx-a.left)/(a.width||1),y=(cy-a.top)/(a.height||1)
+  const middle=centred()||!fits(),l=leafAt(cy),a=l.el.getBoundingClientRect(),x=(cx-a.left)/(a.width||1),y=(cy-a.top)/(a.height||1)
   change()
   const b=l.el.getBoundingClientRect();stage.scrollBy(b.left+x*b.width-cx,b.top+y*b.height-cy)
+  // A page in the middle stays there, and one that fits again after zooming out goes back to it
+  if(middle&&fits())centreAcross()
 }
 // While a page full of ink changes its size, step after step, its picture is only stretched. It is drawn sharply once
 // the size stays. Until then ink still goes where the pen is, as it is measured against the picture.
@@ -542,6 +576,7 @@ function relayout(){
 function resettle(){if(gesture&&gesture.type!=='pan')smooths=setTimeout(resettle,140);else if(book&&seat&&!board())layout()}
 function resize(){if(gesture?.type==='space')endGesture(true);if(board())layout();else if(book&&seat)anchored(relayout)}
 function magnify(v,cx,cy){
+  arrive()
   if(board()){
     const r=stage.getBoundingClientRect(),dx=(cx??r.left+r.width/2)-r.left,dy=(cy??r.top+r.height/2)-r.top,z=clamp(v,farthest,8)
     camera(view.x+dx/zoom-dx/z,view.y+dy/zoom-dy/z,z);return
@@ -567,13 +602,16 @@ function activate(i){
 // The page in the middle of the view becomes the current one while scrolling
 function look(){
   looking=0
+  // Moving the canvases to another page takes a moment, so that waits until the paper is let go
+  if(inHand())return
   if(!book||!seat||busy||dialog.open||sorter.busy()||gesture&&gesture.type!=='pan')return
   const s=stage.getBoundingClientRect(),a=seat.el.getBoundingClientRect()
   if(a.top>=s.top-1&&a.bottom<=s.bottom+1)return
   if((selected||construction)&&a.bottom>s.top+40&&a.top<s.bottom-40)return
   activate(leafAt(s.top+s.height/2).i)
 }
-stage.onscroll=()=>{looking||=requestAnimationFrame(look)}
+const lookSoon=()=>{looking||=requestAnimationFrame(look)}
+stage.onscroll=()=>{if(!sway())stir();lookSoon()}
 function thumb(i){
   let t=$('#pg'+i),p=book.pages[i];if(!t||!p)return
   const paint=(q=p)=>{
@@ -631,12 +669,12 @@ const sorter=reorder($('#pages'),$('aside'),{label:'Thả để xóa',ready:()=>
   lifted(){close();holdPage(false)},move(a,b){rearrange(all=>all.splice(b,0,...all.splice(a,1)))},remove:removePage})
 async function show(i,reset=true){
   const seq=++token
-  stash();clearTimeout(indexTimer);glide=0
+  stash();clearTimeout(indexTimer);glide=0;hauling=null
   idx=clamp(i,0,book.pages.length-1);book.index=idx;selected=null;construction='';picks=[];hint('')
   if(board()){
     dress();cursor();flags(true)
     for(const l of leaves){nearby.unobserve(l.el);l.el.remove()}
-    leaves=[];seat=whole=null;keepCamera();pages();controls();layout();return
+    leaves=[];seat=whole=null;aside=0;keepCamera();pages();controls();layout();return
   }
   syncLeaves();pinNear();pages();flags();controls();layout();reader.follow()
   if(reset){
@@ -848,6 +886,7 @@ async function switchBook(b,stored=false){
   if(board()&&mode==='space')mode=writer
   document.body.classList.toggle('board',board());dress();bars();cursor();reader.mount(book)
   const shownAll=show(idx,!at)
+  if(!at&&!board())centreAcross()
   if(at){const s=stage.getBoundingClientRect(),a=seat.el.getBoundingClientRect();stage.scrollBy(a.left-s.left+at.x*a.width,a.top-s.top+at.y*a.height)}
   await shownAll
   if(stored&&!room)F.tidy(b).catch(console.error)
@@ -897,7 +936,10 @@ function haul(e){
   if(!leash)return
   if(mode!=='pan'||gesture||e.buttons||dialog.open){leash.x=null;return}
   const h=leash,{clientX:x,clientY:y}=e;if(h.x!=null){
-    glide=0;flight.now=null;scrollView(h.x-x,h.y-y);h.far+=Math.hypot(x-h.x,y-h.y)
+    glide=0;flight.now=null
+    // Counted from where the paper should be, as rounding every small step would let it slip under the pointer
+    const is=board()?[view.x,view.y]:[stage.scrollLeft,stage.scrollTop],from=hauling||(h.at&&Math.hypot(h.at[0]-is[0],h.at[1]-is[1])*(board()?scale:1)<1.5?h.at:is),k=board()?scale:1
+    h.at=[from[0]+(h.x-x)/k,from[1]+(h.y-y)/k];haulTo(...h.at);h.far+=Math.hypot(x-h.x,y-h.y)
     // A short press still picks the hand for good, even if the mouse trembles
     if(borrowed&&h.far>10)borrowed.used=true
   }
@@ -1613,6 +1655,14 @@ const reader=createReader({mac,btn,update,dirty:()=>dirty(false),toast,allowed:(
     show(n);dirty()
   },
   putClip(encode,leaf,cx,cy){
+    if(board()){
+      // A board has no pages: the piece goes where it was let go, at a size that suits what is in view
+      const r=stage.getBoundingClientRect(),at=leaf?[(cx-r.x)/scale,(cy-r.y)/scale]:null
+      return job(async()=>{
+        const img=F.add(await encode()),im=await F.load(img),k=Math.min(r.width*.68/im.width,r.height*.68/im.height,1)
+        clickPos=at;place({kind:'image',img,color,w:k*im.width,h:k*im.height})
+      },'')
+    }
     const target=leaf||seat
     const r=target.el.getBoundingClientRect(),p=target.p
     const at=leaf?[(cx-r.x)*p.w/r.width,(cy-r.y)*p.h/r.height]:null
@@ -1628,6 +1678,8 @@ const notePage=p=>({...blank(p.paper,(p.rule||1)/(p.shrunk||1),wide(p)),...Numbe
 function attach(b,slides){
   b.slides=slides.map(({w,h,bg})=>({w,h,bg}))
   b.reader={open:true,linkedScroll:false,index:clamp(b.index,0,slides.length-1),ratio:45}
+  // A board is one endless sheet, so no page of it belongs to a page of the PDF
+  if(b.pages[0]?.board)return
   while(b.pages.length<slides.length)b.pages.push(blank('dots',1,!!b.pages.length&&wide(b.pages.at(-1))))
   b.pages.forEach((p,i)=>p.slide=Math.min(i,slides.length-1))
 }
@@ -1660,20 +1712,16 @@ function quickSplit(){
   if(book.slides||book.pages.some(p=>p.bg))return toggleReading()
   // Never take a book away from an existing pair just to fill the other half.
   const other=tabs.filter(t=>t.id!==book.id&&!pairOf(t.id))
-  if(innerWidth<640||!other.length){
-    if(!board())return chooseBesidePdf()
-    if(roomForTwo())toast('Nhấn + để mở thêm một sổ, rồi chọn Chia đôi')
-    return
-  }
-  if(other.length===1)return beside(other[0].id,'right')
+  if(innerWidth<640||!other.length)return chooseBesidePdf()
+  // Beside a board one usually wants a PDF, so there the choice is always given
+  if(other.length===1&&!board())return beside(other[0].id,'right')
   const list=other.map(t=>'<button class="book" data-c="beside-'+escape(t.id)+'">'+ico(t.board?'infinity':'book-open')+'<span>'+escape(t.title)+'</span></button>').join('')
-  popup($('#splitView'),'<strong>Chọn sổ bên phải</strong>'+list+(board()?'':'<hr>'+btn('besidePdf','file-text','Mở PDF bên cạnh',true)))
+  popup($('#splitView'),'<strong>Chọn sổ bên phải</strong>'+list+'<hr>'+btn('besidePdf','file-text','Mở PDF bên cạnh',true))
   pop.querySelector('button').focus({preventScroll:true})
 }
 // What a book has to do with a PDF: notes of its own for it, or the one it was written beside
-const notesItem=()=>board()||pane||halves.on||reader.active()||!book.slides&&!book.pages.some(p=>p.bg)?'':btn('reading','notebook-pen',book.slides?'Hiện PDF đi kèm':'Sổ ghi chú cho PDF này',true)
+const notesItem=()=>pane||halves.on||reader.active()||!book.slides&&!book.pages.some(p=>p.bg)?'':btn('reading','notebook-pen',book.slides?'Hiện PDF đi kèm':'Sổ ghi chú cho PDF này',true)
 function toggleReading(){
-  if(board())return
   if(book.slides){
     book.reader.open=!book.reader.open;reader.mount(book);dirty();return
   }
@@ -1707,10 +1755,10 @@ async function attachPdf(f){
   if(f.size>360e6)throw Error('Tệp quá lớn')
   const pdf=await F.pdfPages(f,(i,n)=>toast('Đang nhập PDF · '+i+'/'+n,0))
   record();attach(book,pdf);reader.mount(book);await show(idx);dirty()
-  toast('Đã đặt PDF cạnh trang viết',3000,true)
+  toast(board()?'Đã đặt PDF cạnh bảng':'Đã đặt PDF cạnh trang viết',3000,true)
 }
 const carriesFiles=e=>[...e.dataTransfer?.types||[]].includes('Files')
-const besideHere=e=>!pane&&!halves.on&&book&&!board()&&!book.slides&&shelfEl.hidden&&!dialog.open&&!e.target.closest?.('#tabs')&&!book.pages.some(p=>p.bg)
+const besideHere=e=>!pane&&!halves.on&&book&&!book.slides&&shelfEl.hidden&&!dialog.open&&!e.target.closest?.('#tabs')&&!book.pages.some(p=>p.bg)
 document.addEventListener('dragover',e=>{
   if(!carriesFiles(e))return
   // Otherwise the browser would leave the app to show the file
@@ -1886,7 +1934,7 @@ async function command(id,el){
       if(construction){setMode(holding(),selected);break}
       popup(el,'<strong>Dựng theo điểm</strong>'+Object.entries(commands).map(([k,[n]])=>btn('aux-'+k,'triangle',n,true)).join(''));break
     case 'edit':editor(selected.kind,selected);break
-    case 'fit':magnify(1);break
+    case 'fit':magnify(1);if(!board())centreAcross();break
     case 'plus':case 'minus':magnify(zoom*(id==='plus'?1.2:1/1.2));break
     case 'import':pick('.pdf,.sotoan',true);break
     case 'export':popup(el,row([['backup','book-marked','Tệp sổ có thể sửa',true],['pdf','file-text',board()?'PDF cả bảng':'PDF toàn bộ sổ',true],...dark()?[['pdfPrint','file-text','PDF nền trắng để in',true]]:[],['png','image',board()?'Ảnh PNG cả bảng':'Ảnh PNG trang này',true]]));break
@@ -2038,8 +2086,7 @@ function smoothPage(){
   })
   changed();toast(keys(`Đã làm mượt ${n} nét. Ctrl + Z để hoàn tác`))
 }
-// A low-latency canvas can be cleared on screen before the page shows the finished stroke below it.
-// Keep the wet stroke up for a frame or two so the ink never blinks.
+// With low latency the wet stroke stays up for a frame or two, so the ink never blinks
 function uncover(frames){
   if(!fast||!frames){if(gesture?.type!=='ink')overlay();return}
   requestAnimationFrame(()=>uncover(frames-1))
@@ -2048,12 +2095,9 @@ let presenter=null
 function lowLatency(){
   // In a frame these events come in the coordinates of the whole window, so the ink would lie beside the pen
   stage.onpointerrawupdate=fast&&!pane?early:null
-  // How a canvas is shown is fixed when it is first used, so switching needs a new one
   presenter=null
-  const next=live.cloneNode();live.replaceWith(next);live=next
   // Where supported, the system itself draws ink between our last point and the pen
-  if(fast&&!pane)navigator.ink?.requestPresenter({presentationArea:next}).then(p=>{if(live===next)presenter=p}).catch(()=>{})
-  if(book)resize()
+  if(fast&&!pane)navigator.ink?.requestPresenter({presentationArea:live}).then(p=>{if(fast)presenter=p}).catch(()=>{})
 }
 // Pen samples as soon as they arrive instead of once per frame. Fast mice report 1000 times a
 // second, so samples are gathered and painted at most every 4 ms.
@@ -2174,6 +2218,7 @@ function finishSpace(g,cancel){
 function endGesture(cancel=false){
   const g=gesture;gesture=null;clearTimeout(hold)
   if(!g)return
+  if(g.type==='pan')ferry.drop()
   if(g.tuck)tuck(false)
   if(g.type==='space')return finishSpace(g,cancel)
   const offered=!!g.offer;unoffer(g);noDial(g);if(g.type==='dial')return dialled(g,cancel)
@@ -2397,7 +2442,7 @@ function grip(x,y){
 }
 stage.onpointerdown=e=>{
   if(e.target.closest('button')||busy||e.button>0&&e.button!==2&&e.button!==5&&!(e.button===1&&board()))return
-  close();glide=0;flight.now=null;if(borrowed)borrowed.used=true
+  close();glide=0;flight.now=null;arrive();if(borrowed)borrowed.used=true
   // A PDF opened as a tab can also share the desk with a notebook. Leave
   // ordinary paper writable and restore PDF annotation when the pair closes.
   const leaf=e.target.closest('.leaf')?.leaf,reference=(pane||halves.on)&&leaf?.p.bg
@@ -2423,7 +2468,8 @@ stage.onpointerdown=e=>{
   stage.setPointerCapture(e.pointerId)
   const touch=e.pointerType==='touch',free=board()
   if(reference||mode==='pan'||(touch&&penOnly&&mode!=='space')||!leaf&&!free||e.button===1){
-    gesture={id:e.pointerId,touch,reference:!!reference,type:'pan',cx:e.clientX,cy:e.clientY,sx:free?view.x:stage.scrollLeft,sy:free?view.y:stage.scrollTop,path:[[e.clientY,e.timeStamp,e.clientX]]}
+    gesture={id:e.pointerId,touch,reference:!!reference,type:'pan',sideways:zoom>1,cx:e.clientX,cy:e.clientY,sx:free?view.x:stage.scrollLeft,sy:free?view.y:stage.scrollTop,path:[[e.clientY,e.timeStamp,e.clientX]]}
+    if(!touch)ferry.hold(e.clientX,e.clientY,free?null:stage)
     return
   }
   const had=!!selected
@@ -2495,8 +2541,9 @@ stage.onpointermove=e=>{
   let [x,y]=xy(e),dx=x-g.x,dy=y-g.y
   if(g.type==='space')return previewSpace(g,dy)
   if(g.type==='pan'){
-    if(board())camera(g.sx+(g.cx-e.clientX)/scale,g.sy+(g.cy-e.clientY)/scale)
-    else stage.scrollTo(g.sx+g.cx-e.clientX,g.sy+g.cy-e.clientY)
+    // A finger that goes up or down never does so quite straight. Pages follow it sideways only once it means to
+    if(g.touch&&!board()&&!g.sideways){const u=e.clientX-g.cx;if(Math.abs(u)>12&&Math.abs(u)>Math.abs(e.clientY-g.cy)*.6){g.sideways=true;g.cx=e.clientX}}
+    const k=board()?scale:1;haulTo(g.sx+(g.touch&&!board()&&!g.sideways?0:g.cx-e.clientX)/k,g.sy+(g.cy-e.clientY)/k)
     g.path.push([e.clientY,e.timeStamp,e.clientX]);if(g.path.length>12)g.path.shift()
     return
   }
@@ -2559,17 +2606,17 @@ stage.onpointermove=e=>{
 }
 // A quick swipe keeps rolling and slows down, so long notebooks are easy to skim
 let glide=0
-function flick(path,now){
+function flick(path,now,sideways){
   const recent=path.filter(q=>now-q[1]<90)
   if(recent.length<2)return
   const [a,b]=[recent[0],recent.at(-1)]
   const speed=k=>(a[k]-b[k])/Math.max(1,b[1]-a[1]),free=board()
-  let v=speed(0),u=free?speed(2):0,last=performance.now(),at=stage.scrollTop
+  let v=speed(0),u=free||sideways?speed(2):0,last=performance.now(),at=stage.scrollTop,left=stage.scrollLeft
   if(Math.hypot(u,v)<.25)return
   const run=glide=Symbol()
   requestAnimationFrame(function roll(t){
     if(glide!==run)return
-    const dt=clamp(t-last,0,50);last=t;if(free)scrollView(u*dt,v*dt);else stage.scrollTop=at+=v*dt
+    const dt=clamp(t-last,0,50);last=t;if(free)scrollView(u*dt,v*dt);else stage.scrollTo(left+=u*dt,at+=v*dt)
     u*=Math.exp(-dt/325);v*=Math.exp(-dt/325)
     if(Math.hypot(u,v)>.03&&(free||Math.abs(stage.scrollTop-at)<2))requestAnimationFrame(roll)
   })
@@ -2583,7 +2630,7 @@ function up(e){
   }
   if(g?.id!==e.pointerId)return catchUp()
   if(g.type==='space'&&e.type==='pointerup')previewSpace(g,xy(e)[1]-g.y)
-  if(g.type==='pan'&&g.touch&&e.type==='pointerup')flick(g.path,e.timeStamp)
+  if(g.type==='pan'){arrive();lookSoon();if(g.touch&&e.type==='pointerup')flick(g.path,e.timeStamp,g.sideways)}
   if(g.late?.length)write(g,g.late.at(-1),g.late)
   if(g.type==='figure'&&e.type==='pointerup')stretch(g,...xy(e),e.shiftKey)
   if(e.type==='pointerup'){g.ended=e.timeStamp;if(g.type==='dial')wheel.move(e.clientX,e.clientY);else reached(g,e)}
@@ -2611,7 +2658,7 @@ stage.onwheel=e=>{
   else if(board()){
     e.preventDefault();if(gesture)return
     const k=e.deltaMode===1?40:1,[dx,dy]=e.shiftKey&&!e.deltaX?[e.deltaY,0]:[e.deltaX,e.deltaY]
-    scrollView(dx*k,dy*k)
+    ferry.carry(-dx*k,-dy*k);scrollView(dx*k,dy*k);ferry.roll(e)
   }
 }
 document.addEventListener('pointerdown',e=>{
@@ -2620,6 +2667,7 @@ document.addEventListener('pointerdown',e=>{
   if(innerWidth<=820&&stage.contains(e.target))document.body.classList.add('closed')
 })
 document.addEventListener('click',e=>{
+  stir(700)
   const el=e.target.closest('[data-c]')
   if(el)command(el.dataset.c,el).catch(err=>{console.error(err);toast(err.message)})
 })
@@ -2661,7 +2709,7 @@ document.onkeydown=e=>{
   if(id&&!e.altKey){e.preventDefault();command(id)}
 }
 document.onkeyup=e=>{
-  if(leash&&(e.code===leash.code||e.key==='Meta')){leash=null;if(mode==='pan')cursor()}
+  if(leash&&(e.code===leash.code||e.key==='Meta')){leash=null;lookSoon();if(mode==='pan')cursor()}
   if(due?.[1]===e.code)due=null
   // A Mac does not report letters let go while Command is down
   if(!borrowed||e.code!==borrowed.code&&e.key!=='Meta')return
@@ -2715,6 +2763,22 @@ async function start(){
     await new Promise(()=>{})
   })
 }
+// What lies behind the glass: the pages on the desk, or the board. A PDF or a book in the other half cannot be copied
+backdrop((c,pane,r)=>{
+  const s=stage.getBoundingClientRect();
+  // The plates of the tabs reach out of the window at the top
+  if(!book||pane.left<s.left-1||pane.right>s.right+1||Math.max(0,pane.top)<s.top-1||pane.bottom>s.bottom+1)return false
+  const put=el=>{if(!el?.width||!el.isConnected)return;const q=el.getBoundingClientRect();if(q.right>r.left&&q.left<r.right&&q.bottom>r.top&&q.top<r.bottom)c.drawImage(el,q.left,q.top,q.width,q.height)}
+  const css=getComputedStyle(stage);c.fillStyle=css.backgroundColor;c.fillRect(r.left,r.top,r.width,r.height)
+  if(!board()){
+    c.save();c.globalAlpha=.13;c.fillStyle=css.getPropertyValue('--ondesk');c.beginPath()
+    for(let y=s.top+9+18*Math.floor((r.top-s.top)/18);y<r.bottom+1;y+=18)for(let x=s.left+9+18*Math.floor((r.left-s.left)/18);x<r.right+1;x+=18){c.moveTo(x+.9,y);c.arc(x,y,.9,0,7)}
+    c.fill();c.restore()
+    for(const l of leaves){const q=l.el.getBoundingClientRect();if(q.bottom<=r.top||q.top>=r.bottom)continue;c.fillStyle='white';c.fillRect(q.left,q.top,q.width,q.height);put(l.still)}
+  }
+  put(base);put(live);return true
+})
+window.addEventListener('pointermove',()=>{if(float.busy)stir(500)})
 wear(theme);if(pane)document.body.classList.add('pane');view2();lit()
 if(fast)lowLatency()
 start().catch(async err=>{

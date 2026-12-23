@@ -14,15 +14,21 @@ Sổ Toán Metal có kho lưu riêng với mã ứng dụng local.sotoan.metal. 
 
 ## Build and test
 
-This folder is an add-on for the existing SoToan checkout. It needs macOS 26, Command Line Tools, Node.js and the dependencies already installed in that checkout. It builds in a temporary copy. The original web sources and launcher are untouched.
-
-Run from this directory. The first argument is the checkout root and the optional second argument is the output directory.
+From the repository root on an Apple Silicon Mac with macOS 26, Command Line Tools and Node.js installed, run the following commands.
 
 ```sh
-bash build.sh "$HOME/Documents/phucl/SoToan"
-bash test.sh "$HOME/Documents/phucl/SoToan"
+npm ci
+npm run build -- --metal
+open "mac-metal/SoToan Metal.app"
+npm run test:metal
 ```
 
+The build patches a temporary copy of the browser sources. Plain `npm run build` continues to build the browser app. Use `npm run zip -- --metal` for a locally signed `SoToan-Metal.zip`.
+
+From `mac-metal/`, `bash build.sh` and `bash test.sh` use the enclosing checkout. An optional first argument selects a different checkout. The build script also accepts an output directory as its second argument.
+
 The smoke test also needs Python 3. It opens an isolated QA app, reads back Metal pixels, compares recorded points from a deterministic pen trace, and exercises AppKit drag input, undo, redo, board storage, fast consecutive strokes and cancellation. Its temporary bundle is removed after the test. The production build excludes the test driver.
+
+WebKit shows a new picture of the page only about 30 times a second while macOS saves power. Glide.mm therefore moves the paper itself while the hand tool or, on a board, the trackpad moves it, by the difference between the hand and the last picture. src/ferry.js tells it how far the page has come. It finds WebKit's layers by name. If a macOS update renames them, panning falls back to the rate of the page, and the smoke test reports it.
 
 The patch targets the current src/main.js. If that file changes, review handwriting.patch before rebuilding. Ink.mm owns the transparent view, the native drag bridge and the geometry cache. Ink.metal shades antialiased round-ended segments. metal.js sends only changed curves and provisional predictions. The original position and pressure filters stay in JavaScript. This build does not guarantee lower latency on every device.

@@ -43,6 +43,10 @@ export function updateMetal(g,p,live,stage,view,ratio,actual=p.length){
   const fail=()=>{if(g.metal===m)window.inkUnavailable()}
   bridge.postMessage({id:m.id,v,start,parts,native:m.native,pen:m.pen,color:parseInt(o.color.slice(1),16)}).then(ok=>{if(!ok)fail()},fail)
 }
+// The finished stroke stays up for a moment. It does not follow the paper, so it goes
+// before the paper is moved.
+let drying=null
+export function settleMetal(){drying?.()}
 export function finishMetal(g,commit=false){
   if(!g.metal)return
   const {id}=g.metal
@@ -51,8 +55,10 @@ export function finishMetal(g,commit=false){
   if(!commit){clear();return}
   // Give WebKit one paint to show the permanent stroke. A late clear cannot
   // hide the next stroke, because the native side checks the stroke ID.
-  let timer=setTimeout(clear,80)
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{clearTimeout(timer);clear()}))
+  const done=()=>{if(drying===done)drying=null;if(timer){clearTimeout(timer);timer=0;clear()}}
+  let timer=setTimeout(done,80)
+  drying=done
+  requestAnimationFrame(()=>requestAnimationFrame(done))
 }
 export function disableMetal(){
   enabled=available=false

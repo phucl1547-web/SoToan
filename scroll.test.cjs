@@ -61,6 +61,30 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pat
     const h=await leaf(1);await p.locator('[data-c=sidebar]').click();await wait(300);const k=await leaf(1);assert(Math.abs((500-h.y)/h.h-(500-k.y)/k.h)<.06)
     assert.deepEqual(errors,[]);await c.close();console.log('zoom ok')
   }
+  // A page that fits the window can still be moved to either side
+  const across=async()=>{
+    const {c,p,errors,wait,click,leaf,line,objs}=await open({hasTouch:true})
+    const mid=async()=>{const l=await leaf(0),s=await p.locator('#stage').evaluate(s=>s.getBoundingClientRect().x+s.clientWidth/2);return Math.round(l.x+l.w/2-s)}
+    assert(Math.abs(await mid())<=1,'opens in the middle '+await mid());const l0=await leaf(0)
+    await click('pan');await line(700,400,900,400);await wait(100);assert(Math.abs(await mid()-200)<=2,'hand to the right '+await mid())
+    await line(900,400,400,460);await wait(100);assert(Math.abs(await mid()+300)<=2,'and to the left '+await mid());assert(Math.abs((await leaf(0)).w-l0.w)<1,'same size')
+    // Never quite out of sight
+    for(let i=0;i<4;i++)await line(1200,400,300,400);await wait(100);const l=await leaf(0);assert(l.x+l.w>l0.x+100,'still in view')
+    await p.locator('[data-c=fit]').first().click();await wait(200);assert(Math.abs(await mid())<=1,'100% brings it back '+await mid())
+    await p.mouse.move(700,500);await p.mouse.wheel(150,0);await wait(200);assert(Math.abs(await mid()+150)<=2,'wheel '+await mid())
+    await p.locator('[data-c=fit]').first().click();for(let i=0;i<2;i++)await p.locator('[data-c=plus]').first().click();for(let i=0;i<3;i++)await p.locator('[data-c=minus]').first().click();await wait(300);assert(Math.abs(await mid())<=1,'middle after zooming '+await mid());await p.locator('[data-c=fit]').first().click();await p.mouse.move(700,500);await p.mouse.wheel(150,0);await wait(200)
+    // Ink lands under the pen beside the middle, and another page keeps the place
+    await click('pen');const was=await leaf(0),n=(await objs())[0];await line(500,300,700,320);assert.equal((await objs())[0],n+1)
+    const ink=await p.evaluate(()=>{const c=document.querySelector('.leaf #live').previousElementSibling,r=c.getBoundingClientRect(),k=c.width/r.width,d=c.getContext('2d').getImageData((590-r.x)*k,(290-r.y)*k,20*k,40*k).data;for(let i=0;i<d.length;i+=4)if(d[i]<120)return true;return false});assert(ink,'ink under the pen')
+    await p.keyboard.press('PageDown');await wait(300);assert(Math.abs((await leaf(1)).x-was.x)<1,'next page stays aside')
+    await p.setViewportSize({width:1300,height:700});await wait(400);assert(Math.abs(await mid()+150)<=2,'lower window '+await mid())
+    // The spot in the middle of the window stays there when that gets narrower
+    await p.setViewportSize({width:1000,height:850});await wait(400);assert(Math.abs(await mid())<=151,'narrower window '+await mid())
+    // A finger moving up only scrolls, one moving across takes the page along
+    const s=await c.newCDPSession(p),swipe=async(x,y,u,v)=>{const at=(x,y)=>[{x,y}];await s.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:at(x,y)});for(let i=1;i<=12;i++){await s.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:at(x+(u-x)*i/12,y+(v-y)*i/12)});await wait(16)}await wait(120);await s.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await wait(200)}
+    const m=await mid();await swipe(600,600,622,300);assert(Math.abs(await mid()-m)<=1,'upwards only '+m+' '+await mid());await swipe(500,500,700,510);const o=await mid()-m;assert(o>150&&o<201,'sideways '+o)
+    assert.deepEqual(errors,[]);await c.close();console.log('across ok')
+  }
   const long=async()=>{
     const {c,p,errors,ready,wait,on,top,scroll}=await open({hasTouch:true})
     await p.evaluate(async()=>{const db=await new Promise(r=>indexedDB.open('SoToanOffline').onsuccess=e=>r(e.target.result)),store=()=>db.transaction('books','readwrite').objectStore('books')
@@ -79,7 +103,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pat
     const t0=Date.now();await t('touchStart',700);for(let y=680;y>=400;y-=20){await t('touchMove',y);await wait(8)}const speed=280/(Date.now()-t0);await t('touchEnd');const lift=await top();await wait(500);const rolled=await top()-lift;assert(rolled>speed*325*.35,'no momentum '+rolled+' at '+speed)
     assert.deepEqual(errors,[]);await c.close();console.log(`150 pages ok, frame ${g[g.length>>1].toFixed(0)} ms, 95%: ${g[Math.floor(g.length*.95)].toFixed(0)} ms, worst ${g.at(-1).toFixed(0)} ms, swipe ${speed.toFixed(2)} px/ms rolls ${rolled.toFixed(0)} px`)
   }
-  const all=await Promise.allSettled([writing(),zooming(),long()]);await Promise.all([normal.close(),exact.close()])
+  const all=await Promise.allSettled([writing(),zooming(),across(),long()]);await Promise.all([normal.close(),exact.close()])
   for(const r of all)if(r.status==='rejected'){console.error(r.reason);process.exitCode=1}
   if(!process.exitCode)console.log('Passed continuous pages')
 })()

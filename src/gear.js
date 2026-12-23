@@ -1,3 +1,4 @@
+import {plain,pane} from './glass.js'
 // What the floating bar can be made of: drawn pens for the pencil case, and the lens of the liquid glass
 const dark='#22323c'
 const stroke=`stroke="${dark}" stroke-width="1.1" stroke-linejoin="round"`
@@ -40,6 +41,7 @@ export function lens(w,h,r,rim){
 // The filter that looks through the map. Blue light is bent a little more than red, which gives the rim its hint
 // of colour.
 export function grind(id,w,h,{radius,rim,bend,frost}){
+  if(plain)return pane(id,{radius,rim,bend,frost})
   let f=document.getElementById(id)
   if(!f){
     const only=['1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0','0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0','0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0']
