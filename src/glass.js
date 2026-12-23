@@ -13,6 +13,29 @@ export const bent=(()=>{
 // small copies from canvas to canvas. Nothing is read back, uploaded or blurred, so it can go on while the paper moves.
 export const plain=/AppleWebKit/.test(navigator.userAgent)&&!/Chrom|Edg|Android/.test(navigator.userAgent)
 if(plain)document.documentElement.classList.add('nolens')
+// The Mac app can do better: there Core Animation bends the backdrop itself, with the same map as in Chromium, and
+// nothing is drawn here at all (mac-metal/Glass.mm). Should the layers not be found, the canvas takes over for good.
+const host=plain?globalThis.webkit?.messageHandlers?.glass:null
+let native=!!host,missed=0,busy=false,again=false
+export function useCanvas(v){native=!v&&!!host;missed=0;for(const [id,p] of panes){flat(p);p.sent='';if(!native)host?.postMessage({id,off:true}).catch(()=>{})}stir(600)}
+export const bentByHost=async()=>host?await host.postMessage({ask:true}):[]
+async function hand(){
+  if(busy)return void(again=true)
+  busy=true
+  try{
+    let seen=0,on=[]
+    for(const [id,p] of panes){
+      const el=p.el?.isConnected?p.el:p.el=$(places[id]),css=el&&getComputedStyle(el)
+      const bends=!!css&&css.getPropertyValue('--bends').trim()==='1',ok=bends&&el.offsetWidth>0&&css.visibility!=='hidden'
+      // One that is only hidden keeps its lens
+      const key=ok?p.shape:bends?p.sent||'':'';if(ok)seen++
+      if(key===(p.sent||''))continue
+      p.sent=key;const got=await host.postMessage(ok?{id,bend:p.lens.bend,frost:p.lens.frost,...p.optic()}:{id,off:true});if(got===false)throw Error('no lens')
+    }
+    if(seen){on=await host.postMessage({ask:true});missed=on.length?0:missed+1;if(missed>14)throw Error('no layers')}
+  }catch(e){console.warn('Glass drawn on canvas:',e);if(native)useCanvas(true)}
+  finally{busy=false;if(again){again=false;stir(1)}}
+}
 const places={lens:'#float .strip',lens2:'#dock',lid0:'#tabs .lid:nth-of-type(1)',lid1:'#tabs .lid:nth-of-type(2)','leaves-glass':'aside'}
 const panes=new Map(),$=q=>document.querySelector(q),canvas=()=>document.createElement('canvas')
 // Where the rim is cut, finer where it bends more
@@ -127,7 +150,7 @@ function rim(p,moving){
 const pause=33
 let last=0,resting=0,turn=0
 export function renew(){
-  if(!plain||!source||!document.body.classList.contains('simple'))return
+  if(native||!plain||!source||!document.body.classList.contains('simple'))return
   const now=performance.now(),since=now-last,moving=since<130;let all=[...panes]
   if(moving){
     // Not all in one picture, which would then come late, but in turn: as many as it takes for each to have its `pause`
@@ -140,14 +163,21 @@ export function renew(){
 // … or with the next picture, and on for `ms` while the panes themselves move or change
 export function stir(ms=0){
   if(!plain)return
+  if(native){if(ms){until=Math.max(until,performance.now()+ms);frame||=requestAnimationFrame(next)}return}
   stale=true;if(ms){until=Math.max(until,performance.now()+ms);fresh()}
   frame||=requestAnimationFrame(next)
 }
 const fresh=()=>{for(const p of panes.values())p.asked=NaN}
 function next(){
-  const on=performance.now()<until;frame=0;if(on)fresh()
+  const on=performance.now()<until;frame=0
+  // Only now and then while a pane opens or takes another look
+  if(native){hand();if(on)setTimeout(()=>{frame||=requestAnimationFrame(next)},90);return}
+  if(on)fresh()
   if(stale||on)renew();if(on)frame||=requestAnimationFrame(next)
 }
-export function pane(id,lens){const p=panes.get(id);if(p)Object.assign(p,{lens,asked:NaN});else panes.set(id,{lens,asked:NaN,key:''});stir(600)}
+export function pane(id,lens,optic){
+  const o=native?optic():null,shape=o?[o.w,o.h,lens.radius,lens.rim,lens.bend,lens.frost].join():'',p=panes.get(id)
+  if(p)Object.assign(p,{lens,optic,shape,asked:NaN});else panes.set(id,{lens,optic,shape,asked:NaN,key:''});stir(600)
+}
 // `paint(c,rect,wide)` draws what lies behind a pane and in the margin round it, or returns false if it cannot
 export function behind(paint){source=paint}

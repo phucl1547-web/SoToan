@@ -1,5 +1,6 @@
 #import "Ink.h"
 #import "Glide.h"
+#import "Glass.h"
 #import <Cocoa/Cocoa.h>
 #import <WebKit/WebKit.h>
 
@@ -64,6 +65,7 @@
 @property BOOL saving;
 @property Ink *ink;
 @property Glide *glide;
+@property Glass *glass;
 @end
 @implementation Lite
 - (void)applicationDidFinishLaunching:(NSNotification *)note {
@@ -107,6 +109,8 @@
     self.glide=[[Glide alloc] initWithWeb:self.view];
     ((PenWindow *)self.window).glide=self.glide;
     [cfg.userContentController addScriptMessageHandlerWithReply:self.glide contentWorld:WKContentWorld.pageWorld name:@"glide"];
+    self.glass=[[Glass alloc] initWithWeb:self.view];
+    [cfg.userContentController addScriptMessageHandlerWithReply:self.glass contentWorld:WKContentWorld.pageWorld name:@"glass"];
     [self.window center];
     [self.window makeKeyAndOrderFront:nil];
     [self.window makeFirstResponder:self.view];
@@ -143,6 +147,7 @@
 - (void)webViewWebContentProcessDidTerminate:(WKWebView *)view {
     [self.ink resetInk];
     [self.glide stop];
+    [self.glass clear];
     [view reload];
 }
 - (BOOL)windowShouldClose:(NSWindow *)sender { [NSApp terminate:nil];return NO; }

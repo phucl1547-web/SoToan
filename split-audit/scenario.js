@@ -2,10 +2,12 @@
 // ---- Only in test builds: appended to main.js by mac-metal/split.sh (real AppKit events in the Metal app) and by
 // panes.test.cjs (Edge). It puts a PDF, a notebook or a board in each half, works in one half with real input and
 // checks that it does what it should there and nothing in the other. Every check is recorded; none stops the run.
+import {bentByHost} from './glass.js'
 {
 const drive=c=>window.webkit?.messageHandlers?.saveFile?webkit.messageHandlers.saveFile.postMessage({qa:c}):window.qaDrive(c)
 const kindOf=()=>board()?'board':pg().bg?'pdf':'notebook'
 window.qa={
+  bent:()=>bentByHost(),
   ready:()=>!!book&&!busy&&!turning&&!gesture&&rev===saved,
   state(){const s=stage.getBoundingClientRect();return {kind:kindOf(),id:book.id,zoom,scale,room:[s.left,s.top,s.width,s.height].map(Math.round),pos:board()?[view.x,view.y]:[stage.scrollLeft,stage.scrollTop],n:book.pages.reduce((n,p)=>n+p.objs.length,0),mode,picked:!!selected,window:[visualViewport.scale,devicePixelRatio],metal:typeof useMetal==='function'?useMetal():null,ink:!!gesture?.metal}},
   // What is at a point: on a board its place there, on pages the page and the place on it in parts of its width
@@ -178,6 +180,7 @@ if(!pane)setTimeout(async()=>{
     let [l,r]=sides()
     for(const [H,s] of [[l,'left'],[r,'right']]){
       half=s;await wake(H);await mode('pen');H.q().plainPen()
+      if(window.webkit?.messageHandlers?.glass){await sleep(700);const on=await H.q().bent();rec('the toolbar is bent natively',on.includes('lens'),[on,simple()])}
       // The same strokes on both kinds of layer are saved alike
       for(const k in shapes){H.q().choose(true);const a=await H.q().sample(shapes[k]);await sleep(140);H.q().choose(false);const b=await H.q().sample(shapes[k]);await sleep(60);H.q().choose(true);rec('saved like on canvas: '+k,!!(a.metal&&b.metal===false&&a.o&&a.o===b.o),{metal:[a.metal,b.metal],a:a.o?.slice(0,150),b:b.o?.slice(0,150)})}
       const all=H.q().objs();await H.q().command('undo');const less=H.q().objs();await H.q().command('redo');rec('undo and redo',less!==all&&H.q().objs()===all,'')

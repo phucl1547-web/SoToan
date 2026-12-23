@@ -43,7 +43,8 @@ const ico=n=>n?`<i data-i="${n}"></i>`:''
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn=(id,ic,name,show=false,on=false)=>`<button data-c="${id}" title="${name}" aria-label="${name}" class="${on?'on':''}">${ico(ic)}${show?'<span>'+name+'</span>':''}</button>`
 const sep='<div class="sep"></div>', row=a=>a.map(v=>btn(...v)).join('')
-const stage=$('#stage'),paper=$('#paper'),base=$('#sheet'),dock=$('#dock'),pop=$('#pop'),dialog=$('dialog'),title=$('#title input')
+let base=$('#sheet')
+const stage=$('#stage'),paper=$('#paper'),dock=$('#dock'),pop=$('#pop'),dialog=$('dialog'),title=$('#title input')
 let live=$('#live')
 const colors=['#183750','#2060cf','#dc473e','#087664','#904ac4','#ef961e']
 const tools=[['select','lasso-select','Chọn'],['pan','hand','Di chuyển'],['pen','pen','Bút'],['fountain','pen-tool','Bút máy'],['pencil','graphite','Bút chì'],['marker','highlighter','Tô sáng'],['erase','eraser','Tẩy'],['line','slash','Đường và hình'],['shapes','shapes','Hình học'],['graph','chart-spline','Đồ thị'],['formula','sigma','Công thức'],['text','type','Chữ'],['img','image-plus','Ảnh'],['laser','mouse-pointer-click','Laser']]
@@ -276,7 +277,22 @@ function laid(o){
   onPaper.list.push(o)
 }
 // The browser may take the picture away when it runs out of memory
-base.addEventListener('contextrestored',()=>{onPaper=null;for(const l of leaves)l.drawn=null;draw();refresh()})
+const restored=()=>{onPaper=null;for(const l of leaves)l.drawn=null;draw();refresh()}
+base.addEventListener('contextrestored',restored)
+// WebKit loses a frame when a canvas this large is drawn onto itself, but not when it is drawn onto another one. So in the
+// Mac app a board has two that take turns
+let spare=null
+function flip(dx,dy){
+  const was=base,W=was.width,H=was.height
+  if(!spare){spare=document.createElement('canvas');spare.addEventListener('contextrestored',restored)}
+  if(spare.width!==W||spare.height!==H){spare.width=W;spare.height=H}
+  const c=spare.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='copy';c.drawImage(was,dx,dy);c.globalCompositeOperation='source-over'
+  spare.className=was.className;spare.style.cssText=was.style.cssText;if(spare.parentNode!==was.parentNode)was.after(spare)
+  was.removeAttribute('id');was.style.visibility='hidden';spare.id='sheet'
+  base=spare;spare=was
+}
+// Pages need only one
+function single(){if(spare){spare.remove();spare.width=spare.height=0;spare=null}}
 // Repairs can leave the soft edge of a line a shade different where they meet. Once the hand has been away for a
 // while, everything is drawn afresh
 let resting=0,stirred=0
@@ -426,8 +442,11 @@ function travel(){
     if(blurry){clearTimeout(crisp);crisp=setTimeout(draw,90)}
     poise();ferry.tag(paper);overlay();renew();return
   }
-  const c=base.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='copy'
-  const m=rim()*(1-k);c.drawImage(base,dx+m,dy+m,W*k,H*k);c.globalCompositeOperation='source-over'
+  if(ferry.hem&&k===1)flip(dx,dy)
+  else{
+    const c=base.getContext('2d'),m=rim()*(1-k);c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='copy'
+    c.drawImage(base,dx+m,dy+m,W*k,H*k);c.globalCompositeOperation='source-over'
+  }
   shown={...view,zoom}
   if(k===1){
     paint(dx>0?0:W+dx,0,Math.abs(dx),H);paint(0,dy>0?0:H+dy,W,Math.abs(dy))
@@ -601,7 +620,7 @@ function layout(){
   scale=w/p.w;ratio=ratioOf(p)
   spreadOut()
   if(seat!==l){l.el.append(paper);seat=l}
-  if(ferry.hem)paper.style.transform=base.style.left=base.style.top=base.style.transform=''
+  single();if(ferry.hem)paper.style.transform=base.style.left=base.style.top=base.style.transform=''
   for(const c of [base,live]){fitCanvas(c,...pictureOf(p,ratio));exact(c,p)}
   for(const q of leaves)if(q.still)exact(q.still,q.p)
   sized(Math.round(zoom*100)+'%')
@@ -774,7 +793,7 @@ async function bringBack(p,id=p.main){
 const sorry=e=>{console.error(e);toast(e.message,4500)}
 // The bar stands in the half that is being used. The tools in it are the same for both.
 function lit(){
-  const away=pane?!awakeHere:halves.active;document.body.classList.toggle('elsewhere',away);if(away)float.set(false);else if(simple()&&book){float.seat();highlight(true)}
+  const away=pane?!awakeHere:halves.active;document.body.classList.toggle('elsewhere',away);if(away)float.set(false);else{if(simple()&&book){float.seat();highlight(true)}stir(600)}
   if(!pane){status(said,halves.active?theirStatus:'');lightLeaves()}
 }
 let awakeHere=false,theirStatus='',theirGround='',deaf=false

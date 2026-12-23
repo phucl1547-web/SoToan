@@ -1,3 +1,4 @@
+import * as glassHost from './glass.js'
 
 setTimeout(async()=>{
  const log=s=>webkit.messageHandlers.saveFile.postMessage(s)
@@ -85,6 +86,19 @@ setTimeout(async()=>{
    // The glass is bent by the graphics card here, and the paper follows the hand to the pixel
    if(!simple())await command('plain')
    setMode('pan');await sleep(700)
+   {
+     // Core Animation bends the glass by itself, and goes on doing so while the paper and the panes change
+     const {useCanvas,bentByHost}=glassHost,all=async(name,...ids)=>{const on=await bentByHost();for(const id of ids)check(on.includes(id),name+': '+id+' is not bent natively, only '+on)}
+     await all('at rest','lens','lid0','lid1');check(!$('.behind'),'the page still draws glass')
+     for(let i=0;i<5;i++){magnify(1+i*.05);camera(view.x+20,view.y+9);travel();await sleep(30);await all('moving','lens','lid0','lid1')}
+     setMode('pen');await sleep(200);await command('props').catch(()=>{});await sleep(500)
+     const was=float.at.look;float.at.look='solid';controls();stir(300);await sleep(400);check(!(await bentByHost()).includes('lens'),'a solid bar is bent')
+     float.at.look=was;controls();stir(600);await sleep(700);await all('glass again','lens')
+     document.body.classList.remove('props');setMode('pan');magnify(1);camera(0,0,1)
+     await log('PASS native glass')
+     // Where that is not possible the page does it
+     useCanvas(true);await sleep(700);check(!(await bentByHost()).length,'both ways at once');globalThis.glassBack=()=>useCanvas(false)
+   }
    check($('#float .strip>.behind')?.width>0&&$('#tabs .lid>.behind'),'glass')
    camera(0,0,1);await sleep(60)
    gesture={id:9,type:'pan',cx:400,cy:400,sx:view.x,sy:view.y,path:[]}
@@ -109,6 +123,7 @@ setTimeout(async()=>{
      stage.onpointermove(new PointerEvent('pointermove',{pointerId:9,clientX:391-9*i,clientY:390-7*i}));arrive()
    },()=>stage.onpointerup(new PointerEvent(end,{pointerId:9,clientX:364,clientY:390})))
    check(!gesture,'hand let go')
+   glassBack();await sleep(700);check((await glassHost.bentByHost()).includes('lens')&&!$('.behind'),'native glass does not come back')
    // Between two pictures of the page the app moves the paper itself, which it can only do while it finds WebKit's layers
    const carried=async name=>{
      setMode('pan');await sleep(300)
