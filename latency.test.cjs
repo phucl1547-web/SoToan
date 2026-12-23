@@ -37,7 +37,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pat
   try{
     const off=await run(false),on=await run(true)
     // Same path either way
-    for(const q of on.pts){let d=9;for(const w of off.pts)d=Math.min(d,Math.hypot(q[0]-w[0],q[1]-w[1]));assert(d<4,'shape '+d)}
+    for(const q of on.pts){let d=9;off.pts.slice(1).forEach((w,i)=>{const v=off.pts[i],dx=w[0]-v[0],dy=w[1]-v[1],t=Math.max(0,Math.min(1,((q[0]-v[0])*dx+(q[1]-v[1])*dy)/(dx*dx+dy*dy||1)));d=Math.min(d,Math.hypot(q[0]-v[0]-t*dx,q[1]-v[1]-t*dy))});assert(d<2,'shape '+d)}
     console.log(`Pen sample to canvas: ${off.wait.toFixed(1)} ms (95%: ${off.late.toFixed(1)}) -> ${on.wait.toFixed(1)} ms (95%: ${on.late.toFixed(1)}), system trail updates ${on.trail}`)
     assert(on.wait<8);console.log('Passed low-latency writing')
   }finally{await browser.close()}

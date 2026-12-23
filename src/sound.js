@@ -12,9 +12,8 @@ const tips={
   // Chalk smears over the board with a dry hiss, in which crumbs break off
   chalk:{at:1900,rise:520,ring:.42,bright:5600,loud:.72,grit:1}
 }
-function start(){
-  ctx=new AudioContext({latencyHint:'interactive'})
-  const n=ctx.sampleRate*3,buffer=ctx.createBuffer(1,n,ctx.sampleRate),d=buffer.getChannelData(0)
+function strips(rate){
+  const n=rate*3,over=4000,buffer=new AudioBuffer({length:n,sampleRate:rate}),d=buffer.getChannelData(0)
   // Fine roughness on top of slower unevenness, as the tip catches on fibres and lets go
   let a=0,b=0,e=0,swell=1,want=1,left=0
   for(let i=0;i<n;i++){
@@ -22,11 +21,16 @@ function start(){
     if(!left--){left=140+Math.random()*620|0;want=.5+Math.random()*.85}
     swell+=(want-swell)*.01;d[i]=(a+b+e+w*.1848)*.16*swell
   }
-  const over=4000;for(let i=0;i<over;i++){const k=i/over;d[i]=d[i]*Math.sqrt(k)+d[n-over+i]*Math.sqrt(1-k)}
-  src=ctx.createBufferSource();src.buffer=buffer;src.loop=true;src.loopEnd=(n-over)/ctx.sampleRate
+  for(let i=0;i<over;i++){const k=i/over;d[i]=d[i]*Math.sqrt(k)+d[n-over+i]*Math.sqrt(1-k)}
   // The crumbs: many tiny cracks at random, each gone after a millisecond or two
-  const chips=ctx.createBuffer(1,n,ctx.sampleRate),k=chips.getChannelData(0)
-  for(let i=0;i<n;i+=1+-Math.log(1-Math.random())*ctx.sampleRate/420|0){const h=(Math.random()**3*.9+.1)*(Math.random()<.5?-1:1),l=ctx.sampleRate*(.0004+Math.random()*.0011);for(let j=0;j<l*5&&i+j<n;j++)k[i+j]+=h*Math.exp(-j/l)*(Math.random()*1.4-.4)}
+  const chips=new AudioBuffer({length:n,sampleRate:rate}),k=chips.getChannelData(0)
+  for(let i=0;i<n;i+=1+-Math.log(1-Math.random())*rate/420|0){const h=(Math.random()**3*.9+.1)*(Math.random()<.5?-1:1),l=rate*(.0004+Math.random()*.0011);for(let j=0;j<l*5&&i+j<n;j++)k[i+j]+=h*Math.exp(-j/l)*(Math.random()*1.4-.4)}
+  return {buffer,chips,end:(n-over)/rate}
+}
+function start(){
+  ctx=new AudioContext({latencyHint:'interactive'})
+  const {buffer,chips,end}=strips(ctx.sampleRate)
+  src=ctx.createBufferSource();src.buffer=buffer;src.loop=true;src.loopEnd=end
   crumbs=ctx.createBufferSource();crumbs.buffer=chips;crumbs.loop=true
   const filter=(type,f,q)=>{const v=ctx.createBiquadFilter();v.type=type;v.frequency.value=f;v.Q.value=q;return v}
   const low=filter('highpass',420,.5),dull=ctx.createGain();body=filter('bandpass',900,.7);air=filter('lowpass',3400,.4);edge=filter('peaking',1800,1);edge.gain.value=4
@@ -34,8 +38,14 @@ function start(){
   src.connect(low);low.connect(body).connect(edge).connect(air);low.connect(dull).connect(air);air.connect(out).connect(ctx.destination);src.start()
   grit=ctx.createGain();grit.gain.value=0;const dry=filter('bandpass',2700,.6);crumbs.connect(dry).connect(grit).connect(air);crumbs.start()
 }
-function wake(){if(!ctx)start();clearTimeout(rest);if(ctx.state==='suspended')ctx.resume();return ctx.currentTime}
-const sleepSoon=()=>{clearTimeout(rest);rest=setTimeout(()=>ctx.suspend(),1500)}
+// Opening the loudspeaker takes a moment, in which the start of a stroke would be silent, so it stays open through
+// the short pauses between words
+let asleep=false
+const sleep=()=>{asleep=true;ctx.suspend().catch(()=>{})}
+function wake(){if(!ctx)start();clearTimeout(rest);if(asleep||ctx.state==='suspended'){asleep=false;ctx.resume()}return ctx.currentTime}
+const sleepSoon=()=>{clearTimeout(rest);rest=setTimeout(sleep,8000)}
+// Making the paper takes some 20 ms: do it ahead, in a quiet moment, instead of during the first stroke
+export function ready(){if(!ctx)try{start();sleep()}catch(e){ctx=null;console.warn(e)}}
 // speed in pixels a millisecond, force and volume from 0 to 1
 export const loudness=(speed,force,volume,tip='pencil')=>volume**1.5*1.35*tips[tip].loud*(.05+.95*force**1.3)*(1-Math.exp(-speed/.7))
 // The pitch climbs quickly at first and then levels off, so that a hasty stroke whispers and never whistles

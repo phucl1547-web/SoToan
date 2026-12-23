@@ -44,4 +44,10 @@ for(const stamp of [t=>Math.floor(t/16)*16,t=>Math.floor(t/16)*16+t%16/40]){
 let s=3;const r=()=>(s=s*16807%2147483647)/2147483647,wild=[];let far=0
 for(let t=0;t<4000;t+=8){wild.push([r()*20,r()*20,t]);const e=predict(wild,30).at(-1);if(e)far+=Math.hypot(e[0]-wild.at(-1)[0],e[1]-wild.at(-1)[1])}
 assert(far/500<5,far/500)
+// A pen that swings round and comes to rest: the tail stays by its way and does not shoot past the end
+{
+  const way=t=>{const k=Math.min(1,Math.max(0,t/260)),e=k*k*(3-2*k),a=-1+3.4*e;return [60*Math.cos(a),45*Math.sin(a)]},path=Array.from({length:270},(_,t)=>way(t)),trace=[]
+  let worst=0;for(let t=0;t<=260;t+=8){trace.push([...way(t),t]);for(const q of predict(trace,30,.03))worst=Math.max(worst,Math.min(...path.map(p=>Math.hypot(p[0]-q[0],p[1]-q[1]))))}
+  console.log('swing: at most '+worst.toFixed(2)+' px beside the way');assert(worst<2)
+}
 console.log('Passed stroke prediction tests')

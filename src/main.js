@@ -1,5 +1,6 @@
 import {createIcons,ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,PanelRight,Columns2,UnfoldVertical,Link2,LocateFixed,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Blend,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Scissors,CircleDashed,Menu,Library,Palette,Folder,FolderPlus,FolderInput,Volume2,VolumeX,Gauge,Brush,Feather,GripVertical,PanelsTopLeft,Bookmark,BookmarkPlus,MapPin,MapPinPlus,SlidersHorizontal,Infinity as Endless} from 'lucide'
 import {createReader} from './reader.js'
+import {differences,cluster,pictures} from './repaint.js'
 import {gapAt,applyGap} from './spacing.js'
 import * as F from './files.js'
 import {geometry,makeGeo,mesh,movePoint,thickness,shapes,is3,commands} from './geo.js'
@@ -8,17 +9,17 @@ import {predict} from './predict.js'
 import {smooth} from './smooth.js'
 import {widths,lift} from './nib.js'
 import {stabilizer,stabilize,spread,averaging,preprocessors,ranges,recommended,restore,active} from './stabilizer.js'
-import {bounds,parts,transform,turn,spin,hit,object,sheet,render,prepare,ink,measure,blank,samples,textObj,region,cover,meets,extent,tiles,renderArea,easing,spill,spacing} from './render.js'
+import {bounds,parts,transform,turn,spin,hit,object,sheet,render,prepare,ink,measure,blank,sideways,turnPaper,samples,textObj,region,footprint,meets,extent,tiles,renderArea,easing,spill,spacing} from './render.js'
 import {pack,points} from './pack.js'
 import {palette,ends,icon,makeFigure,shortest} from './figures.js'
 import {enclosed,nearly,drawnAt} from './lasso.js'
 import {reorder} from './reorder.js'
 import {tabStrip} from './tabs.js'
 import {pointer,ring} from './cursors.js'
-import {rub,crossings,stretch as between,struck,scratched,union} from './eraser.js'
+import {rub,crossings,stretch as between,struck,scratched} from './eraser.js'
 import {linesOf,edgeAt,without,slider,slide,fit} from './sketch.js'
-import {hardness} from './pencil.js'
-import {rub as scrape,hush,tick,knock} from './sound.js'
+import {hardness,sharpen} from './pencil.js'
+import {rub as scrape,hush,tick,knock,ready as readySound} from './sound.js'
 import {colourWheel,splash} from './wheel.js'
 import {pane,recallPairs,keepPairs,guestLine,splitter} from './split.js'
 import {themes,roles,accents,recall,colours,wear} from './theme.js'
@@ -28,7 +29,7 @@ import {slates,woods} from './slate.js'
 import {floatBar,recall as recallFloat,looks,stuffs,heights,kits,dyes as cases} from './float.js'
 import {thing,drawn,grind} from './gear.js'
 import {appear,swap,glider,pop as bounce,still as calm} from './motion.js'
-import {setGround,onGround,dark,tone} from './ground.js'
+import {setGround,onGround,dark,tone,paint as stick,base as slate} from './ground.js'
 import {plain,solid,targets,snap,pieces,gather,assemble} from './join.js'
 const icons={ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,PanelRight,Columns2,UnfoldVertical,Link2,LocateFixed,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Blend,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Scissors,CircleDashed,Menu,Library,Palette,Folder,FolderPlus,FolderInput,Volume2,VolumeX,Gauge,Brush,Feather,GripVertical,PanelsTopLeft,Bookmark,BookmarkPlus,MapPin,MapPinPlus,SlidersHorizontal,Infinity:Endless,
   // Lucide's pencil looks just like its pen, so this one has wood, a dark tip and a line it has drawn
@@ -84,7 +85,7 @@ let {color,marker,size,nibSize,flair,leadColor,leadSize,lead,sound,volume,amp,ha
 function savePen(){
   try{localStorage.setItem(prefsKey,JSON.stringify({color,marker,size,nibSize,flair,leadColor,leadSize,lead,sound,volume,amp,hand,writer,broad,penOnly,pressure,straight,foresee,catching,scratch,tapping,dialing,merging,silky,strength,steady,fast,style,lineStyle,figure,rubber,wipe}))}
   catch{toast('Không lưu được cài đặt bút cho lần mở sau.')}
-  share()
+  share();prime()
 }
 mode=writer
 let selected=null,construction='',picks=[],rotate=false,zoom=1,scale=1,ratio=1,gesture,history=[],future=[],rev=0,saved=0,saving=null,saveTimer,toastTimer,thumbTimer,submit,token=0,busy=false,clickPos=null
@@ -129,11 +130,19 @@ $('#form').onsubmit=async e=>{
 let touched=new Set()
 function dirty(page=true){
   if(page&&book)touched.add(pg())
+  if(saved===rev)unsaved=performance.now()
   rev++;status('Đang lưu…')
   clearTimeout(saveTimer);saveTimer=setTimeout(calmFlush,340)
 }
 // Copying a large book takes a moment, so wait until the pen is up
-function calmFlush(){if(gesture&&gesture.type!=='pan')saveTimer=setTimeout(calmFlush,150);else flush()}
+// and, if it takes long enough to be felt, for a rest between two strokes, though never for long
+let unsaved=0
+function calmFlush(){
+  const now=performance.now()
+  if(gesture&&gesture.type!=='pan')saveTimer=setTimeout(calmFlush,150)
+  else if(F.effort.last>3&&now-stirred<260&&now-unsaved<2600)saveTimer=setTimeout(calmFlush,90)
+  else flush()
+}
 async function flush(){
   clearTimeout(saveTimer)
   if(saving)return saving.then(ok=>ok&&saved<rev?flush():ok)
@@ -163,6 +172,13 @@ function historyStep(back){
   if(!a.length)return
   b.push(snapshot());let prev=a.pop()
   const was=board()&&list()
+  if(onlyInk(prev)&&(was||inSight(idx))){
+    pg().objs=[...prev.pages[idx].objs];doomed=aimed=null;selected=null;construction='';picks=[];glide=0;hint('')
+    if(!was)pinNear()
+    historyUI();controls();draw();dirty();if(!was)thumbSoon()
+    if(was)findChange(was);else if(!loaded(pg()))have(token)
+    return
+  }
   // What was away then may have been fetched since. It is as it was, or it would have been noted as a step.
   const here=new Map(book.pages.filter(p=>p.key&&!p.away).map(p=>[p.key,p]))
   for(const p of prev.pages){const now=p.away&&here.get(p.key);if(now){p.objs=[...now.objs];delete p.away}}
@@ -174,27 +190,78 @@ function historyStep(back){
   }
   if(was){
     show(0);historyUI();dirty()
-    const old=new Set(was),now=new Set(list()),diff=[...was.filter(o=>!now.has(o)),...list().filter(o=>!old.has(o))]
-    if(diff.length&&!diff.some(o=>meets(o,visible())))centre(bounds({kind:'group',items:diff}))
-    return
+    findChange(was);return
   }
   // Go to the change only when its page is out of sight
-  const s=stage.getBoundingClientRect(),r=leaves[prev.idx]?.el.getBoundingClientRect()
-  show(prev.idx,!r||r.bottom<s.top+90||r.top>s.bottom-90);historyUI();dirty()
+  show(prev.idx,!inSight(prev.idx));historyUI();dirty()
 }
-function thumbSoon(){clearTimeout(thumbTimer);const i=idx;thumbTimer=setTimeout(()=>{thumbTimer=0;thumb(i)},180)}
+function inSight(i){const s=stage.getBoundingClientRect(),r=leaves[i]?.el.getBoundingClientRect();return !!r&&r.bottom>=s.top+90&&r.top<=s.bottom-90}
+// On a board, go to where something came or went if that is out of sight
+function findChange(was){
+  const old=new Set(was),now=new Set(list()),diff=[...was.filter(o=>!now.has(o)),...list().filter(o=>!old.has(o))]
+  if(diff.length&&!diff.some(o=>meets(o,visible())))centre(bounds({kind:'group',items:diff}))
+}
+// Is what lies on this page all that differs? Then pages, tabs and canvases can stay as they are
+function onlyInk(prev){
+  if(prev.idx!==idx||prev.slides!==book.slides||prev.pages.length!==book.pages.length)return false
+  const aside=new Set(['objs','away','pics','cam','key'])
+  return prev.pages.every((q,i)=>{
+    const p=book.pages[i]
+    if(q.key&&q.key!==p.key||[...Object.keys(p),...Object.keys(q)].some(k=>!aside.has(k)&&p[k]!==q[k]))return false
+    if(i===idx)return !p.away&&!q.away
+    return !!q.away||!p.away&&p.objs.length===q.objs.length&&p.objs.every((o,j)=>o===q.objs[j])
+  })
+}
+// The small pictures of pages follow once the pen has been up for a moment, and never while it writes
+const behind=new Set()
+function thumbSoon(){behind.add(pg());clearTimeout(thumbTimer);thumbTimer=setTimeout(thumbNow,180)}
+function thumbNow(){
+  if(gesture&&gesture.type!=='pan')return void(thumbTimer=setTimeout(thumbNow,120))
+  const all=[...behind];behind.clear();for(const p of all)thumb(book.pages.indexOf(p))
+}
 function changed(){if(!board())pinNear();draw();dirty();thumbSoon()}
 // The browser may show a desynchronized canvas without waiting for the rest of the page
 function ctx(el){let c=el.getContext('2d',{desynchronized:fast&&el===live});aim(c);return c}
 const aim=c=>c.setTransform(ratio,0,0,ratio,-view.x*ratio,-view.y*ratio)
+// What the lower canvas shows at the moment, or null when that is not known. Changing the tool, erasing, undoing
+// or letting go of a selection then only draws what differs, which on a full page saves drawing every stroke again
+let onPaper=null
+const setting=p=>[p.board?'board':'page',p.paper,p.rule||1,p.w,p.h,p.bg,p.ground,ratio,base.width,base.height,...p.board?[view.x,view.y,scale]:[]].join()
+function showing(){
+  const p=pg(),hidden=selected?new Set(parts(selected)):null,list=hidden?p.objs.filter(o=>!hidden.has(o)):[...p.objs]
+  return {key:setting(p),bg:p.bg&&F.img(p.bg)||null,list,pics:pictures(list,F.img)}
+}
+function stale(now){
+  const was=onPaper;if(!was||was.key!==now.key||was.bg!==now.bg)return null
+  return differences(was,now,board()?visible():{x:0,y:0,w:pg().w,h:pg().h})
+}
+// A new stroke was drawn on top. From far away a board shows strokes in a simpler way than that
+function laid(o){
+  if(!onPaper)return
+  if(board()&&(o.size*ratio<2&&!o.marker||Math.max(o.w,o.h)*ratio<2||o.tip))return
+  onPaper.list.push(o)
+}
+// The browser may take the picture away when it runs out of memory
+base.addEventListener('contextrestored',()=>{onPaper=null;for(const l of leaves)l.drawn=null;draw();refresh()})
+// Repairs can leave the soft edge of a line a shade different where they meet. Once the hand has been away for a
+// while, everything is drawn afresh
+let resting=0,stirred=0
+function refine(){
+  if(gesture||performance.now()-stirred<2500||document.hidden)return void(resting=setTimeout(refine,1500))
+  onPaper=null;draw()
+}
 function draw(){
   if(!book)return
+  const now=showing(),areas=board()&&blurry?null:stale(now)
   if(board()){
     cancelAnimationFrame(pending);clearTimeout(crisp);pending=0;blurry=false
-    const t=performance.now();paint(0,0,base.width,base.height);cost=performance.now()-t
-    shown={...view,zoom};overlay();fetchView();return
+    if(areas)for(const a of areas)mend(a)
+    else{const t=performance.now();paint(0,0,base.width,base.height);cost=performance.now()-t;clearTimeout(resting)}
+    onPaper=now;shown={...view,zoom};overlay();fetchView();return
   }
-  sheet(ctx(base),pg(),selected);whole=!selected&&loaded(pg())?pg():null
+  if(areas)for(const a of areas)mend(a)
+  else{const t=performance.now();sheet(ctx(base),pg(),selected);cost=performance.now()-t;clearTimeout(resting)}
+  onPaper=now;whole=!selected&&loaded(pg())?pg():null
   overlay()
 }
 // Corners of a small shape are too close together to grab one by one
@@ -270,13 +337,16 @@ function paint(x,y,w,h){
   const c=ctx(base);c.save();c.setTransform(1,0,0,1,0,0);c.beginPath();c.rect(x,y,w,h);c.clip();aim(c)
   region(c,pg(),{x:view.x+x/ratio,y:view.y+y/ratio,w:w/ratio,h:h/ratio,ratio,scale},selected);c.restore()
 }
-const patch=o=>mend(cover(o))
+const patch=o=>mend(footprint(o))
+// Draw one area of a page again, at k pixels a unit: whole pixels, so that no seam is left
+function fix(c,p,k,a,skip=null){
+  const x=Math.floor(a.x*k),y=Math.floor(a.y*k),w=Math.ceil((a.x+a.w)*k)-x,h=Math.ceil((a.y+a.h)*k)-y
+  c.save();c.setTransform(1,0,0,1,0,0);c.beginPath();c.rect(x,y,w,h);c.clip();c.setTransform(k,0,0,k,0,0);sheet(c,p,skip,{x:x/k,y:y/k,w:w/k,h:h/k});c.restore()
+}
 // Draw one area of the paper again
 function mend(a){
-  if(!board()){
-    const c=ctx(base),x=Math.floor(a.x*ratio),y=Math.floor(a.y*ratio),w=Math.ceil((a.x+a.w)*ratio)-x,h=Math.ceil((a.y+a.h)*ratio)-y
-    c.save();c.setTransform(1,0,0,1,0,0);c.beginPath();c.rect(x,y,w,h);c.clip();aim(c);sheet(c,pg(),selected,{x:x/ratio,y:y/ratio,w:w/ratio,h:h/ratio});c.restore();return
-  }
+  clearTimeout(resting);resting=setTimeout(refine,4000)
+  if(!board())return fix(base.getContext('2d'),pg(),ratio,a,selected)
   if(pending)travel()
   if(blurry)return
   const x=Math.max(0,Math.floor((a.x-view.x)*ratio)),y=Math.max(0,Math.floor((a.y-view.y)*ratio))
@@ -296,7 +366,9 @@ function travel(){
   c.drawImage(base,dx,dy,W*k,H*k);c.globalCompositeOperation='source-over'
   if(k===1){
     paint(dx>0?0:W+dx,0,Math.abs(dx),H);paint(0,dy>0?0:H+dy,W,Math.abs(dy))
-  }else blurry=true
+    if(onPaper)onPaper.key=setting(pg())
+    clearTimeout(resting);resting=setTimeout(refine,4000)
+  }else{blurry=true;onPaper=null}
   // While zooming over a lot of ink, stretch the last picture and redraw it once the fingers rest
   if(blurry){clearTimeout(crisp);crisp=setTimeout(draw,90)}
   shown={...view,zoom};overlay();if(!blurry)fetchView()
@@ -330,8 +402,16 @@ function scrollView(dx,dy){if(board())camera(view.x+dx/scale,view.y+dy/scale);el
 // Pages lie one below the other. Each has a leaf; the one being edited holds #paper (the seat), the
 // others near the view show a still picture, and those far away hold nothing.
 let leaves=[],seat=null,whole=null,painting=false,looking=0,indexTimer
-const pageWidth=()=>Math.round(Math.min(1070,stage.clientWidth-40)*zoom)
-const ratioOf=p=>Math.min(3,Math.max(1,pageWidth()/p.w*devicePixelRatio),4800/p.h,4800/p.w)
+// Paper lying on its side is as much wider on the screen as it is in the hand, if there is room
+const pageWidth=(p=pg())=>Math.round(Math.min(1070*p.w/1000,stage.clientWidth-40)*zoom)
+function spreadOut(){
+  const most=book.pages.reduce((w,p)=>Math.max(w,pageWidth(p)),0);$('#spacer').style.setProperty('--w',most+'px')
+  for(const {el,p} of leaves){
+    const w=pageWidth(p);if(w===most)el.style.removeProperty('--w');else el.style.setProperty('--w',w+'px')
+    el.style.aspectRatio=p.w+'/'+p.h
+  }
+}
+const ratioOf=p=>Math.min(3,Math.max(1,pageWidth(p)/p.w*devicePixelRatio),4800/p.h,4800/p.w)
 const loaded=p=>!p.away&&(!p.bg||F.img(p.bg))&&p.objs.every(o=>!o.img||F.img(o.img))
 const pinNear=()=>F.pin([pg(),...leaves.filter(l=>l.near).map(l=>l.p)])
 // Of a long notebook only the pages round this one are held in memory, see files.js
@@ -371,7 +451,16 @@ function syncLeaves(){
 }
 function still(l,w,h){
   if(!l.still){l.still=document.createElement('canvas');l.el.prepend(l.still)}
-  l.still.width=w;l.still.height=h;return l.still.getContext('2d')
+  l.still.width=w;l.still.height=h;exact(l.still,l.p);return l.still.getContext('2d')
+}
+// A page is seldom a whole number of pixels high. Squeezed into its frame, a picture one pixel taller would be blended
+// from line to line, and the ink would look soft in some parts of the page and sharp in others. So a picture made for
+// the present size is shown pixel for pixel, a hair longer than the page, and only any other one is fitted to the frame.
+const natural=p=>{const w=pageWidth(p),k=w/p.w,d=devicePixelRatio;return [[w,Math.ceil(p.h*k-.01)],[Math.round(w*d),Math.round(Math.ceil(p.h*k-.01)*d)]]}
+const pictureOf=(p,r)=>Math.abs(r-pageWidth(p)/p.w*devicePixelRatio)<1e-6?natural(p)[1]:[Math.ceil(p.w*r),Math.ceil(p.h*r)]
+function exact(c,p){
+  const [css,[w,h]]=natural(p),on=c.width===w&&c.height===h
+  c.style.width=on?css[0]+'px':'';c.style.height=on?css[1]+'px':''
 }
 // Leave a still picture behind before the editing canvases move to another page
 function stash(){
@@ -393,29 +482,35 @@ async function paintNext(){
   const p=l.p
   await bring(p).then(()=>prepare(p)).catch(console.error)
   if(l.p===p&&!p.away&&l.near&&l!==seat){
-    const r=ratioOf(p),c=still(l,Math.ceil(p.w*r),Math.ceil(p.h*r))
+    const r=ratioOf(p),c=still(l,...pictureOf(p,r))
     c.scale(r,r);sheet(c,p);l.drawn=p;l.ratio=r;F.evict()
   }
   requestAnimationFrame(paintNext)
+}
+// Setting the size empties a canvas and makes a new one of up to 100 MB, even if the size stays
+function fitCanvas(c,w,h){
+  if(c.width===w&&c.height===h)return
+  c.width=w;c.height=h;if(c===base)onPaper=null
 }
 function layout(){
   if(board()){
     const d=devicePixelRatio
     if(paper.parentNode!==stage)stage.append(paper)
     for(const c of [base,live]){
-      c.width=Math.round(stage.clientWidth*d);c.height=Math.round(stage.clientHeight*d)
+      fitCanvas(c,Math.round(stage.clientWidth*d),Math.round(stage.clientHeight*d))
       c.style.width=c.width/d+'px';c.style.height=c.height/d+'px'
     }
     camera(view.x,view.y);draw();return
   }
   const p=pg(),w=pageWidth(),l=leaves[idx]
   scale=w/p.w;ratio=ratioOf(p)
-  $('#spacer').style.setProperty('--w',w+'px')
+  spreadOut()
   if(seat!==l){l.el.append(paper);seat=l}
-  for(const c of [base,live]){c.width=Math.ceil(p.w*ratio);c.height=Math.ceil(p.h*ratio);c.style.width=c.style.height=''}
+  for(const c of [base,live]){fitCanvas(c,...pictureOf(p,ratio));exact(c,p)}
+  for(const q of leaves)if(q.still)exact(q.still,q.p)
   $('[data-c=fit]').textContent=Math.round(zoom*100)+'%'
   if(!selected&&l.drawn===p&&l.still.width===base.width&&l.still.height===base.height){
-    const c=ctx(base);c.setTransform(1,0,0,1,0,0);c.drawImage(l.still,0,0);whole=p;overlay()
+    const c=ctx(base);c.setTransform(1,0,0,1,0,0);c.drawImage(l.still,0,0);onPaper=showing();whole=p;overlay()
   }else draw()
   l.drawn=null;refresh(120)
 }
@@ -427,13 +522,24 @@ function anchored(change,cx,cy){
   change()
   const b=l.el.getBoundingClientRect();stage.scrollBy(b.left+x*b.width-cx,b.top+y*b.height-cy)
 }
-function resize(){if(gesture?.type==='space')endGesture(true);if(board())layout();else if(book&&seat)anchored(layout)}
+// While a page full of ink changes its size, step after step, its picture is only stretched. It is drawn sharply once
+// the size stays. Until then ink still goes where the pen is, as it is measured against the picture.
+let smooths=0
+function relayout(){
+  clearTimeout(smooths)
+  if(cost<6||!onPaper||onPaper.key!==setting(pg())||seat!==leaves[idx])return layout()
+  const w=pageWidth();scale=w/pg().w;spreadOut();$('[data-c=fit]').textContent=Math.round(zoom*100)+'%'
+  for(const c of [base,live,...leaves.map(l=>l.still)])if(c)exact(c,c===base||c===live?pg():c.parentNode.leaf.p)
+  overlay();smooths=setTimeout(resettle,140)
+}
+function resettle(){if(gesture&&gesture.type!=='pan')smooths=setTimeout(resettle,140);else if(book&&seat&&!board())layout()}
+function resize(){if(gesture?.type==='space')endGesture(true);if(board())layout();else if(book&&seat)anchored(relayout)}
 function magnify(v,cx,cy){
   if(board()){
     const r=stage.getBoundingClientRect(),dx=(cx??r.left+r.width/2)-r.left,dy=(cy??r.top+r.height/2)-r.top,z=clamp(v,farthest,8)
     camera(view.x+dx/zoom-dx/z,view.y+dy/zoom-dy/z,z);return
   }
-  anchored(()=>{zoom=clamp(v,.35,4);layout()},cx,cy)}
+  anchored(()=>{zoom=clamp(v,.35,4);relayout()},cx,cy)}
 function current(){
   for(const el of all('#pages button.on'))el.classList.remove('on')
   const el=$('#pg'+idx)?.parentElement;el?.classList.add('on');el?.scrollIntoView({block:'nearest'})
@@ -444,7 +550,6 @@ async function have(seq){const p=pg(),was=p.away;await bring(p);await prepare(p)
 function activate(i){
   if(i===idx||!leaves[i])return
   const seq=++token,had=selected||construction
-  if(thumbTimer){clearTimeout(thumbTimer);thumbTimer=0;thumb(idx)}
   close();stash()
   idx=book.index=i;selected=null;construction='';picks=[];rotate=false
   if(had){hint('');controls()}
@@ -464,10 +569,17 @@ function look(){
 stage.onscroll=()=>{looking||=requestAnimationFrame(look)}
 function thumb(i){
   let t=$('#pg'+i),p=book.pages[i];if(!t||!p)return
-  const paint=(q=p)=>{if(book.pages[i]!==p||!t.isConnected)return;t.width=260;t.height=260*p.h/p.w
-    const c=t.getContext('2d');c.scale(260/p.w,260/p.w);sheet(c,q);F.evict()}
-  if(p.away)F.peek(book,p).then(q=>prepare(q).then(()=>paint(q))).catch(console.error)
-  else if(!loaded(p))prepare(p).then(paint)
+  const paint=(q=p)=>{
+    if(book.pages[i]!==p||!t.isConnected)return
+    // Only what changed since the picture was made is drawn again
+    const now={key:[p.paper,p.rule||1,p.w,p.h,p.bg].join(),bg:p.bg&&F.img(p.bg)||null,list:[...q.objs],pics:pictures(q.objs,F.img)},was=t.width===260&&t.seen
+    const areas=was&&was.key===now.key&&was.bg===now.bg?differences(was,now,{x:0,y:0,w:p.w,h:p.h}):null,c=t.getContext('2d'),k=260/p.w
+    if(areas)for(const a of areas)fix(c,q,k,a)
+    else{t.width=260;t.height=260*p.h/p.w;c.scale(k,k);sheet(c,q)}
+    t.seen=now;F.evict()
+  }
+  if(p.away)F.peek(book,p).then(q=>F.inSmall(q,260,()=>paint(q))).catch(console.error)
+  else if(!loaded(p))F.inSmall(p,260,()=>paint()).catch(console.error)
   else paint()
 }
 // Pictures far out of sight are let go
@@ -764,6 +876,7 @@ let borrowed=null,due=null
 // While the key of the hand is down the page is held: it follows the pointer without any button
 let leash=null,lately=null
 function haul(e){
+  stirred=performance.now()
   if(e.pointerType==='touch')return
   lately={x:e.clientX,y:e.clientY}
   if(!leash)return
@@ -807,7 +920,23 @@ function setMode(m,o=null){
   if(writes(m)&&m!==writer){writer=m;savePen()}
   if(m!==mode)queueMicrotask(share)
   mode=m;selected=o;rotate=false;construction='';picks=[];doomed=null;hint('')
-  controls();cursor();draw()
+  controls();cursor();draw();prime()
+}
+// What the first stroke with a tool would otherwise wait for is made in quiet moments: the sound of the paper, the
+// grains of the pencil and the chalk of this colour
+let priming=0
+const atLeisure=window.requestIdleCallback?f=>requestIdleCallback(f):f=>setTimeout(f,80)
+function prime(){
+  const turn=++priming;let heard=false
+  atLeisure(function next(){
+    if(turn!==priming||!book)return
+    if(gesture||performance.now()-stirred<200)return void setTimeout(()=>atLeisure(next),250)
+    let more=false
+    if(sound&&!heard){readySound();heard=more=true}
+    else if(mode==='pencil')more=sharpen(base.getContext('2d'),lead/100,tone(leadColor),slate())
+    else if(dark()&&inks(mode))stick(base.getContext('2d'),tinted())
+    if(more)atLeisure(next)
+  })
 }
 let gripped=''
 const grips={move:'move',turn:'grab',rotate:'grab',point:'pointer',resize:'nwse-resize'}
@@ -1213,14 +1342,37 @@ const handName=()=>!hand?'Vừa':(hand<0?'Nhẹ tay ':'Mạnh tay ')+Math.abs(ha
 const sizes={small:['Nhỏ',.7],medium:['Vừa',1],large:['Lớn',1.45]}
 const mm=.21,gapOf=(p,k=p.rule||1)=>spacing({...p,rule:k})*mm
 const faces={'':'Giấy trắng',green:'Bảng phấn xanh',black:'Bảng phấn đen'}
+// Lay paper on its side, or stand it up again
+const turns=(who,wide)=>`<div class="seg">${[['tall','Dọc',false],['wide','Ngang',true]].map(([k,n,v])=>`<button data-turn="${who}-${k}" class="${v===wide?'on':''}" aria-pressed="${v===wide}" ${who==='one'&&wide===null?'disabled':''}><i class="${k}"></i>${n}</button>`).join('')}</div>`
+// How a page was before it was turned: turning it back at once brings everything back exactly
+const unturned=new WeakMap()
+async function orient(ps,wide){
+  const b=book,todo=()=>ps.filter(p=>!p.bg&&!p.board&&sideways(p)!==wide)
+  if(!todo().length)return
+  // Pages of a long notebook that rest on the disk are needed first, also for undoing
+  await F.fill(b,todo().filter(p=>p.away));if(book!==b||gesture)return
+  let n=0,less=0;whole=null;selected=null
+  rearrange(()=>{
+    for(const p of todo()){
+      const was=unturned.get(p),back=was&&was.after.length===p.objs.length&&was.after.every((o,i)=>o===p.objs[i]),{w,h,k,objs}=back?{w:p.h,h:p.w,k:1,objs:was.objs}:turnPaper(p)
+      if(k<1)less++
+      unturned.set(p,{objs:p.objs,after:objs});Object.assign(p,{w,h,objs:[...objs]});n++
+    }
+    for(const l of leaves)l.drawn=null
+  })
+  toast((n>1?`Đã đặt ${n} trang nằm `:'Đã đặt trang nằm ')+(wide?'ngang':'dọc')+(less?'. Nội dung được thu nhỏ cho vừa giấy':''),3400,true)
+}
 function paperMenu(el){
+  const flat=book.pages.filter(q=>!q.bg).map(sideways),same=flat.length&&flat.every(v=>v===flat[0])?flat[0]:undefined
   const p=pg(),now=p.rule||1,least=Math.ceil(gapOf(p,.35)*2)/2,most=Math.floor(gapOf(p,4)*2)/2,vi=v=>String(+v.toFixed(1)).replace('.',',')
   popup(el,(board()?`<strong>Mặt bảng</strong><div class="faces">${Object.entries(faces).map(([k,n])=>`<button data-ground="${k}" class="${(p.ground||'')===k?'on':''}"><i></i>${n}</button>`).join('')}</div>`:'')+`<strong>${board()?'Đường kẻ':'Nền giấy'}</strong>`+Object.entries(papers).map(([k,n])=>btn('paper-'+k,p.paper===k?'check':'grid-2x2',board()&&k==='white'?'Không kẻ':n,true)).join('')+(p.paper==='white'?'':
     `<div class="smoothing ruler"><label for="gap">${p.paper==='dots'?'Khoảng cách chấm':p.paper==='grid'?'Cỡ ô':'Khoảng cách dòng'} <output for="gap">${vi(gapOf(p))} mm</output></label>
     <div class="seg">${Object.entries(sizes).map(([k,[n,v]])=>`<button data-size="${k}" class="${Math.abs(now-v)<.004?'on':''}">${n}</button>`).join('')}</div>
     <input id="gap" type="range" min="${least}" max="${most}" step="0.1" value="${gapOf(p)}">
     <label for="exact">Tự nhập <span><input id="exact" type="number" min="${least}" max="${most}" step="0.1" value="${+gapOf(p).toFixed(1)}"> mm</span></label></div>`)
-    +(board()?'':`<button id="everywhere">${ico('book-open')}<span>Dùng nền này cho cả sổ</span></button>`))
+    +(board()?'':`<button id="everywhere">${ico('book-open')}<span>Dùng nền này cho cả sổ</span></button><strong>Hướng giấy</strong>
+    <div class="smoothing turns"><label>Trang này</label>${turns('one',p.bg?null:sideways(p))}<label>Cả sổ</label>${turns('all',same)}${p.bg?'<small>Trang PDF giữ hướng của tệp</small>':''}</div>`))
+  for(const b of all('#pop [data-turn]'))b.onclick=()=>{const [who,way]=b.dataset.turn.split('-');orient(who==='all'?book.pages:[p],way==='wide').then(()=>{if(!pop.hidden&&book.pages.includes(p))paperMenu(el)}).catch(sorry)}
   for(const b of all('#pop [data-ground]'))b.onclick=()=>{
     record();if(b.dataset.ground)p.ground=b.dataset.ground;else delete p.ground
     dress();draw();cursor();controls();dirty();for(const q of all('#pop [data-ground]'))q.classList.toggle('on',q===b)
@@ -1321,8 +1473,8 @@ function newBook(endless){
   const here=shelfEl.hidden?null:shelf.inside,name=endless?'Bảng vô hạn':'Sổ mới',id=F.uid(),typed=()=>$('#name')?.value.trim()||name
   const m=maker(clean(null,id),{id,title:typed,board:endless})
   modal(endless?'Tạo bảng vô hạn':'Tạo sổ mới',`<label>${endless?'Tên bảng':'Tên sổ'}</label><input maxlength="72" id="name" placeholder="${endless?'Bảng của tôi':'Sổ Toán của tôi'}"><div class="two"><div><label>${endless?'Nền':'Kiểu giấy'}</label><select id="paperType">${Object.keys(papers).map(t=>`<option value="${t}">${papers[t]}</option>`).join('')}</select></div>
-    <div><label>Cỡ kẻ</label><select id="ruleSize">${Object.entries(sizes).map(([k,[n]])=>`<option value="${k}" ${k==='medium'?'selected':''}>${n}</option>`).join('')}</select></div></div>${endless?`<label for="face">Mặt bảng</label><select id="face">${Object.entries(faces).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select>`:''}`+m.html,async()=>{
-    const p=blank($('#paperType').value,sizes[$('#ruleSize').value][1]),ground=$('#face')?.value,b={...fresh(typed(),[endless?{...p,board:true,...ground&&{ground}}:p]),id}
+    <div><label>Cỡ kẻ</label><select id="ruleSize">${Object.entries(sizes).map(([k,[n]])=>`<option value="${k}" ${k==='medium'?'selected':''}>${n}</option>`).join('')}</select></div></div>${endless?'':`<label for="lying">Hướng giấy</label><select id="lying"><option value="">Dọc</option><option value="1">Ngang</option></select>`}${endless?`<label for="face">Mặt bảng</label><select id="face">${Object.entries(faces).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select>`:''}`+m.html,async()=>{
+    const p=blank($('#paperType').value,sizes[$('#ruleSize').value][1],!!$('#lying')?.value),ground=$('#face')?.value,b={...fresh(typed(),[endless?{...p,board:true,...ground&&{ground}}:p]),id}
     await switchBook(b);await F.mark(id,{cover:m.get(),folder:here});closeShelf()
     if(endless)toast('Lăn chuột, dùng bàn tay hoặc ngón tay để đi mọi hướng. Ctrl + lăn để thu phóng.'.replace('Ctrl',mac?'⌘':'Ctrl'),5000)
   },endless?'Tạo bảng':'Tạo sổ')
@@ -1444,7 +1596,7 @@ const reader=createReader({btn,update,dirty:()=>dirty(false),toast,allowed:()=>!
     },'')
   }
 })
-const notePage=p=>({...blank(p.paper,p.rule),...Number.isInteger(p.slide)&&{slide:p.slide}})
+const notePage=p=>({...blank(p.paper,p.rule,!p.bg&&sideways(p)),...Number.isInteger(p.slide)&&{slide:p.slide}})
 function attach(b,slides){
   b.slides=slides.map(({w,h,bg})=>({w,h,bg}))
   b.reader={open:true,linkedScroll:false,index:clamp(b.index,0,slides.length-1),ratio:45}
@@ -1728,8 +1880,10 @@ function retract(g){
   clearTimeout(g.settle)
   const r=g.wet;if(!r)return
   g.wet=null
-  const c=ctx(live),o=g.obj,run=o.dash&&measure(o,g.run,dry(g))
-  if(o.marker||o.line){overlay();return}
+  const o=g.obj
+  // These are cleared as a whole by whatever is drawn next
+  if(o.marker||o.line)return
+  const c=ctx(live),run=o.dash&&measure(o,g.run,dry(g))
   // Whole device pixels, so neither the clear nor the clip leaves a soft seam
   const {x:X,y:Y}=view,x=Math.floor((r[0]-X)*ratio),y=Math.floor((r[1]-Y)*ratio),w=Math.ceil((r[2]-X)*ratio)-x,h=Math.ceil((r[3]-Y)*ratio)-y
   c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(x,y,w,h)
@@ -1750,7 +1904,7 @@ function retract(g){
 }
 function extend(g,ahead=true){
   const o=g.obj,c=ctx(live),end=o.pts.at(-1)
-  const next=ahead&&foresee&&!o.line?predict(g.trace,30/scale,.03/scale):[]
+  const next=ahead&&foresee&&!o.line?predict(g.trace,30/scale,.03/scale,1/scale):[]
   const pts=o.pts,from=dry(g),n=pts.length
   // Prediction exists only for this synchronous paint, even if the canvas throws.
   try{
@@ -1911,7 +2065,7 @@ function beginSpace(g){
   c.loose=true;c.scale(ratio,ratio)
   for(const o of list())if(gap.below.has(o))object(c,o)
   gesture={...g,gap,ink,type:'space',page:pg()}
-  sheet(ctx(base),pg(),{kind:'group',items:[...gap.below]});whole=null
+  sheet(ctx(base),pg(),{kind:'group',items:[...gap.below]});whole=onPaper=null
   previewSpace(gesture,0)
 }
 function previewSpace(g,distance){
@@ -1949,19 +2103,20 @@ function endGesture(cancel=false){
   const offered=!!g.offer;unoffer(g);noDial(g);if(g.type==='dial')return dialled(g,cancel)
   if(g.heard)hush()
   if(g.type==='ink'){
-    retract(g)
+    // Lying on top of itself a highlight would flash darker
+    retract(g);if(fast&&g.obj.marker)overlay()
     if(g.laser){if(!cancel)afterglow(g.obj);uncover(1);steadyGlows(false);return}
     if(!cancel&&tapped(g,offered))return
     if(!cancel&&!(g.obj.tip&&g.obj.pts.length<2)){
       if(scratch&&writes(mode)&&!g.obj.line){const gone=scratched(g.obj.pts,list(),1/scale);if(gone.length)return strike(gone)}
       if(g.obj.nib&&g.times)lift(g.obj.pts,g.times,performance.now(),{scale:g.filter.scale,size:g.obj.size,flair})
       record();list().push(board()?pack(g.obj):g.obj);born.set(list().at(-1),Date.now())
-      ink(ctx(base),list().at(-1),0,Infinity,null,board()?easing(ratio):0);uncover(g.obj.marker?1:2);dirty();thumbSoon();if(plain(g.obj))closed()
+      ink(ctx(base),list().at(-1),0,Infinity,null,board()?easing(ratio):0);laid(list().at(-1));uncover(g.obj.marker?1:2);dirty();thumbSoon();if(plain(g.obj))closed()
     }else overlay()
   }else if(g.type==='figure'){
     if(!cancel&&!g.obj&&tapped(g,offered))return
     if(cancel||!g.obj)return overlay()
-    record();list().push(g.obj);born.set(g.obj,Date.now());object(ctx(base),g.obj);uncover(2);dirty();thumbSoon()
+    record();list().push(g.obj);born.set(g.obj,Date.now());object(ctx(base),g.obj);laid(g.obj);uncover(2);dirty();thumbSoon()
   }else if(g.type==='erase'){if(g.mutated){changed();if(mode==='erase'&&only==='color')controls()}else overlay()}
   else if(g.mutated){if(g.type==='turn'){if(g.pic&&g.turn!==undefined)turn(selected,g.original,g.turn,...g.pivot);hint(rotate?spinHint:'')}if((g.type==='point'||g.type==='rotate')&&solid(selected))fit(selected);changed()}
   else if(g.type==='lasso'){if(cancel)overlay();else choose(g)}
@@ -2070,8 +2225,8 @@ function erase(g,x,y){
     else trimAlong(g,[g.x,g.y],[x,y])
     return
   }
-  const o=list().findLast(o=>allowed(o)&&under(o,x,y));if(!o)return
-  leave(g,o,o.type==='sketch'?whole3d(o,edgeAt(o,x,y,12/scale)):[]);patch(o)
+  const o=(g.near||list()).findLast(o=>allowed(o)&&under(o,x,y));if(!o)return
+  leave(g,o,o.type==='sketch'?whole3d(o,edgeAt(o,x,y,12/scale)):[]);tear(g,footprint(o))
 }
 // When things were written, only for as long as the app is open
 const born=new WeakMap()
@@ -2085,18 +2240,28 @@ function leave(g,o,left){
   if(!g.mutated){record();g.mutated=true}
   const t=born.get(o),now=left.map(q=>q.kind==='stroke'&&!q.q&&board()?pack(q):q)
   if(t)for(const q of now)born.set(q,t)
-  list().splice(list().indexOf(o),1,...now)
+  list().splice(list().indexOf(o),1,...now);g.near=null
 }
 const whole3d=(o,e)=>{const left=without(o,e);return Array.isArray(left)?left.map(s=>strokeOf(s)):[left]}
+// What an eraser moving from a to b can reach at all, still from the lowest to the highest
+function along([a,b],[u,v],m){
+  const l=Math.min(a,u)-m,r=Math.max(a,u)+m,t=Math.min(b,v)-m,d=Math.max(b,v)+m
+  return list().filter(o=>{const q=bounds(o),k=o.size||4;return q.x-k<=r&&q.x+q.w+k>=l&&q.y-k<=d&&q.y+q.h+k>=t})
+}
+// Holes in the ink are drawn over once all samples of a movement are done, close ones together
+function tear(g,a){(g.torn??=[]).push(a)}
+function repair(g){
+  const all=g.torn;if(!all)return
+  g.torn=null;const whole=board()?visible():{x:0,y:0,w:pg().w,h:pg().h}
+  for(const a of cluster(all,whole)||[whole])mend(a)
+}
 // The part of every stroke under the eraser as it moved from a to b
 function wipeOut(g,a,b){
-  let area=null
-  for(const o of list().slice()){
+  for(const o of along(a,b,wipe/scale+1)){
     if(!allowed(o)||o.fill)continue
     const r=rub(o,a,b,wipe/scale);if(!r)continue
-    leave(g,o,r.left);area=union(area,r.area)
+    leave(g,o,r.left);if(r.area)tear(g,r.area)
   }
-  if(area)mend(area)
 }
 // The stretch of line under the pointer up to the nearest crossings
 function excess(x,y,o=list().findLast(o=>allowed(o)&&!o.fill&&under(o,x,y))){
@@ -2106,11 +2271,11 @@ function excess(x,y,o=list().findLast(o=>allowed(o)&&!o.fill&&under(o,x,y))){
 }
 function snip(g,s,x,y){
   const e=s.o.type==='sketch'&&s.whole&&edgeAt(s.o,x,y,12/scale)
-  leave(g,s.o,e?whole3d(s.o,e):s.left);aimed=null;patch(s.o)
+  leave(g,s.o,e?whole3d(s.o,e):s.left);aimed=null;tear(g,footprint(s.o))
 }
 function trimAlong(g,a,b){
   for(let k=0;k<30;k++){
-    let at=null;const o=list().findLast(o=>allowed(o)&&!o.fill&&(at=struck(o,a,b)));if(!o)return
+    let at=null;const o=along(a,b,3).findLast(o=>allowed(o)&&!o.fill&&(at=struck(o,a,b)));if(!o)return
     const s=excess(...at,o);if(!s)return
     snip(g,s,...at)
   }
@@ -2191,7 +2356,7 @@ stage.onpointerdown=e=>{
     if(selected)setMode(holding())
     gesture={...g,type:'erase',pointer:e.pointerType};doomed=null
     if(rubber!=='whole'&&list().findLast(o=>allowed(o)&&under(o,x,y))?.fill)toast('Hình tô đặc chỉ xóa được bằng Cả nét')
-    erase(gesture,x,y);overlay();return
+    erase(gesture,x,y);repair(gesture);overlay();return
   }
   if(mode==='select'||selected){
     const {type,vertex}=grip(x,y)
@@ -2258,11 +2423,13 @@ stage.onpointermove=e=>{
   if(g.type==='erase'){
     if(rubber==='whole'){
       const n=Math.min(80,Math.ceil(Math.hypot(dx,dy)/8))
-      for(let i=1;i<=n;i++)erase(g,g.x+dx*i/n,g.y+dy*i/n)
-      g.x=x;g.y=y;return
+      // On the way only what lies near is looked at, anew after something is gone
+      for(let i=1;i<=n;i++){g.near||=along([g.x,g.y],[x,y],12/scale+1);erase(g,g.x+dx*i/n,g.y+dy*i/n)}
+      g.x=x;g.y=y;g.near=null;repair(g);return
     }
     const all=e.getCoalescedEvents?.()||[]
     for(const ev of all.length?all:[e]){const [u,v]=xy(ev);erase(g,u,v);g.x=u;g.y=v}
+    repair(g)
     if(g.pointer!=='mouse')overlay()
     return
   }
@@ -2426,7 +2593,7 @@ $('#plus').dataset.c='add'
 $('#actions').innerHTML=row([['undo','undo-2','Hoàn tác'],['redo','redo-2','Làm lại']])+sep+row([['focus','maximize-2','Trình chiếu'],['import','file-up','Mở tệp',true],['export','download','Xuất',true]])
 $('[data-c=import]').id='import'
 // The background of the board in view decides how all ink on it looks
-function dress(){const g=board()&&pg().ground||'';setGround(g);document.body.dataset.ground=g;if(pane){tell({ground:g});lightLeaves()}else if(book)hang()}
+function dress(){const g=board()&&pg().ground||'';setGround(g);document.body.dataset.ground=g;prime();if(pane){tell({ground:g});lightLeaves()}else if(book)hang()}
 function bars(){
   $('#bar').innerHTML=(board()?btn('paper','grid-2x2','Nền giấy'):btn('sidebar','panel-left','Các trang')+btn('space','unfold-vertical','Giãn dòng'))+sep+tools.map(([k,i,n])=>(['pen','shapes','img'].includes(k)?sep:'')+btn(k,i,n,!['pan','line','img','laser'].includes(k))).join('')
   $('#zoom').innerHTML=row([['marks',board()?'map-pin':'bookmark',board()?'Dấu vị trí':'Dấu trang'],...board()?[['home','locate-fixed','Về giữa bảng, 100%'],['overview','scan','Xem toàn bảng']]:[],['minus','minus','Thu nhỏ'],['fit','','100%',true],['plus','plus','Phóng to']])

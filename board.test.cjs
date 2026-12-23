@@ -73,7 +73,7 @@ const shot=process.argv[2]
     // Back to an ordinary notebook and to the board again
     await click('library');await p.locator('#pop .book',{hasText:'Sổ tay Toán học'}).click();await ready();await p.waitForTimeout(300);assert(await p.locator('aside').isVisible());assert.equal(await p.locator('.leaf').count(),2)
     await click('pen');await path([[500,400],[600,450]]);assert.equal(await p.locator('.leaf #live').count(),1);if(shot)await p.screenshot({path:shot+'-back.png'})
-    await click('library');await p.locator('#pop .book',{hasText:'Bảng thử'}).first().click();await ready();assert(await p.evaluate(()=>document.body.classList.contains('board')&&!document.querySelector('.leaf')))
+    await click('library');await p.locator('#pop .book',{hasText:'Bảng thử'}).first().click();await p.waitForFunction(()=>document.body.classList.contains('board')&&!document.querySelector('.leaf'));await ready()
     fs.rmSync(dir,{recursive:true});await t.done();console.log('content ok')
   }
   const pens=async()=>{

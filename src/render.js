@@ -15,7 +15,16 @@ export function textObj(text,x,y,size=26,color='#183750',bold=false){
 // How far apart the ruling is, in page units (a page is 1000 wide, like 210 mm). `rule` is a factor that a page
 // may carry, so the size chosen stays when lines become squares
 export const spacing=p=>(p.paper==='lines'?40:25)*(p.rule||1)
-export const blank=(paper='dots',rule=1)=>({paper,w:1000,h:1294,objs:[],...rule&&rule!==1&&{rule}})
+export const blank=(paper='dots',rule=1,wide=false)=>({paper,w:wide?1294:1000,h:wide?1000:1294,objs:[],...rule&&rule!==1&&{rule}})
+export const sideways=p=>p.w>p.h
+// Turn a sheet of paper by a quarter. What is on it stays where it is and upright; only if some of it would hang over
+// the edge is all of it made as much smaller as needed.
+export function turnPaper(p,margin=14){
+  const [w,h]=[p.h,p.w];let right=0,bottom=0
+  for(const o of p.objs){const b=bounds(o),m=o.kind==='stroke'?o.size/2:0;right=Math.max(right,b.x+b.w+m);bottom=Math.max(bottom,b.y+b.h+m)}
+  const over=right>w||bottom>h,k=over?Math.min((w-margin)/right,(h-margin)/bottom):1
+  return {w,h,k,objs:over?p.objs.map(o=>{const q=structuredClone(o);transform(q,o,0,0,k,0,0,k);return q}):[...p.objs]}
+}
 export function samples(){
   const p=blank('dots'),q=blank('white')
   const a=makeGeo('pyr4',95,205,405)
@@ -36,15 +45,24 @@ export function samples(){
 export const parts=o=>o.kind==='group'?o.items:[o]
 export const spin=([x,y],[u,v],a)=>{const c=Math.cos(a),s=Math.sin(a);return [u+(x-u)*c-(y-v)*s,v+(x-u)*s+(y-v)*c]}
 const middle=o=>[o.x+o.w/2,o.y+o.h/2]
+// The frame of a list of points is asked for again and again: by the eraser, the selection and every repair of the
+// page. Points on a page are only ever replaced as a whole; the length and both ends tell a stroke still growing.
+const boxes=new WeakMap()
+function boxOf(p){
+  const n=p.length,had=boxes.get(p);if(had&&had.n===n&&had.a===p[0]&&had.z===p[n-1])return had
+  let l=Infinity,t=Infinity,r=-Infinity,b=-Infinity
+  for(let i=0;i<n;i++){const q=p[i],x=q[0],y=q[1];if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;if(y>b)b=y}
+  const box={n,a:p[0],z:p[n-1],l,t,r,b};boxes.set(p,box);return box
+}
 export function bounds(o){
   if(o.angle){
     const c=Math.abs(Math.cos(o.angle)),s=Math.abs(Math.sin(o.angle)),w=o.w*c+o.h*s,h=o.w*s+o.h*c
     return {x:o.x+(o.w-w)/2,y:o.y+(o.h-h)/2,w,h}
   }
   if(o.q||o.kind!=='stroke'&&o.kind!=='group')return o
+  if(o.kind==='stroke'){const {l,t,r,b}=boxOf(o.pts);return {x:l,y:t,w:Math.max(r-l,1),h:Math.max(b-t,1)}}
   let l=Infinity,t=Infinity,r=-Infinity,b=-Infinity
-  if(o.kind==='group')for(const q of o.items.map(bounds)){l=Math.min(l,q.x);r=Math.max(r,q.x+q.w);t=Math.min(t,q.y);b=Math.max(b,q.y+q.h)}
-  else   for(const [x,y] of o.pts){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}
+  for(const q of o.items.map(bounds)){l=Math.min(l,q.x);r=Math.max(r,q.x+q.w);t=Math.min(t,q.y);b=Math.max(b,q.y+q.h)}
   return {x:l,y:t,w:Math.max(r-l,1),h:Math.max(b-t,1)}
 }
 // Put o where `from` (its earlier copy) was, scaled by k about (x0,y0), then moved by (dx,dy).
@@ -214,6 +232,26 @@ export const frame=o=>{const m=spill(o),b=o.angle?bounds(o):o;return {x:b.x-m,y:
 export const meets=(o,a)=>{const m=spill(o)+(a.scale?2.5/a.scale:0);if(o.angle)o=bounds(o);return o.x-m<a.x+a.w&&o.x+o.w+m>a.x&&o.y-m<a.y+a.h&&o.y+o.h+m>a.y}
 // The same for any object, also one that keeps its points unpacked and so has no frame of its own
 const framed=o=>o.kind==='stroke'&&!o.q?{...o,...bounds(o)}:o
+// May a stroke of a page reach into an area? A curve bulges at most a quarter of the way between two points
+function touchesArea(o,a){
+  if(o.kind!=='stroke'||o.q)return meets(framed(o),a)
+  const {l,t,r,b}=boxOf(o.pts),m=2*o.size+.36*Math.max(r-l,b-t)+(o.tip?tipSize(o):0)+2
+  return l-m<a.x+a.w&&r+m>a.x&&t-m<a.y+a.h&&b+m>a.y
+}
+// An area that nothing of an object can leave: a curve stays between its points and handles. Close enough to
+// repair only that part of the page, see repaint.js
+const reaches=new WeakMap()
+export function footprint(o){
+  if(o.kind==='group')return o.items.map(footprint).reduce(joinAreas)
+  if(o.kind!=='stroke')return cover(o)
+  const key=o.q||o.pts,had=reaches.get(key);if(had&&had.x===o.x&&had.y===o.y&&had.w===o.w&&had.h===o.h&&had.size===o.size&&had.n===key.length)return had.area
+  const p=points(o);let l=Infinity,t=Infinity,r=-Infinity,b=-Infinity,wide=1
+  const add=(x,y)=>{if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;if(y>b)b=y}
+  p.forEach((q,i)=>{add(q[0],q[1]);if(q[2]>wide)wide=q[2];if(i&&o.smooth){const h=handles(p,i,!!o.crisp);add(h[0],h[1]);add(h[2],h[3])}})
+  const m=o.size*wide*.75+2+(o.tip?tipSize(o)+o.size:0),area={x:l-m,y:t-m,w:r-l+2*m,h:b-t+2*m}
+  reaches.set(key,{x:o.x,y:o.y,w:o.w,h:o.h,size:o.size,n:key.length,area});return area
+}
+export const joinAreas=(a,b)=>{const x=Math.min(a.x,b.x),y=Math.min(a.y,b.y);return {x,y,w:Math.max(a.x+a.w,b.x+b.w)-x,h:Math.max(a.y+a.h,b.y+b.h)-y}}
 export const cover=o=>frame(framed(o))
 // From far away a stroke is a pixel wide, and one plain line through a few of its points looks the same
 function distant(c,o,ratio){
@@ -296,7 +334,7 @@ function leaf(c,p,skip,area){
     if(paper==='grid')for(let x=step;x<w;x+=step){c.moveTo(x,0);c.lineTo(x,h)}
     c.stroke()
   }
-  for(const o of p.objs)if(!hidden.has(o)&&(!area||meets(framed(o),area)))object(c,o)
+  for(const o of p.objs)if(!hidden.has(o)&&(!area||touchesArea(o,area)))object(c,o)
   c.restore()
 }
 export async function prepare(p){

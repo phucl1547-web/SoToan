@@ -9,12 +9,29 @@ export function shelfView(root,{icon,escape,update,ready,picture,open,move,go}){
   const more=(id,name)=>`<button class="more" data-c="bk-menu-${id}" title="Tùy chọn" aria-label="Tùy chọn cho ${escape(name)}">${icon('ellipsis')}</button>`
   const book=b=>`<div class="item book" data-id="${b.id}"><button class="face" title="${escape(b.title)}" aria-label="Mở ${escape(b.title)}"><canvas></canvas></button><div class="tag"><b>${escape(b.title)}</b><small>${b.board?'Bảng vô hạn':b.n+' trang'}${b.pdf?' · PDF':''} · ${ago(b.at)}</small></div>${more(b.id,b.title)}</div>`
   const folder=f=>{const n=books.filter(b=>b.folder===f.id);return `<div class="item folder" data-folder="${f.id}"><button class="face" title="${escape(f.title)}" aria-label="Mở thư mục ${escape(f.title)}"><i class="back"></i>${n.slice(0,3).map(b=>`<canvas data-of="${b.id}"></canvas>`).join('')}<i class="front">${icon('folder')}</i></button><div class="tag"><b>${escape(f.title)}</b><small>${n.length?n.length+' quyển':'Trống'}</small></div>${more(f.id,f.title)}</div>`}
-  async function paint(el,b,w,h){
-    draw(el,w,h,look(b,pictures.get(b.id)))
-    if(!b.board&&look(b).style==='page'&&!pictures.has(b.id)){
-      const im=await picture(b).catch(e=>{console.warn(e);return null});if(im)pictures.set(b.id,im)
-      if(im&&el.isConnected)draw(el,w,h,look(b,im))
+  // Pictures of first pages have to be read and drawn: two at a time, and none for a shelf that is gone meanwhile
+  const waiting=[];let busy=0
+  function fetchNext(){
+    while(busy<2&&waiting.length){
+      const [el,b,w,h]=waiting.shift();if(!el.isConnected)continue
+      if(pictures.has(b.id)){draw(el,w,h,look(b,pictures.get(b.id)));continue}
+      busy++;picture(b).catch(e=>{console.warn(e);return null}).then(im=>{
+        busy--;if(im)pictures.set(b.id,im)
+        if(im&&el.isConnected)draw(el,w,h,look(b,im));fetchNext()
+      })
     }
+  }
+  function paint(el,b,w,h){
+    draw(el,w,h,look(b,pictures.get(b.id)))
+    if(!b.board&&look(b).style==='page'&&!pictures.has(b.id)){waiting.push([el,b,w,h]);fetchNext()}
+  }
+  // Covers out of sight are painted when they come near
+  let watch=null
+  function paintAll(all){
+    watch?.disconnect();waiting.length=0;const jobs=new Map(all.map(([el,...rest])=>[el,rest])),low=root.getBoundingClientRect().bottom+200
+    watch=new IntersectionObserver(seen=>{for(const e of seen)if(e.isIntersecting){watch.unobserve(e.target);paint(e.target,...jobs.get(e.target))}},{root:root.querySelector('.boards'),rootMargin:'500px 0px'})
+    const near=all.map(([el])=>{const r=el.getBoundingClientRect();return r.bottom>-200&&r.top<low})
+    all.forEach(([el,...rest],i)=>near[i]?paint(el,...rest):watch.observe(el))
   }
   function show(all,some){
     if(all){books=all;folders=some}
@@ -25,8 +42,8 @@ export function shelfView(root,{icon,escape,update,ready,picture,open,move,go}){
       <div class="boards"><div class="grid2">${inside?'':folders.map(folder).join('')}${here.map(book).join('')}<div class="item add"><button class="face" data-c="bk-new" aria-label="Tạo sổ mới">${icon('plus')}</button><div class="tag"><b>${here.length?'Sổ mới':f?'Thư mục còn trống':'Tạo quyển đầu tiên'}</b></div></div></div></div>`
     update();root.querySelector('.boards').scrollTop=all?top:0
     const by=new Map(books.map(b=>[b.id,b]))
-    for(const el of root.querySelectorAll('.book'))paint(el.querySelector('canvas'),by.get(el.dataset.id),132,176)
-    for(const el of root.querySelectorAll('[data-of]'))paint(el,by.get(el.dataset.of),74,99)
+    paintAll([...[...root.querySelectorAll('.book')].map(el=>[el.querySelector('canvas'),by.get(el.dataset.id),132,176]),
+      ...[...root.querySelectorAll('[data-of]')].map(el=>[el,by.get(el.dataset.of),74,99])])
   }
   root.addEventListener('click',e=>{
     if(performance.now()-last<80){e.stopPropagation();e.preventDefault();return}

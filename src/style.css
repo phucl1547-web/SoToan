@@ -76,6 +76,7 @@ input[type=range]{width:94px;accent-color:var(--green);flex-shrink:0}input[type=
 body.closed aside,body.focus aside,body.focus #tabs,body.focus header,body.focus nav{display:none}body.closed #dock,body.focus #dock,body.board #dock{left:50%;max-width:calc(100% - 340px)}
 body.focus #zoom{opacity:.65}
 .dark .grid canvas,.dark .kinds canvas{border-radius:6px}.dark #pop .grid canvas{background:#fff}
+.turns i{display:inline-block;border:1.5px solid currentColor;border-radius:2px;margin-right:7px;width:10px;height:13px}.turns i.wide{width:14px;height:10px}.turns .seg{margin:3px 0 8px}#pop .turns button:disabled{opacity:.4}
 .seg{display:flex;gap:2px;padding:3px;border-radius:9px;background:var(--hover)}#pop .seg button,#body .seg button{flex:1;margin:0;height:30px;min-width:0;background:none;font-size:13px}#pop .seg button.on,#body .seg button.on{background:var(--panel);color:var(--green);box-shadow:0 1px 3px #0002}
 .ruler{width:270px;max-width:100%}.ruler input[type=range],#volume{width:100%;height:24px;margin:0;touch-action:none}.ruler #exact{width:72px;height:31px;padding:0 6px;text-align:right;background:var(--panel);border:1px solid var(--border);border-radius:8px;user-select:text}
 #meter{height:7px;border-radius:4px;background:var(--border);overflow:hidden}#meter i{display:block;height:100%;width:0;background:var(--green)}#trial{touch-action:none;cursor:crosshair}.steady small{white-space:normal}

@@ -76,7 +76,11 @@ export async function remove(id){
 // each lies beside it under `book/page`. So a stroke writes one page instead of all of them, and only the pages
 // round the one being read have to be in memory. The others are `away`, with nothing on them that could be changed.
 const long=20,nothing=Object.freeze([]),cells=id=>IDBKeyRange.bound(id+'/',id+'/\uffff')
-const paged=b=>b.split||b.pages.length>long
+// A shorter notebook that is full of ink is kept the same way: copying all of it after every pause would be felt
+const heavy=40000,points=b=>b.pages.reduce((n,p)=>n+p.objs.reduce((m,o)=>m+(o.pts?.length||0),0),0)
+const paged=b=>b.split||b.pages.length>long||b.pages.length>1&&points(b)>heavy
+// How long the last save kept the page busy, in milliseconds
+export const effort={last:0}
 const imgs=p=>p.objs&&!p.away?p.objs.map(o=>o.img).filter(Boolean):p.pics||[]
 // By book: what was last written of each page, and the pages changed since it was opened. Those stay in memory,
 // because the undo steps count on what is away being as it was.
@@ -135,7 +139,7 @@ export async function save(b,touched=new Set()){
   const con=await db
   const tx=con.transaction(['books','img','info'],'readwrite')
   const ids=dirty.size?refs(b).filter(id=>dirty.has(id)):[]
-  const all=tx.objectStore('books'),news=[]
+  const all=tx.objectStore('books'),news=[],from=performance.now()
   if(paged(b)&&!b.pages[0].board){
     const {was,kept}=ledger(b),seen=new Set();b.split=true
     for(const p of b.pages){
@@ -148,6 +152,7 @@ export async function save(b,touched=new Set()){
   }else all.put(b,b.id)
   renew(tx,b)
   for(const id of ids)tx.objectStore('img').put(assets.get(id),id)
+  effort.last=performance.now()-from
   return new Promise((ok,no)=>{
     tx.oncomplete=()=>{ids.forEach(id=>{dirty.delete(id);if(b.split)assets.delete(id)});for(const [k,v] of news)ledger(b).was.set(k,v);ok()}
     tx.onabort=()=>no(tx.error)
@@ -165,7 +170,18 @@ export async function initAssets(b){
   }}))
 }
 export function add(blob){const id=uid();assets.set(id,blob);dirty.add(id);return id}
-export const img=id=>thumbs.get(id)
+let small=null
+export const img=id=>small?.get(id)||thumbs.get(id)
+// Draw a small picture of a page, px wide, whose images are not in memory: they are decoded no larger than needed
+// and let go again, instead of keeping up to 20 MB for each page of a PDF
+export async function inSmall(p,px,draw){
+  const wanted=new Map();if(p.bg)wanted.set(p.bg,px);for(const o of p.objs)if(o.img)wanted.set(o.img,Math.max(wanted.get(o.img)||0,Math.ceil(o.w/p.w*px)))
+  const made=new Map()
+  try{
+    for(const [id,w] of wanted)if(!thumbs.has(id))made.set(id,await createImageBitmap(await blob(id),{resizeWidth:Math.max(1,w*2),resizeQuality:'high'}))
+    small=made;draw()
+  }finally{small=null;for(const im of made.values())im.close()}
+}
 export async function blob(id){const b=assets.get(id)||await query('img','get',id);if(!b)throw Error('Thiếu ảnh của sổ');return b}
 // Is the decoded picture good enough to show px pixels wide?
 export const sharp=(id,px)=>thumbs.has(id)&&thumbs.get(id).width>=Math.min(px,natural.get(id))
@@ -283,7 +299,7 @@ export async function exportPdf(b,render,report){
   const doc=await PDFDocument.create()
   for(let i=0;i<b.pages.length;i++){
     report(i+1,b.pages.length)
-    const p=await peek(b,b.pages[i]),c=await render(p),w=595,h=595*p.h/p.w
+    const p=await peek(b,b.pages[i]),c=await render(p),w=595*(p.bg?1:p.w/1000),h=w*p.h/p.w
     const image=await doc.embedJpg(await (await encode(c,'image/jpeg')).arrayBuffer())
     doc.addPage([w,h]).drawImage(image,{x:0,y:0,width:w,height:h})
     c.width=0

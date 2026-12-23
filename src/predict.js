@@ -24,38 +24,40 @@ function fit(trace,end){
   if(n>2&&det>1e-6*s2*s4)return {last,span,vx:(x1*s4-x2*s3)/det,vy:(y1*s4-y2*s3)/det,ax:(x2*s2-x1*s3)/det,ay:(y2*s2-y1*s3)/det}
   return {last,span,vx:x1/s2,vy:y1/s2,ax:0,ay:0}
 }
-// Would the same method have predicted the current position a moment ago? 1 = yes, 0 = not at all
-function trust(trace){
+// Where the pen would be after t milliseconds. It goes on along an arc, since a hand turns evenly along its way
+// however fast it moves, and slows down as it was slowing down, but never runs backwards.
+const LINE=1.2,SPUR=.8,BEND=1.1,TIGHT=.16,HALT=.5
+function arc({last,vx,vy,ax,ay},unit){
+  const v=Math.hypot(vx,vy),along=2*(vx*ax+vy*ay)/v,pull=along*(along<0?LINE:SPUR),most=TIGHT/unit
+  const k=Math.min(most,Math.max(-most,2*(vx*ay-vy*ax)/v**3*BEND)),until=pull<0?-v/pull*HALT:Infinity
+  return {k,length(t){t=Math.min(t,until);return v*t+pull*t*t/2},at(s){
+    const a=k*s,flat=Math.abs(a)<1e-4,x=flat?s:Math.sin(a)/k,y=flat?0:(1-Math.cos(a))/k
+    return [last[0]+(x*vx-y*vy)/v,last[1]+(x*vy+y*vx)/v]
+  }}
+}
+// How far off the same method would have been a moment ago, as a share of the way gone since
+function miss(trace,unit){
   const now=trace.at(-1);let i=trace.length-2
   while(i>0&&now[2]-trace[i][2]<AHEAD*.75)i--
   const f=i>0&&fit(trace,i)
-  if(!f)return .5
+  if(!f)return .3
   const t=now[2]-f.last[2],moved=Math.hypot(now[0]-f.last[0],now[1]-f.last[1])
-  if(t>AHEAD*2||!moved)return 0
-  const miss=Math.hypot(f.last[0]+f.vx*t+f.ax*t*t-now[0],f.last[1]+f.vy*t+f.ay*t*t-now[1])
-  return Math.min(1,Math.max(0,1.4-miss/moved*1.4))
+  if(t>AHEAD*2||!moved||!(f.vx||f.vy))return Infinity
+  const way=arc(f,unit),[x,y]=way.at(way.length(t))
+  return Math.hypot(x-now[0],y-now[1])/moved
 }
-// trace: [x,y,time in ms], oldest first. reach: longest tail, still: slowest speed per ms worth predicting.
-export function predict(trace,reach=Infinity,still=0){
+// trace: [x,y,time in ms], oldest first. reach: longest tail, still: slowest speed per ms worth predicting,
+// unit: the size of a pixel of the screen
+export function predict(trace,reach=Infinity,still=0,unit=1){
   const pts=thin(trace),f=pts.length>2&&fit(pts,pts.length-1)
-  if(!f)return []
-  const {last,span,vx,vy,ax,ay}=f,speed=Math.hypot(vx,vy)
-  if(!(speed>still))return []
-  const out=[],ahead=Math.min(AHEAD,span)*trust(pts)
-  if(ahead<2)return []
-  // Never run further ahead than the pen itself has just moved
+  if(!f||!(Math.hypot(f.vx,f.vy)>still))return []
+  // Sure of it, the tail reaches all the way; unsure, less than half; and a pen that jumps about gets none
+  const {last,span}=f,off=miss(pts,unit),within=v=>Math.min(1,Math.max(0,v)),sure=within(1.4-2.8*off)**2
+  const ahead=Math.min(AHEAD,span)*(.45*within(2.6-1.3*off)*(1-sure)+sure)
+  // Never run further ahead than the pen itself has just moved, nor far round a corner
   let gone=0
-  for(let i=pts.length-1;i>0&&last[2]-pts[i-1][2]<=AHEAD*1.7;i--)gone+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1])
-  reach=Math.min(reach,gone)
-  let [px,py]=last,length=0
-  for(let i=1;i<=STEPS;i++){
-    const t=ahead*i/STEPS
-    // Stop at a sharp turn or a halt instead of overshooting the corner
-    if((vx+2*ax*t)*vx+(vy+2*ay*t)*vy<=.15*speed*speed)break
-    const x=last[0]+vx*t+ax*t*t,y=last[1]+vy*t+ay*t*t
-    length+=Math.hypot(x-px,y-py)
-    if(length>reach)break
-    out.push([x,y]);px=x;py=y
-  }
-  return out
+  for(let i=pts.length-1;i>0&&last[2]-pts[i-1][2]<=AHEAD;i--)gone+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1])
+  const way=arc(f,unit),far=Math.min(reach,gone*(.9+.1*sure),way.length(ahead),1.7/Math.abs(way.k))
+  if(!(far>.2*unit))return []
+  return Array.from({length:STEPS},(_,i)=>way.at(far*(i+1)/STEPS))
 }
