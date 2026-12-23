@@ -252,6 +252,9 @@ BẢNG VÔ HẠN
 DỰNG HÌNH
 • Hình mới chèn không có tên đỉnh. Chọn hình rồi nhấn biểu tượng con mắt để hiện
   hoặc ẩn tên điểm.
+• Trục tọa độ (Hình học → Hình phẳng) chỉ có hai mũi tên, chưa ghi tên. Chọn trục rồi
+  nhấn Tên trục để ghi tên trục ngang, trục dọc và gốc theo bài, ví dụ t và v (m/s).
+  Có sẵn Oxy, Otx, Otv, OVp để điền nhanh. Trục vẽ từ bản cũ vẫn giữ x, y, O.
 • Hình học → Không gian → Chóp tứ giác. Chọn Xoay và kéo trên khối để xem
   góc khác. Tắt Xoay để di chuyển hoặc kéo đỉnh. Kéo nút tròn dưới bên phải
   khung chọn để thay đổi kích thước. Nút dấu tích đưa bạn về bút viết.

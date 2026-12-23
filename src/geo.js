@@ -1,7 +1,7 @@
 import {trace,pattern} from './figures.js'
 import {paint,tone} from './ground.js'
 export const shapes={
-  tri:'Tam giác',right:'Vuông',equal:'Đều',quad:'Tứ giác',rect:'Chữ nhật',square:'Hình vuông',diamond:'Hình thoi',trap:'Hình thang',para:'Bình hành',pent:'Ngũ giác',hex:'Lục giác',circle:'Tròn',ellipse:'Elip',axes:'Trục Oxy',
+  tri:'Tam giác',right:'Vuông',equal:'Đều',quad:'Tứ giác',rect:'Chữ nhật',square:'Hình vuông',diamond:'Hình thoi',trap:'Hình thang',para:'Bình hành',pent:'Ngũ giác',hex:'Lục giác',circle:'Tròn',ellipse:'Elip',axes:'Trục tọa độ',
   pyr3:'Chóp tam giác',pyr4:'Chóp tứ giác',pyr6:'Chóp lục giác',cube:'Lập phương',box:'Hộp chữ nhật',prism3:'Lăng trụ 3',prism5:'Lăng trụ 5',prism6:'Lăng trụ 6',frustum:'Chóp cụt',cylinder:'Trụ',cone:'Hình nón',sphere:'Hình cầu'
 }
 export const is3=t=>Object.keys(shapes).indexOf(t)>=14
@@ -21,6 +21,7 @@ export function makeGeo(type,x,y,w,color='#24426a'){
     if(['equal','pent','hex'].includes(type))o.pts=Array.from({length:n},(_,i)=>[.5+.43*Math.sin(tau*i/n),.5-.43*Math.cos(tau*i/n)])
     if(['circle','ellipse','axes'].includes(type))o.pts=[[.5,.5]]
     o.names=[...(o.pts.length===1?'O':'ABCDEF'.slice(0,o.pts.length))]
+    if(type==='axes'){o.names=[''];o.tags=['','','']}
   }else if(type==='sphere'){
     o.pts=[[0,0,0]];o.names=['O']
   }else{
@@ -97,6 +98,9 @@ export function setPointName(o,index,name){
     cur++
   }
 }
+// What the axes are called: across, up, and where they meet. Axes from before they could be named are x, y and O.
+export const axisNames=o=>o.tags||['x','y',o.names[0]||'']
+export function nameAxes(o,tags){o.tags=tags;o.names=[''];o.labels=true}
 export function mesh(o){
   // Flat figures are measured on the paper, where right angles are right even if the frame is not square
   let p=o.solid?o.pts.slice():o.pts.map(q=>[q[0]*o.w,q[1]*o.h]),names=o.names.slice(),edges=[],faces=[],helpers=[],still=new Set()
@@ -162,6 +166,7 @@ export function mesh(o){
 }
 // Ready-made figures get a width that suits their size until one is set
 export const thickness=o=>o.size||o.pen||Math.max(1.4,o.w/150)
+const lettering=w=>Math.min(25,Math.max(15,w*.064))
 export function geometry(c,o,select=false,picks=[]){
   const {points:p,edges,faces,helpers,names,still,center}=mesh(o)
   const {w,h,type}=o,color=paint(c,o.color),lw=thickness(o)
@@ -185,7 +190,13 @@ export function geometry(c,o,select=false,picks=[]){
   }else if(type==='axes'){
     c.beginPath();c.moveTo(w*.04,h/2);c.lineTo(w*.96,h/2);c.lineTo(w*.93,h/2-5);c.moveTo(w*.96,h/2);c.lineTo(w*.93,h/2+5)
     c.moveTo(w/2,h*.96);c.lineTo(w/2,h*.04);c.lineTo(w/2-5,h*.07);c.moveTo(w/2,h*.04);c.lineTo(w/2+5,h*.07);c.stroke()
-    c.font='italic 18px Georgia';c.fillText('x',.94*w,h/2+21);c.fillText('y',w/2+13,h*.06)
+    if(!o.tags){c.font='italic 18px Georgia';c.fillText('x',.94*w,h/2+21);c.fillText('y',w/2+13,h*.06)}
+    else if(o.labels){
+      // Long names such as v (m/s) end at the tip and are pressed together before they leave the frame
+      const s=lettering(w),[across,up,origin]=o.tags;c.font='italic '+s+'px Georgia'
+      c.textAlign='right';c.fillText(across,w*.97,h/2+7+s*.72,w*.44);c.fillText(origin,w/2-6,h/2+6+s*.72,w*.4)
+      c.textAlign='left';c.fillText(up,w/2+13,h*.04+s*.62,w/2-13)
+    }
   }else{
     if(o.solid&&!o.round)for(const f of faces){
       c.beginPath();f.forEach(i=>c.lineTo(...p[i]));c.closePath();c.globalAlpha=.045+(f[0]%3)*.025;c.fill();c.globalAlpha=1
@@ -235,7 +246,7 @@ export function geometry(c,o,select=false,picks=[]){
     }
     c.restore()
   }
-  c.setLineDash([]);c.font='italic '+Math.min(25,Math.max(15,w*.064))+'px Georgia'
+  c.setLineDash([]);c.font='italic '+lettering(w)+'px Georgia'
   c.textAlign='center';c.textBaseline='middle'
   p.forEach((v,i)=>{
     if(!v)return

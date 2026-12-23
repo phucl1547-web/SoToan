@@ -3,7 +3,7 @@ import {createReader} from './reader.js'
 import {gapAt,applyGap} from './spacing.js'
 import {wide,turned} from './orient.js'
 import * as F from './files.js'
-import {geometry,makeGeo,mesh,movePoint,thickness,shapes,is3,commands,decorCommands,pointNames,setPointName} from './geo.js'
+import {geometry,makeGeo,mesh,movePoint,thickness,shapes,is3,commands,decorCommands,pointNames,setPointName,axisNames,nameAxes} from './geo.js'
 import {graph,curves} from './math.js'
 import {predict} from './predict.js'
 import {smooth} from './smooth.js'
@@ -1123,7 +1123,8 @@ function controls(){
         html+=btn('construct','triangle',construction?'Hủy dựng':'Dựng',true,!!construction)
         if(construction==='dec:plane'&&picks.length>=3)html+=btn('finishPlane','check','Khép thiết diện',true,true)
       }
-      html+=btn('labels',o.labels?'eye':'eye-off','Tên điểm',false,o.labels)
+      if(o.type==='axes')html+=btn('geoNames','type','Tên trục',true)
+      if(o.type!=='axes'||axisNames(o).some(Boolean))html+=btn('labels',o.labels?'eye':'eye-off',o.type==='axes'?'Hiện tên trục':'Tên điểm',false,o.labels)
     }
     if(o.type==='sketch')html+=btn('split','ungroup','Tách nét',true)
     if(offer(o))html+=btn('join','triangle','Tạo hình',true)
@@ -1873,7 +1874,8 @@ async function command(id,el){
   if(id==='shapes'||id==='two'||id==='three')return shapeMenu($('[data-c=shapes]'),id!=='two')
   if(id.startsWith('shape-')){
     const t=id.slice(6),g=makeGeo(t,0,0,Math.min(405,pg().h*.74),color)
-    place(g);if(g.solid)hint('Kéo đỉnh để chỉnh (giữ Shift để khóa trục). Chọn Xoay để xoay khối.');return
+    place(g);if(t==='axes')hint('Chọn Tên trục để ghi tên theo bài: x, y, t, v…')
+    if(g.solid)hint('Kéo đỉnh để chỉnh (giữ Shift để khóa trục). Chọn Xoay để xoay khối.');return
   }
   if(id==='select')toast('Khoanh quanh phần cần chọn, hoặc nhấn vào một đối tượng')
   if(id.startsWith('rub-')){rubber=id.slice(4);doomed=null;savePen();controls();cursor();overlay();return}
@@ -2063,8 +2065,19 @@ function finishPlane(){
   o.decor.push({kind:'plane',ids:picks.slice(),color})
   record();list()[list().indexOf(selected)]=o;setMode(holding(),o);changed()
 }
+// The usual pairs, across and up
+const usual=[['x','y'],['t','x'],['t','v'],['V','p']]
+function renameAxes(target){
+  const now=axisNames(target)
+  modal('Tên trục',`<p>Để trống ô nào thì chỗ đó không ghi tên.</p><div class="pt-grid">${['Trục ngang','Trục dọc','Gốc'].map((n,i)=>`<div class="pt-item"><small>${n}</small><input maxlength="16" data-axis="${i}" aria-label="${n}" value="${escape(now[i])}"></div>`).join('')}</div><div class="sym-pad">${usual.map(([a,b],i)=>`<button type="button" data-pair="${i}">O${a}${b}</button>`).join('')}<button type="button" data-pair="">Không ghi tên</button></div>`,()=>{
+    const o=structuredClone(target),at=list().indexOf(target);nameAxes(o,all('[data-axis]').map(i=>i.value.trim()))
+    if(at>=0){record();list()[at]=o;setMode(holding(),o);changed()}
+  },'Lưu tên')
+  for(const b of all('[data-pair]'))b.onclick=()=>{const p=usual[b.dataset.pair];all('[data-axis]').forEach((i,k)=>i.value=p?[...p,'O'][k]:'')}
+}
 function renameGeoPoints(){
   if(!selected||selected.kind!=='geo')return
+  if(selected.type==='axes')return renameAxes(selected)
   const target=selected,pts=pointNames(target)
   if(!pts.length)return toast('Hình này không có điểm để đặt tên')
   modal('Đổi tên các điểm',`<p>Sửa tên đỉnh hoặc để trống để ẩn riêng điểm đó.</p><div class="pt-grid">${pts.map((p,k)=>`<div class="pt-item"><small>${p.aux?'Điểm dựng':'Đỉnh'} ${k+1}</small><input maxlength="8" data-pt="${p.index}" value="${escape(p.name)}" placeholder="Ẩn"></div>`).join('')}</div>`,()=>{

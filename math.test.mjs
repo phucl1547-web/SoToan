@@ -1,4 +1,4 @@
-import {makeGeo,mesh,movePoint,shapes,pointNames,setPointName,geometry} from './src/geo.js'
+import {makeGeo,mesh,movePoint,shapes,pointNames,setPointName,geometry,axisNames,nameAxes} from './src/geo.js'
 import {parse,curves,viewBox,analyze,graph} from './src/math.js'
 import {onGround} from './src/ground.js'
 import assert from 'node:assert/strict'
@@ -153,6 +153,14 @@ onGround(null,()=>{
   geometry(sc,pyr,1,[4,5])
   assert(sc.calls.includes('text:M')&&sc.calls.includes('text:O'),'draws renamed/constructed labels')
   assert(!sc.calls.includes('text:C'),'hides cleared vertex label')
+})
+
+// 8. Axes carry the names of the exercise, and those drawn before that keep x, y and O
+onGround(null,()=>{
+  const words=o=>{const c=mockCtx();geometry(c,o);return c.calls.filter(t=>t.startsWith('text:')&&t!=='text:').map(t=>t.slice(5))}
+  const axes=makeGeo('axes',0,0,400);assert.deepEqual(words(axes),[],'only the arrows');assert.deepEqual(axisNames(axes),['','',''])
+  nameAxes(axes,['t','v (m/s)','O']);assert.deepEqual(words(axes).sort(),['O','t','v (m/s)']);assert(words({...axes,labels:false}).length===0)
+  const {tags,...old}=axes;old.names=['O'];assert.deepEqual(words(old).sort(),['O','x','y']);assert.deepEqual(axisNames(old),['x','y','O'])
 })
 
 console.log('Passed 26 shape templates, dynamic 2D/3D constructions, graph parser, analysis & render tests')
