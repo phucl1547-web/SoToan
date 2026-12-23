@@ -2,6 +2,11 @@
 // takes it, and going back to the middle leaves everything as it was. At the edge of the window the colours
 // arrange themselves on the side where there is room.
 const tau=2*Math.PI,spring='cubic-bezier(.3,1.65,.45,1)',grown=26
+// A ring that runs down in `ms`
+export function countdown(host,color,ms){
+  host.insertAdjacentHTML('beforeend',`<svg class="wait" viewBox="-34 -34 68 68" style="--ink:${color}"><circle r="27"/><circle r="27" pathLength="1"/></svg>`);const el=host.lastElementChild
+  el.lastElementChild.animate([{strokeDashoffset:0},{strokeDashoffset:-1}],{duration:ms,fill:'both'});el.animate([{opacity:0},{opacity:1}],{duration:140})
+}
 export function colourWheel(root,{calm,tick}){
   let w=null
   // Directions in which a colour is wholly inside the window
@@ -17,8 +22,7 @@ export function colourWheel(root,{calm,tick}){
   // A ring round the pen runs down while it rests: when nothing is left of it the wheel opens. It says how long that takes,
   // so it also moves for those who want little movement
   function charge(x,y,color,ms){
-    drop();root.hidden=false;root.innerHTML=`<svg class="wait" viewBox="-34 -34 68 68" style="--ink:${color}"><circle r="27"/><circle r="27" pathLength="1"/></svg>`;root.style.translate=`${x}px ${y}px`
-    root.querySelector('circle+circle').animate([{strokeDashoffset:0},{strokeDashoffset:-1}],{duration:ms,fill:'both'});root.firstChild.animate([{opacity:0},{opacity:1}],{duration:140})
+    drop();root.hidden=false;root.style.translate=`${x}px ${y}px`;countdown(root,color,ms)
   }
   function drop(){if(w)return;root.hidden=true;root.innerHTML=''}
   function open(x,y,colors,now){

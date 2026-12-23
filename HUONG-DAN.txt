@@ -297,6 +297,16 @@ Ctrl và +, −, 0  Phóng to, thu nhỏ, về 100%       P  Bút chì
 Dùng tạm một công cụ: giữ phím của nó (B F P M L E V H), làm việc cần làm rồi thả ra
 là về công cụ cũ. Ví dụ đang viết, giữ E để tẩy. Nhấn nhanh rồi thả thì đổi hẳn.
 Giữ H rồi rê chuột là kéo trang, không cần nhấn chuột.
+Vòng thu phóng: giữ H, hoặc cầm Bàn tay rồi nhấn giữ chuột hay bút, và để yên khoảng 0,7 giây.
+  Một vòng tròn đếm ngược hiện ra, rồi mở vòng thu phóng ngay tại đó. Di chuyển trước lúc ấy
+  thì vẫn là kéo trang như thường.
+  - Phía trên có ba cỡ: Gần (để viết), Vừa (để đọc), Rộng (thấy mọi thứ đã viết). Rê vào một
+    cỡ và để yên một chút là chọn.
+  - Phía dưới: rê vào dấu + là phóng to dần, dấu − là thu nhỏ dần, rê ra là dừng. Chỗ mở vòng
+    luôn ở yên.
+  - Thả phím hoặc nhấc chuột, bút là đóng. Dùng được cho bảng, trang, PDF bên cạnh và cả hai
+    nửa khi chia đôi. Sổ nhiều trang quá thì Rộng chỉ hiện được chừng năm trang một lúc.
+  - Tắt được ở Cài đặt bút → Giữ bàn tay để thu phóng.
 Giữ V để khoanh rồi thả phím: phần đã chọn vẫn được chọn, bút trở lại trên tay. Nhấn một
 lần ra ngoài khung là bỏ chọn, không để lại chấm. Đặt bút ra ngoài và viết là viết luôn.
 
@@ -311,7 +321,7 @@ Kiểm thử bút riêng trong Edge bằng node pen.test.cjs, ổn định nét 
 node stabilizer.test.mjs và node steady.test.cjs, độ trễ thấp bằng
 node latency.test.cjs, cuộn trang bằng node scroll.test.cjs, khoanh vùng và kiểu nét bằng
 node select.test.cjs, giữ phím và chọn khi đang viết bằng node hold.test.cjs, vòng màu và âm thanh bằng
-node wheel.test.cjs, sổ dài bằng node far.test.cjs, chia đôi màn hình bằng node split.test.cjs, reading.test.cjs và beside.test.cjs, tô sáng bằng node marker.test.cjs, bút chì và lực nhấn bằng
+node wheel.test.cjs, vòng thu phóng bằng node handwheel.test.cjs, sổ dài bằng node far.test.cjs, chia đôi màn hình bằng node split.test.cjs, reading.test.cjs và beside.test.cjs, tô sáng bằng node marker.test.cjs, bút chì và lực nhấn bằng
 node pencil.test.cjs, giá sách, giao diện và cỡ kẻ bằng node shelf.test.cjs, bảng vô hạn bằng node board.test.cjs,
 đường và hình bằng node figures.test.cjs, ghép cạnh thành khối bằng
 node sketch.test.cjs, xoay và độ dày nét bằng node turn.test.cjs,

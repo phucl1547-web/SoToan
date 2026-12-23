@@ -22,6 +22,7 @@ import {linesOf,edgeAt,without,slider,slide,fit} from './sketch.js'
 import {hardness,sharpen} from './pencil.js'
 import {rub as scrape,hush,tick,knock,ready as readySound} from './sound.js'
 import {colourWheel,splash} from './wheel.js'
+import {zoomWheel} from './handwheel.js'
 import {pane,recallPairs,keepPairs,guestLine,splitter} from './split.js'
 import {themes,roles,accents,recall,colours,wear} from './theme.js'
 import {styles,spines,ages,dyes,clean,draw as drawCover,wearOf} from './covers.js'
@@ -64,7 +65,7 @@ const writes=m=>m==='pen'||m==='fountain'||m==='pencil'
 // With one of these in the hand a tap selects what is under it and the tool stays: a press beside it writes on
 const inks=m=>writes(m)||m==='marker'||m==='line',holding=()=>inks(mode)?mode:'select'
 function penPreferences(){
-  const defaults={color:colors[0],marker:'#ffda40',size:3,broad:23,nibSize:4,flair:70,leadColor:'#3b3f45',leadSize:3.5,lead:55,sound:true,volume:50,amp:100,hand:0,writer:'pen',penOnly:true,pressure:true,straight:true,foresee:true,catching:true,scratch:true,tapping:true,dialing:true,penAfter:false,merging:true,silky:true,strength:60,fast:false,style:'solid',lineStyle:'solid',figure:'line',rubber:'whole',wipe:12,steady:restore()}
+  const defaults={color:colors[0],marker:'#ffda40',size:3,broad:23,nibSize:4,flair:70,leadColor:'#3b3f45',leadSize:3.5,lead:55,sound:true,volume:50,amp:100,hand:0,writer:'pen',penOnly:true,pressure:true,straight:true,foresee:true,catching:true,scratch:true,tapping:true,dialing:true,zoomDial:true,penAfter:false,merging:true,silky:true,strength:60,fast:false,style:'solid',lineStyle:'solid',figure:'line',rubber:'whole',wipe:12,steady:restore()}
   try{
     const saved=JSON.parse(localStorage.getItem(prefsKey))
     if(saved){
@@ -84,9 +85,9 @@ function penPreferences(){
   }catch{}
   return defaults
 }
-let {color,marker,size,nibSize,flair,leadColor,leadSize,lead,sound,volume,amp,hand,writer,broad,penOnly,pressure,straight,foresee,catching,scratch,tapping,dialing,penAfter,merging,silky,strength,steady,fast,style,lineStyle,figure,rubber,wipe}=penPreferences()
+let {color,marker,size,nibSize,flair,leadColor,leadSize,lead,sound,volume,amp,hand,writer,broad,penOnly,pressure,straight,foresee,catching,scratch,tapping,dialing,zoomDial,penAfter,merging,silky,strength,steady,fast,style,lineStyle,figure,rubber,wipe}=penPreferences()
 function savePen(){
-  try{localStorage.setItem(prefsKey,JSON.stringify({color,marker,size,nibSize,flair,leadColor,leadSize,lead,sound,volume,amp,hand,writer,broad,penOnly,pressure,straight,foresee,catching,scratch,tapping,dialing,penAfter,merging,silky,strength,steady,fast,style,lineStyle,figure,rubber,wipe}))}
+  try{localStorage.setItem(prefsKey,JSON.stringify({color,marker,size,nibSize,flair,leadColor,leadSize,lead,sound,volume,amp,hand,writer,broad,penOnly,pressure,straight,foresee,catching,scratch,tapping,dialing,zoomDial,penAfter,merging,silky,strength,steady,fast,style,lineStyle,figure,rubber,wipe}))}
   catch{toast('Không lưu được cài đặt bút cho lần mở sau.')}
   share();prime()
 }
@@ -468,14 +469,17 @@ async function fetchView(){
     }
   }catch(e){console.error(e)}finally{fetching=false}
 }
-function overview(){
-  if(!list().length)return camera(0,0,1)
+function overview(){const {x,y,z}=allOf();camera(x,y,z)}
+// From where, and how large, everything on the board can be seen
+function allOf(){
+  if(!list().length)return {x:0,y:0,z:1}
+  const W=stage.clientWidth,H=stage.clientHeight,round=(b,z)=>({x:b.x+b.w/2-W/2/z,y:b.y+b.h/2-H/2/z,z})
   const a=extent(pg(),0)
-  const z=Math.min((stage.clientWidth-50)/a.w,(stage.clientHeight-150)/a.h)
+  const z=Math.min((W-50)/a.w,(H-150)/a.h)
   // Too far apart to show at once: go to what was added last
-  if(z<farthest){zoom=1;return centre(list().at(-1))}
+  if(z<farthest)return round(list().at(-1),1)
   // A little higher than the middle, clear of the toolbar
-  zoom=Math.min(1,z);centre({...a,y:a.y+30/zoom})
+  const k=Math.min(1,z);return round({...a,y:a.y+30/k},k)
 }
 // The hand. A mouse can report far more often than the screen is drawn, so only the last place in a frame is gone to
 let hauling=null
@@ -491,6 +495,8 @@ const inHand=()=>gesture?.type==='pan'||leash?.x!=null
 function scrollView(dx,dy){if(board())camera(view.x+dx/scale,view.y+dy/scale);else stage.scrollBy(dx,dy)}
 // Pages lie one below the other. Each has a leaf; the one being edited holds #paper (the seat), the
 // others near the view show a still picture, and those far away hold nothing.
+// Small enough for several upright pages at once
+const leastPage=.1
 let leaves=[],seat=null,whole=null,painting=false,looking=0,indexTimer
 // An upright page has a comfortable width, one that lies on its side takes all there is, clear of the floating bar
 const pageWidth=(p=pg())=>{const room=Math.max(200,stage.clientWidth-40);return Math.round((wide(p)?room-besideBar():Math.min(1070,room))*zoom)}
@@ -654,13 +660,16 @@ function resettle(){
   },()=>{l.drawn=p;l.ratio=r;layout()})
 }
 function resize(){if(gesture?.type==='space')endGesture(true);if(board())layout();else if(book&&seat)anchored(relayout)}
+let pivot=null
 function magnify(v,cx,cy){
   arrive()
   if(board()){
     const r=stage.getBoundingClientRect(),dx=(cx??r.left+r.width/2)-r.left,dy=(cy??r.top+r.height/2)-r.top,z=clamp(v,farthest,8)
-    camera(view.x+dx/zoom-dx/z,view.y+dy/zoom-dy/z,z);return
+    // The view keeps to whole pixels. Over many steps round one spot that would add up, so the spot is remembered exactly
+    const same=pivot&&pivot.dx===dx&&pivot.dy===dy&&pivot.z===zoom&&pivot.vx===view.x&&pivot.vy===view.y&&pivot.p===pg(),x=same?pivot.x:view.x+dx/zoom,y=same?pivot.y:view.y+dy/zoom
+    camera(x-dx/z,y-dy/z,z);pivot={dx,dy,x,y,z:zoom,vx:view.x,vy:view.y,p:pg()};return
   }
-  anchored(()=>{zoom=clamp(v,.35,4);relayout()},cx,cy);placeSoon()
+  anchored(()=>{zoom=clamp(v,leastPage,4);relayout()},cx,cy);placeSoon()
 }
 function current(){
   for(const el of all('#pages button.on'))el.classList.remove('on')
@@ -805,6 +814,7 @@ const tell=pane?guestLine(async m=>{
   if(m.open){if(!tabs.some(t=>t.id===m.open))tabs.push({id:m.open,at:placeOf(m.open)});try{await goTab(m.open)}catch(e){sorry(e)}tabs=tabs.filter(t=>t.id===book.id);tell({opened:book.id})}
   if(m.do)command(m.do).catch(sorry)
   if(m.zoom)zoomHere(m.zoom)
+  if('hand' in m)theirHand(m.hand)
   if(m.pinch)pinchHere(...m.pinch)
   if(m.release){if(gesture)endGesture();tell({released:await allKept()})}
   if(m.keep){const at=rev,was=saved===rev,ok=await allKept();tell({kept:{ok,still:was&&rev===at}})}
@@ -815,6 +825,7 @@ function heard(m){
   if(m.status){theirStatus=m.status;status(said,theirStatus)}
   if(m.step)step(m.step,halves.id)
   if(m.zoom)zoomKey(m.zoom,true)
+  if('hand' in m)theirHand(m.hand)
   if('tuck' in m)tuck(m.tuck)
   if(m.files)openFiles(m.files)
   if('ground' in m){theirGround=m.ground;hang()}
@@ -841,7 +852,7 @@ function take({mode:m,kept}){
   const quick=fast;deaf=true
   try{
     common.forEach((k,i)=>{if(typeof kept?.[i]==='string')localStorage.setItem(k,kept[i])})
-    ;({color,marker,size,nibSize,flair,leadColor,leadSize,lead,sound,volume,amp,hand,writer,broad,penOnly,pressure,straight,foresee,catching,scratch,tapping,dialing,penAfter,merging,silky,strength,steady,fast,style,lineStyle,figure,rubber,wipe}=penPreferences())
+    ;({color,marker,size,nibSize,flair,leadColor,leadSize,lead,sound,volume,amp,hand,writer,broad,penOnly,pressure,straight,foresee,catching,scratch,tapping,dialing,zoomDial,penAfter,merging,silky,strength,steady,fast,style,lineStyle,figure,rubber,wipe}=penPreferences())
     theme=recall();wear(theme);const {on,...at}=recallFloat();Object.assign(float.at,at)
     if(fast!==quick)lowLatency()
     hang()
@@ -944,7 +955,7 @@ function rename(){
 // tabs come back as they were when the app is opened again, in both halves.
 const placesKey='so-toan-places',places=()=>{try{return JSON.parse(localStorage.getItem(placesKey))||{}}catch{return {}}}
 function placeOf(id){
-  const a=places()[id];return a&&Number.isInteger(a.i)&&a.i>=0&&[a.zoom,a.x,a.y].every(Number.isFinite)?{...a,zoom:clamp(a.zoom,.35,4)}:null
+  const a=places()[id];return a&&Number.isInteger(a.i)&&a.i>=0&&[a.zoom,a.x,a.y].every(Number.isFinite)?{...a,zoom:clamp(a.zoom,leastPage,4)}:null
 }
 let placing
 function placeSoon(){clearTimeout(placing);placing=setTimeout(keepPlace,400)}
@@ -1320,13 +1331,13 @@ function flags(again,fresh){
   })
 }
 // Travel over the board: out far enough to see both ends, then in again
-function fly(x,y,z){
-  if(calm())return camera(x,y,z)
+function fly(x,y,z,done=()=>{}){
+  if(calm()){camera(x,y,z);return done()}
   const w=stage.clientWidth,h=stage.clientHeight,from={x:view.x+w/2/zoom,y:view.y+h/2/zoom,z:zoom},to={x:x+w/2/z,y:y+h/2/z,z},far=Math.hypot((to.x-from.x)/w,(to.y-from.y)/h),dip=Math.min(1,.9/(far*Math.min(from.z,to.z)||1e-9)),ms=Math.min(950,380+150*Math.log2(1+far*Math.min(from.z,to.z))),run=flight.now={},t0=performance.now();glide=0
   requestAnimationFrame(function step(t){
-    if(flight.now!==run||gesture)return
+    if(flight.now!==run||gesture&&!homing)return done()
     const k=clamp((t-t0)/ms,0,1),e=k<.5?4*k**3:1-(2-2*k)**3/2
-    if(k>=1){flight.now=null;return camera(x,y,z)}
+    if(k>=1){flight.now=null;camera(x,y,z);return done()}
     const q=Math.exp(Math.log(from.z)*(1-e)+Math.log(to.z)*e+Math.log(dip)*Math.sin(Math.PI*k)*(dip<1?1:0)),cx=from.x+(to.x-from.x)*e,cy=from.y+(to.y-from.y)*e
     camera(cx-w/2/q,cy-h/2/q,q);requestAnimationFrame(step)
   })
@@ -1437,7 +1448,7 @@ function penMenu(el){
     btn('touch',penOnly?'hand':'pointer',penOnly?'Chạm để kéo trang':'Chạm để viết',true)+
     btn('pressure',pressure?'check':'minus','Nhận lực nhấn',true)+btn('straight',straight?'check':'minus','Giữ để kẻ thẳng',true)+
     btn('catch',catching?'check':'minus','Bắt điểm khi vẽ đường',true)+
-    btn('scratch',scratch?'check':'minus','Gạch bỏ để xóa',true)+btn('tapping',tapping?'check':'minus','Nhấn giữ để chọn',true)+btn('dialing',dialing?'check':'minus','Giữ lâu để đổi màu',true)+btn('penAfter',penAfter?'check':'minus','Chọn xong về bút',true)+
+    btn('scratch',scratch?'check':'minus','Gạch bỏ để xóa',true)+btn('tapping',tapping?'check':'minus','Nhấn giữ để chọn',true)+btn('dialing',dialing?'check':'minus','Giữ lâu để đổi màu',true)+btn('zoomDial',zoomDial?'check':'minus','Giữ bàn tay để thu phóng',true)+btn('penAfter',penAfter?'check':'minus','Chọn xong về bút',true)+
     btn('predict',foresee?'check':'minus','Dự đoán nét',true)+
     btn('fast',fast?'check':'minus','Độ trễ thấp',true)+`<div class="smoothing"><label for="volume">Tiếng bút <output for="volume">${sound?volume:0}%</output></label><input id="volume" type="range" min="0" max="100" value="${sound?volume:0}"></div><hr>`+
     btn('smoothPage','pen-line','Làm mượt nét cũ trên trang',true)+btn('help','lightbulb','Cách dùng',true))
@@ -2075,6 +2086,7 @@ async function command(id,el){
     case 'penAfter':
       penAfter=!penAfter;savePen();if(mode==='select'){if(penAfter&&selected)setMode(writer,selected);else controls()}
       toast(penAfter?'Khoanh hoặc nhấn chọn xong là cầm lại bút. Phần đã chọn vẫn kéo, xoay được':'Chọn xong vẫn giữ công cụ Chọn',3500);break
+    case 'zoomDial':zoomDial=!zoomDial;savePen();toast(zoomDial?'Giữ yên bàn tay hoặc phím H để mở vòng thu phóng':'Đã tắt vòng thu phóng',3500);break
     case 'dialing':dialing=!dialing;savePen();toast(dialing?'Giữ yên bút hơn một giây để mở vòng màu, đưa bút về phía màu rồi thả':'Đã tắt vòng màu',3500);break
     case 'tapping':tapping=!tapping;savePen();toast(tapping?'Đang viết, nhấn giữ vào hình hoặc nét tới khi hiện khung rồi thả ra để chọn':'Đã tắt nhấn giữ để chọn',3500);break
     case 'catch':catching=!catching;savePen();toast(catching?'Đầu đường thẳng tự bắt vào đỉnh, trung điểm, giao điểm':'Đã tắt bắt điểm');break
@@ -2657,6 +2669,7 @@ stage.onpointerdown=e=>{
   const touch=e.pointerType==='touch',free=board()
   if(reference||mode==='pan'||(touch&&penOnly&&mode!=='space')||!leaf&&!free||e.button===1){
     gesture={id:e.pointerId,touch,reference:!!reference,type:'pan',sideways:zoom>1,cx:e.clientX,cy:e.clientY,sx:free?view.x:stage.scrollLeft,sy:free?view.y:stage.scrollTop,path:[[e.clientY,e.timeStamp,e.clientX]]}
+    if(!touch&&mode==='pan')restHand('press',e.clientX,e.clientY)
     return
   }
   const had=!!selected
@@ -2837,7 +2850,93 @@ function up(e){
   endGesture();catchUp()
 }
 stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=up
-window.onblur=()=>{leash=null;if(halves.on)close();endGesture();due=null;giveBack();touches.clear();pinch=null}
+window.onblur=()=>{if(leash&&(pane||halves.on))tell({hand:null});handOff();leash=null;if(halves.on)close();endGesture();due=null;giveBack();touches.clear();pinch=null}
+// ---- The zoom wheel, see handwheel.js. It opens when the hand is held, by the key or by a press, and has not moved since.
+// What it is about: the board or the pages of this half, or the PDF beside the notes
+const restFor=700,ringFrom=220
+const sheetLens={get zoom(){return zoom},to:magnify,range:()=>board()?[farthest,8]:[leastPage,4],near:()=>board()?2:1.8}
+const pdfLens={get zoom(){return reader.zoom},to:reader.to,range:()=>reader.range,near:()=>2}
+let rest=null,spinning=null,homing=false,handAt=null
+const zoomer=zoomWheel($('#zoomer'),{calm,icon:ico,update,tick:i=>sound&&tick(volume/100,i*2),pick:k=>preset(k),spin:way=>enlarging(way)})
+function lensAt(x,y){
+  if(halves.on&&$('#pane').matches(':hover'))return null
+  const el=document.elementFromPoint(x,y);return el&&reader.active()&&el.closest('#slides')?pdfLens:el&&stage.contains(el)?sheetLens:null
+}
+function restHand(by,x,y){
+  handOff();handAt=null;if(!zoomDial)return
+  const lens=lensAt(x,y);if(!lens)return
+  const q=rest={by,x,y,lens},still=()=>rest===q&&mode==='pan'&&!dialog.open&&!busy&&(by==='key'?!!leash&&!gesture:by==='pdf'||gesture?.type==='pan')
+  q.ring=setTimeout(()=>still()&&zoomer.charge(x,y,restFor-ringFrom),ringFrom)
+  q.open=setTimeout(()=>{
+    if(!still())return void handOff()
+    // The paper may have followed a trembling hand a little. It stays as it is now
+    arrive();glide=0;flight.now=null;if(borrowed)borrowed.used=true;if(lens===pdfLens)reader.release()
+    clearTimeout(q.ring);[q.x,q.y]=handAt||[x,y];zoomer.open(q.x,q.y,lens.zoom)
+  },restFor)
+}
+// Whatever was waiting or open is over
+function handOff(){if(rest){clearTimeout(rest.ring);clearTimeout(rest.open);rest=null}spinning=null;if(zoomer.on)takeAgain();zoomer.close()}
+// The hand goes on from where it is now, not from where it was before the paper changed its size
+function takeAgain(){
+  const g=gesture;if(g?.type==='pan'&&handAt)Object.assign(g,{cx:handAt[0],cy:handAt[1],sx:board()?view.x:stage.scrollLeft,sy:board()?view.y:stage.scrollTop})
+  if(leash)[leash.x,leash.y]=handAt||[null],leash.at=null
+}
+function holdHand(code){
+  if(halves.on&&$('#pane').matches(':hover'))lately=null
+  leash={x:null,...lately,far:0,code};cursor();if(lately&&!gesture)restHand('key',lately.x,lately.y)
+}
+function dropHand(){leash=null;if(rest?.by==='key')handOff();lookSoon();if(mode==='pan')cursor()}
+// The key is pressed in one half, but it is about the one under the pointer
+function theirHand(code){if(code)holdHand(code);else if(leash)dropHand()}
+// Before anything else hears of a movement: while the wheel is open the paper does not follow
+document.addEventListener('pointermove',e=>{
+  if(!rest&&!homing||e.pointerType==='touch')return
+  handAt=[e.clientX,e.clientY]
+  if(zoomer.on)zoomer.move(...handAt)
+  else if(homing){if(!gesture&&!leash)return}
+  else{if(Math.hypot(e.clientX-rest.x,e.clientY-rest.y)>=steadyHand)handOff();return}
+  lately={x:e.clientX,y:e.clientY};e.stopPropagation()
+},true)
+for(const t of ['pointerup','pointercancel'])document.addEventListener(t,()=>{if(rest&&rest.by!=='key')handOff()},true)
+$('#slides').addEventListener('pointerdown',e=>{if(mode==='pan'&&!e.button&&e.pointerType!=='touch'&&!reader.cutting)restHand('pdf',e.clientX,e.clientY)})
+// Larger or smaller for as long as the pointer is there, gently at first, round the spot where the wheel opened
+function enlarging(way){
+  spinning=null;if(!way||!rest)return
+  const me=spinning={},{lens,x,y}=rest,[least,most]=lens.range();let last=performance.now(),v=0
+  requestAnimationFrame(function step(t){
+    if(spinning!==me)return
+    const dt=clamp((t-last)/1000,0,.04);last=t;v=Math.min(1,v+dt*4)
+    const z=clamp(lens.zoom*Math.exp(way*v*dt*1.1),least,most);if(z!==lens.zoom){lens.to(z,x,y);zoomer.show(lens.zoom)}
+    requestAnimationFrame(step)
+  })
+}
+function preset(k){
+  const {lens,x,y}=rest;rest=null;homing=true
+  const done=()=>{homing=false;takeAgain()}
+  if(k!=='wide')return settleAt(lens,k==='near'?lens.near():1,x,y,done)
+  if(lens===pdfLens)return settleAt(lens,Math.min(1,reader.whole()),x,y,done)
+  if(board()){const {x,y,z}=allOf();return fly(x,y,z,done)}
+  const {z,pull}=written();settleAt(lens,z,x,y,done,pull)
+}
+// The pages that are written on, all of them in view if they fit. Otherwise as many as there is room for
+function written(){
+  const used=leaves.filter(l=>l.p.away||l.p.objs.length),[a,b]=used.length?[used[0],used.at(-1)]:[seat,seat],among=leaves.slice(leaves.indexOf(a),leaves.indexOf(b)+1)
+  const sizes=among.map(l=>l.el.getBoundingClientRect()),tall=sizes.reduce((n,r)=>n+r.height,0)/zoom,broad=Math.max(...sizes.map(r=>r.width))/zoom,gaps=sizes.at(-1).bottom-sizes[0].top-tall*zoom
+  const z=Math.min(1,(stage.clientHeight-40-gaps)/tall,(stage.clientWidth-40)/broad)
+  if(z<leastPage)return {z:leastPage}
+  return {z,pull(part){const s=stage.getBoundingClientRect(),t=a.el.getBoundingClientRect().top,u=b.el.getBoundingClientRect().bottom;stage.scrollBy(0,((t+u)/2-s.top-s.height/2)*part)}}
+}
+// Smoothly to a size, round a spot. `pull` moves the paper by its part of what is left on the way
+function settleAt(lens,z,x,y,done,pull){
+  const from=lens.zoom,run=flight.now={},t0=performance.now(),ms=calm()?0:clamp(260+220*Math.abs(Math.log(z/from)),260,900);let was=0
+  const step=t=>{
+    if(flight.now!==run)return done()
+    const k=ms?clamp((t-t0)/ms,0,1):1,e=k<.5?4*k**3:1-(2-2*k)**3/2
+    lens.to(k<1?from*(z/from)**e:z,x,y);if(was<1)pull?.((e-was)/(1-was));was=e
+    if(k<1)requestAnimationFrame(step);else{flight.now=null;done()}
+  }
+  ms?requestAnimationFrame(step):step(t0)
+}
 // Pages may still be rolling when the pen comes down. They stay where it touched them, or the ink would run off below it.
 const writing=()=>['ink','erase','figure','lasso'].includes(gesture?.type)&&!board()
 stage.addEventListener('pointerdown',()=>{if(writing()&&heldAt?.g!==gesture)heldAt={g:gesture,left:stage.scrollLeft,top:stage.scrollTop}})
@@ -2888,7 +2987,8 @@ document.onkeydown=e=>{
   let k=e.key.toLowerCase()
   const tool=!mod(e)&&!e.metaKey&&!e.altKey&&toolKeys[k]
   if(k==='escape'&&gesture?.type==='space'){endGesture(true);return}
-  if(tool==='pan'&&!e.repeat){leash={x:null,...lately,far:0,code:e.code};cursor()}
+  if(k==='escape'&&zoomer.on){e.preventDefault();handOff();return}
+  if(tool==='pan'&&!e.repeat){holdHand(e.code);if(pane||halves.on)tell({hand:e.code})}
   if(gesture){if(tool&&!e.repeat)due=[tool,e.code,e.timeStamp];return}
   if(sorter.busy()){e.preventDefault();if(k==='escape')sorter.cancel();return}
   if(k==='escape'){
@@ -2906,7 +3006,7 @@ document.onkeydown=e=>{
   if(id&&!e.altKey){e.preventDefault();command(id)}
 }
 document.onkeyup=e=>{
-  if(leash&&(e.code===leash.code||e.key==='Meta')){leash=null;lookSoon();if(mode==='pan')cursor()}
+  if(leash&&(e.code===leash.code||e.key==='Meta')){dropHand();if(pane||halves.on)tell({hand:null})}
   if(due?.[1]===e.code)due=null
   // A Mac does not report letters let go while Command is down
   if(!borrowed||e.code!==borrowed.code&&e.key!=='Meta')return

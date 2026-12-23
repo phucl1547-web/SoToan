@@ -306,5 +306,7 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allo
   // Which side the keys are about: the one under the pointer
   const over=()=>active()&&(body.classList.contains('readOnly')||pane.matches(':hover'))
   const grow=(k,x,y)=>enlarge(state.zoom*k,x,y)
-  return {mount,active,action,follow,escape,over,grow}
+  // The zoom at which all of this page can be seen
+  const whole=()=>state.zoom*(slides.clientHeight-28)/items[state.index].offsetHeight
+  return {mount,active,action,follow,escape,over,grow,release,whole,to:enlarge,range:[least,most],get zoom(){return state.zoom},get cutting(){return selecting}}
 }
