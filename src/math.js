@@ -106,23 +106,42 @@ function extremum(f,a,b,findMax){
   const x=(l+r)/2,y=f(x)
   return Number.isFinite(y)?[x,y]:null
 }
-function findPole(f,a,b,span){
-  const fa=f(a),fb=f(b),w=b-a
-  if(!Number.isFinite(fa)){
-    const vl=f(a-w*.05),vr=f(a+w*.05)
-    return (!Number.isFinite(vl)||Math.abs(vl)>span*2)&&(!Number.isFinite(vr)||Math.abs(vr)>span*2)?a:null
+// Does f grow without end on its way to p from the side s? Going ten times closer each time, it then moves on by at
+// least about as much as the time before; next to a value it settles on, the steps die away. `w` is the scale.
+function escapes(f,p,s,w){
+  let last=0,first=0
+  for(let k=2;k<=7;k++){
+    const y=f(p+s*w*10**-k)
+    if(Number.isNaN(y))return false
+    // Too large for a number: a wall like that of e^(1/x), unless f was already immense further off
+    if(!Number.isFinite(y))return Math.abs(f(p+s*w*10))<1e9
+    const d=y-last;last=y
+    if(k===3)first=d
+    else if(k>3&&(d*first<=0||Math.abs(d)<Math.abs(first)*.6))return false
   }
-  if(!Number.isFinite(fb))return null
+  return Math.abs(first)>1e-4
+}
+// The place between a and b where f leaves the sheet: the edge of where it is defined, a change of sign, or the top
+function findPole(f,a,b){
+  const fa=f(a),fb=f(b),w=b-a,wall=(p,...sides)=>sides.some(s=>escapes(f,p,s,w))?p:null
+  if(Number.isNaN(fa)&&Number.isNaN(fb))return null
+  if(Number.isNaN(fa)||Number.isNaN(fb)){
+    let out=Number.isNaN(fa)?a:b,inn=out===a?b:a;const side=Math.sign(inn-out)
+    for(let i=0;i<60;i++){const m=(out+inn)/2;if(Number.isNaN(f(m)))out=m;else inn=m}
+    return wall(inn,side)
+  }
+  if(!Number.isFinite(fa))return wall(a,-1,1)
+  if(!Number.isFinite(fb))return wall(b,-1,1)
   let l=a,r=b
-  for(let i=0;i<22;i++){
-    const m=(l+r)/2,ql=Math.abs(f((l+m)/2)),qr=Math.abs(f((m+r)/2))
-    if(!Number.isFinite(ql)||ql>qr)r=m;else l=m
+  if(fa*fb<0){
+    for(let i=0;i<60;i++){const m=(l+r)/2,y=f(m);if(!Number.isFinite(y)||y===0){l=r=m;break}if(y*fa>0)l=m;else r=m}
+    return wall((l+r)/2,-1,1)
   }
-  const x=(l+r)/2
-  if(x<=a+w*1e-3||x>=b-w*1e-3)return null
-  const eps=Math.max(1e-7,w*1e-4),vl=f(x-eps),vr=f(x+eps),edge=Math.max(Math.abs(fa),Math.abs(fb),span)
-  const huge=v=>!Number.isFinite(v)||Math.abs(v)>edge*3
-  return huge(vl)&&huge(vr)?x:null
+  const g=(Math.sqrt(5)-1)/2;let c=r-g*(r-l),d=l+g*(r-l),fc=Math.abs(f(c)),fd=Math.abs(f(d))
+  for(let i=0;i<64&&Number.isFinite(fc)&&Number.isFinite(fd);i++){
+    if(fc>fd){r=d;d=c;fd=fc;c=r-g*(r-l);fc=Math.abs(f(c))}else{l=c;c=d;fc=fd;d=l+g*(r-l);fd=Math.abs(f(d))}
+  }
+  return wall(!Number.isFinite(fc)?c:!Number.isFinite(fd)?d:(l+r)/2,-1,1)
 }
 function horizontalAsym(f,ymin,ymax){
   const out=[]
@@ -159,16 +178,18 @@ export function analyze(list,box){
       const y0=f(0)
       if(inBox(0,y0))addPt({kind:'yint',x:0,y:y0,curve:k,prio:1})
     }
-    for(const y of horizontalAsym(f,ymin,ymax)){
+    // A constant is not the asymptote of itself
+    if(!ys.every(y=>y===ys[0]))for(const y of horizontalAsym(f,ymin,ymax)){
       if(!hAsym.some(a=>Math.abs(a.v-y)<ySpan*.015))hAsym.push({v:y,curve:k})
     }
     for(let i=0;i<N;i++){
       const x0=xmin+i*dx,x1=x0+dx,y0=ys[i],y1=ys[i+1]
-      const jump=splitJump(f,x0,y0,x1,y1,ySpan)
-      if(jump){
-        if(vCount<4&&(!Number.isFinite(y0)||!Number.isFinite(y1)||Math.max(Math.abs(y0),Math.abs(y1))>ySpan*.25)){
-          const pole=findPole(f,x0,x1,ySpan)
-          if(pole!==null&&pole>xmin&&pole<xmax&&!vAsym.some(a=>Math.abs(a.v-pole)<xSpan*.02)){
+      const top=Math.max(Math.abs(y0),Math.abs(y1)),jump=splitJump(f,x0,y0,x1,y1,ySpan)
+      // Two samples just as far from a pole such as that of 1/x² are level, so look between them too
+      if(jump||top>ySpan&&Math.abs(f(x0+dx/2))>top*2){
+        if(vCount<16&&!(top<=ySpan*.25)){
+          const pole=findPole(f,x0,x1)
+          if(pole!==null&&pole>=xmin&&pole<=xmax&&!vAsym.some(a=>Math.abs(a.v-pole)<xSpan*.02)){
             vAsym.push({v:cleanNum(pole),curve:k});vCount++
           }
         }
@@ -187,7 +208,9 @@ export function analyze(list,box){
             const ex=extremum(f,xm1,x1,findMax)
             if(ex){
               const [xe,ye]=ex
-              if(xe>xm1+dx*.05&&xe<x1-dx*.05&&Math.abs(ye-ym1)>ySpan*1e-5&&Math.abs(ye-y1)>ySpan*1e-5){
+              // Higher (or lower) than on both sides, however flat the top: one between two samples barely differs
+              const off=y=>(findMax?ye-y:y-ye)>1e-13*Math.max(1,Math.abs(ye))
+              if(xe>xm1+dx*.05&&xe<x1-dx*.05&&off(f(xe-dx/2))&&off(f(xe+dx/2))&&off(ym1)&&off(y1)){
                 const dL=Math.abs(ye-f(xe-dx*.02)),dR=Math.abs(ye-f(xe+dx*.02))
                 if(dL<ySpan*.05&&dR<ySpan*.05){
                   if(Math.abs(ye)<ySpan*5e-4)addPt({kind:'root',x:xe,y:0,curve:k,prio:3})

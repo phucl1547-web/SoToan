@@ -1,4 +1,4 @@
-import { PDFDocument,rgb } from 'pdf-lib'
+import { PDFDocument,rgb,BlendMode} from 'pdf-lib'
 import * as pdf from 'pdfjs-dist/build/pdf.mjs'
 import 'pdfjs-dist/build/pdf.worker.mjs'
 import {zipSync,unzipSync,strToU8,strFromU8} from 'fflate'
@@ -363,7 +363,8 @@ export async function exportPdf(b,render,report,opts={}){
   const indices=opts.pages||b.pages.map((_,i)=>i)
   const loadSrc=async id=>{
     if(!srcDocs.has(id)){
-      try{srcDocs.set(id,await PDFDocument.load(await (await blob(id)).arrayBuffer(),{ignoreEncryption:true}))}
+      // One locked against changes is refused here, and its pages go in as pictures: copied, they would be empty
+      try{srcDocs.set(id,await PDFDocument.load(await (await blob(id)).arrayBuffer()))}
       catch{srcDocs.set(id,null)}
     }
     return srcDocs.get(id)
@@ -383,10 +384,11 @@ export async function exportPdf(b,render,report,opts={}){
             const [copied]=await doc.copyPages(src,[p.num-1])
             doc.addPage(copied)
             if(p.objs.length&&opts.overlay){
-              const ov=await opts.overlay(p,opts.compact?1.6:2.4)
-              const png=await doc.embedPng(await (await encode(ov,'image/png')).arrayBuffer());ov.width=0
-              const box=copied.getCropBox()||copied.getMediaBox()
-              copied.drawImage(png,{x:box.x,y:box.y,width:box.width,height:box.height})
+              const box=copied.getCropBox()||copied.getMediaBox(),kx=box.width/p.w,ky=box.height/p.h
+              for(const {el,blend,area:a={x:0,y:0,w:p.w,h:p.h}} of await opts.overlay(p,opts.compact?1.6:2.4)){
+                const png=await doc.embedPng(await (await encode(el,'image/png')).arrayBuffer());el.width=0
+                copied.drawImage(png,{x:box.x+a.x*kx,y:box.y+box.height-(a.y+a.h)*ky,width:a.w*kx,height:a.h*ky,...blend&&{blendMode:BlendMode[blend]}})
+              }
             }
             done=true
           }catch(e){console.warn('Vector PDF copy fallback:',e)}

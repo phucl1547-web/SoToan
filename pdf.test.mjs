@@ -63,7 +63,7 @@ const exported=await exportPdf(
   book,
   async()=>{rasterCalled++;return mockCanvas()},
   ()=>{},
-  {pages:[0,2],overlay:async()=>{overlayCalled++;return mockCanvas()},returnBytes:true}
+  {pages:[0,2],overlay:async()=>{overlayCalled++;return [{el:mockCanvas(),blend:'Darken',area:{x:10,y:10,w:200,h:30}},{el:mockCanvas()}]},returnBytes:true}
 )
 assert.equal(rasterCalled,0,'did not fall back to full-page raster for vector PDF pages')
 assert.equal(overlayCalled,1,'rendered transparent overlay only for the annotated page')

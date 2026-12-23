@@ -2,7 +2,7 @@ import {upright,lying} from './orient.js'
 import {geometry,makeGeo,thickness,view} from './geo.js'
 import {graph} from './math.js'
 import {handles} from './smooth.js'
-import {canvas,load,img,evict} from './files.js'
+import {canvas,load,img,evict,loadPdfSharp} from './files.js'
 import {points,pack} from './pack.js'
 import {pattern,tips,tipSize,touches} from './figures.js'
 import {covers} from './sketch.js'
@@ -314,15 +314,45 @@ export async function prepare(p){
   for(const id of [p.bg,...p.objs.map(o=>o.img)].filter(Boolean))await load(id)
 }
 export async function render(p,scale=Math.min(2,3200/p.h)){
+  // The picture kept of a PDF page is made for the screen; what leaves the app is drawn anew from the PDF itself
+  if(p.pdf&&p.num&&p.w*scale>1280)await loadPdfSharp(p,p.w*scale).catch(()=>{})
   await prepare(p)
   const el=canvas(p.w*scale,p.h*scale),c=el.getContext('2d')
   c.scale(scale,scale);sheet(c,p);strips(c,p);evict();return el
 }
-// Transparent layer of user ink, geometry, formulas, images and tape — laid over an original vector PDF page
+// What was written on a page of a PDF, as layers to lay over the original page from the bottom up. Highlights come
+// first and by themselves, on white and only as large as they are: blended with the page, print shows through them
+// as it does on screen. The rest is a see-through picture of the whole page.
 export async function renderOverlay(p,scale=Math.min(2.4,3600/p.h)){
   for(const o of p.objs)if(o.img)await load(o.img)
-  const el=canvas(p.w*scale,p.h*scale),c=el.getContext('2d')
-  c.scale(scale,scale)
-  onGround(null,()=>{for(const o of p.objs)if(o.kind!=='tape')object(c,o);strips(c,p)})
-  evict();return el
+  const list=p.objs.filter(o=>o.kind!=='tape'),layers=[]
+  const layer=(area,blend)=>{const el=canvas(area.w*scale,area.h*scale),c=el.getContext('2d');c.scale(scale,scale);c.translate(-area.x,-area.y);layers.push({el,blend,area});return c}
+  onGround(null,()=>{
+    for(const merge of [false,true]){
+      const marks=list.filter(o=>o.marker&&!!o.merge===merge),area=marks.length&&around(marks,p);if(!area)continue
+      const c=layer(area,merge?'Darken':'Multiply');c.fillStyle='#ffffff';c.fillRect(area.x,area.y,area.w,area.h)
+      for(const o of marks)ink(c,o)
+    }
+    if(p.objs.every(o=>o.marker))return
+    const c=layer({x:0,y:0,w:p.w,h:p.h}),under=[]
+    for(const o of list)if(!o.marker){object(c,o);under.push(framed(o))}else if(under.some(b=>meets(b,inked(o))))glaze(c,o,p,scale)
+    strips(c,p)
+  })
+  evict();return layers
+}
+// The part of the page that holds these strokes, as wide as they are drawn
+const inked=o=>{const b=bounds(o),m=o.size/2+2;return {x:b.x-m,y:b.y-m,w:b.w+2*m,h:b.h+2*m}}
+function around(list,p){
+  const all=list.map(inked),x=Math.max(0,Math.floor(Math.min(...all.map(b=>b.x)))),y=Math.max(0,Math.floor(Math.min(...all.map(b=>b.y))))
+  const w=Math.min(p.w,Math.ceil(Math.max(...all.map(b=>b.x+b.w))))-x,h=Math.min(p.h,Math.ceil(Math.max(...all.map(b=>b.y+b.h))))-y
+  return w>0&&h>0?{x,y,w,h}:null
+}
+// A highlight over what was drawn before it on a see-through layer colours only that, and nothing beside it
+function glaze(c,o,p,scale){
+  const a=around([o],p);if(!a)return
+  const X=Math.floor(a.x*scale),Y=Math.floor(a.y*scale),W=Math.ceil(a.w*scale)+1,H=Math.ceil(a.h*scale)+1
+  const shape=canvas(W,H),s=shape.getContext('2d');s.setTransform(scale,0,0,scale,-X,-Y);ink(s,{...o,merge:true})
+  const mixed=canvas(W,H),m=mixed.getContext('2d');m.drawImage(shape,0,0)
+  m.globalCompositeOperation='darken';m.drawImage(c.canvas,-X,-Y);m.globalCompositeOperation='destination-in';m.drawImage(shape,0,0)
+  c.save();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.drawImage(mixed,X,Y);c.restore()
 }

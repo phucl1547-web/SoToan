@@ -155,8 +155,10 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allo
 
   // ---- Built-in text search over the original PDF
   function closeSearch(){
+    const was=!searchBar.hidden
     clearTimeout(searchTimer);searchBar.hidden=true;searchBar.replaceChildren();hits=[];hitAt=-1
-    if(active())paint()
+    // Also called while the pane is being set up, when there is no bar to paint yet
+    if(was&&active()&&items.length)paint()
   }
   function updateHits(){
     const el=$('#pdfHits');if(!el)return

@@ -112,6 +112,20 @@ assert(res2.hAsym.some(a=>Math.abs(a.v-2)<.03),'horizontal asymptote y = 2')
 assert(!res2.points.some(q=>Math.abs(q.x-1)<.1),'no fake root at vertical asymptote')
 assert(res2.points.some(q=>q.kind==='root'&&Math.abs(q.x+0.5)<.02),'true root at x = -0.5')
 
+// What an exam asks about: walls where the function is not defined are asymptotes only if it runs away there
+const screen={xmin:-6,xmax:6,ymin:-4.16,ymax:4.16},walls=e=>analyze(curves(e),screen).vAsym.map(a=>a.v),peaks=(e,b=screen)=>analyze(curves(e),b).points.filter(q=>['max','min'].includes(q.kind))
+for(const e of ['sqrt(x)','sqrt(x-1)','sqrt(x^2-4)','sqrt(4-x^2)','asin(x)','x^(1/3)','sin(x)/x','(x^2-1)/(x-1)','(1-cos(x))/x^2','x*ln(x)','e^x','50x^3','floor(x)'])assert.deepEqual(walls(e),[],e)
+for(const [e,v] of [['ln(x)',[0]],['log(x-1)',[1]],['log2(x+2)',[-2]],['ln(x)/x',[0]],['1/x',[0]],['1/x^2',[0]],['1/(x-1)^2',[1]],['x/(x-1.01)^2',[1.01]],['1/sqrt(x-1)',[1]],['e^(1/x)',[0]],['1/(x^2-4)',[-2,2]],['(x-1)/(x^2-3x+2)',[2]],['sqrt(x+1)/(x-2)',[2]],['tan(x)',[-4.71,-1.57,1.57,4.71]]])assert.deepEqual(walls(e),v,e)
+assert.equal(walls('tan(2x)').length,8,'every wall of tan 2x')
+assert.deepEqual(analyze(curves('2; x^2'),screen).hAsym,[],'a constant is not its own asymptote')
+// The top of a curve is found wherever the sheet begins, also when it falls between two samples
+for(let k=0;k<120;k++){
+  const b={xmin:-3-k*.057,xmax:4+k*.031,ymin:-3,ymax:3}
+  assert(peaks('x*e^(-x)',b).some(q=>q.kind==='max'&&Math.abs(q.x-1)<1e-3),'x·e^-x from '+b.xmin)
+  assert.equal(peaks('sin(x)',b).filter(q=>Math.abs(Math.abs(q.x)-Math.PI/2)<1e-3).length,2,'sin x from '+b.xmin)
+}
+assert.deepEqual(peaks('floor(x)'),[]);assert.deepEqual(peaks('sin(x)^2+cos(x)^2'),[])
+
 // 7. Render-path smoke tests (light & dark chalkboard) for graph() and geometry() with decor
 const mockCtx=()=>{
   const calls=[]
