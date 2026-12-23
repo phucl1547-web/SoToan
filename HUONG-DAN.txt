@@ -49,6 +49,11 @@ BẮT ĐẦU
   Phím Esc bỏ dở khi đang kéo.
 • Dấu + thêm một trang sau trang hiện tại. Dấu … dưới danh sách trang có thêm
   nhân đôi trang.
+• Khổ giấy: nhấn Kiểu giấy (cuối thanh trang, hoặc nút ⋯ ở giao diện đơn giản), chọn Dọc hoặc
+  Ngang. Trang ngang rộng hết màn hình, chữ và dòng kẻ gần như giữ cỡ nên mỗi dòng viết dài
+  hơn khoảng 60%. Đổi mọi trang bằng Xoay ngang cả sổ, có ở cả Kiểu giấy lẫn nút … cạnh đó. Khi tạo sổ mới cũng chọn
+  được khổ giấy, và trang thêm mới theo khổ của trang đang xem. Phần bài không vừa khổ mới được
+  thu nhỏ lại, xoay về thì trở lại cỡ cũ. Trang PDF giữ khổ gốc.
 • Nền giấy: chấm, ô vuông, kẻ ngang hoặc trắng. Cỡ kẻ có Nhỏ, Vừa, Lớn, hoặc kéo thanh
   trượt, nhập số mm (tính theo trang rộng 210 mm). Dùng nền này cho cả sổ đổi mọi trang,
   trừ trang PDF. Trang thêm mới theo cỡ của trang đang xem.

@@ -1,3 +1,4 @@
+import {upright,lying} from './orient.js'
 import {geometry,makeGeo,thickness,view} from './geo.js'
 import {graph} from './math.js'
 import {handles} from './smooth.js'
@@ -15,7 +16,7 @@ export function textObj(text,x,y,size=26,color='#183750',bold=false){
 // How far apart the ruling is, in page units (a page is 1000 wide, like 210 mm). `rule` is a factor that a page
 // may carry, so the size chosen stays when lines become squares
 export const spacing=p=>(p.paper==='lines'?40:25)*(p.rule||1)
-export const blank=(paper='dots',rule=1)=>({paper,w:1000,h:1294,objs:[],...rule&&rule!==1&&{rule}})
+export const blank=(paper='dots',rule=1,lie=false)=>({paper,...lie?lying:upright,objs:[],...rule&&Math.abs(rule-1)>.002&&{rule}})
 export function samples(){
   const p=blank('dots'),q=blank('white')
   const a=makeGeo('pyr4',95,205,405)

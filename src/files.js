@@ -206,6 +206,7 @@ export async function restore(file){
     if(!Number.isInteger(p.slide)||!b.slides?.[p.slide])delete p.slide
     if(!valid(p.w)||!valid(p.h)||!Array.isArray(p.objs))throw Error('Trang không hợp lệ')
     if(p.rule!==undefined&&!(p.rule>=.2&&p.rule<=5))delete p.rule
+    if(p.shrunk!==undefined&&!(p.shrunk>.01&&p.shrunk<1))delete p.shrunk
     const sane=m=>m&&/^[a-z0-9-]{1,40}$/i.test(m.id)&&typeof m.name==='string'&&m.name.length<=60&&/^#[a-f0-9]{6}$/i.test(m.color)
     if(p.mark!==undefined&&(p.board||!sane(p.mark)))delete p.mark
     if(p.marks!==undefined)p.marks=p.board&&Array.isArray(p.marks)?p.marks.filter(m=>sane(m)&&[m.x,m.y,m.z].every(Number.isFinite)&&m.z>0).slice(0,500):undefined
@@ -257,7 +258,7 @@ export async function exportPdf(b,render,report){
   const doc=await PDFDocument.create()
   for(let i=0;i<b.pages.length;i++){
     report(i+1,b.pages.length)
-    const p=await peek(b,b.pages[i]),c=await render(p),w=595,h=595*p.h/p.w
+    const p=await peek(b,b.pages[i]),c=await render(p),w=.595*p.w,h=.595*p.h
     const image=await doc.embedJpg(await (await encode(c,'image/jpeg')).arrayBuffer())
     doc.addPage([w,h]).drawImage(image,{x:0,y:0,width:w,height:h})
     c.width=0
