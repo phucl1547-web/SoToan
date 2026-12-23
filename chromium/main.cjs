@@ -5,7 +5,7 @@ const fs=require('fs'),path=require('path')
 app.setName('Sổ Toán')
 // The movements of the bars, drawers and tabs belong to this app, also on a Mac that is set to show fewer of them
 app.commandLine.appendSwitch('force-prefers-no-reduced-motion')
-// The tests use folders of their own
+// The tests use folders of their own, and their windows never take the keyboard from whoever is at the Mac
 const data=process.env.SOTOAN_DATA||path.join(app.getPath('appData'),'SoToan Chromium')
 const older=process.env.SOTOAN_OLDER||path.join(app.getPath('appData'),'SoToan Nhanh','DuLieu')
 fs.mkdirSync(data,{recursive:true});app.setPath('userData',data)
@@ -21,7 +21,7 @@ else{
   app.on('window-all-closed',()=>app.quit())
   app.whenReady().then(start)
 }
-function show(){if(!win)return;if(win.isMinimized())win.restore();win.show();win.focus()}
+function show(){if(!win)return;if(win.isMinimized())win.restore();if(testing)return win.showInactive();win.show();win.focus()}
 
 // Notebooks and settings of "SoToan Nhanh", which lie in a profile of Chrome. They are copied once, before the first page
 // opens, and the originals are never written to
@@ -63,7 +63,7 @@ async function start(){
   // A page of notes needs none of these
   session.defaultSession.setPermissionRequestHandler((w,what,answer)=>answer(['clipboard-sanitized-write','clipboard-read','fullscreen','pointerLock'].includes(what)))
   const p=place()
-  win=new BrowserWindow({...p,minWidth:480,minHeight:360,title:'Sổ Toán',backgroundColor:'#eef2f3',show:false,webPreferences:{contextIsolation:true,sandbox:true,nodeIntegration:false,spellcheck:false,backgroundThrottling:!testing}})
+  win=new BrowserWindow({...p,minWidth:480,minHeight:360,title:'Sổ Toán',backgroundColor:'#eef2f3',show:false,focusable:!testing,webPreferences:{contextIsolation:true,sandbox:true,nodeIntegration:false,spellcheck:false,backgroundThrottling:!testing}})
   if(p.full)win.maximize()
   win.once('ready-to-show',()=>testing?win.showInactive():win.show())
   win.on('page-title-updated',e=>e.preventDefault())

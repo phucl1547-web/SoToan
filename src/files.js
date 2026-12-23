@@ -236,13 +236,15 @@ export async function restore(file){
   let total=0
   const data=unzipSync(new Uint8Array(await file.arrayBuffer()),{filter:f=>{
     total+=f.originalSize
-    if(total>360e6||!/^(book\.json|[a-f0-9-]{36})$/.test(f.name))throw Error('Tệp sổ không hợp lệ')
+    if(total>900e6||!/^(book\.json|[a-f0-9-]{36})$/.test(f.name))throw Error('Tệp sổ không hợp lệ')
     return true
   }})
   const b=JSON.parse(strFromU8(data['book.json']))
   if(!b.pages?.length||b.pages.length>800||typeof b.title!=='string')throw Error('Tệp sổ không hợp lệ')
   if(b.pages.length>1&&b.pages.some(p=>p.board))throw Error('Tệp sổ không hợp lệ')
   delete b.split
+  const page=v=>Number.isInteger(v)&&v>0&&v<1e6,o=b.origin;if(o&&typeof o.name==='string'&&typeof o.print==='string')b.origin={name:o.name.slice(0,200),print:o.print.slice(0,200)};else delete b.origin
+  for(const p of [...b.pages,...Array.isArray(b.slides)?b.slides:[]])if(p&&p.from!==undefined&&!page(p.from))delete p.from
   if(b.slides!==undefined){
     if(!Array.isArray(b.slides)||!b.slides.length||b.slides.length>800||
       !b.slides.every(s=>s&&valid(s.w)&&valid(s.h)&&typeof s.bg==='string'&&/^[a-f0-9-]{36}$/.test(s.bg)))throw Error('Tài liệu tham chiếu không hợp lệ')
@@ -283,25 +285,60 @@ export async function restore(file){
   const {cover,made,pdf}=b;delete b.cover;delete b.made;delete b.pdf
   b.id=uid();b.index=0;b.shelf={...cover&&{cover:clean(cover,b.id)},...made>0&&made<=Date.now()&&{made},...pdf&&{pdf:true}};return b
 }
-export async function pdfPages(file,report){
+// A PDF that is only read, never written to. `print` tells it from other files, wherever it lies and whatever its name
+export const most=800
+export async function openPdf(file){
   // Use the bundled parser directly for local file URLs (no CDN or server).
   const pdf=await feature('pdfReader')
   const task=pdf.getDocument({data:new Uint8Array(await file.arrayBuffer()),useWasm:false,isEvalSupported:false,useSystemFonts:true})
-  try{
-    const doc=await task.promise, out=[]
-    if(doc.numPages>300)throw Error('Hãy tách PDF thành từng phần tối đa 300 trang')
-    for(let n=1;n<=doc.numPages;n++){
-      report(n,doc.numPages)
-      const page=await doc.getPage(n),base=page.getViewport({scale:1})
-      if(base.height/base.width>5||base.height/base.width<.2)throw Error('Tỉ lệ trang PDF nằm ngoài phạm vi hỗ trợ')
-      const viewport=page.getViewport({scale:Math.min(2500/Math.max(base.width,base.height),1850/base.width)})
-      const c=canvas(viewport.width,viewport.height)
-      await page.render({canvas:c,canvasContext:c.getContext('2d'),viewport}).promise
-      out.push({w:1000,h:Math.round(1000*base.height/base.width),bg:add(await encode(c,'image/jpeg')),paper:'white',objs:[]})
-      c.width=0;page.cleanup()
+  let doc
+  try{doc=await task.promise}catch(e){await task.destroy().catch(()=>{});throw e}
+  return {
+    n:doc.numPages,origin:{name:file.name.slice(0,200),print:(doc.fingerprints[0]||'')+':'+doc.numPages},
+    close:()=>task.destroy(),chapters:()=>chapters(doc).catch(e=>{console.warn(e);return []}),
+    // Pictures of the pages with these numbers, counted from 1. Each notes its number, so that others can join it in order
+    async pages(list,report){
+      const out=[]
+      for(const [i,n] of list.entries()){
+        report(i+1,list.length)
+        const page=await doc.getPage(n),base=page.getViewport({scale:1})
+        if(base.height/base.width>5||base.height/base.width<.2)throw Error('Tỉ lệ trang PDF nằm ngoài phạm vi hỗ trợ')
+        const viewport=page.getViewport({scale:Math.min(2500/Math.max(base.width,base.height),1850/base.width)})
+        const c=canvas(viewport.width,viewport.height)
+        await page.render({canvas:c,canvasContext:c.getContext('2d'),viewport}).promise
+        out.push({w:1000,h:Math.round(1000*base.height/base.width),bg:add(await encode(c,'image/jpeg')),paper:'white',objs:[],from:n})
+        c.width=0;page.cleanup()
+      }
+      return out
     }
-    return out
-  }finally{await task.destroy()}
+  }
+}
+// The table of contents, two levels deep: [{title,level,first,last}]
+async function chapters(doc){
+  let top=await doc.getOutline()||[]
+  // Often there is one entry for the whole book, and the chapters lie in it
+  while(top.length===1&&top[0].items?.length)top=top[0].items
+  const list=[]
+  const visit=async(items,level)=>{for(const it of items){
+    if(list.length>=600)return
+    try{
+      const to=typeof it.dest==='string'?await doc.getDestination(it.dest):it.dest
+      if(Array.isArray(to)&&to[0]!=null){
+        const i=Number.isInteger(to[0])?to[0]:await doc.getPageIndex(to[0])
+        // How far down its page it begins
+        const y=to[1]?.name==='XYZ'?to[3]:to[1]?.name==='FitH'||to[1]?.name==='FitBH'?to[2]:null
+        let low=false;if(Number.isFinite(y)){const [,b,,t]=(await doc.getPage(i+1)).view;low=y<t-(t-b)*.25}
+        if(i>=0&&i<doc.numPages)list.push({title:String(it.title||'').replace(/\s+/g,' ').trim()||'Trang '+(i+1),level,first:i+1,low})
+      }
+    }catch{}
+    if(level<1&&it.items?.length)await visit(it.items,level+1)
+  }}
+  await visit(top,0)
+  // One ends where the next of its kind begins, or on the same page if that begins further down
+  return list.map((c,k)=>{
+    const next=list.slice(k+1).find(d=>d.level<=c.level)
+    return {title:c.title,level:c.level,first:c.first,last:Math.max(c.first,next?next.first-(next.low?0:1):doc.numPages)}
+  })
 }
 export async function exportPdf(b,render,report){
   const {PDFDocument}=await feature('pdfWriter')

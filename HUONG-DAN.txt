@@ -280,7 +280,10 @@ LƯU VÀ CHUYỂN MÁY
 • Xuất → PDF toàn bộ sổ hoặc Ảnh PNG trang này để gửi bài. Trang PDF được
   kết xuất thành ảnh, không giữ lớp văn bản tìm kiếm hoặc liên kết. Tệp .sotoan
   là bản để chỉnh sửa. Không đọc định dạng riêng của NoteRenderer hay Scrble Ink.
-• Nên tách PDF lớn. Giới hạn nhập 300 trang, 360 MB, tỉ lệ chiều cao/rộng
+• PDF dài hơn 100 trang: ứng dụng hỏi muốn nhập tất cả, một khoảng trang (ví dụ 1-40, 55)
+  hay từng chương nếu PDF có mục lục. Muốn lấy thêm sau này: Tùy chọn trang → Thêm trang từ PDF…
+  rồi chọn lại đúng tệp đó. Trang mới vào đúng thứ tự, tệp gốc không bị thay đổi.
+• Mỗi sổ chứa tối đa 800 trang. Giới hạn nhập PDF 360 MB, tỉ lệ chiều cao/rộng
   từ 0,2 đến 5. PDF có mật khẩu cần được mở khóa trước. Một số phông chữ
   hoặc hình ảnh PDF đặc biệt có thể không hiển thị đúng.
 

@@ -1,4 +1,4 @@
-import {createIcons,ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,PanelRight,Columns2,UnfoldVertical,Link2,LocateFixed,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Blend,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Scissors,CircleDashed,Menu,Library,Palette,Folder,FolderPlus,FolderInput,Volume2,VolumeX,Gauge,Brush,Feather,GripVertical,PanelsTopLeft,Bookmark,BookmarkPlus,MapPin,MapPinPlus,SlidersHorizontal,RectangleHorizontal,RectangleVertical,Infinity as Endless} from 'lucide'
+import {createIcons,ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,PanelRight,Columns2,UnfoldVertical,Link2,LocateFixed,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,FilePlus,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Blend,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Scissors,CircleDashed,Menu,Library,Palette,Folder,FolderPlus,FolderInput,Volume2,VolumeX,Gauge,Brush,Feather,GripVertical,PanelsTopLeft,Bookmark,BookmarkPlus,MapPin,MapPinPlus,SlidersHorizontal,RectangleHorizontal,RectangleVertical,Infinity as Endless} from 'lucide'
 import {createReader} from './reader.js'
 import {differences,cluster,pictures} from './repaint.js'
 import {gapAt,applyGap} from './spacing.js'
@@ -29,10 +29,11 @@ import {shelfView} from './shelf.js'
 import {slates,woods} from './slate.js'
 import {floatBar,recall as recallFloat,looks,stuffs,heights,kits,dyes as cases} from './float.js'
 import {thing,drawn,grind} from './gear.js'
+import {choosePages} from './pdfpick.js'
 import {appear,swap,glider,pop as bounce,still as calm} from './motion.js'
 import {setGround,onGround,dark,tone,paint as stick,base as slate} from './ground.js'
 import {plain,solid,targets,snap,pieces,gather,assemble} from './join.js'
-const icons={RectangleHorizontal,RectangleVertical,ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,PanelRight,Columns2,UnfoldVertical,Link2,LocateFixed,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Blend,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Scissors,CircleDashed,Menu,Library,Palette,Folder,FolderPlus,FolderInput,Volume2,VolumeX,Gauge,Brush,Feather,GripVertical,PanelsTopLeft,Bookmark,BookmarkPlus,MapPin,MapPinPlus,SlidersHorizontal,Infinity:Endless,
+const icons={RectangleHorizontal,RectangleVertical,ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,PanelRight,Columns2,UnfoldVertical,Link2,LocateFixed,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,FilePlus,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Blend,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Scissors,CircleDashed,Menu,Library,Palette,Folder,FolderPlus,FolderInput,Volume2,VolumeX,Gauge,Brush,Feather,GripVertical,PanelsTopLeft,Bookmark,BookmarkPlus,MapPin,MapPinPlus,SlidersHorizontal,Infinity:Endless,
   // Lucide's pencil looks just like its pen, so this one has wood, a dark tip and a line it has drawn
   Graphite:[['path',{d:'M8.2 17.6 4 19l1.4-4.2L16.2 4a1.7 1.7 0 0 1 2.4 0l.4.4a1.7 1.7 0 0 1 0 2.4z'}],['path',{d:'m5.4 14.8 2.8 2.8M14 6.2 16.8 9M10 14.7 15.2 9.4'}],['path',{d:'m4 19 .7-2.1 1.4 1.4z',fill:'currentColor'}],['path',{d:'M10 20.5c1.6-1.6 2.6-1.6 3.6-.4s2 1.2 3.4-.2 2.4-1.2 3.5-.2'}]]}
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
@@ -1799,8 +1800,9 @@ const reader=createReader({mac,btn,update,dirty:()=>dirty(false),toast,allowed:(
   }
 })
 const notePage=p=>({...blank(p.paper,(p.rule||1)/(p.shrunk||1),wide(p)),...Number.isInteger(p.slide)&&{slide:p.slide}})
+const slideOf=({w,h,bg,from})=>({w,h,bg,...from&&{from}})
 function attach(b,slides){
-  b.slides=slides.map(({w,h,bg})=>({w,h,bg}))
+  b.slides=slides.map(slideOf)
   b.reader={open:true,linkedScroll:false,index:clamp(b.index,0,slides.length-1),ratio:45}
   // A board is one endless sheet, so no page of it belongs to a page of the PDF
   if(b.pages[0]?.board)return
@@ -1844,7 +1846,8 @@ function quickSplit(){
   pop.querySelector('button').focus({preventScroll:true})
 }
 // What a book has to do with a PDF: notes of its own for it, or the one it was written beside
-const notesItem=()=>pane||halves.on||reader.active()||!book.slides&&!book.pages.some(p=>p.bg)?'':btn('reading','notebook-pen',book.slides?'Hiện PDF đi kèm':'Sổ ghi chú cho PDF này',true)
+const moreItem=()=>book.slides||book.pages.some(p=>p.bg)?btn('morePdf','file-plus','Thêm trang từ PDF…',true):''
+const notesItem=()=>moreItem()+(pane||halves.on||reader.active()||!book.slides&&!book.pages.some(p=>p.bg)?'':btn('reading','notebook-pen',book.slides?'Hiện PDF đi kèm':'Sổ ghi chú cho PDF này',true))
 function toggleReading(){
   if(book.slides){
     book.reader.open=!book.reader.open;reader.mount(book);dirty();return
@@ -1854,11 +1857,12 @@ function toggleReading(){
     const source=book.id,existing=(await F.books()).find(b=>b.source===source)
     const n=Math.max(0,pdf.indexOf(pg()))
     if(existing){
-      const slide=pg().bg
+      const slide=pg().bg,from=pg().from
       await reach(existing.id);if(book.id!==existing.id)return
       if(book.reader){
         if(!book.reader.open){book.reader.open=true;reader.mount(book);dirty()}
-        const i=existing.originals?.indexOf(slide)??-1
+        // Pages may have been added on either side since
+        const same=from?book.slides.findIndex(s=>s.from===from):-1,i=same<0?existing.originals?.indexOf(slide)??-1:same
         const to=book.pages.findIndex(p=>p.slide===(i<0?n:i))
         if(to!==-1){await show(to);dirty()}
       }
@@ -1866,7 +1870,7 @@ function toggleReading(){
       const b=fresh(book.title.slice(0,62)+' · Ghi chú',[])
       // Every book owns its assets: deleting the original must not break the notes.
       b.index=n
-      attach(b,pdf.map(p=>({...p,bg:p.bg})))
+      attach(b,pdf);if(book.origin)b.origin={...book.origin}
       for(const s of b.slides)s.bg=F.add(await F.blob(s.bg))
       await switchBook(b);await F.mark(b.id,{source,originals:pdf.map(p=>p.bg)})
       toast('Đã tạo sổ ghi chú riêng cho PDF này')
@@ -1874,11 +1878,58 @@ function toggleReading(){
     setMode(writer)
   },'')
 }
+// The pages of a PDF, all of them or, from a long one, those that are asked for. Null if none are wanted after all.
+// `have` are the numbers of those that are here already, when more are to join them
+const lengthy=100
+async function fromPdf(file,which,have=null){
+  if(file.size>360e6)throw Error('Tệp quá lớn')
+  toast(which+'Đang đọc PDF…',0)
+  const pdf=await F.openPdf(file)
+  try{
+    if(have){
+      const o=book.origin
+      if(o&&o.print!==pdf.origin.print)throw Error('Đây là một PDF khác. Hãy chọn lại “'+o.name+'”.')
+      if(have.size>=pdf.n)throw Error('Mọi trang của PDF này đã có trong sổ')
+    }
+    let list=Array.from({length:pdf.n},(_,i)=>i+1)
+    if(have||pdf.n>lengthy){
+      const contents=await pdf.chapters();$('#toast').hidden=true
+      list=await choosePages(modal,{name:file.name.replace(/\.pdf$/i,''),n:pdf.n,contents,have:have||new Set(),room:F.most-(have?Math.max(book.pages.length,book.slides?.length||0):0),more:!!have})
+      if(!list)return null
+    }
+    return {origin:pdf.origin,pages:await pdf.pages(list,(i,n)=>toast(`${which}Đang nhập PDF · trang ${i}/${n}`,0))}
+  }catch(e){$('#toast').hidden=true;throw e}
+  finally{await pdf.close()}
+}
+function chooseMore(){
+  const input=document.createElement('input'),target=book
+  input.type='file';input.accept='.pdf,application/pdf'
+  input.onchange=()=>{const file=input.files[0];if(file&&book===target)job(()=>morePages(file),'')}
+  input.click()
+}
+// More pages of the PDF this book was made from, or that lies beside it. They go where they belong in the PDF
+async function morePages(file){
+  const all=book.slides||book.pages.filter(p=>p.bg),got=await fromPdf(file,'',new Set(all.map(s=>s.from).filter(Boolean)))
+  if(!got)return
+  record();const now=pg()
+  const place=(list,q)=>{const i=list.findIndex(s=>s.from>q.from);list.splice(i<0?list.length:i,0,q)}
+  if(book.slides){
+    const was=book.slides,next=[...was],reading=was[book.reader.index];for(const q of got.pages)place(next,slideOf(q))
+    // The notes stay with their pages, and each new page gets one to write on
+    book.slides=next;book.reader={...book.reader,index:next.indexOf(reading)}
+    if(!board()){
+      const at=was.map(s=>next.indexOf(s));for(const p of book.pages)if(Number.isInteger(p.slide))p.slide=at[p.slide]
+      next.forEach((s,i)=>{if(was.includes(s))return;const k=book.pages.findIndex(p=>p.slide>i);book.pages.splice(k<0?book.pages.length:k,0,{...blank('dots',1,wide(now)),slide:i})})
+    }
+    book.index=Math.max(0,book.pages.indexOf(now));reader.mount(book)
+  }else for(const q of got.pages)place(book.pages,q)
+  book.origin=got.origin;await show(Math.max(0,book.pages.indexOf(now)));dirty()
+  toast(`Đã thêm ${got.pages.length} trang`,4000,true)
+}
 // A PDF let go over the page is read beside it. Over the tabs it opens as a book, as other files do anywhere.
 async function attachPdf(f){
-  if(f.size>360e6)throw Error('Tệp quá lớn')
-  const pdf=await F.pdfPages(f,(i,n)=>toast('Đang nhập PDF · '+i+'/'+n,0))
-  record();attach(book,pdf);reader.mount(book);await show(idx);dirty()
+  const got=await fromPdf(f,'');if(!got)return
+  record();attach(book,got.pages);book.origin=got.origin;reader.mount(book);await show(idx);dirty()
   toast(board()?'Đã đặt PDF cạnh bảng':'Đã đặt PDF cạnh trang viết',3000,true)
 }
 const carriesFiles=e=>[...e.dataTransfer?.types||[]].includes('Files')
@@ -1913,11 +1964,12 @@ $('#file').onchange=e=>{
 // Several files open in a tab each. One that fails does not stop the others
 function openFiles(files){
   job(async()=>{
-    const failed=[];let why
-    for(const [i,file] of files.entries())try{await openFile(file,files.length>1?`${i+1}/${files.length} · `:'')}catch(e){console.error(e);why=e;failed.push(file.name)}
+    const failed=[];let why,some=false
+    for(const [i,file] of files.entries())try{if(await openFile(file,files.length>1?`${i+1}/${files.length} · `:'')!==false)some=true}catch(e){console.error(e);why=e;failed.push(file.name)}
     if(files.length===1&&why)throw why
     if(failed.length)throw Error('Không mở được: '+failed.join(', '))
-  })
+    if(some)toast('Đã xong',1200)
+  },'')
 }
 // While the shelf is open, files are put there without opening them
 async function receive(b,extra){
@@ -1930,9 +1982,8 @@ async function openFile(file,which){
   if(file.size>360e6)throw Error('Tệp quá lớn')
   if(/\.sotoan$/i.test(file.name))return receive(await F.restore(file))
   if(!/\.pdf$/i.test(file.name)){if(!shelfEl.hidden)throw Error('Chỉ thêm được PDF hoặc tệp .sotoan vào giá sách');return insertImage(file)}
-  toast(which+'Đang đọc PDF…',0)
-  const out=await F.pdfPages(file,(n,m)=>toast(`${which}Đang nhập PDF · trang ${n}/${m}`,0))
-  await receive(fresh(file.name.slice(0,-4),out),{pdf:true});if(shelfEl.hidden)setMode(writer)
+  const got=await fromPdf(file,which);if(!got)return false
+  await receive({...fresh(file.name.slice(0,-4),got.pages),origin:got.origin},{pdf:true});if(shelfEl.hidden)setMode(writer)
 }
 async function insertImage(file){
   await bring(pg());const img=F.add(file),im=await F.load(img)
@@ -1953,6 +2004,7 @@ async function command(id,el){
   if(pane&&ours.test(id))return tell({do:id})
   if(id==='splitView')return quickSplit()
   if(id==='besidePdf')return chooseBesidePdf()
+  if(id==='morePdf')return chooseMore()
   if(id.startsWith('beside-')){
     const other=id.slice(7)
     if(!halves.on&&tabs.some(t=>t.id===other&&other!==book.id&&!pairOf(other)))return beside(other,'right')

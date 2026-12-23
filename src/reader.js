@@ -184,7 +184,7 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allo
     if(state.linkedScroll&&Number.isInteger(index()))state.index=index()
     ratio(state.ratio);if(!(state.zoom>=least&&state.zoom<=most))state.zoom=1
     bar.innerHTML=btn('refPrev','chevron-left','Trang PDF trước')+
-      '<select id="slideNumber" aria-label="Trang PDF">'+b.slides.map((_,i)=>'<option value="'+i+'">'+(i+1)+' / '+b.slides.length+'</option>').join('')+'</select>'+
+      '<select id="slideNumber" aria-label="Trang PDF">'+b.slides.map((s,i)=>'<option value="'+i+'">'+(i+1)+' / '+b.slides.length+(s.from&&s.from!==i+1?' · tr. '+s.from:'')+'</option>').join('')+'</select>'+
       btn('refNext','chevron-right','Trang PDF sau')+'<span class="sized">'+btn('refOut','minus','Thu nhỏ PDF')+btn('refFit','','100%',true)+btn('refIn','plus','Phóng to PDF')+'</span>'+btn('refAdd','notebook-pen','Thêm ghi chú cho trang này')+
       btn('refSync','link-2','Đồng bộ',true)+btn('refCut','scissors','Cắt vùng',true)+
       btn('refWide','maximize-2','Ẩn hoặc hiện vùng viết')+btn('refClose','x','Ẩn PDF')
