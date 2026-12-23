@@ -75,7 +75,7 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allo
   const tail=()=>slides.style.setProperty('--tail',Math.max(0,slides.clientHeight-items.at(-1).offsetHeight-30)+'px')
   // The PDF is enlarged on its own: the notebook beside it has a size of its own too
   const least=.4,most=5
-  function size(){slides.style.setProperty('--zoom',state.zoom);slides.classList.toggle('large',state.zoom>1.001);tail()}
+  function size(){slides.style.setProperty('--zoom',state.zoom);tail()}
   function enlarge(v,cx,cy){
     if(!active())return
     const r=slides.getBoundingClientRect();cx??=r.left+slides.clientWidth/2;cy??=r.top+slides.clientHeight/2
@@ -95,24 +95,43 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allo
   },{passive:false})
   let spread=null
   const fingers=e=>{const [a,b,more]=[...e.touches].filter(t=>slides.contains(t.target));return b&&!more?{x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,d:Math.max(20,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))}:null}
-  slides.addEventListener('touchstart',e=>{spread=selecting?null:fingers(e);if(spread&&e.cancelable)e.preventDefault()},{passive:false})
+  slides.addEventListener('touchstart',e=>{spread=selecting?null:fingers(e);if(spread){release();moved=true;if(e.cancelable)e.preventDefault()}},{passive:false})
   slides.addEventListener('touchmove',e=>{
     const now=spread&&fingers(e);if(!now)return
     if(e.cancelable)e.preventDefault()
     enlarge(state.zoom*now.d/spread.d,spread.x,spread.y);shift(spread.x-now.x,spread.y-now.y);spread=now
   },{passive:false})
   slides.ontouchend=slides.ontouchcancel=e=>{spread=fingers(e)}
-  // The mouse takes hold of the PDF, since an enlarged page is wider than its frame
-  let held=null
-  slides.addEventListener('pointerdown',e=>{if(!selecting&&e.pointerType==='mouse'&&e.button===0&&e.target.closest('.slide'))held={id:e.pointerId,x:e.clientX,y:e.clientY}})
+  // Dragging the reference never enters the notebook's writing tools. Keep capture
+  // on the slide so a tap still selects it and crossing the divider can't start ink.
+  let held=null,moved=false
+  function release(){
+    held=null
+    slides.classList.remove('held')
+  }
+  slides.addEventListener('pointerdown',e=>{
+    if(selecting||e.button!==0||!active())return
+    if(e.pointerType==='touch'&&held?.touch){release();return}
+    if(held||spread)return
+    const el=e.target.closest('.slide')||slides
+    if(el===slides&&e.clientX>=slides.getBoundingClientRect().left+slides.clientWidth)return
+    moved=false
+    held={id:e.pointerId,touch:e.pointerType==='touch',x:e.clientX,y:e.clientY}
+    el.setPointerCapture(e.pointerId)
+  })
   slides.addEventListener('pointermove',e=>{
     if(held?.id!==e.pointerId)return
-    if(!(e.buttons&1)){held=null;slides.classList.remove('held');return}
+    if(spread||!(e.buttons&1)){release();return}
     const dx=held.x-e.clientX,dy=held.y-e.clientY
-    if(!held.moved){if(Math.hypot(dx,dy)<5)return;held.moved=true;slides.setPointerCapture(e.pointerId);slides.classList.add('held')}
+    if(!moved){
+      if(Math.hypot(dx,dy)<4)return
+      moved=true;slides.classList.add('held')
+    }
     slides.scrollLeft+=dx;slides.scrollTop+=dy;held.x=e.clientX;held.y=e.clientY
   })
-  for(const t of ['pointerup','pointercancel'])slides.addEventListener(t,()=>{held=null;slides.classList.remove('held')})
+  for(const t of ['pointerup','pointercancel','lostpointercapture'])slides.addEventListener(t,e=>{
+    if(held?.id===e.pointerId)release()
+  })
   let previousWidth=0
   new ResizeObserver(()=>{
     if(!active())return
@@ -144,7 +163,7 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allo
       el.className='slide';el.style.aspectRatio=w+'/'+h
       img.draggable=false;img.alt='Trang PDF '+(i+1)
       el.bg=bg;el.append(img)
-      el.onclick=()=>{if(!selecting&&canEdit())choose(i,false,false)}
+      el.onclick=()=>{if(!selecting&&!moved&&canEdit())choose(i,false,false)}
       el.onpointerdown=e=>start(e,el)
       return el
     })
@@ -168,6 +187,7 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allo
 
   // Rectangles stay in image coordinates across resize and different screen densities.
   function cancel(){
+    release();spread=null;moved=false
     drag?.ghost?.remove();drag=null;clip?.box.remove();clip=null;selecting=false
     slides.classList.remove('cutting');clipBar.hidden=true
     button('refCut')?.classList.remove('on')

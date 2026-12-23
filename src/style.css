@@ -216,13 +216,14 @@ body.reading #spacer{padding-top:14px}
 #readerBar [data-c=refSync]{margin-left:auto}
 #clipBar{border-top:1px solid var(--border);font-size:13px;padding-left:14px}
 #clipBar span{flex:1}
-#slides{position:relative;flex:1;min-height:0;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;padding:14px 16px 0;overflow-anchor:none;touch-action:pan-x pan-y}
+#slides{position:relative;flex:1;min-height:0;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;padding:14px 16px 0;overflow-anchor:none;touch-action:none;user-select:none;-webkit-user-select:none}
 #slides:after{content:"";display:block;height:var(--tail,0px)}
-.slide{position:relative;width:calc(100%*var(--zoom,1));margin:0 auto 16px;box-shadow:var(--shadow);background:white;border-radius:4px;cursor:pointer;overflow:hidden}
+.slide{position:relative;width:calc(100%*var(--zoom,1));margin:0 auto 16px;box-shadow:var(--shadow);background:white;border-radius:4px;cursor:grab;overflow:hidden}
 .slide.active{outline:2px solid var(--green);outline-offset:2px}
 .slide img{display:block;width:100%;height:100%;pointer-events:none}
-#slides.large .slide{cursor:grab}#slides.held .slide{cursor:grabbing}
-#slides.cutting .slide{touch-action:none;cursor:crosshair}
+#slides.held .slide{cursor:grabbing}
+#slides.cutting .slide{cursor:crosshair}
+#desk.two .leaf.pdf,body.pane .leaf.pdf{cursor:grab}
 #readerBar .sized{display:flex;align-items:center;margin:0 5px;border-radius:9px;background:var(--hover)}#readerBar .sized button{min-width:30px}#readerBar .sized [data-c=refFit]{min-width:52px;justify-content:center;font-variant-numeric:tabular-nums}
 .clipBox{position:absolute;cursor:grab;border:2px solid #088775;background:#06b9a315;box-shadow:0 0 0 1px white,0 0 0 100vmax #132e4259}
 .clipGhost{position:fixed;transform:translate(-50%,-50%);opacity:.85;pointer-events:none;z-index:45;box-shadow:var(--shadow);outline:2px solid var(--green);border-radius:4px}

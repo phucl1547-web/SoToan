@@ -34,7 +34,8 @@ Nhấn **Chia đôi** cạnh dấu **+** trên hàng tab, hoặc dùng `Ctrl + \
 ![Sổ Toán mở đề hình học bên trái, bên phải đang chèn bốn dòng vào bài giải](Ghi-chu.png)
 
 - Kéo một tệp PDF từ máy thả vào trang để mở PDF và vùng viết cạnh nhau. Trên màn hình hẹp, PDF nằm phía trên. Nếu đang đọc một sổ PDF, chọn **Tùy chọn trang → Sổ ghi chú cho PDF này** để mở một sổ **Ghi chú** riêng, giữ nguyên các nét trên sổ gốc.
-- Kéo một tab xuống nửa trang để đặt hai sổ cạnh nhau, viết ở cả hai bên. Nhấn tab khác để xem riêng, nhấn lại tab đôi để trở về hai bên.
+- Khi chia đôi, kéo bằng ngón tay, bút hoặc chuột trên trang PDF để di chuyển tài liệu. Không cần chọn công cụ bàn tay. Bên ghi chú vẫn dùng bút đang chọn. Muốn viết trực tiếp lên PDF, hãy mở riêng sổ PDF.
+- Kéo một tab xuống nửa trang để đặt hai sổ cạnh nhau. Các trang giấy thường ở cả hai bên đều viết được. Nhấn tab khác để xem riêng, nhấn lại tab đôi để trở về hai bên.
 - Kéo vạch giữa để chỉnh tỉ lệ. Hai bên cuộn riêng theo mặc định. Chỉ bật **Đồng bộ** khi muốn chuyển trang cùng nhau. Dùng nút mở rộng để xem riêng tài liệu, hoặc **×** để dành toàn bộ chỗ cho trang viết. Chọn **Tùy chọn trang → Hiện PDF đi kèm** để hiện lại PDF.
 - Chọn **Cắt vùng**, kéo khoanh phần đề bài hoặc hình minh họa, rồi kéo vùng vừa chọn lên giấy. Bạn cũng có thể nhấn **Chèn**. Ảnh có thể di chuyển, đổi cỡ và xóa như ảnh thường.
 - Dùng **Xuất → Tệp sổ có thể sửa** để mang cả PDF tham chiếu và ghi chú sang máy khác. Xuất PDF từ sổ ghi chú chỉ lấy các trang viết và các ảnh đã chèn.
@@ -81,39 +82,41 @@ git clone https://github.com/phucl1547-web/SoToan.git
 cd SoToan
 ```
 
+Sau khi tải mã nguồn, chạy `npm ci` một lần. Lệnh `npm run build` mặc định dùng trình duyệt trên cả Windows và macOS.
+
+| Nền tảng | Lệnh | Kết quả |
+|---|---|---|
+| Windows x64 | `npm run build` hoặc `.\build.ps1` | `SoToan.exe` và thư mục `app` |
+| macOS | `npm run build` | `SoToan.app` |
+| macOS, hồ sơ trình duyệt riêng | `npm run build -- --beside` | `SoToan Nhanh.app` |
+| macOS 26, Apple Silicon | `npm run build -- --metal` hoặc `npm run build:metal` | `mac-metal/SoToan Metal.app` |
+| Chỉ dựng phần web | `npm run build:web` | `app/index.html` |
+
 ### macOS
 
-```sh
-npm ci
-npm run build
-open SoToan.app
-```
+Mở `SoToan.app` hoặc kéo ứng dụng vào **Applications**. Bản Nhanh dùng hồ sơ riêng. Bản [Metal](mac-metal/README.md) cần Xcode Command Line Tools để biên dịch và có kho sổ riêng. Muốn chuyển sổ giữa các bản, hãy xuất tệp `.sotoan` rồi mở tệp đó trong bản đích.
 
-Có thể kéo `SoToan.app` vào **Applications**. Để gửi cho người khác, chạy `npm run zip` để tạo `SoToan-Mac.zip`. Máy nhận sẽ chặn ứng dụng tải về ở lần mở đầu, cách mở có trong [hướng dẫn dành cho Mac](HUONG-DAN-MAC.txt) kèm trong tệp zip.
+Chạy `npm run zip` để tạo `SoToan-Mac.zip` hoặc `npm run zip -- --metal` để tạo `SoToan-Metal.zip`. Gói Metal được ký cục bộ. Xem [hướng dẫn dành cho Mac](HUONG-DAN-MAC.txt) về lần mở đầu tiên.
 
 ### Windows
 
-Cần PowerShell và trình biên dịch C# của .NET Framework 4.x trên Windows x64.
+Cần trình biên dịch C# của .NET Framework 4.x trên Windows x64 và trình duyệt Microsoft Edge. Chạy `.\SoToan.exe` sau khi dựng. Giữ thư mục `app` cạnh tệp này.
 
-```powershell
-npm ci
-.\build.ps1
-.\SoToan.exe
-```
-
-Để gửi bản Windows cho người khác, nén `SoToan.exe`, thư mục `app` và `HUONG-DAN.txt` cùng nhau.
+Chạy `npm run zip` để tạo `SoToan-Windows.zip` có cả chương trình, thư mục `app` và hướng dẫn. Lệnh `npm run zip:mac` vẫn tạo được gói trình duyệt cho Mac trên Windows.
 
 ### Chạy trong trình duyệt
 
-Sau khi cài các thư viện bằng `npm ci`, chạy `npm run build` rồi mở `app/index.html` bằng Chrome hoặc Edge. Không cần khởi động máy chủ.
+Sau khi chạy `npm run build:web`, mở `app/index.html` bằng Chrome hoặc Edge. Không cần khởi động máy chủ.
 
 ## Kiểm thử
+
+Chạy `npm run test:build` để kiểm tra lựa chọn bản dựng. Trên Mac hỗ trợ Metal, chạy `npm run test:metal` để thử ứng dụng trong kho dữ liệu kiểm thử riêng. Cần Python 3.
 
 Các bài kiểm thử giao diện dùng Playwright và Microsoft Edge. Sau `npm ci`, chạy các lệnh sau trong thư mục dự án.
 
 ```sh
 npm install --no-save playwright
-npm run zip
+npm run zip:mac
 npm test
 node mac.test.cjs
 ```

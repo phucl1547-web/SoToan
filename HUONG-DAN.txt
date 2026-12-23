@@ -295,7 +295,8 @@ lần ra ngoài khung là bỏ chọn, không để lại chấm. Đặt bút ra
 
 Đây là ứng dụng độc lập. Không sửa ứng dụng khác, không đồng bộ đám mây.
 Mã nguồn trong src và giấy phép thư viện trong app\LICENSES.txt.
-Dựng lại với Node.js, npm ci và .\build.ps1 trên Windows có .NET Framework 4.x.
+Trên Windows x64 có .NET Framework 4.x, cài Node.js rồi chạy npm ci và npm run build.
+Có thể dùng .\build.ps1. Lệnh npm run zip tạo gói SoToan-Windows.zip.
 Kiểm tra toán bằng node math.test.mjs, nét bút bằng node predict.test.mjs
 và node smooth.test.mjs. Để chạy kiểm thử giao diện, cài Playwright
 vào thư mục phát triển (npm install --no-save playwright), sau đó chạy npm test.
@@ -310,4 +311,5 @@ node sketch.test.cjs, xoay và độ dày nét bằng node turn.test.cjs,
 bút laser bằng node laser.test.cjs, tẩy bằng node eraser.test.mjs và
 node eraser.test.cjs, thanh trang bằng node pages.test.cjs, tab bằng node tabs.test.cjs, con trỏ bằng
 node cursors.test.cjs, bút máy bằng node nib.test.mjs và node fountain.test.cjs.
-Bản cho Mac: npm run build tạo SoToan.app, npm run zip tạo SoToan-Mac.zip để gửi đi, kiểm tra bằng node mac.test.cjs.
+Trên Mac, npm run build tạo SoToan.app dùng trình duyệt. Trên Windows, dùng npm run zip:mac để tạo SoToan-Mac.zip.
+Trên Mac hỗ trợ Metal, dùng npm run build -- --metal để tạo mac-metal/SoToan Metal.app.

@@ -449,7 +449,7 @@ function syncLeaves(){
       l=spare.shift()
       if(l)l.drawn=null
       else{l={el:document.createElement('div')};l.el.className='leaf';l.el.leaf=l;nearby.observe(l.el)}
-      l.p=p;l.el.style.aspectRatio=p.w+'/'+p.h;l.el.classList.toggle('wide',wide(p))
+      l.p=p;l.el.style.aspectRatio=p.w+'/'+p.h;l.el.classList.toggle('wide',wide(p));l.el.classList.toggle('pdf',!!p.bg)
     }
     l.i=i;return l
   })
@@ -2398,6 +2398,9 @@ function grip(x,y){
 stage.onpointerdown=e=>{
   if(e.target.closest('button')||busy||e.button>0&&e.button!==2&&e.button!==5&&!(e.button===1&&board()))return
   close();glide=0;flight.now=null;if(borrowed)borrowed.used=true
+  // A PDF opened as a tab can also share the desk with a notebook. Leave
+  // ordinary paper writable and restore PDF annotation when the pair closes.
+  const leaf=e.target.closest('.leaf')?.leaf,reference=(pane||halves.on)&&leaf?.p.bg
   if(e.pointerType==='pen'){
     lastPen=Date.now()
     if(gesture?.touch)endGesture(true)
@@ -2406,7 +2409,7 @@ stage.onpointerdown=e=>{
   if(e.pointerType==='touch'){
     if(gesture&&!gesture.touch||Date.now()-lastPen<420)return
     touches.set(e.pointerId,[e.clientX,e.clientY]);stage.setPointerCapture(e.pointerId)
-    if(mode==='space'&&touches.size>=2){
+    if(mode==='space'&&!reference&&!gesture?.reference&&touches.size>=2){
       if(touches.size===2){
         const [a,b]=[...touches.values()],y=(a[1]+b[1])/2,leaf=leafAt(y)
         endGesture(true);activate(leaf.i)
@@ -2418,9 +2421,10 @@ stage.onpointerdown=e=>{
   }
   if(gesture)return
   stage.setPointerCapture(e.pointerId)
-  const touch=e.pointerType==='touch',leaf=e.target.closest('.leaf')?.leaf,free=board()
-  if(mode==='pan'||(touch&&penOnly&&mode!=='space')||!leaf&&!free||e.button===1){
-    gesture={id:e.pointerId,touch,type:'pan',cx:e.clientX,cy:e.clientY,sx:free?view.x:stage.scrollLeft,sy:free?view.y:stage.scrollTop,path:[[e.clientY,e.timeStamp,e.clientX]]};return
+  const touch=e.pointerType==='touch',free=board()
+  if(reference||mode==='pan'||(touch&&penOnly&&mode!=='space')||!leaf&&!free||e.button===1){
+    gesture={id:e.pointerId,touch,reference:!!reference,type:'pan',cx:e.clientX,cy:e.clientY,sx:free?view.x:stage.scrollLeft,sy:free?view.y:stage.scrollTop,path:[[e.clientY,e.timeStamp,e.clientX]]}
+    return
   }
   const had=!!selected
   if(!free){activate(leaf.i);if(pg().away)return}
