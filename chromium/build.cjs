@@ -9,8 +9,11 @@ execFileSync('/usr/bin/ditto',[dist,out])
 const inside=(...p)=>join(out,'Contents',...p),res=(...p)=>inside('Resources',...p)
 fs.rmSync(res('default_app.asar'),{force:true});fs.rmSync(res('electron.icns'),{force:true})
 fs.copyFileSync(join(__dirname,'..','src/mac/Logo.icns'),res('Logo.icns'))
-fs.mkdirSync(res('app'));fs.copyFileSync(join(__dirname,'main.cjs'),res('app/main.cjs'));fs.cpSync(web,res('app/app'),{recursive:true,filter:f=>!f.endsWith('.DS_Store')})
+fs.mkdirSync(res('app'));for(const f of ['main.cjs','preload.cjs'])fs.copyFileSync(join(__dirname,f),res('app',f));fs.cpSync(web,res('app/app'),{recursive:true,filter:f=>!f.endsWith('.DS_Store')})
 const {name,productName,version,main}=require('./package.json');fs.writeFileSync(res('app/package.json'),JSON.stringify({name,productName,version,main}))
+// Handwriting to text. Without Apple's command line tools the app is made without it
+try{execFileSync('/usr/bin/xcrun',['swiftc','-O','-target',(process.arch==='arm64'?'arm64':'x86_64')+'-apple-macos12.0',join(__dirname,'readtext.swift'),'-o',res('app/readtext')],{stdio:['ignore','ignore','inherit']})}
+catch{console.warn('No swiftc (xcode-select --install): built without "Chuyển thành chữ"')}
 const set=(k,v)=>execFileSync('/usr/bin/plutil',['-replace',k,'-string',v,inside('Info.plist')])
 set('CFBundleName','Sổ Toán');set('CFBundleDisplayName','Sổ Toán');set('CFBundleIdentifier','local.sotoan.chromium');set('CFBundleIconFile','Logo');set('CFBundleShortVersionString',version);set('CFBundleVersion',version)
 // The languages of Chromium's own menus that nobody here needs

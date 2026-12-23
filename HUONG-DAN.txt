@@ -121,7 +121,7 @@ VIẾT
 • Bút máy (biểu tượng ngòi bút, cạnh Bút) cho nét thanh nét đậm: kéo xuống thì đậm,
   đưa lên thì thanh, viết nhanh thì mảnh, hất bút thì đuôi nét nhọn dần. Dùng được
   cả với chuột. Có bút cảm ứng thì nhấn mạnh nét đậm hơn. Thanh Thanh đậm ở dưới
-  chỉnh độ chênh, kéo về 0 thì nét đều. Bút máy nhớ độ dày riêng. App mở lên với
+  chỉnh độ chênh, kéo về 0 thì nét đều, kéo quá nửa thì chênh thật mạnh để viết tiêu đề. Bút máy nhớ độ dày riêng. App mở lên với
   loại bút dùng gần nhất.
 • Bút chì (cạnh Bút máy, phím P) cho nét đều, dễ đọc, có hạt mịn như chì thật: nhấn nhẹ
   thì nhạt, nhấn mạnh thì đậm dần. Thanh Độ đậm chỉnh ruột chì từ 4H tới 6B. Mỗi
@@ -184,6 +184,8 @@ VIẾT
   - Tắt được ở Cài đặt bút → Nhấn giữ để chọn.
 • Chọn xong về bút: bật ở Cài đặt bút, hoặc ở thanh dưới khi đang cầm công cụ Chọn. Khoanh
   hay nhấn chọn được rồi thì tự cầm lại bút; phần đã chọn vẫn kéo, xoay được.
+• Vẫy để cầm lại bút: đang cầm công cụ khác, không nhấn gì, vẫy nhanh bút hoặc chuột qua lại
+  vài lần trên không là cầm lại cây bút vừa dùng. Tắt được ở Cài đặt bút → Vẫy bút để cầm lại bút.
 • Vòng màu: giữ yên bút, một vòng tròn quanh đầu bút vơi dần. Vơi hết (hơn một giây) thì
   các màu mở ra. Đưa bút về phía một màu rồi thả để đổi, đưa về giữa rồi thả để thôi. Tắt ở Cài đặt bút → Giữ lâu để đổi
   màu; khi đó giữ quá 2 giây là một chấm mực.
@@ -267,6 +269,10 @@ DỰNG HÌNH
   bốn hàm mỗi khung. Hỗ trợ sin(x), cos(x), tan(x), cot(x), sqrt(x),
   abs(x), exp(x), ln(x), log(x) cơ số 10, pi. Góc tính theo radian.
   Đây là đồ thị lấy mẫu, coi chừng gián đoạn và tiệm cận.
+• Chuyển thành chữ (chỉ có trong Sổ Toán.app trên Mac): khoanh chọn phần chữ viết tay, bấm
+  Chuyển thành chữ ở thanh dưới. Sửa lại dấu nếu cần rồi bấm Thay chữ viết: chữ đánh máy thế vào
+  đúng chỗ đó, Hoàn tác là lấy lại chữ viết. Chọn một ảnh thì chữ đọc được nằm dưới ảnh. macOS đọc
+  ngay trên máy, không gửi đi đâu. Công thức, phân số thì không đọc được. Cần macOS có hỗ trợ tiếng Việt.
 • Công thức → nhập LaTeX, ví dụ \frac{-b\pm\sqrt{b^2-4ac}}{2a}.
   Dùng Chọn → Sửa để đổi nội dung văn bản, đồ thị hoặc công thức.
 
@@ -321,7 +327,7 @@ Kiểm thử bút riêng trong Edge bằng node pen.test.cjs, ổn định nét 
 node stabilizer.test.mjs và node steady.test.cjs, độ trễ thấp bằng
 node latency.test.cjs, cuộn trang bằng node scroll.test.cjs, khoanh vùng và kiểu nét bằng
 node select.test.cjs, giữ phím và chọn khi đang viết bằng node hold.test.cjs, vòng màu và âm thanh bằng
-node wheel.test.cjs, vòng thu phóng bằng node handwheel.test.cjs, sổ dài bằng node far.test.cjs, chia đôi màn hình bằng node split.test.cjs, reading.test.cjs và beside.test.cjs, tô sáng bằng node marker.test.cjs, bút chì và lực nhấn bằng
+node wheel.test.cjs, vòng thu phóng bằng node handwheel.test.cjs, vẫy bút bằng node wave.test.cjs, sổ dài bằng node far.test.cjs, chia đôi màn hình bằng node split.test.cjs, reading.test.cjs và beside.test.cjs, tô sáng bằng node marker.test.cjs, bút chì và lực nhấn bằng
 node pencil.test.cjs, giá sách, giao diện và cỡ kẻ bằng node shelf.test.cjs, bảng vô hạn bằng node board.test.cjs,
 đường và hình bằng node figures.test.cjs, ghép cạnh thành khối bằng
 node sketch.test.cjs, xoay và độ dày nét bằng node turn.test.cjs,

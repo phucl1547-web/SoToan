@@ -1,7 +1,8 @@
 // Sổ Toán in a Chromium window of its own, made with Electron: its own icon in the Dock, one window, and no Chrome.
-// The page is the same as in the browser version. It has no access to anything beyond what a page in a browser has.
-const {app,BrowserWindow,Menu,dialog,shell,session}=require('electron')
-const fs=require('fs'),path=require('path')
+// The page is the same as in the browser version. Beyond what a page in a browser can do, it may only have a picture read
+// for the words in it, see preload.cjs.
+const {app,BrowserWindow,Menu,dialog,shell,session,ipcMain}=require('electron')
+const fs=require('fs'),path=require('path'),{execFile}=require('child_process')
 app.setName('Sổ Toán')
 // The movements of the bars, drawers and tabs belong to this app, also on a Mac that is set to show fewer of them
 app.commandLine.appendSwitch('force-prefers-no-reduced-motion')
@@ -63,7 +64,7 @@ async function start(){
   // A page of notes needs none of these
   session.defaultSession.setPermissionRequestHandler((w,what,answer)=>answer(['clipboard-sanitized-write','clipboard-read','fullscreen','pointerLock'].includes(what)))
   const p=place()
-  win=new BrowserWindow({...p,minWidth:480,minHeight:360,title:'Sổ Toán',backgroundColor:'#eef2f3',show:false,focusable:!testing,webPreferences:{contextIsolation:true,sandbox:true,nodeIntegration:false,spellcheck:false,backgroundThrottling:!testing}})
+  win=new BrowserWindow({...p,minWidth:480,minHeight:360,title:'Sổ Toán',backgroundColor:'#eef2f3',show:false,focusable:!testing,webPreferences:{preload:path.join(__dirname,'preload.cjs'),additionalArguments:reads?['--reads-text']:[],nodeIntegrationInSubFrames:true,contextIsolation:true,sandbox:true,nodeIntegration:false,spellcheck:false,backgroundThrottling:!testing}})
   if(p.full)win.maximize()
   win.once('ready-to-show',()=>testing?win.showInactive():win.show())
   win.on('page-title-updated',e=>e.preventDefault())
@@ -87,6 +88,20 @@ async function start(){
   win.on('closed',()=>{win=null})
   win.loadFile(page)
 }
+// A program of its own reads the picture and ends, so the window goes on meanwhile and nothing stays in memory
+const reader=path.join(__dirname,'readtext'),reads=fs.existsSync(reader)
+let reading=false
+ipcMain.handle('read-text',async(e,png)=>{
+  if(!reads||!e.senderFrame?.url.startsWith('file:')||!(png instanceof ArrayBuffer)||png.byteLength>6e7)return {error:'Không đọc được ảnh'}
+  if(reading)return {error:'Đang đọc phần trước, thử lại sau một chút'}
+  reading=true
+  try{
+    return await new Promise(done=>{
+      const p=execFile(reader,[],{timeout:20000,maxBuffer:2e7},(err,out)=>{try{if(err)throw err;done(JSON.parse(out))}catch{done({error:'macOS chưa đọc được phần này'})}})
+      p.stdin.on('error',()=>{});p.stdin.end(Buffer.from(png))
+    })
+  }finally{reading=false}
+})
 function menu(){
   return Menu.buildFromTemplate([
     {label:'Sổ Toán',submenu:[{role:'about',label:'Giới thiệu Sổ Toán'},{type:'separator'},{role:'hide',label:'Ẩn Sổ Toán'},{role:'hideOthers',label:'Ẩn ứng dụng khác'},{type:'separator'},{role:'quit',label:'Thoát Sổ Toán'}]},

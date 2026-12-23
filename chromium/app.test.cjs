@@ -12,6 +12,8 @@ const inkAt=(p,x,y,a,b)=>p.evaluate(([x,y,a,b])=>{const s=document.querySelector
 // A tablet, which macOS and Chromium may take for a mouse that is pressed more or less hard
 const tablet=async p=>{const c=await p.context().newCDPSession(p),send=(type,x,y,force)=>c.send('Input.dispatchMouseEvent',{type,x,y,force,button:type==='mouseMoved'&&!force?'none':'left',buttons:type==='mouseReleased'||!force?0:1,clickCount:1,pointerType:'mouse'})
   return async(x,y,to,force)=>{await send('mouseMoved',x,y,0);await send('mousePressed',x,y,force);for(let i=1;to&&i<=12;i++)await send('mouseMoved',x+to*i/12,y,force);await send('mouseReleased',x+to,y,0)}}
+// Some versions of Playwright answer the question whether to leave after it has gone. That is not about the app
+process.on('unhandledRejection',e=>{if(/No dialog is showing/.test(e?.message))return;console.error(e);process.exit(1)})
 ;(async()=>{try{
   let [a,p]=await start('own')
   assert.equal(await p.evaluate(()=>typeof require+typeof process+typeof module),'undefinedundefinedundefined','the page is an ordinary page')

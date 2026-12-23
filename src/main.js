@@ -23,6 +23,7 @@ import {hardness,sharpen} from './pencil.js'
 import {rub as scrape,hush,tick,knock,ready as readySound} from './sound.js'
 import {colourWheel,splash} from './wheel.js'
 import {zoomWheel} from './handwheel.js'
+import {waving} from './wave.js'
 import {pane,recallPairs,keepPairs,guestLine,splitter} from './split.js'
 import {themes,roles,accents,recall,colours,wear} from './theme.js'
 import {styles,spines,ages,dyes,clean,draw as drawCover,wearOf} from './covers.js'
@@ -31,6 +32,7 @@ import {slates,woods} from './slate.js'
 import {floatBar,recall as recallFloat,looks,stuffs,heights,kits,dyes as cases} from './float.js'
 import {thing,drawn,grind} from './gear.js'
 import {choosePages} from './pdfpick.js'
+import {reads,readable,readWriting} from './readtext.js'
 import {appear,swap,glider,pop as bounce,still as calm} from './motion.js'
 import {setGround,onGround,dark,tone,paint as stick,base as slate} from './ground.js'
 import {plain,solid,targets,snap,pieces,gather,assemble} from './join.js'
@@ -65,7 +67,7 @@ const writes=m=>m==='pen'||m==='fountain'||m==='pencil'
 // With one of these in the hand a tap selects what is under it and the tool stays: a press beside it writes on
 const inks=m=>writes(m)||m==='marker'||m==='line',holding=()=>inks(mode)?mode:'select'
 function penPreferences(){
-  const defaults={color:colors[0],marker:'#ffda40',size:3,broad:23,nibSize:4,flair:70,leadColor:'#3b3f45',leadSize:3.5,lead:55,sound:true,volume:50,amp:100,hand:0,writer:'pen',penOnly:true,pressure:true,straight:true,foresee:true,catching:true,scratch:true,tapping:true,dialing:true,zoomDial:true,penAfter:false,merging:true,silky:true,strength:60,fast:false,style:'solid',lineStyle:'solid',figure:'line',rubber:'whole',wipe:12,steady:restore()}
+  const defaults={color:colors[0],marker:'#ffda40',size:3,broad:23,nibSize:4,flair:70,leadColor:'#3b3f45',leadSize:3.5,lead:55,sound:true,volume:50,amp:100,hand:0,writer:'pen',penOnly:true,pressure:true,straight:true,foresee:true,catching:true,scratch:true,tapping:true,dialing:true,zoomDial:true,waveBack:true,penAfter:false,merging:true,silky:true,strength:60,fast:false,style:'solid',lineStyle:'solid',figure:'line',rubber:'whole',wipe:12,steady:restore()}
   try{
     const saved=JSON.parse(localStorage.getItem(prefsKey))
     if(saved){
@@ -73,7 +75,7 @@ function penPreferences(){
         if(typeof v==='boolean'&&typeof saved[k]==='boolean')defaults[k]=saved[k]
       }
       for(const k of ['color','marker','leadColor'])if(typeof saved[k]==='string'&&/^#[a-f0-9]{6}$/i.test(saved[k]))defaults[k]=saved[k]
-      for(const [k,min,max] of [['size',1,14],['nibSize',1,14],['flair',0,100],['leadSize',1,14],['lead',0,100],['volume',0,100],['amp',100,300],['hand',-100,100],['broad',8,60],['strength',1,100],['wipe',4,40]]){
+      for(const [k,min,max] of [['size',1,14],['nibSize',1,14],['flair',0,200],['leadSize',1,14],['lead',0,100],['volume',0,100],['amp',100,300],['hand',-100,100],['broad',8,60],['strength',1,100],['wipe',4,40]]){
         if(Number.isFinite(saved[k])&&saved[k]>=min&&saved[k]<=max)defaults[k]=saved[k]
       }
       for(const k of ['style','lineStyle'])if(Object.hasOwn(strokeStyles,saved[k]))defaults[k]=saved[k]
@@ -85,9 +87,9 @@ function penPreferences(){
   }catch{}
   return defaults
 }
-let {color,marker,size,nibSize,flair,leadColor,leadSize,lead,sound,volume,amp,hand,writer,broad,penOnly,pressure,straight,foresee,catching,scratch,tapping,dialing,zoomDial,penAfter,merging,silky,strength,steady,fast,style,lineStyle,figure,rubber,wipe}=penPreferences()
+let {color,marker,size,nibSize,flair,leadColor,leadSize,lead,sound,volume,amp,hand,writer,broad,penOnly,pressure,straight,foresee,catching,scratch,tapping,dialing,zoomDial,waveBack,penAfter,merging,silky,strength,steady,fast,style,lineStyle,figure,rubber,wipe}=penPreferences()
 function savePen(){
-  try{localStorage.setItem(prefsKey,JSON.stringify({color,marker,size,nibSize,flair,leadColor,leadSize,lead,sound,volume,amp,hand,writer,broad,penOnly,pressure,straight,foresee,catching,scratch,tapping,dialing,zoomDial,penAfter,merging,silky,strength,steady,fast,style,lineStyle,figure,rubber,wipe}))}
+  try{localStorage.setItem(prefsKey,JSON.stringify({color,marker,size,nibSize,flair,leadColor,leadSize,lead,sound,volume,amp,hand,writer,broad,penOnly,pressure,straight,foresee,catching,scratch,tapping,dialing,zoomDial,waveBack,penAfter,merging,silky,strength,steady,fast,style,lineStyle,figure,rubber,wipe}))}
   catch{toast('Không lưu được cài đặt bút cho lần mở sau.')}
   share();prime()
 }
@@ -852,7 +854,7 @@ function take({mode:m,kept}){
   const quick=fast;deaf=true
   try{
     common.forEach((k,i)=>{if(typeof kept?.[i]==='string')localStorage.setItem(k,kept[i])})
-    ;({color,marker,size,nibSize,flair,leadColor,leadSize,lead,sound,volume,amp,hand,writer,broad,penOnly,pressure,straight,foresee,catching,scratch,tapping,dialing,zoomDial,penAfter,merging,silky,strength,steady,fast,style,lineStyle,figure,rubber,wipe}=penPreferences())
+    ;({color,marker,size,nibSize,flair,leadColor,leadSize,lead,sound,volume,amp,hand,writer,broad,penOnly,pressure,straight,foresee,catching,scratch,tapping,dialing,zoomDial,waveBack,penAfter,merging,silky,strength,steady,fast,style,lineStyle,figure,rubber,wipe}=penPreferences())
     theme=recall();wear(theme);const {on,...at}=recallFloat();Object.assign(float.at,at)
     if(fast!==quick)lowLatency()
     hang()
@@ -1366,6 +1368,7 @@ function controls(){
     if(o.type==='sketch')html+=btn('split','ungroup','Tách nét',true)
     if(offer(o))html+=btn('join','triangle','Tạo hình',true)
     if(['formula','graph','text'].includes(o.kind))html+=btn('edit','pen-line','Sửa',true)
+    if(reads()&&readable(o))html+=btn('toText','type','Chuyển thành chữ',true)
     if(o.kind==='group')html+=`<small>Đã chọn ${o.items.length}</small>`
     const tinted=paintable(o),strokes=stylable(o)
     if(tinted.length)html+=`<input id="paint" type="color" title="Màu" value="${tone(tinted[0].color)}">`
@@ -1378,7 +1381,7 @@ function controls(){
     let high=mode==='marker',v=tinted(),wide=high?broad:mode==='fountain'?nibSize:mode==='pencil'?leadSize:size
     for(const k of high?markers:mode==='pencil'?['#3b3f45',...colors.slice(1)]:colors)
       html+=`<button class="swatch ${v===k?'on':''}" data-c="${k}" aria-label="Màu ${k}" style="--col:${tone(k)};background:${tone(k)}">${v===k?ico('check'):''}</button>`
-    html+=`<input id="paint" type="color" title="Màu khác" value="${tone(v)}">${sep}<input type="range" min="${high?8:1}" max="${high?60:14}" step="0.5" value="${wide}" id="thick" title="Độ dày"><small id="width">${wide}</small>`+(high?sep+btn('merging','blend','Gộp chỗ chồng nhau',true,merging)+sep:mode==='fountain'?`${sep}<small>Thanh đậm</small><input type="range" min="0" max="100" step="5" value="${flair}" id="flair" title="Độ chênh giữa nét thanh và nét đậm">${sep}`:mode==='pencil'?`${sep}<small>Độ đậm</small><input type="range" min="0" max="100" value="${lead}" id="lead" title="Độ đậm nhạt của ruột chì"><small id="leadName">${hardness(lead)}</small>${sep}`+'':sep+styleRow(mode==='line'?lineStyle:style)+sep)+btn('sound',sound?'volume-2':'volume-x',sound?'Tắt tiếng bút':'Bật tiếng bút')+btn('settings','settings-2','Cài đặt bút',simple())
+    html+=`<input id="paint" type="color" title="Màu khác" value="${tone(v)}">${sep}<input type="range" min="${high?8:1}" max="${high?60:14}" step="0.5" value="${wide}" id="thick" title="Độ dày"><small id="width">${wide}</small>`+(high?sep+btn('merging','blend','Gộp chỗ chồng nhau',true,merging)+sep:mode==='fountain'?`${sep}<small>Thanh đậm</small><input type="range" min="0" max="200" step="5" value="${flair}" id="flair" title="Độ chênh giữa nét thanh và nét đậm. Quá nửa là để viết tiêu đề">${sep}`:mode==='pencil'?`${sep}<small>Độ đậm</small><input type="range" min="0" max="100" value="${lead}" id="lead" title="Độ đậm nhạt của ruột chì"><small id="leadName">${hardness(lead)}</small>${sep}`+'':sep+styleRow(mode==='line'?lineStyle:style)+sep)+btn('sound',sound?'volume-2':'volume-x',sound?'Tắt tiếng bút':'Bật tiếng bút')+btn('settings','settings-2','Cài đặt bút',simple())
   }else if(mode==='erase'){
     html+=row(Object.entries(rubbers).map(([k,[i,n]])=>['rub-'+k,i,n,true,rubber===k]))
     if(rubber==='part')html+=sep+`<input type="range" min="4" max="40" value="${wipe}" id="wipe" title="Cỡ tẩy"><small id="width">${wipe}</small>`
@@ -1448,7 +1451,7 @@ function penMenu(el){
     btn('touch',penOnly?'hand':'pointer',penOnly?'Chạm để kéo trang':'Chạm để viết',true)+
     btn('pressure',pressure?'check':'minus','Nhận lực nhấn',true)+btn('straight',straight?'check':'minus','Giữ để kẻ thẳng',true)+
     btn('catch',catching?'check':'minus','Bắt điểm khi vẽ đường',true)+
-    btn('scratch',scratch?'check':'minus','Gạch bỏ để xóa',true)+btn('tapping',tapping?'check':'minus','Nhấn giữ để chọn',true)+btn('dialing',dialing?'check':'minus','Giữ lâu để đổi màu',true)+btn('zoomDial',zoomDial?'check':'minus','Giữ bàn tay để thu phóng',true)+btn('penAfter',penAfter?'check':'minus','Chọn xong về bút',true)+
+    btn('scratch',scratch?'check':'minus','Gạch bỏ để xóa',true)+btn('tapping',tapping?'check':'minus','Nhấn giữ để chọn',true)+btn('dialing',dialing?'check':'minus','Giữ lâu để đổi màu',true)+btn('zoomDial',zoomDial?'check':'minus','Giữ bàn tay để thu phóng',true)+btn('waveBack',waveBack?'check':'minus','Vẫy bút để cầm lại bút',true)+btn('penAfter',penAfter?'check':'minus','Chọn xong về bút',true)+
     btn('predict',foresee?'check':'minus','Dự đoán nét',true)+
     btn('fast',fast?'check':'minus','Độ trễ thấp',true)+`<div class="smoothing"><label for="volume">Tiếng bút <output for="volume">${sound?volume:0}%</output></label><input id="volume" type="range" min="0" max="100" value="${sound?volume:0}"></div><hr>`+
     btn('smoothPage','pen-line','Làm mượt nét cũ trên trang',true)+btn('help','lightbulb','Cách dùng',true))
@@ -1744,6 +1747,31 @@ function shapeMenu(el,three){
     const g=makeGeo(types[i],0,0,124,'#216959');g.labels=false
     const a=c.getContext('2d');a.translate(2,(128-g.h)/2);onGround(null,()=>geometry(a,g))
   })
+}
+// The chosen handwriting as typed text in the same place. What was read can be corrected first
+let readingText=false
+async function toText(){
+  const o=selected,p=pg();if(!o||readingText)return
+  readingText=true;const slow=setTimeout(()=>toast('Đang đọc chữ…',0),250);let r
+  try{r=await readWriting(o)}catch(e){r=e}
+  clearTimeout(slow);readingText=false;$('#toast').hidden=true
+  // Meanwhile something else may have been begun
+  if(selected!==o||pg()!==p||gesture||dialog.open||busy)return
+  if(r instanceof Error)return toast(r.message.replace(/^Error invoking.*?: /,''),4000)
+  if(!r)return toast('Không đọc được chữ nào trong phần đã chọn',3500)
+  const [least,most]=board()?[.1,2000]:[10,120],size=Math.round(clamp(r.size,least,most)*10)/10
+  modal('Chuyển thành chữ',`<div id="preview"></div><label>Chữ đọc được. Hãy sửa dấu nếu cần, công thức thì không đọc được</label><textarea id="source" maxlength="3000">${escape(r.text)}</textarea><label>Cỡ chữ</label><input id="font" type="number" step="any" min="${least}" max="${most}" value="${size}"><label><input type="checkbox" id="bold"> In đậm</label>`,()=>{
+    const v=$('#source').value.trim();if(!v)throw Error('Chưa có chữ nào')
+    if(pg()!==p||r.ink.some(q=>!list().includes(q)))throw Error('Phần đã chọn vừa thay đổi. Hãy chọn lại')
+    const t=textObj(v,r.x,r.y,clamp(+$('#font').value||size,least,most),r.color||color,$('#bold').checked)
+    if(!board()){
+      if(t.w>p.w-12)throw Error('Dòng quá dài. Hãy xuống dòng hoặc giảm cỡ chữ.')
+      t.x=clamp(t.x,6,p.w-t.w-6);t.y=clamp(t.y,0,Math.max(0,p.h-t.h))
+    }
+    record();const gone=new Set(r.ink),at=r.ink.length?list().findIndex(q=>gone.has(q)):list().length,all=list().filter(q=>!gone.has(q));all.splice(at,0,t);p.objs=all
+    setMode('select',t);changed()
+  },r.ink.length?'Thay chữ viết':'Chèn chữ')
+  $('#preview').replaceChildren(r.picture)
 }
 function editor(kind,old){
   if(kind==='text'){
@@ -2086,6 +2114,7 @@ async function command(id,el){
     case 'penAfter':
       penAfter=!penAfter;savePen();if(mode==='select'){if(penAfter&&selected)setMode(writer,selected);else controls()}
       toast(penAfter?'Khoanh hoặc nhấn chọn xong là cầm lại bút. Phần đã chọn vẫn kéo, xoay được':'Chọn xong vẫn giữ công cụ Chọn',3500);break
+    case 'waveBack':waveBack=!waveBack;savePen();toast(waveBack?'Đang cầm công cụ khác, vẫy nhanh trên không để cầm lại bút':'Đã tắt vẫy bút',3500);break
     case 'zoomDial':zoomDial=!zoomDial;savePen();toast(zoomDial?'Giữ yên bàn tay hoặc phím H để mở vòng thu phóng':'Đã tắt vòng thu phóng',3500);break
     case 'dialing':dialing=!dialing;savePen();toast(dialing?'Giữ yên bút hơn một giây để mở vòng màu, đưa bút về phía màu rồi thả':'Đã tắt vòng màu',3500);break
     case 'tapping':tapping=!tapping;savePen();toast(tapping?'Đang viết, nhấn giữ vào hình hoặc nét tới khi hiện khung rồi thả ra để chọn':'Đã tắt nhấn giữ để chọn',3500);break
@@ -2126,6 +2155,7 @@ async function command(id,el){
       if(construction){setMode(holding(),selected);break}
       popup(el,'<strong>Dựng theo điểm</strong>'+Object.entries(commands).map(([k,[n]])=>btn('aux-'+k,'triangle',n,true)).join(''));break
     case 'edit':editor(selected.kind,selected);break
+    case 'toText':toText();break
     case 'fit':magnify(1);if(!board())centreAcross();break
     case 'plus':case 'minus':magnify(zoom*(id==='plus'?1.2:1/1.2));break
     case 'import':pick('.pdf,.sotoan',true);break
@@ -2891,6 +2921,13 @@ function holdHand(code){
 function dropHand(){leash=null;if(rest?.by==='key')letHandGo();lookSoon();if(mode==='pan')cursor()}
 // The key is pressed in one half, but it is about the one under the pointer
 function theirHand(code){if(code)holdHand(code);else if(leash)dropHand()}
+// Another tool in the hand, nothing pressed: a quick wave in the air takes the pen again, the one that was used last
+const wave=waving()
+document.addEventListener('pointermove',e=>{
+  if(!waveBack||writes(mode)||e.pointerType==='touch')return
+  if(e.buttons||gesture||borrowed||leash||rest||homing||busy||dialog.open||construction||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||document.activeElement?.matches('input,textarea,select'))return wave.forget()
+  if(wave.seen(e.clientX,e.clientY,e.timeStamp)){wave.forget();setMode(writer);toast('Đã cầm lại bút',1200)}
+},true)
 // Before anything else hears of a movement: while the wheel is open the paper does not follow
 document.addEventListener('pointermove',e=>{
   if(!rest&&!homing||e.pointerType==='touch')return

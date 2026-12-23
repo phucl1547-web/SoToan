@@ -5,7 +5,7 @@
     "build": "node build-target.cjs",
     "build:web": "node build.cjs",
     "build:chromium": "node build.cjs && node chromium/build.cjs",
-    "test:chromium": "node chromium/app.test.cjs",
+    "test:chromium": "node chromium/app.test.cjs && node chromium/readtext.test.cjs",
     "test:panes": "node panes.test.cjs && node panes.test.cjs drift",
     "zip": "node build-target.cjs --zip",
     "zip:mac": "node build.cjs && node build-mac.cjs --zip",
