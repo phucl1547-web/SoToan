@@ -318,3 +318,11 @@ export async function render(p,scale=Math.min(2,3200/p.h)){
   const el=canvas(p.w*scale,p.h*scale),c=el.getContext('2d')
   c.scale(scale,scale);sheet(c,p);strips(c,p);evict();return el
 }
+// Transparent layer of user ink, geometry, formulas, images and tape — laid over an original vector PDF page
+export async function renderOverlay(p,scale=Math.min(2.4,3600/p.h)){
+  for(const o of p.objs)if(o.img)await load(o.img)
+  const el=canvas(p.w*scale,p.h*scale),c=el.getContext('2d')
+  c.scale(scale,scale)
+  onGround(null,()=>{for(const o of p.objs)if(o.kind!=='tape')object(c,o);strips(c,p)})
+  evict();return el
+}

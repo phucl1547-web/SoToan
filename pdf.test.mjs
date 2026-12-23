@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict'
+import {PDFDocument} from 'pdf-lib'
+
+// pdfjs-dist browser build checks DOMMatrix on module load in Node
+globalThis.DOMMatrix??=class DOMMatrix{constructor(v){const a=Array.isArray(v)?v:[1,0,0,1,0,0];[this.a,this.b,this.c,this.d,this.e,this.f]=a}}
+const pdfjs=await import('pdfjs-dist/build/pdf.mjs')
+await import('pdfjs-dist/build/pdf.worker.mjs')
+const {add,refs,foldText,searchPdf,parsePageRanges,exportPdf}=await import('./src/files.js')
+
+// 1. Page range parsing
+assert.deepEqual(parsePageRanges('1-3, 5',6),[0,1,2,4])
+assert.deepEqual(parsePageRanges('4; 2-3; 2',5),[1,2,3])
+assert.deepEqual(parsePageRanges('1',1),[0])
+for(const bad of ['','0','7','5-2','abc','1-3-5'])assert.throws(()=>parsePageRanges(bad,6),bad)
+
+// 2. Vietnamese accent folding
+assert.equal(foldText('Phương trình bậc hai ĐƯỜNG THẲNG'),'phuong trinh bac hai duong thang')
+
+// 3. Build a real 3-page vector PDF
+const src=await PDFDocument.create()
+const lines=[
+  'Bai 1: Phuong trinh bac hai x^2 - 4x + 3 = 0',
+  'Bai 2: Hinh chop S.ABCD co day la hinh vuong',
+  'Bai 3: Tich phan va phuong trinh luong giac'
+]
+for(const text of lines){
+  const g=src.addPage([600,800])
+  g.drawText(text,{x:50,y:700,size:20})
+}
+const rawPdf=await src.save()
+const pdfId=add(new Blob([rawPdf],{type:'application/pdf'}))
+
+// 4. Text search over original PDF (with accent-insensitive matching & custom page mapping)
+const h1=await searchPdf(pdfId,'Phương trình')
+assert.deepEqual(h1.map(x=>x.index),[0,2],'accent-insensitive search matches pages 1 and 3')
+const h2=await searchPdf(pdfId,'Hinh chop')
+assert.deepEqual(h2.map(x=>x.index),[1],'matches page 2')
+assert.deepEqual(await searchPdf(pdfId,'khong co tu nay'),[],'no false positives')
+const h3=await searchPdf(pdfId,'phuong trinh',[3,2])
+assert.deepEqual(h3.map(x=>x.index),[0],'respects custom page order mapping')
+
+// 5. refs() tracks pdf asset IDs cleanly without duplication
+const book={
+  id:'b1',title:'DeToan',
+  pages:[
+    {w:1000,h:1333,bg:'bg-1',pdf:pdfId,num:1,paper:'white',objs:[{kind:'stroke',color:'#183750',size:3,pts:[[10,10,1],[50,50,1]]}]},
+    {w:1000,h:1333,bg:'bg-2',pdf:pdfId,num:2,paper:'white',objs:[]},
+    {w:1000,h:1333,bg:'bg-3',pdf:pdfId,num:3,paper:'white',objs:[]}
+  ],
+  slides:[{w:1000,h:1333,bg:'sb-1',pdf:pdfId,num:1}]
+}
+assert.equal(refs(book).filter(id=>id===pdfId).length,1,'pdfId deduplicated in refs()')
+
+// 6. Hybrid vector-preserving PDF export keeps searchable vector text & overlays transparent PNG only when annotated
+// Minimal valid 1x1 transparent PNG
+const tinyPng=new Blob([Uint8Array.from([
+  137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82,0,0,0,1,0,0,0,1,8,6,0,0,0,31,21,196,137,
+  0,0,0,13,73,68,65,84,120,156,99,96,0,0,0,2,0,1,226,33,188,51,0,0,0,0,73,69,78,68,174,66,96,130
+])],{type:'image/png'})
+let rasterCalled=0,overlayCalled=0
+const mockCanvas=()=>({width:10,toBlob:cb=>cb(tinyPng)})
+const exported=await exportPdf(
+  book,
+  async()=>{rasterCalled++;return mockCanvas()},
+  ()=>{},
+  {pages:[0,2],overlay:async()=>{overlayCalled++;return mockCanvas()},returnBytes:true}
+)
+assert.equal(rasterCalled,0,'did not fall back to full-page raster for vector PDF pages')
+assert.equal(overlayCalled,1,'rendered transparent overlay only for the annotated page')
+
+const outDoc=await PDFDocument.load(exported)
+assert.equal(outDoc.getPageCount(),2,'exported selected page range [1, 3]')
+
+// Verify exported PDF still contains crisp searchable vector text!
+const parsed=await pdfjs.getDocument({data:new Uint8Array(exported),useWasm:false,isEvalSupported:false}).promise
+try{
+  const t1=(await (await parsed.getPage(1)).getTextContent()).items.map(i=>i.str).join(' ')
+  const t2=(await (await parsed.getPage(2)).getTextContent()).items.map(i=>i.str).join(' ')
+  assert(t1.includes('Phuong trinh bac hai'),'page 1 kept vector text: '+t1)
+  assert(t2.includes('Tich phan'),'page 3 kept vector text: '+t2)
+}finally{await parsed.destroy()}
+
+console.log('Passed PDF page ranges, text search, asset refs and vector-preserving export tests')

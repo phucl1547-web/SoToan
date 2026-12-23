@@ -10,12 +10,12 @@ import {grounds} from './ground.js'
 
 export const uid=()=>crypto.randomUUID()
 export const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:Math.round(w),height:Math.round(h)})
-export const encode=(c,type='image/png')=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('Không tạo được ảnh')),type,.94))
+export const encode=(c,type='image/png',quality=.94)=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('Không tạo được ảnh')),type,quality))
 export function download(blob,name){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name.replace(/[<>:"/\\|?*]/g,'-');a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
-const db=new Promise((ok,no)=>{
+const db=typeof indexedDB==='undefined'?null:new Promise((ok,no)=>{
   let req=indexedDB.open('SoToanOffline',1)
   req.onupgradeneeded=()=>{for(let name of ['books','info','img'])req.result.createObjectStore(name)}
   req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error)
@@ -54,8 +54,8 @@ export async function retitle(id,title){
 export async function remove(id){
   const b=await read(id),tx=(await db).transaction(['books','info','img'],'readwrite')
   tx.objectStore('books').delete(id);tx.objectStore('info').delete(id)
-  // Every book has its own copies of its pictures
-  if(b)for(const i of refs(b)){tx.objectStore('img').delete(i);assets.delete(i);dirty.delete(i)}
+  // Every book has its own copies of its pictures and PDFs
+  if(b)for(const i of refs(b)){tx.objectStore('img').delete(i);assets.delete(i);dirty.delete(i);dropPdf(i)}
   tx.objectStore('books').delete(cells(id))
   return finished(tx)
 }
@@ -109,7 +109,7 @@ export function evict(keep=12){
     if(!pinned.has(id)){im.close();thumbs.delete(id)}
   }
 }
-export const refs=b=>[...new Set([...b.pages.flatMap(p=>[p.bg,...imgs(p)]),...(b.slides||[]).map(s=>s.bg)].filter(Boolean))]
+export const refs=b=>[...new Set([...b.pages.flatMap(p=>[p.bg,p.pdf,...imgs(p)]),...(b.slides||[]).flatMap(s=>[s.bg,s.pdf])].filter(Boolean))]
 const card=b=>({id:b.id,title:b.title,n:b.pages.length,board:!!b.pages[0].board,at:Date.now()})
 const renew=(tx,b)=>note(tx,b.id,was=>({made:was?.at||Date.now(),...was,...card(b)}))
 // Note that a book was opened, without writing all of it again
@@ -178,6 +178,7 @@ export async function backup(b){
 // Figures made of drawn lines carry their own faces and lines, which must refer to points that exist
 const sound=o=>{
   const n=o.pts.length+o.aux.length,ids=a=>Array.isArray(a)&&a.every(i=>Number.isInteger(i)&&i>=0&&i<n),hex=v=>/^#[a-f0-9]{6}$/i.test(v)
+  if(o.decor!==undefined&&(!Array.isArray(o.decor)||o.decor.length>200||!o.decor.every(d=>d&&['right','tick','plane'].includes(d.kind)&&ids(d.ids)&&(d.kind==='right'?d.ids.length===3:d.kind==='tick'?d.ids.length===2&&(d.n===undefined||[1,2,3].includes(d.n)):d.ids.length>=3&&d.ids.length<=20)&&(d.color===undefined||hex(d.color)))))return false
   if(o.type!=='sketch'&&!o.wires&&!o.tint)return true
   return o.solid===true&&o.pts.every(p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite))&&o.names.length===o.pts.length&&(o.pen===undefined||valid(o.pen))
     &&[o.yaw,o.pitch].every(Number.isFinite)&&o.faces.every(f=>ids(f)&&f.length>2&&f.every(i=>i<o.pts.length))&&o.aux.every(a=>ids(a.ids)&&(a.mode!=='on'||Number.isFinite(a.t)))
@@ -195,15 +196,17 @@ export async function restore(file){
   if(!b.pages?.length||b.pages.length>800||typeof b.title!=='string')throw Error('Tệp sổ không hợp lệ')
   if(b.pages.length>1&&b.pages.some(p=>p.board))throw Error('Tệp sổ không hợp lệ')
   delete b.split
+  const uuid=/^[a-f0-9-]{36}$/
   if(b.slides!==undefined){
     if(b.pages[0].board||!Array.isArray(b.slides)||!b.slides.length||b.slides.length>800||
-      !b.slides.every(s=>s&&valid(s.w)&&valid(s.h)&&typeof s.bg==='string'&&/^[a-f0-9-]{36}$/.test(s.bg)))throw Error('Tài liệu tham chiếu không hợp lệ')
+      !b.slides.every(s=>s&&valid(s.w)&&valid(s.h)&&typeof s.bg==='string'&&uuid.test(s.bg)&&(s.pdf===undefined||typeof s.pdf==='string'&&uuid.test(s.pdf)&&Number.isInteger(s.num)&&s.num>=1&&s.num<=300)))throw Error('Tài liệu tham chiếu không hợp lệ')
     const r=b.reader||{}
     b.reader={open:r.open!==false,linkedScroll:r.linkedScroll===true,ratio:r.ratio>=25&&r.ratio<=70?+r.ratio:45,zoom:r.zoom>=.4&&r.zoom<=5?+r.zoom:1,index:Number.isInteger(r.index)&&b.slides[r.index]?r.index:0}
   }else delete b.reader
   for(let p of b.pages){
     delete p.key;delete p.pics;delete p.away
     if(!Number.isInteger(p.slide)||!b.slides?.[p.slide])delete p.slide
+    if(p.pdf!==undefined&&!(typeof p.pdf==='string'&&uuid.test(p.pdf)&&Number.isInteger(p.num)&&p.num>=1&&p.num<=300)){delete p.pdf;delete p.num}
     if(!valid(p.w)||!valid(p.h)||!Array.isArray(p.objs))throw Error('Trang không hợp lệ')
     if(p.rule!==undefined&&!(p.rule>=.2&&p.rule<=5))delete p.rule
     if(p.shrunk!==undefined&&!(p.shrunk>.01&&p.shrunk<1))delete p.shrunk
@@ -213,7 +216,13 @@ export async function restore(file){
     if(p.ground!==undefined&&!(p.board&&Object.hasOwn(grounds,p.ground)))delete p.ground
     for(let o of p.objs){
       if(!['stroke','geo','graph','text','formula','image','tape'].includes(o.kind)||!/^#[a-f0-9]{6}$/i.test(o.color))throw Error('Đối tượng không hợp lệ')
-      if(o.kind==='graph')curves(o.expr)
+      if(o.kind==='graph'){
+        curves(o.expr)
+        const lim=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&a<b&&Math.abs(a)<=1000&&Math.abs(b)<=1000
+        if((o.xmin!==undefined||o.xmax!==undefined)&&!lim(o.xmin,o.xmax)){delete o.xmin;delete o.xmax}
+        if((o.ymin!==undefined||o.ymax!==undefined)&&!lim(o.ymin,o.ymax)){delete o.ymin;delete o.ymax}
+        if(o.details!==undefined&&typeof o.details!=='boolean')delete o.details
+      }
       if(o.kind==='tape'&&!(valid(o.w)&&valid(o.h)&&Number.isFinite(o.x)&&Number.isFinite(o.y)))throw Error('Đối tượng không hợp lệ')
       if(p.board&&(o.kind==='stroke'?!Array.isArray(o.pts)||!o.pts.length||!o.pts.every(q=>q.length===3&&q.every(Number.isFinite)):![o.x,o.y,o.w,o.h].every(Number.isFinite)))throw Error('Đối tượng không hợp lệ')
       if(o.kind==='geo'&&(!(Object.hasOwn(shapes,o.type)||o.size>0&&['poly','pill'].includes(o.type)||o.type==='sketch')||o.pts.length>150||o.aux.length>250||!sound(o)))throw Error('Hình không hợp lệ')
@@ -221,50 +230,184 @@ export async function restore(file){
       if(o.lead!==undefined&&!(o.lead>=0&&o.lead<=1))throw Error('Đối tượng không hợp lệ')
     }
   }
-  const map=new Map()
+  const map=new Map(),pdfIds=new Set([...b.pages.map(p=>p.pdf),...(b.slides||[]).map(s=>s.pdf)].filter(Boolean))
   for(let id of refs(b)){
     if(!data[id])throw Error('Thiếu ảnh')
-    const blob=new Blob([data[id]],{type:data[id][0]===137?'image/png':'image/jpeg'})
-    const tmp=await createImageBitmap(blob);tmp.close();map.set(id,add(blob))
+    if(pdfIds.has(id)){
+      const d=data[id]
+      if(d.length<5||d[0]!==37||d[1]!==80||d[2]!==68||d[3]!==70)throw Error('Tệp PDF đính kèm không hợp lệ')
+      map.set(id,add(new Blob([d],{type:'application/pdf'})))
+    }else{
+      const blob=new Blob([data[id]],{type:data[id][0]===137?'image/png':'image/jpeg'})
+      const tmp=await createImageBitmap(blob);tmp.close();map.set(id,add(blob))
+    }
   }
   for(const p of b.pages){
-    if(p.bg)p.bg=map.get(p.bg);for(const o of p.objs)if(o.img)o.img=map.get(o.img)
+    if(p.bg)p.bg=map.get(p.bg);if(p.pdf)p.pdf=map.get(p.pdf)
+    for(const o of p.objs)if(o.img)o.img=map.get(o.img)
     if(p.board)p.objs=p.objs.map(o=>o.kind==='stroke'?pack(o):o)
   }
-  for(const slide of b.slides||[])slide.bg=map.get(slide.bg)
+  for(const slide of b.slides||[]){slide.bg=map.get(slide.bg);if(slide.pdf)slide.pdf=map.get(slide.pdf)}
   // Goes to the shelf with the book, see main.js
   const {cover,made,pdf}=b;delete b.cover;delete b.made;delete b.pdf
   b.id=uid();b.index=0;b.shelf={...cover&&{cover:clean(cover,b.id)},...made>0&&made<=Date.now()&&{made},...pdf&&{pdf:true}};return b
 }
+// In-memory cache of open PDF documents and extracted page text for crisp zoom, sharp clips and search
+const pdfDocs=new Map(),pdfTexts=new Map()
+function dropPdf(id){
+  pdfTexts.delete(id)
+  const p=pdfDocs.get(id)
+  if(p){pdfDocs.delete(id);p.then(d=>d.destroy()).catch(()=>{})}
+}
+function openPdfDoc(id){
+  if(pdfDocs.has(id)){const p=pdfDocs.get(id);pdfDocs.delete(id);pdfDocs.set(id,p);return p}
+  while(pdfDocs.size>=3){const old=pdfDocs.keys().next().value;dropPdf(old)}
+  const p=(async()=>{
+    const raw=new Uint8Array(await (await blob(id)).arrayBuffer())
+    return pdf.getDocument({data:raw,useWasm:false,isEvalSupported:false,useSystemFonts:true}).promise
+  })()
+  p.catch(()=>pdfDocs.delete(id))
+  pdfDocs.set(id,p)
+  return p
+}
+export async function renderPdfPage(id,num,width,type='image/jpeg',quality=.9){
+  const doc=await openPdfDoc(id),page=await doc.getPage(num),base=page.getViewport({scale:1})
+  const scale=Math.min(3800/Math.max(base.width,base.height),Math.max(400,width)/base.width)
+  const viewport=page.getViewport({scale}),c=canvas(viewport.width,viewport.height)
+  await page.render({canvas:c,canvasContext:c.getContext('2d'),viewport}).promise
+  const out=await encode(c,type,quality);c.width=0;page.cleanup();return out
+}
+export async function renderPdfClip(id,num,{x,y,w,h}){
+  const doc=await openPdfDoc(id),page=await doc.getPage(num),base=page.getViewport({scale:1})
+  const scale=Math.min(3600/Math.max(base.width,base.height),2800/base.width)
+  const vp=page.getViewport({scale}),cw=Math.max(1,Math.round(w*vp.width)),ch=Math.max(1,Math.round(h*vp.height))
+  const c=canvas(cw,ch),ctx=c.getContext('2d')
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,cw,ch)
+  await page.render({canvas:c,canvasContext:ctx,viewport:vp,transform:[1,0,0,1,-x*vp.width,-y*vp.height]}).promise
+  const out=await encode(c,'image/png');c.width=0;page.cleanup();return out
+}
+export async function loadPdfSharp(p,px){
+  if(!p?.pdf||!p.num||!p.bg)return false
+  const target=Math.min(3400,Math.ceil(px))
+  if(thumbs.has(p.bg)&&thumbs.get(p.bg).width>=target*.92)return false
+  const b=await renderPdfPage(p.pdf,p.num,target,'image/jpeg',.92)
+  const im=await createImageBitmap(b)
+  thumbs.get(p.bg)?.close();thumbs.set(p.bg,im);natural.set(p.bg,im.width)
+  return true
+}
+export const foldText=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase()
+export async function searchPdf(id,query,pages=null){
+  const q=foldText(query).trim();if(!q)return []
+  let list=pdfTexts.get(id)
+  if(!list){
+    const doc=await openPdfDoc(id),n=doc.numPages
+    list=[]
+    for(let i=1;i<=n;i++){
+      const page=await doc.getPage(i),tc=await page.getTextContent()
+      const raw=tc.items.map(it=>it.str||'').join(' ').replace(/\s+/g,' ').trim()
+      list.push({raw,fold:foldText(raw)});page.cleanup()
+    }
+    pdfTexts.set(id,list)
+  }
+  const out=[]
+  const order=pages||list.map((_,i)=>i+1)
+  order.forEach((num,idx)=>{
+    const item=list[num-1];if(!item)return
+    const at=item.fold.indexOf(q)
+    if(at>=0){
+      const start=Math.max(0,at-24),end=Math.min(item.raw.length,at+q.length+36)
+      out.push({index:idx,snippet:(start>0?'…':'')+item.raw.slice(start,end)+(end<item.raw.length?'…':'')})
+    }
+  })
+  return out
+}
+export function parsePageRanges(spec,total){
+  const s=String(spec||'').trim()
+  if(!s)throw Error('Hãy nhập khoảng trang, ví dụ: 1-3, 5')
+  const seen=new Set()
+  for(const part of s.split(/[,;]+/)){
+    const t=part.trim();if(!t)continue
+    const m=/^(\d+)(?:\s*-\s*(\d+))?$/.exec(t)
+    if(!m)throw Error('Khoảng trang không hợp lệ (ví dụ: 1-3, 5)')
+    const a=+m[1],b=m[2]?+m[2]:a
+    if(a<1||b<1||a>total||b>total||a>b)throw Error(`Trang phải nằm trong khoảng 1 đến ${total}`)
+    for(let k=a;k<=b;k++)seen.add(k-1)
+  }
+  if(!seen.size)throw Error('Không có trang nào được chọn')
+  return [...seen].sort((a,b)=>a-b)
+}
 export async function pdfPages(file,report){
+  const raw=new Uint8Array(await file.arrayBuffer())
   // Use the bundled parser directly for local file URLs (no CDN or server).
-  const task=pdf.getDocument({data:new Uint8Array(await file.arrayBuffer()),useWasm:false,isEvalSupported:false,useSystemFonts:true})
+  const task=pdf.getDocument({data:raw.slice(),useWasm:false,isEvalSupported:false,useSystemFonts:true})
   try{
     const doc=await task.promise, out=[]
     if(doc.numPages>300)throw Error('Hãy tách PDF thành từng phần tối đa 300 trang')
+    const pdfId=add(new Blob([raw],{type:'application/pdf'}))
     for(let n=1;n<=doc.numPages;n++){
       report(n,doc.numPages)
       const page=await doc.getPage(n),base=page.getViewport({scale:1})
       if(base.height/base.width>5||base.height/base.width<.2)throw Error('Tỉ lệ trang PDF nằm ngoài phạm vi hỗ trợ')
-      const viewport=page.getViewport({scale:Math.min(2500/Math.max(base.width,base.height),1850/base.width)})
+      // Lighter base preview JPEG (~3x faster import); original vector PDF is kept for crisp zoom, search and export
+      const viewport=page.getViewport({scale:Math.min(1650/Math.max(base.width,base.height),1200/base.width)})
       const c=canvas(viewport.width,viewport.height)
       await page.render({canvas:c,canvasContext:c.getContext('2d'),viewport}).promise
-      out.push({w:1000,h:Math.round(1000*base.height/base.width),bg:add(await encode(c,'image/jpeg')),paper:'white',objs:[]})
+      out.push({w:1000,h:Math.round(1000*base.height/base.width),bg:add(await encode(c,'image/jpeg',.85)),pdf:pdfId,num:n,paper:'white',objs:[]})
       c.width=0;page.cleanup()
     }
     return out
   }finally{await task.destroy()}
 }
-export async function exportPdf(b,render,report){
-  const doc=await PDFDocument.create()
-  for(let i=0;i<b.pages.length;i++){
-    report(i+1,b.pages.length)
-    const p=await peek(b,b.pages[i]),c=await render(p),w=.595*p.w,h=.595*p.h
-    const image=await doc.embedJpg(await (await encode(c,'image/jpeg')).arrayBuffer())
-    doc.addPage([w,h]).drawImage(image,{x:0,y:0,width:w,height:h})
-    c.width=0
+export async function exportPdf(b,render,report,opts={}){
+  const doc=await PDFDocument.create(),srcDocs=new Map()
+  const indices=opts.pages||b.pages.map((_,i)=>i)
+  const loadSrc=async id=>{
+    if(!srcDocs.has(id)){
+      try{srcDocs.set(id,await PDFDocument.load(await (await blob(id)).arrayBuffer(),{ignoreEncryption:true}))}
+      catch{srcDocs.set(id,null)}
+    }
+    return srcDocs.get(id)
   }
-  download(new Blob([await doc.save()],{type:'application/pdf'}),b.title+'.pdf')
+  for(let k=0;k<indices.length;k++){
+    const i=indices[k]
+    report(k+1,indices.length)
+    const p=await peek(b,b.pages[i])
+    let done=false
+    // Keep original vector PDF page intact whenever available, laying only transparent ink/annotations on top
+    if(p.pdf&&p.num&&!opts.rasterOnly){
+      const src=await loadSrc(p.pdf)
+      if(src&&p.num<=src.getPageCount()){
+        const orig=src.getPage(p.num-1),rot=((orig.getRotation()?.angle||0)%360+360)%360
+        if(rot===0){
+          try{
+            const [copied]=await doc.copyPages(src,[p.num-1])
+            doc.addPage(copied)
+            if(p.objs.length&&opts.overlay){
+              const ov=await opts.overlay(p,opts.compact?1.6:2.4)
+              const png=await doc.embedPng(await (await encode(ov,'image/png')).arrayBuffer());ov.width=0
+              const box=copied.getCropBox()||copied.getMediaBox()
+              copied.drawImage(png,{x:box.x,y:box.y,width:box.width,height:box.height})
+            }
+            done=true
+          }catch(e){console.warn('Vector PDF copy fallback:',e)}
+        }
+      }
+    }
+    if(!done){
+      const target=opts.plain&&!p.bg?{...p,paper:'white'}:p
+      const scale=opts.compact?Math.min(1.4,2200/p.h):Math.min(2,3200/p.h)
+      const c=await render(target,scale),w=.595*p.w,h=.595*p.h
+      const lossless=!opts.compact&&!p.bg&&!p.objs.some(o=>o.kind==='image')
+      const image=lossless
+        ?await doc.embedPng(await (await encode(c,'image/png')).arrayBuffer())
+        :await doc.embedJpg(await (await encode(c,'image/jpeg',opts.compact?.8:.92)).arrayBuffer())
+      doc.addPage([w,h]).drawImage(image,{x:0,y:0,width:w,height:h})
+      c.width=0
+    }
+  }
+  const bytes=await doc.save({useObjectStreams:true})
+  if(opts.returnBytes)return bytes
+  download(new Blob([bytes],{type:'application/pdf'}),`${opts.name||b.title}.pdf`)
 }
 // A board becomes one large PDF page made of tiles, so only one tile is in memory at a time
 export async function exportBoard(b,area,list,render,report){

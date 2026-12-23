@@ -1,15 +1,15 @@
-import {createIcons,ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,PanelRight,Columns2,UnfoldVertical,Link2,LocateFixed,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Blend,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Scissors,CircleDashed,Menu,Library,Palette,Folder,FolderPlus,FolderInput,Volume2,VolumeX,Gauge,Brush,Feather,GripVertical,PanelsTopLeft,Bookmark,BookmarkPlus,MapPin,MapPinPlus,SlidersHorizontal,RectangleHorizontal,RectangleVertical,BrushCleaning,Infinity as Endless} from 'lucide'
+import {createIcons,ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,PanelRight,Columns2,UnfoldVertical,Link2,LocateFixed,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Blend,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Scissors,CircleDashed,Menu,Library,Palette,Folder,FolderPlus,FolderInput,Volume2,VolumeX,Gauge,Brush,Feather,GripVertical,PanelsTopLeft,Bookmark,BookmarkPlus,MapPin,MapPinPlus,SlidersHorizontal,RectangleHorizontal,RectangleVertical,BrushCleaning,Search,Infinity as Endless} from 'lucide'
 import {createReader} from './reader.js'
 import {gapAt,applyGap} from './spacing.js'
 import {wide,turned} from './orient.js'
 import * as F from './files.js'
-import {geometry,makeGeo,mesh,movePoint,thickness,shapes,is3,commands} from './geo.js'
+import {geometry,makeGeo,mesh,movePoint,thickness,shapes,is3,commands,decorCommands,pointNames,setPointName} from './geo.js'
 import {graph,curves} from './math.js'
 import {predict} from './predict.js'
 import {smooth} from './smooth.js'
 import {widths,lift} from './nib.js'
 import {stabilizer,stabilize,spread,averaging,preprocessors,ranges,recommended,restore,active} from './stabilizer.js'
-import {bounds,parts,transform,turn,spin,hit,object,sheet,render,prepare,ink,measure,blank,samples,textObj,region,cover,meets,extent,tiles,renderArea,easing,spill,spacing,inFrame,strips as shut} from './render.js'
+import {bounds,parts,transform,turn,spin,hit,object,sheet,render,renderOverlay,prepare,ink,measure,blank,samples,textObj,region,cover,meets,extent,tiles,renderArea,easing,spill,spacing,inFrame,strips as shut} from './render.js'
 import {pack,points} from './pack.js'
 import {palette,ends,icon,makeFigure,shortest} from './figures.js'
 import {enclosed,nearly,drawnAt} from './lasso.js'
@@ -32,7 +32,7 @@ import {appear,swap,glider,pop as bounce,still as calm} from './motion.js'
 import {grounds,setGround,onGround,dark,tone} from './ground.js'
 import * as tape from './tape.js'
 import {plain,solid,targets,snap,pieces,gather,assemble} from './join.js'
-const icons={BrushCleaning,RectangleHorizontal,RectangleVertical,ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,PanelRight,Columns2,UnfoldVertical,Link2,LocateFixed,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Blend,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Scissors,CircleDashed,Menu,Library,Palette,Folder,FolderPlus,FolderInput,Volume2,VolumeX,Gauge,Brush,Feather,GripVertical,PanelsTopLeft,Bookmark,BookmarkPlus,MapPin,MapPinPlus,SlidersHorizontal,Infinity:Endless,
+const icons={BrushCleaning,Search,RectangleHorizontal,RectangleVertical,ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,PanelRight,Columns2,UnfoldVertical,Link2,LocateFixed,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Blend,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Scissors,CircleDashed,Menu,Library,Palette,Folder,FolderPlus,FolderInput,Volume2,VolumeX,Gauge,Brush,Feather,GripVertical,PanelsTopLeft,Bookmark,BookmarkPlus,MapPin,MapPinPlus,SlidersHorizontal,Infinity:Endless,
   // Lucide's pencil looks just like its pen, so this one has wood, a dark tip and a line it has drawn
   Graphite:[['path',{d:'M8.2 17.6 4 19l1.4-4.2L16.2 4a1.7 1.7 0 0 1 2.4 0l.4.4a1.7 1.7 0 0 1 0 2.4z'}],['path',{d:'m5.4 14.8 2.8 2.8M14 6.2 16.8 9M10 14.7 15.2 9.4'}],['path',{d:'m4 19 .7-2.1 1.4 1.4z',fill:'currentColor'}],['path',{d:'M10 20.5c1.6-1.6 2.6-1.6 3.6-.4s2 1.2 3.4-.2 2.4-1.2 3.5-.2'}]]}
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
@@ -260,6 +260,13 @@ function overlay(){
       c.drawImage(pic,b.x-m,b.y-m,pic.width/pic.fine*k,pic.height/pic.fine*k)
     }else if(gesture?.type==='resize'&&o.kind==='group'){for(const q of o.items)if(q.kind==='stroke')ink(c,q,0,Infinity,null,easing(ratio));else object(c,q)}
     else object(c,o,!roomy(o)?0:board()?Math.max(1,1/scale):1,picks)
+    if(construction==='dec:plane'&&picks.length>=2&&o.kind==='geo'){
+      const pts=mesh(o).points
+      c.save();c.translate(o.x,o.y);c.beginPath()
+      picks.forEach((i,k)=>{const q=pts[i];if(q)k?c.lineTo(...q):c.moveTo(...q)})
+      if(picks.length>=3){c.closePath();c.fillStyle=mark()+'26';c.fill()}
+      c.strokeStyle=mark();c.lineWidth=2/scale;c.setLineDash([6/scale,4/scale]);c.stroke();c.restore()
+    }
     if(turning&&!pic)lean()
     c.save();c.lineWidth=1.4/scale;c.strokeStyle=mark();c.setLineDash([6/scale,4/scale])
     c.strokeRect(b.x-4,b.y-4,b.w+8,b.h+8);c.setLineDash([])
@@ -461,7 +468,18 @@ function layout(){
   if(!selected&&l.drawn===p&&l.still.width===base.width&&l.still.height===base.height){
     const c=ctx(base);c.setTransform(1,0,0,1,0,0);c.drawImage(l.still,0,0);whole=p;stick();overlay()
   }else draw()
-  l.drawn=null;refresh(120)
+  l.drawn=null;refresh(120);sharpenSoon()
+}
+let sharpPdfTimer=0
+function sharpenSoon(){
+  clearTimeout(sharpPdfTimer)
+  if(!book||board())return
+  const p=pg();if(!p?.pdf||!p.num||p.w*ratio<=1280)return
+  const want=p.w*ratio,b=book
+  sharpPdfTimer=setTimeout(()=>{
+    if(book!==b||board()||pg()!==p||gesture&&gesture.type!=='pan')return
+    F.loadPdfSharp(p,want).then(ok=>{if(ok&&book===b&&!board()&&pg()===p)draw()}).catch(()=>{})
+  },180)
 }
 const leafAt=y=>leaves.find(l=>l.el.getBoundingClientRect().bottom+9>y)||leaves.at(-1)
 // Change the layout but keep the same spot of the same page under (cx,cy)
@@ -975,7 +993,7 @@ function tuck(v){
 }
 function moreMenu(el){
   popup(el,'<strong>Chèn</strong><div class="tiles">'+[['shapes','shapes','Hình học'],['graph','chart-spline','Đồ thị'],['formula','sigma','Công thức'],['text','type','Chữ'],['img','image-plus','Ảnh'],['laser','mouse-pointer-click','Laser'],['tape','eye-off','Băng che'],...board()?[]:[['space','unfold-vertical','Giãn dòng']],['clearPage','brush-cleaning','Xóa hết']].map(v=>btn(...v,true,mode===v[0])).join('')+'</div><hr>'
-    +btn('paper','grid-2x2',board()?'Nền giấy':'Kiểu giấy',true)+(board()?btn('overview','scan','Xem toàn bảng',true)+btn('marks','map-pin','Dấu vị trí',true)+btn('home','locate-fixed','Về giữa bảng, 100%',true):btn('add','plus','Thêm trang sau trang này',true)+btn('marks','bookmark','Dấu trang',true))+notesItem()+btn('shelf','library','Giá sách',true)+btn('import','file-up','Mở tệp',true)+btn('export','download','Xuất',true)+btn('theme','palette','Màu giao diện',true)+btn('help','lightbulb','Cách dùng',true)
+    +btn('paper','grid-2x2',board()?'Nền giấy':'Kiểu giấy',true)+(board()?btn('overview','scan','Xem toàn bảng',true)+btn('marks','map-pin','Dấu vị trí',true)+btn('home','locate-fixed','Về giữa bảng, 100%',true):btn('add','plus','Thêm trang sau trang này',true)+btn('marks','bookmark','Dấu trang',true)+(book.pages.some(p=>p.pdf)?btn('findPdf','search','Tìm chữ trong PDF',true):''))+notesItem()+btn('shelf','library','Giá sách',true)+btn('import','file-up','Mở tệp',true)+btn('export','download','Xuất',true)+btn('theme','palette','Màu giao diện',true)+btn('help','lightbulb','Cách dùng',true)
     +'<hr>'+btn('dress','sliders-horizontal','Tùy chỉnh thanh này',true)+(pane||halves.on?'':btn('plain','panels-top-left','Giao diện đầy đủ',true)))
 }
 // How the bar looks and what it holds
@@ -1101,7 +1119,10 @@ function controls(){
     const o=selected
     if(o.solid)html+=btn('rotate','rotate-3-d','Xoay',true,rotate)
     if(o.kind==='geo'){
-      if(!o.round&&o.pts.length>1)html+=btn('construct','triangle',construction?'Hủy dựng':'Dựng',true,!!construction)
+      if(!o.round&&o.pts.length>1){
+        html+=btn('construct','triangle',construction?'Hủy dựng':'Dựng',true,!!construction)
+        if(construction==='dec:plane'&&picks.length>=3)html+=btn('finishPlane','check','Khép thiết diện',true,true)
+      }
       html+=btn('labels',o.labels?'eye':'eye-off','Tên điểm',false,o.labels)
     }
     if(o.type==='sketch')html+=btn('split','ungroup','Tách nét',true)
@@ -1501,25 +1522,97 @@ function editor(kind,old){
       place(obj,old)
     },old?'Cập nhật':'Chèn chữ');return
   }
-  const fn=kind==='graph',samples=fn?['x^2-2x-3','sin(x); cos(x)','1/x','sqrt(x)']:['\\frac{a}{b}','\\sqrt{x^2+1}','\\int_0^1 x^2\\,dx','\\sum_{i=1}^n i']
-  let src=old?.expr||samples[0],col=old?.color||color
-  modal(fn?'Đồ thị hàm số':'Công thức LaTeX',`<div id="preview"></div><label>${fn?'Hàm theo x, phân cách bằng dấu chấm phẩy':'Nhập công thức không cần dấu $'}</label><textarea maxlength="1500" id="source">${escape(src)}</textarea><div>${samples.map((v,i)=>`<button type="button" data-sample="${i}">${escape(v)}</button>`).join('')}</div>${fn?`<label>Trục x từ −a đến a</label><input type="number" id="range" min="1" max="100" step="any" value="${old?.range||6}">`:''}`,async()=>{
+  const fn=kind==='graph'
+  if(fn){
+    const samples=['x^2 - 2x - 3; x + 1','(2x + 1)/(x - 1)','x^3 - 3x','sin(x); cos(x)','cbrt(x)']
+    let src=old?.expr||samples[0],col=old?.color||color
+    const r0=old?.range||6,x0=old?.xmin??-r0,x1=old?.xmax??r0,y0=old?.ymin??'',y1=old?.ymax??'',det=old?!!old.details:true
+    modal('Đồ thị hàm số',`<div id="preview"></div><label>Hàm theo x (tối đa 4 hàm, phân cách bằng dấu chấm phẩy; hỗ trợ sqrt, cbrt, abs, sin, cos, tan, log, ln…)</label><textarea maxlength="1500" id="source">${escape(src)}</textarea><div class="sym-pad">${samples.map((v,i)=>`<button type="button" data-sample="${i}">${escape(v)}</button>`).join('')}</div><div class="bounds"><div><label for="xmin">x từ</label><input type="number" id="xmin" step="any" value="${x0}"></div><div><label for="xmax">x đến</label><input type="number" id="xmax" step="any" value="${x1}"></div><div><label for="ymin">y từ</label><input type="number" id="ymin" step="any" value="${y0}" placeholder="Tự động"></div><div><label for="ymax">y đến</label><input type="number" id="ymax" step="any" value="${y1}" placeholder="Tự động"></div></div><label class="check-row"><input type="checkbox" id="details" ${det?'checked':''}> Đánh dấu giao điểm, nghiệm, cực trị và tiệm cận</label>`,async()=>{
+      const o=spec(true);curves(o.expr);place(o,old)
+    },old?'Cập nhật':'Chèn vào trang')
+    dialog.className='wide'
+    function spec(strict=false){
+      const a=+$('#xmin').value,b=+$('#xmax').value
+      if(!Number.isFinite(a)||!Number.isFinite(b)||a>=b||Math.abs(a)>1000||Math.abs(b)>1000){
+        if(strict)throw Error('Khoảng trục x không hợp lệ (cần x từ < x đến, trong ±1000)')
+        return {kind,expr:$('#source').value.trim(),color:col,range:6,details:$('#details').checked,w:old?.w||620,h:old?.h||430}
+      }
+      const ys=$('#ymin').value.trim(),ye=$('#ymax').value.trim(),hasY=ys!==''||ye!==''
+      let yLim={}
+      if(hasY){
+        const c=+ys,d=+ye
+        if(ys===''||ye===''||!Number.isFinite(c)||!Number.isFinite(d)||c>=d||Math.abs(c)>1000||Math.abs(d)>1000){
+          if(strict)throw Error('Nhập đủ cả y từ < y đến (trong ±1000), hoặc để trống để tự cân tỉ lệ')
+        }else yLim={ymin:c,ymax:d}
+      }
+      return {kind,expr:$('#source').value.trim(),color:col,range:Math.max(Math.abs(a),Math.abs(b)),xmin:a,xmax:b,...yLim,details:$('#details').checked,w:old?.w||620,h:old?.h||430}
+    }
+    function preview(){
+      try{const el=F.canvas(520,260);onGround(null,()=>graph(el.getContext('2d'),{...spec(),w:520,h:260}));$('#preview').replaceChildren(el)}
+      catch{$('#preview').textContent='Đang chờ biểu thức hợp lệ…'}
+    }
+    for(let el of all('[data-sample]'))el.onclick=()=>{$('#source').value=samples[el.dataset.sample];preview()}
+    for(const id of ['#source','#xmin','#xmax','#ymin','#ymax','#details'])$(id).oninput=preview
+    preview();return
+  }
+  const latexTabs={
+    basic:['Cơ bản',[
+      ['a/b','\\frac{■}{}','Phân số'],['√x','\\sqrt{■}','Căn bậc hai'],['ⁿ√x','\\sqrt[n]{■}','Căn bậc n'],
+      ['x²','^{■}','Lũy thừa'],['xₙ','_{■}','Chỉ số dưới'],['( )','\\left(■\\right)','Ngoặc co giãn'],
+      ['|x|','|■|','Giá trị tuyệt đối'],['±','\\pm ','Cộng trừ'],['·','\\cdot ','Nhân'],
+      ['≠','\\neq ','Khác'],['≤','\\le ','Nhỏ hơn hoặc bằng'],['≥','\\ge ','Lớn hơn hoặc bằng'],['≈','\\approx ','Xấp xỉ']
+    ]],
+    calc:['Giải tích',[
+      ['∫ᵃᵇ','\\int_{a}^{b} ■\\,dx','Tích phân'],['∫','\\int ■\\,dx','Nguyên hàm'],
+      ['lim','\\lim_{x \\to ■} ','Giới hạn'],['Σ','\\sum_{i=1}^{n} ■','Tổng Sigma'],
+      ["f'","f'(■)",'Đạo hàm'],['∞','\\infty ','Vô cực'],['→','\\to ','Tiến tới'],
+      ['π','\\pi ','Số Pi'],['logₐ','\\log_{a}(■)','Logarit'],['ln','\\ln(■)','Logarit tự nhiên'],
+      ['Cₙᵏ','C_{n}^{k}','Tổ hợp'],['Aₙᵏ','A_{n}^{k}','Chỉnh hợp']
+    ]],
+    geom:['Hình học',[
+      ['AB⃗','\\vec{■}','Vectơ'],['∠ABC','\\widehat{■}','Góc'],['△','\\triangle ','Tam giác'],
+      ['⊥','\\perp ','Vuông góc'],['∥','\\parallel ','Song song'],['°','^\\circ','Độ'],
+      ['∈','\\in ','Thuộc'],['∉','\\notin ','Không thuộc'],['⊂','\\subset ','Tập con'],
+      ['∩','\\cap ','Giao'],['∪','\\cup ','Hợp'],['∅','\\emptyset ','Tập rỗng']
+    ]],
+    sys:['Hệ & Suy luận',[
+      ['Hệ {','\\begin{cases} ■ \\\\  \\end{cases}','Hệ phương trình'],
+      ['Hoặc [','\\left[\\begin{array}{l} ■ \\\\  \\end{array}\\right.','Hoặc'],
+      ['⇒','\\Rightarrow ','Suy ra'],['⇔','\\Leftrightarrow ','Tương đương'],
+      ['∀','\\forall ','Với mọi'],['∃','\\exists ','Tồn tại'],
+      ['Ma trận','\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}','Ma trận 2×2'],
+      ['ℝ','\\mathbb{R}','Số thực'],['ℤ','\\mathbb{Z}','Số nguyên'],['ℕ','\\mathbb{N}','Số tự nhiên'],
+      ['Chữ','\\text{■}','Chữ trong công thức']
+    ]]
+  }
+  let src=old?.expr||'\\frac{a}{b}',col=old?.color||color,tab='basic'
+  modal('Công thức LaTeX',`<div id="preview"></div><div class="seg" id="ltabs">${Object.entries(latexTabs).map(([k,[n]])=>`<button type="button" data-ltab="${k}" class="${k===tab?'on':''}">${n}</button>`).join('')}</div><div class="sym-pad" id="lpad"></div><label>Nhập công thức không cần dấu $ (bôi đen rồi bấm ký hiệu để bọc nhanh)</label><textarea maxlength="1500" id="source">${escape(src)}</textarea>`,async()=>{
     const expr=$('#source').value.trim()
-    if(fn){curves(expr);place(spec(),old)}
-    else place({kind,expr,color:col,...await F.formulaImage(await F.formula(expr,col))},old)
+    place({kind,expr,color:col,...await F.formulaImage(await F.formula(expr,col))},old)
   },old?'Cập nhật':'Chèn vào trang')
-  function spec(){return {kind,expr:$('#source').value.trim(),color:col,range:clamp(+$('#range').value,1,100),w:old?.w||620,h:old?.h||430}}
+  dialog.className='wide'
   let version=0
   async function preview(){
     let v=++version
-    try{
-      const target=$('#preview')
-      if(fn){let el=F.canvas(400,240);onGround(null,()=>graph(el.getContext('2d'),{...spec(),w:400,h:240}));target.replaceChildren(el)}
-      else {const svg=await F.formula($('#source').value,col);if(v===version)target.replaceChildren(svg)}
-    }catch{if(v===version&&$('#preview'))$('#preview').textContent='Đang chờ biểu thức hợp lệ…'}
+    try{const svg=await F.formula($('#source').value,col);if(v===version)$('#preview')?.replaceChildren(svg)}
+    catch{if(v===version&&$('#preview'))$('#preview').textContent='Đang chờ biểu thức hợp lệ…'}
   }
-  for(let el of all('[data-sample]'))el.onclick=()=>{$('#source').value=samples[el.dataset.sample];preview()}
-  $('#source').oninput=preview;if(fn)$('#range').oninput=preview
+  function insertSnippet(tpl){
+    const ta=$('#source'),s=ta.selectionStart,e=ta.selectionEnd,sel=ta.value.slice(s,e),at=tpl.indexOf('■')
+    const text=at<0?tpl:tpl.replace('■',sel)
+    ta.setRangeText(text,s,e,'end')
+    if(at>=0){const pos=s+at+sel.length;ta.setSelectionRange(pos,pos)}
+    ta.focus();preview()
+  }
+  function renderPad(){
+    const list=latexTabs[tab][1]
+    $('#lpad').innerHTML=list.map(([lbl,,tip],i)=>`<button type="button" data-sym="${i}" title="${escape(tip)}">${escape(lbl)}</button>`).join('')
+    for(const b of all('#lpad button'))b.onclick=()=>insertSnippet(list[+b.dataset.sym][1])
+    for(const b of all('#ltabs button'))b.classList.toggle('on',b.dataset.ltab===tab)
+  }
+  for(const b of all('#ltabs button'))b.onclick=()=>{tab=b.dataset.ltab;renderPad()}
+  renderPad()
+  $('#source').oninput=preview
   preview()
 }
 // PDF and writing have independent geometry. The slide number travels with the note
@@ -1549,7 +1642,7 @@ const reader=createReader({mac,btn,update,dirty:()=>dirty(false),toast,allowed:(
 })
 const notePage=p=>({...blank(p.paper,(p.rule||1)/(p.shrunk||1),wide(p)),...Number.isInteger(p.slide)&&{slide:p.slide}})
 function attach(b,slides){
-  b.slides=slides.map(({w,h,bg})=>({w,h,bg}))
+  b.slides=slides.map(({w,h,bg,pdf,num})=>({w,h,bg,...pdf&&{pdf,num}}))
   b.reader={open:true,linkedScroll:false,index:clamp(b.index,0,slides.length-1),ratio:45}
   while(b.pages.length<slides.length)b.pages.push(blank('dots',1,!!b.pages.length&&wide(b.pages.at(-1))))
   b.pages.forEach((p,i)=>p.slide=Math.min(i,slides.length-1))
@@ -1618,7 +1711,11 @@ function toggleReading(){
       // Every book owns its assets: deleting the original must not break the notes.
       b.index=n
       attach(b,pdf.map(p=>({...p,bg:p.bg})))
-      for(const s of b.slides)s.bg=F.add(await F.blob(s.bg))
+      const pdfCopies=new Map()
+      for(const s of b.slides){
+        s.bg=F.add(await F.blob(s.bg))
+        if(s.pdf){if(!pdfCopies.has(s.pdf))pdfCopies.set(s.pdf,F.add(await F.blob(s.pdf)));s.pdf=pdfCopies.get(s.pdf)}
+      }
       await switchBook(b);await F.mark(b.id,{source,originals:pdf.map(p=>p.bg)})
       toast('Đã tạo sổ ghi chú riêng cho PDF này')
     }
@@ -1726,7 +1823,7 @@ async function command(id,el){
   if(id==='shapes'||id==='two'||id==='three')return shapeMenu($('[data-c=shapes]'),id!=='two')
   if(id.startsWith('shape-')){
     const t=id.slice(6),g=makeGeo(t,0,0,Math.min(405,pg().h*.74),color)
-    place(g);if(g.solid)hint('Kéo đỉnh để chỉnh hình. Chọn Xoay rồi kéo trong hình.');return
+    place(g);if(g.solid)hint('Kéo đỉnh để chỉnh (giữ Shift để khóa trục). Chọn Xoay để xoay khối.');return
   }
   if(id==='select')toast('Khoanh quanh phần cần chọn, hoặc nhấn vào một đối tượng')
   if(id.startsWith('rub-')){rubber=id.slice(4);doomed=null;savePen();controls();cursor();overlay();return}
@@ -1743,6 +1840,13 @@ async function command(id,el){
   if(id.startsWith('aux-')){
     construction=id.slice(4);picks=[];rotate=false;controls();overlay();constructionHint();return
   }
+  if(id.startsWith('dec-')){
+    construction='dec:'+id.slice(4);picks=[];rotate=false;controls();overlay();constructionHint();return
+  }
+  if(id==='finishPlane'){finishPlane();return}
+  if(id==='geoNames'){renameGeoPoints();return}
+  if(id==='undoAux'){undoGeoPart('aux');return}
+  if(id==='undoDecor'){undoGeoPart('decor');return}
   if(/^(open|tab)-/.test(id))return reach(id.replace(/^\w+-/,''))
   if(id.startsWith('shut-'))return closeTab(id.slice(5))
   if(id.startsWith('paper-')){record();pg().paper=id.slice(6);changed();return}
@@ -1783,7 +1887,8 @@ async function command(id,el){
     case 'append':idx=book.pages.length-1
     case 'add':record();book.pages.splice(idx+1,0,notePage(pg()));show(idx+1);dirty();break
     case 'page':
-      popup(el,row([['duplicate','copy','Nhân đôi trang',true],['earlier','arrow-up','Đưa lên',true],['later','arrow-down','Đưa xuống',true],['deletePage','trash-2','Xóa trang',true]])+(pg().bg?'':btn('turn',wide(pg())?'rectangle-vertical':'rectangle-horizontal',wide(pg())?'Xoay dọc trang này':'Xoay ngang trang này',true))+turnBook()+notesItem());break
+      popup(el,row([['duplicate','copy','Nhân đôi trang',true],['earlier','arrow-up','Đưa lên',true],['later','arrow-down','Đưa xuống',true],['deletePage','trash-2','Xóa trang',true]])+(pg().bg?'':btn('turn',wide(pg())?'rectangle-vertical':'rectangle-horizontal',wide(pg())?'Xoay dọc trang này':'Xoay ngang trang này',true))+turnBook()+(book.pages.some(p=>p.pdf)?btn('findPdf','search','Tìm chữ trong PDF',true):'')+notesItem());break
+    case 'findPdf':searchBookPdf();break
     case 'turn':job(()=>turnPages(!wide(pg())),'');break
     case 'lieAll':case 'standAll':job(()=>turnPages(id==='lieAll',true),'');break
     case 'paper':paperMenu(el);break
@@ -1809,17 +1914,70 @@ async function command(id,el){
     case 'labels':editable().labels=!selected.labels;controls();changed();break
     case 'construct':
       if(construction){setMode(holding(),selected);break}
-      popup(el,'<strong>Dựng theo điểm</strong>'+Object.entries(commands).map(([k,[n]])=>btn('aux-'+k,'triangle',n,true)).join(''));break
+      popup(el,'<strong>Dựng điểm & đường</strong><div class="aux-grid">'+Object.entries(commands).map(([k,[n]])=>btn('aux-'+k,'triangle',n,true)).join('')+'</div><hr><strong>Ký hiệu & thiết diện</strong><div class="aux-grid">'+Object.entries(decorCommands).map(([k,[n]])=>btn('dec-'+k,'pen-line',n,true)).join('')+'</div><hr>'+btn('geoNames','type','Đổi tên các điểm',true)+(selected.aux.length?btn('undoAux','undo-2','Bỏ bước dựng cuối',true):'')+(selected.decor?.length?btn('undoDecor','trash-2','Bỏ ký hiệu / thiết diện cuối',true):''));break
     case 'edit':editor(selected.kind,selected);break
     case 'fit':magnify(1);break
     case 'plus':case 'minus':magnify(zoom*(id==='plus'?1.2:1/1.2));break
     case 'import':pick('.pdf,.sotoan',true);break
-    case 'export':popup(el,row([['backup','book-marked','Tệp sổ có thể sửa',true],['pdf','file-text',board()?'PDF cả bảng':'PDF toàn bộ sổ',true],...dark()?[['pdfPrint','file-text','PDF nền trắng để in',true]]:[],['png','image',board()?'Ảnh PNG cả bảng':'Ảnh PNG trang này',true]])+(strips.length?'<small>Băng đang che cũng che trong PDF và ảnh.</small>':''));break
+    case 'export':popup(el,row([['backup','book-marked','Tệp sổ có thể sửa',true],['pdf','file-text',board()?'PDF cả bảng':'PDF toàn bộ sổ',true],...!board()?[['pdfCustom','sliders-horizontal','PDF tùy chọn…',true]]:[],...dark()?[['pdfPrint','file-text','PDF nền trắng để in',true]]:[],['png','image',board()?'Ảnh PNG cả bảng':'Ảnh PNG trang này',true]])+(strips.length?'<small>Băng đang che cũng che trong PDF và ảnh.</small>':''));break
     case 'backup':job(async()=>{toast('Đang đóng gói…',0);await F.backup(book)});break
+    case 'pdfCustom':if(!board())exportPdfDialog();break
     case 'pdf':case 'pdfPrint':case 'png':if(board()){exportBoard(id);break}
-      if(id==='pdf')job(()=>F.exportPdf(book,render,(i,n)=>toast(`Đang xuất PDF · ${i}/${n}`,0)))
+      if(id==='pdf')job(()=>F.exportPdf(book,render,(i,n)=>toast(`Đang xuất PDF · ${i}/${n}`,0),{overlay:renderOverlay}))
       else job(async()=>F.download(await F.encode(await render(pg())),book.title+'-'+(idx+1)+'.png'));break
   }
+}
+function exportPdfDialog(){
+  const total=book.pages.length,marked=book.pages.flatMap((p,i)=>p.mark?[i]:[]),hasRuled=book.pages.some(p=>!p.bg)
+  let scope='all',compact=false
+  modal('Xuất PDF tùy chọn',`<label>Phạm vi trang</label><div class="seg" id="pdfScope">
+    <button type="button" data-sc="all" class="on">Tất cả (${total})</button>
+    <button type="button" data-sc="current">Trang ${idx+1}</button>
+    ${marked.length?`<button type="button" data-sc="marked">Đã đánh dấu (${marked.length})</button>`:''}
+    <button type="button" data-sc="range">Chọn khoảng</button></div>
+    <div id="rangeWrap" hidden><label for="pdfRange">Nhập số trang hoặc khoảng (ví dụ: 1-3, 5, 8-10)</label><input id="pdfRange" value="1-${total}" placeholder="1-3, 5"></div>
+    <label>Chất lượng</label><div class="seg" id="pdfQual">
+    <button type="button" data-q="0" class="on">Nét cao (giữ vector PDF)</button>
+    <button type="button" data-q="1">Nhẹ để gửi nhanh</button></div>
+    ${hasRuled?'<label class="check-row"><input type="checkbox" id="pdfPlain"> Nền trắng sạch để in (ẩn dòng kẻ, chấm, ô vuông)</label>':''}`,()=>{
+    const pages=scope==='current'?[idx]:scope==='marked'?marked:scope==='range'?F.parsePageRanges($('#pdfRange').value,total):null
+    const plain=!!$('#pdfPlain')?.checked,suffix=scope==='current'?`-tr${idx+1}`:scope==='marked'?'-danh-dau':''
+    job(()=>F.exportPdf(book,render,(i,n)=>toast(`Đang xuất PDF · ${i}/${n}`,0),{pages,plain,compact,overlay:renderOverlay,name:book.title+suffix}))
+  },'Xuất PDF')
+  dialog.className='wide'
+  for(const b of all('#pdfScope button'))b.onclick=()=>{
+    scope=b.dataset.sc;for(const q of all('#pdfScope button'))q.classList.toggle('on',q===b)
+    $('#rangeWrap').hidden=scope!=='range';if(scope==='range'){$('#pdfRange').focus();$('#pdfRange').select()}
+  }
+  for(const b of all('#pdfQual button'))b.onclick=()=>{
+    compact=b.dataset.q==='1';for(const q of all('#pdfQual button'))q.classList.toggle('on',q===b)
+  }
+}
+function searchBookPdf(){
+  const pdfPages=book.pages.map((p,i)=>p.pdf&&p.num?{i,pdf:p.pdf,num:p.num}:null).filter(Boolean)
+  if(!pdfPages.length)return toast('Tệp PDF cũ chưa lưu lớp văn bản để tìm kiếm')
+  modal('Tìm chữ trong PDF',`<label for="bookQuery">Nhập từ khóa (không cần gõ dấu)</label><input id="bookQuery" type="search" placeholder="Ví dụ: phuong trinh, bai 2…"><div class="hits" id="bookHits"></div>`,()=>{},'Đóng')
+  dialog.className='wide'
+  let t=0,lastFound=[]
+  const run=async()=>{
+    const q=$('#bookQuery')?.value.trim()||'',box=$('#bookHits');if(!box)return
+    if(!q){lastFound=[];box.innerHTML='';return}
+    const byPdf=new Map()
+    for(const item of pdfPages){if(!byPdf.has(item.pdf))byPdf.set(item.pdf,[]);byPdf.get(item.pdf).push(item)}
+    const found=[]
+    for(const [pdfId,items] of byPdf){
+      const res=await F.searchPdf(pdfId,q,items.map(x=>x.num)).catch(()=>[])
+      for(const r of res)found.push({page:items[r.index].i,snippet:r.snippet})
+    }
+    found.sort((a,b)=>a.page-b.page);lastFound=found
+    if(!$('#bookHits'))return
+    box.innerHTML=found.length
+      ?found.slice(0,40).map(r=>`<button type="button" data-go="${r.page}"><b>Trang ${r.page+1}</b><span>${escape(r.snippet)}</span></button>`).join('')
+      :'<small class="none">Không tìm thấy từ khóa này trong PDF.</small>'
+    for(const b of all('#bookHits [data-go]'))b.onclick=()=>{dialog.close();show(+b.dataset.go)}
+  }
+  $('#bookQuery').oninput=()=>{clearTimeout(t);t=setTimeout(run,180)}
+  $('#bookQuery').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(lastFound.length){dialog.close();show(lastFound[0].page)}else run()}}
 }
 function exportBoard(id){
   job(async()=>{
@@ -1831,18 +1989,101 @@ function exportBoard(id){
   })
 }
 function constructionHint(){
-  const n=commands[construction][1],msg=n===2?'Chọn hai điểm':n===4?'Chọn hai điểm mỗi đường thẳng':construction==='centroid'?'Chọn ba đỉnh':'Chọn điểm trước, rồi hai điểm trên đường thẳng'
-  hint(msg+' · '+picks.length+'/'+n)
+  if(construction.startsWith('dec:')){
+    const kind=construction.slice(4)
+    if(kind==='plane')return hint(picks.length<3?`Chọn các đỉnh thiết diện (≥ 3) · ${picks.length}`:`Đã chọn ${picks.length} đỉnh · Chạm lại đỉnh đầu hoặc bấm Khép thiết diện`)
+    const n=decorCommands[kind][1],msg=kind==='right'?'Chọn đỉnh góc vuông trước, rồi hai điểm trên hai cạnh':'Chọn hai đầu đoạn thẳng (chọn lại để đổi 1–3 gạch)'
+    return hint(msg+' · '+picks.length+'/'+n)
+  }
+  const n=commands[construction][1]
+  const msgs={
+    mid:'Chọn hai điểm',join:'Chọn hai điểm cần nối',reflect:'Chọn điểm trước, rồi tâm đối xứng',
+    foot:'Chọn điểm trước, rồi hai điểm trên đường thẳng',parallel:'Chọn điểm trước, rồi hai điểm xác định phương song song',
+    symLine:'Chọn điểm trước, rồi hai điểm trên trục đối xứng',
+    bisect:'Chọn đỉnh góc trước, rồi hai điểm trên hai cạnh',
+    centroid:'Chọn ba đỉnh tam giác',circum:'Chọn ba đỉnh tam giác',ortho:'Chọn ba đỉnh tam giác',
+    meet:'Chọn hai điểm mỗi đường thẳng'
+  }
+  hint((msgs[construction]||'Chọn điểm')+' · '+picks.length+'/'+n)
+}
+function finishPlane(){
+  if(construction!=='dec:plane'||picks.length<3||!selected)return
+  const o=structuredClone(selected);o.decor??=[]
+  if(o.decor.length>=100)return toast('Hình đã có 100 ký hiệu.')
+  o.decor.push({kind:'plane',ids:picks.slice(),color})
+  record();list()[list().indexOf(selected)]=o;setMode(holding(),o);changed()
+}
+function renameGeoPoints(){
+  if(!selected||selected.kind!=='geo')return
+  const target=selected,pts=pointNames(target)
+  if(!pts.length)return toast('Hình này không có điểm để đặt tên')
+  modal('Đổi tên các điểm',`<p>Sửa tên đỉnh hoặc để trống để ẩn riêng điểm đó.</p><div class="pt-grid">${pts.map((p,k)=>`<div class="pt-item"><small>${p.aux?'Điểm dựng':'Đỉnh'} ${k+1}</small><input maxlength="8" data-pt="${p.index}" value="${escape(p.name)}" placeholder="Ẩn"></div>`).join('')}</div>`,()=>{
+    const o=structuredClone(target)
+    for(const inp of all('[data-pt]'))setPointName(o,+inp.dataset.pt,inp.value.trim())
+    o.labels=true
+    record();const at=list().indexOf(target);if(at>=0){list()[at]=o;setMode(holding(),o);changed()}
+  },'Lưu tên điểm')
+  dialog.className='wide'
+}
+function undoGeoPart(part){
+  if(!selected||selected.kind!=='geo')return
+  const o=structuredClone(selected)
+  if(part==='decor'){
+    if(!o.decor?.length)return
+    o.decor.pop();if(!o.decor.length)delete o.decor
+  }else{
+    if(!o.aux.length)return
+    const gone=o.aux.pop()
+    if(gone.mode!=='join'){
+      const max=o.pts.length+o.aux.filter(a=>a.mode!=='join').length
+      if(o.decor){o.decor=o.decor.filter(d=>d.ids.every(i=>i<max));if(!o.decor.length)delete o.decor}
+      if(o.wires)o.wires=o.wires.filter(([i,j])=>i<max&&j<max)
+    }
+  }
+  record();list()[list().indexOf(selected)]=o;setMode(holding(),o);changed()
 }
 function pickVertex(i){
-  if(i<0||picks.includes(i))return
+  if(i<0)return
+  if(construction==='dec:plane'){
+    if(picks.length>=3&&i===picks[0])return finishPlane()
+    if(picks.includes(i))return
+    picks.push(i);controls();constructionHint();overlay();return
+  }
+  if(picks.includes(i))return
   picks.push(i);constructionHint();overlay()
+  if(construction.startsWith('dec:')){
+    const kind=construction.slice(4)
+    if(picks.length!==decorCommands[kind][1])return
+    const o=structuredClone(selected);o.decor??=[]
+    if(kind==='tick'){
+      const [a,b]=picks[0]<picks[1]?picks:[picks[1],picks[0]]
+      const at=o.decor.findIndex(d=>d.kind==='tick'&&d.ids[0]===a&&d.ids[1]===b)
+      if(at>=0){
+        const next=(o.decor[at].n||1)+1
+        if(next>3){o.decor.splice(at,1);toast('Đã bỏ đánh dấu cạnh',1600)}
+        else{o.decor[at].n=next;toast(`Đã đánh dấu ${next} gạch`,1600)}
+      }else{
+        if(o.decor.length>=100)return toast('Hình đã có 100 ký hiệu.')
+        o.decor.push({kind:'tick',ids:[a,b],n:1})
+      }
+    }else if(kind==='right'){
+      const [v,a,b]=picks
+      const at=o.decor.findIndex(d=>d.kind==='right'&&d.ids[0]===v&&(d.ids[1]===a&&d.ids[2]===b||d.ids[1]===b&&d.ids[2]===a))
+      if(at>=0){o.decor.splice(at,1);toast('Đã bỏ ký hiệu góc vuông',1600)}
+      else{
+        if(o.decor.length>=100)return toast('Hình đã có 100 ký hiệu.')
+        o.decor.push({kind:'right',ids:[v,a,b]})
+      }
+    }
+    if(!o.decor.length)delete o.decor
+    record();list()[list().indexOf(selected)]=o;setMode(holding(),o);changed();return
+  }
   if(picks.length!==commands[construction][1])return
   const o=structuredClone(selected)
   const names=mesh(o).names
   let name=[...'MNPQHIJKOLTUVXYZ'].find(s=>!names.includes(s))||'M'+o.aux.length
   o.aux.push({mode:construction,ids:picks.slice(),name})
-  if(!mesh(o).points.at(-1)&&construction!=='join'){picks=[];constructionHint();overlay();return toast('Không có điểm duy nhất. Kiểm tra các đường đã chọn.')}
+  if(!mesh(o).points.at(-1)&&construction!=='join'){picks=[];constructionHint();overlay();return toast('Không xác định được điểm dựng. Kiểm tra các điểm đã chọn.')}
   if(o.aux.length>100)return toast('Hình đã có 100 phép dựng.')
   record();list()[list().indexOf(selected)]=o;setMode(holding(),o);changed()
 }
@@ -2469,7 +2710,7 @@ stage.onpointermove=e=>{
   }else if(g.type==='point'){
     delete s.raw
     if(g.vertex>=s.pts.length)slide(s,g.vertex,x,y)
-    else{s.pts[g.vertex]=orig.pts[g.vertex].slice();movePoint(s,g.vertex,dx,dy)}
+    else{s.pts[g.vertex]=orig.pts[g.vertex].slice();movePoint(s,g.vertex,dx,dy,e.shiftKey)}
   }else if(g.type==='rotate'){
     delete s.raw;s.yaw=orig.yaw+dx*.013;s.pitch=clamp(orig.pitch+dy*.012,-1.56,1.56)
   }else if(g.type==='resize'&&s.kind==='tape'&&!s.angle){
@@ -2578,6 +2819,10 @@ document.onkeydown=e=>{
     e.preventDefault()
     if(!e.repeat&&!gesture&&!sorter.busy())command('splitView').catch(sorry)
     return
+  }
+  if(mod(e)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='f'){
+    if(reader.active()){e.preventDefault();reader.action('refSearch');return}
+    if(book&&!board()&&book.pages.some(p=>p.pdf)){e.preventDefault();searchBookPdf();return}
   }
   let k=e.key.toLowerCase()
   const tool=!mod(e)&&!e.metaKey&&!e.altKey&&toolKeys[k]
