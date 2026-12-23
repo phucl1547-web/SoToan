@@ -2858,7 +2858,7 @@ const restFor=700,ringFrom=220,looseHand=20
 const sheetLens={get zoom(){return zoom},to:magnify,range:()=>board()?[farthest,8]:[leastPage,4],near:()=>board()?2:1.8}
 const pdfLens={get zoom(){return reader.zoom},to:reader.to,range:()=>reader.range,near:()=>2}
 let rest=null,spinning=null,homing=false,handAt=null
-const zoomer=zoomWheel($('#zoomer'),{calm,icon:ico,update,tick:i=>sound&&tick(volume/100,i*2),pick:k=>preset(k),spin:way=>enlarging(way)})
+const zoomer=zoomWheel($('#zoomer'),{calm,icon:ico,update,tick:i=>sound&&tick(volume/100,i*2),spin:way=>enlarging(way)})
 function lensAt(x,y){
   if(halves.on&&$('#pane').matches(':hover'))return null
   const el=document.elementFromPoint(x,y);return el&&reader.active()&&el.closest('#slides')?pdfLens:el&&stage.contains(el)?sheetLens:null
@@ -2877,6 +2877,8 @@ function restHand(by,x,y){
 }
 // Whatever was waiting or open is over
 function handOff(){if(rest){clearTimeout(rest.ring);clearTimeout(rest.open);rest=null}spinning=null;if(zoomer.on)takeAgain();zoomer.close()}
+// Let go: over one of the sizes, that is the one
+function letHandGo(){const k=zoomer.choice;if(!k)return handOff();zoomer.close(true);preset(k)}
 // The hand goes on from where it is now, not from where it was before the paper changed its size
 function takeAgain(){
   const g=gesture;if(g?.type==='pan'&&handAt)Object.assign(g,{cx:handAt[0],cy:handAt[1],sx:board()?view.x:stage.scrollLeft,sy:board()?view.y:stage.scrollTop})
@@ -2886,7 +2888,7 @@ function holdHand(code){
   if(halves.on&&$('#pane').matches(':hover'))lately=null
   leash={x:null,...lately,far:0,code};cursor();if(lately&&!gesture)restHand('key',lately.x,lately.y)
 }
-function dropHand(){leash=null;if(rest?.by==='key')handOff();lookSoon();if(mode==='pan')cursor()}
+function dropHand(){leash=null;if(rest?.by==='key')letHandGo();lookSoon();if(mode==='pan')cursor()}
 // The key is pressed in one half, but it is about the one under the pointer
 function theirHand(code){if(code)holdHand(code);else if(leash)dropHand()}
 // Before anything else hears of a movement: while the wheel is open the paper does not follow
@@ -2898,7 +2900,9 @@ document.addEventListener('pointermove',e=>{
   else{if(Math.hypot(e.clientX-rest.x,e.clientY-rest.y)>=looseHand)handOff();return}
   lately={x:e.clientX,y:e.clientY};e.stopPropagation()
 },true)
-for(const t of ['pointerup','pointercancel'])document.addEventListener(t,()=>{if(rest&&rest.by!=='key')handOff()},true)
+for(const t of ['pointerup','pointercancel'])document.addEventListener(t,()=>{if(rest&&rest.by!=='key')t==='pointerup'?letHandGo():handOff()},true)
+// Whoever writes or drags before the size is reached has the paper at once
+document.addEventListener('pointerdown',()=>{if(homing){homing=false;flight.now=null}},true)
 $('#slides').addEventListener('pointerdown',e=>{if(mode==='pan'&&!e.button&&e.pointerType!=='touch'&&!reader.cutting)restHand('pdf',e.clientX,e.clientY)})
 // Larger or smaller for as long as the pointer is there, gently at first, round the spot where the wheel opened
 function enlarging(way){
@@ -2913,7 +2917,7 @@ function enlarging(way){
 }
 function preset(k){
   const {lens,x,y}=rest;rest=null;homing=true
-  const done=()=>{homing=false;takeAgain()}
+  const done=()=>{if(homing){homing=false;takeAgain()}}
   if(k!=='wide')return settleAt(lens,k==='near'?lens.near():1,x,y,done)
   if(lens===pdfLens)return settleAt(lens,Math.min(1,reader.whole()),x,y,done)
   if(board()){const {x,y,z}=allOf();return fly(x,y,z,done)}

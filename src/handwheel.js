@@ -1,11 +1,10 @@
-// The zoom wheel: hold the hand still and it opens round the pointer. Three sizes lie on top, and resting on one takes it.
+// The zoom wheel: hold the hand still and it opens round the pointer. Three sizes lie on top, and letting go over one takes it.
 // Below, one enlarges and one shrinks for as long as the pointer is over it. It looks like the colour wheel, see wheel.js.
 import {countdown} from './wheel.js'
 const R=92,reach=30,deg=Math.PI/180
 // From the left over the top to the right, then below: left for larger, right for smaller, as above
 const items=[['near','pen-line','Gần',-140],['normal','book-open','Vừa',-90],['wide','scan','Rộng',-40],['in','plus','',135],['out','minus','',45]]
-export const dwell=650
-export function zoomWheel(root,{calm,icon,update,tick,pick,spin}){
+export function zoomWheel(root,{calm,icon,update,tick,spin}){
   let w=null
   const text=z=>(z<.1?String(+(z*100).toFixed(1)).replace('.',','):Math.round(z*100))+'%'
   function charge(x,y,ms){
@@ -17,7 +16,7 @@ export function zoomWheel(root,{calm,icon,update,tick,pick,spin}){
     const m=R+reach+8,into=(v,n)=>n<2*m?n/2:Math.min(n-m,Math.max(m,v)),x=into(px,innerWidth),y=into(py,innerHeight)
     w=null;root.hidden=false;root.style.translate=`${x}px ${y}px`
     root.innerHTML=`<i class="halo" style="--R:${R}px"></i><i class="much">${text(z)}</i>`+items.map(([k,i,name,a])=>`<b data-zoom="${k}" style="translate:${R*Math.cos(a*deg)}px ${R*Math.sin(a*deg)}px">${icon(i)}${name&&`<span>${name}</span>`}</b>`).join('');update()
-    w={x,y,on:-1,petals:[...root.querySelectorAll('b')],much:root.querySelector('.much'),timer:0,skip:-1}
+    w={x,y,on:-1,petals:[...root.querySelectorAll('b')],much:root.querySelector('.much'),skip:-1}
     // At the edge of the window it may open with the pointer on something. That does not count until it has been left once
     w.skip=under(px,py)
     if(calm())return
@@ -35,10 +34,9 @@ export function zoomWheel(root,{calm,icon,update,tick,pick,spin}){
     if(on===w.on)return
     leave();w.on=on;w.petals.forEach((p,i)=>p.classList.toggle('on',i===on));if(on<0)return
     tick(on);const k=items[on][0]
-    if(k==='in'||k==='out')return spin(k==='in'?1:-1)
-    countdown(w.petals[on],'var(--green)',dwell);w.timer=setTimeout(()=>{close(true);pick(k)},dwell)
+    if(k==='in'||k==='out')spin(k==='in'?1:-1)
   }
-  function leave(){clearTimeout(w.timer);spin(0);if(w.on>=0)w.petals[w.on].querySelector('.wait')?.remove()}
+  function leave(){spin(0)}
   function show(z){if(w)w.much.textContent=text(z)}
   function close(taken=false){
     if(!w)return drop()
@@ -47,5 +45,7 @@ export function zoomWheel(root,{calm,icon,update,tick,pick,spin}){
     petals.forEach((p,i)=>p.animate(taken&&i===on?[{},{scale:1.5,opacity:0}]:[{},{translate:'0 0',scale:.1,opacity:0}],{duration:taken&&i===on?280:190,easing:'ease-in',fill:'forwards'}))
     old.querySelector('.much').animate([{},{opacity:0}],{duration:150,fill:'forwards'});old.querySelector('.halo').animate([{},{scale:.3,opacity:0}],{duration:220,fill:'forwards'});setTimeout(()=>old.remove(),300)
   }
-  return {charge,drop,open,move,show,close,get on(){return !!w}}
+  return {charge,drop,open,move,show,close,get on(){return !!w},
+    // The size the pointer is on
+    get choice(){return w&&w.on>=0&&w.on<3?items[w.on][0]:null}}
 }
