@@ -2853,7 +2853,8 @@ stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=up
 window.onblur=()=>{if(leash&&(pane||halves.on))tell({hand:null});handOff();leash=null;if(halves.on)close();endGesture();due=null;giveBack();touches.clear();pinch=null}
 // ---- The zoom wheel, see handwheel.js. It opens when the hand is held, by the key or by a press, and has not moved since.
 // What it is about: the board or the pages of this half, or the PDF beside the notes
-const restFor=700,ringFrom=220
+// A hand that presses a button on the pen meanwhile trembles, so it may stray this far from where the hold began
+const restFor=700,ringFrom=220,looseHand=20
 const sheetLens={get zoom(){return zoom},to:magnify,range:()=>board()?[farthest,8]:[leastPage,4],near:()=>board()?2:1.8}
 const pdfLens={get zoom(){return reader.zoom},to:reader.to,range:()=>reader.range,near:()=>2}
 let rest=null,spinning=null,homing=false,handAt=null
@@ -2894,7 +2895,7 @@ document.addEventListener('pointermove',e=>{
   handAt=[e.clientX,e.clientY]
   if(zoomer.on)zoomer.move(...handAt)
   else if(homing){if(!gesture&&!leash)return}
-  else{if(Math.hypot(e.clientX-rest.x,e.clientY-rest.y)>=steadyHand)handOff();return}
+  else{if(Math.hypot(e.clientX-rest.x,e.clientY-rest.y)>=looseHand)handOff();return}
   lately={x:e.clientX,y:e.clientY};e.stopPropagation()
 },true)
 for(const t of ['pointerup','pointercancel'])document.addEventListener(t,()=>{if(rest&&rest.by!=='key')handOff()},true)
