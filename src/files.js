@@ -126,6 +126,14 @@ export function evict(keep=12){
     if(!pinned.has(id)){im.close();thumbs.delete(id);natural.delete(id)}
   }
 }
+// The same by the memory they take
+export function trim(bytes){
+  let sum=0;for(const im of thumbs.values())sum+=4*im.width*im.height
+  for(const [id,im] of thumbs){
+    if(sum<=bytes)break
+    if(!pinned.has(id)){sum-=4*im.width*im.height;im.close();thumbs.delete(id);natural.delete(id)}
+  }
+}
 export const refs=b=>[...new Set([...b.pages.flatMap(p=>[p.bg,...imgs(p)]),...(b.slides||[]).map(s=>s.bg)].filter(Boolean))]
 const card=b=>({id:b.id,title:b.title,n:b.pages.length,board:!!b.pages[0].board,at:Date.now()})
 const renew=(tx,b)=>note(tx,b.id,was=>({made:was?.at||Date.now(),...was,...card(b)}))

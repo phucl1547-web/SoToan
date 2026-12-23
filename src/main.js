@@ -302,6 +302,7 @@ function refine(){
 }
 function draw(){
   if(!book)return
+  slicing++
   if(board()){
     if(blurry||!onPaper||shown?.zoom!==zoom)shown=null
     else if(pending)travel()
@@ -312,7 +313,7 @@ function draw(){
     if(areas)for(const a of areas)mend(a)
     else{
       shown={...view,zoom};now.key=setting(pg())
-      const t=performance.now();paint(0,0,base.width,base.height);cost=performance.now()-t;clearTimeout(resting)
+      const t=performance.now();paint(0,0,base.width,base.height);cost=performance.now()-t;if(pictured())cost=Math.max(cost,slow);clearTimeout(resting)
     }
     onPaper=now;shown||={...view,zoom};poise();ferry.tag(paper);overlay();fetchView();return
   }
@@ -375,11 +376,12 @@ function overlay(){
 }
 // An endless board has no pages. Its canvases are only as large as the window, whatever the size of the
 // board, and a camera moves over the paper: `view` is the point in the top left corner.
-let view={x:0,y:0},shown=null,pending=0,crisp=0,blurry=false,cost=0,fetching=false,camTimer
+let movedAt=0,view={x:0,y:0},shown=null,pending=0,crisp=0,blurry=false,cost=0,fetching=false,camTimer
 const farthest=.003
 const visible=()=>({x:view.x,y:view.y,w:live.width/ratio,h:live.height/ratio})
 const drawnPart=()=>({x:origin().x-rim()/ratio,y:origin().y-rim()/ratio,w:base.width/ratio,h:base.height/ratio})
 function camera(x,y,z=zoom){
+  movedAt=performance.now()
   zoom=scale=z;ratio=z*devicePixelRatio
   // Whole device pixels, so a moved picture stays exact
   view={x:Math.round(x*ratio)/ratio,y:Math.round(y*ratio)/ratio}
@@ -392,6 +394,8 @@ function keepCamera(){
   pg().cam=now;return moved
 }
 const centre=b=>camera(b.x+b.w/2-stage.clientWidth/2/zoom,b.y+b.h/2-stage.clientHeight/2/zoom)
+// Large pictures take the graphics card longer than this page can measure
+function pictured(){const a=drawnPart();let n=0;for(const o of list())if(o.img&&meets(o,a)){const im=F.img(o.img);if(im)n+=im.width*im.height}return n>3e6}
 // Draw a rectangle of the canvas, given in device pixels
 function paint(x,y,w,h){
   if(w<=0||h<=0)return
@@ -404,12 +408,46 @@ function fix(c,p,k,a,skip=null){
   const x=Math.floor(a.x*k),y=Math.floor(a.y*k),w=Math.ceil((a.x+a.w)*k)-x,h=Math.ceil((a.y+a.h)*k)-y
   c.save();c.setTransform(1,0,0,1,0,0);c.beginPath();c.rect(x,y,w,h);c.clip();c.setTransform(k,0,0,k,0,0);sheet(c,p,skip,{x:x/k,y:y/k,w:w/k,h:h/k});c.restore()
 }
+// Drawing a whole view full of ink takes longer than several pictures of the screen. After zooming nobody waits for it: the
+// stretched picture stays while the sharp one is made out of sight, a few tiles for every picture of the screen, and then
+// takes its place in one go. Whatever changes the paper or the view meanwhile makes it begin anew, or draw at once
+let slicing=0
+const slow=12,slice=5
+function piecewise(c,w,h,part,still,done){
+  const id=++slicing,size=Math.max(256,Math.ceil(Math.sqrt(w*h/48))),todo=[];for(let y=0;y<h;y+=size)for(let x=0;x<w;x+=size)todo.push([x,y,Math.min(size,w-x),Math.min(size,h-y)])
+  let spent=0
+  const step=()=>{
+    if(id!==slicing)return
+    if(!still()){slicing++;return}
+    const t=performance.now();do part(...todo.shift());while(todo.length&&performance.now()-t<slice)
+    spent+=performance.now()-t
+    if(todo.length)requestAnimationFrame(step);else{slicing++;cost=board()&&pictured()?Math.max(spent,slow):spent;done()}
+  }
+  requestAnimationFrame(step)
+}
+let draft=null
+function sharpenView(){
+  if(!board()||!blurry||cost<slow||selected||gesture&&gesture.type!=='pan')return draw()
+  const w=base.width,h=base.height,at={...view,zoom},r=ratio,k=scale,m=rim(),p=pg(),was=rev
+  draft||=document.createElement('canvas');if(draft.width!==w||draft.height!==h){draft.width=w;draft.height=h}
+  const c=draft.getContext('2d')
+  piecewise(c,w,h,(x,y,a,b)=>{
+    c.save();c.setTransform(1,0,0,1,0,0);c.beginPath();c.rect(x,y,a,b);c.clip();c.setTransform(r,0,0,r,m-at.x*r,m-at.y*r)
+    region(c,p,{x:at.x+(x-m)/r,y:at.y+(y-m)/r,w:a/r,h:b/r,ratio:r,scale:k});c.restore()
+  },()=>{
+    if(blurry&&board()&&p===pg()&&rev===was&&!selected&&view.x===at.x&&view.y===at.y&&zoom===at.zoom&&base.width===w&&base.height===h)return true
+    if(blurry&&board()){clearTimeout(crisp);crisp=setTimeout(sharpenView,90)}
+  },()=>{
+    const b=base.getContext('2d');b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation='copy';b.drawImage(draft,0,0);b.globalCompositeOperation='source-over'
+    clearTimeout(crisp);clearTimeout(resting);blurry=false;shown=at;onPaper=showing();poise();ferry.tag(paper);overlay();renew();fetchView()
+  })
+}
 // Draw one area of the paper again
 function mend(a){
   clearTimeout(resting);resting=setTimeout(refine,4000)
   if(!board())return fix(base.getContext('2d'),pg(),ratio,a,selected)
   if(pending)travel()
-  if(blurry)return
+  if(blurry){slicing++;clearTimeout(crisp);crisp=setTimeout(sharpenView,90);return}
   const m=rim(),o=origin(),x=Math.max(0,Math.floor((a.x-o.x)*ratio)+m),y=Math.max(0,Math.floor((a.y-o.y)*ratio)+m)
   paint(x,y,Math.min(base.width,Math.ceil((a.x+a.w-o.x)*ratio)+m)-x,Math.min(base.height,Math.ceil((a.y+a.h-o.y)*ratio)+m)-y)
 }
@@ -439,7 +477,7 @@ function travel(){
   if(!easy&&(k===1?!near:ferry.hem||cost<8)){shown=null;return draw()}
   if(easy){
     if(k!==1){blurry=true;onPaper=null}
-    if(blurry){clearTimeout(crisp);crisp=setTimeout(draw,90)}
+    if(blurry){clearTimeout(crisp);crisp=setTimeout(sharpenView,90)}
     poise();ferry.tag(paper);overlay();renew();return
   }
   if(ferry.hem&&k===1)flip(dx,dy)
@@ -454,7 +492,7 @@ function travel(){
     clearTimeout(resting);resting=setTimeout(refine,4000)
   }else{blurry=true;onPaper=null}
   // While zooming over a lot of ink, stretch the last picture and redraw it once the fingers rest
-  if(blurry){clearTimeout(crisp);crisp=setTimeout(draw,90)}
+  if(blurry){clearTimeout(crisp);crisp=setTimeout(sharpenView,90)}
   poise();ferry.tag(paper);overlay();renew();if(!blurry)fetchView()
 }
 // Decode the pictures in view, one at a time and no larger than shown, and let go of the others
@@ -464,9 +502,11 @@ async function fetchView(){
   try{
     while(board()){
       const a=drawnPart(),near=list().filter(o=>o.img&&meets(o,a)),size=o=>2**Math.ceil(Math.log2(Math.max(64,o.w*ratio)))
-      F.pin([{objs:near}]);if(!busy)F.evict(4)
+      F.pin([{objs:near}]);if(!busy)F.trim(120e6)
       const o=near.find(o=>!F.sharp(o.img,size(o)))
       if(!o)break
+      // One that can be shown already gets sharper once the view rests
+      if(F.img(o.img)&&performance.now()-movedAt<160){setTimeout(fetchView,170);break}
       await F.load(o.img,size(o))
       if(board()&&list().includes(o)){patch(o);if(selected&&!gesture)overlay()}
     }
@@ -620,7 +660,7 @@ function layout(){
   scale=w/p.w;ratio=ratioOf(p)
   spreadOut()
   if(seat!==l){l.el.append(paper);seat=l}
-  single();if(ferry.hem)paper.style.transform=base.style.left=base.style.top=base.style.transform=''
+  draft=null;single();if(ferry.hem)paper.style.transform=base.style.left=base.style.top=base.style.transform=''
   for(const c of [base,live]){fitCanvas(c,...pictureOf(p,ratio));exact(c,p)}
   for(const q of leaves)if(q.still)exact(q.still,q.p)
   sized(Math.round(zoom*100)+'%')
@@ -648,7 +688,7 @@ function anchored(change,cx,cy){
 // the size stays. Until then ink still goes where the pen is, as it is measured against the picture.
 let smooths=0
 function relayout(){
-  clearTimeout(smooths)
+  clearTimeout(smooths);slicing++
   if(cost<6||!onPaper||onPaper.key!==setting(pg())||seat!==leaves[idx])return layout()
   const w=pageWidth();scale=w/pg().w;spreadOut();sized(Math.round(zoom*100)+'%')
   for(const c of [base,live,...leaves.map(l=>l.still)])if(c)exact(c,c===base||c===live?pg():c.parentNode.leaf.p)
@@ -656,7 +696,16 @@ function relayout(){
   if(ferry.hem)document.body.classList.add('sizing')
   overlay();smooths=setTimeout(resettle,140)
 }
-function resettle(){if(gesture&&gesture.type!=='pan')smooths=setTimeout(resettle,140);else if(book&&seat&&!board())layout()}
+function resettle(){
+  if(gesture&&gesture.type!=='pan')return void(smooths=setTimeout(resettle,140))
+  if(!book||!seat||board())return
+  const l=seat,p=pg();if(cost<slow||selected||l!==leaves[idx]||l.p!==p||p.away)return layout()
+  const r=ratioOf(p),[w,h]=pictureOf(p,r),was=rev,z=zoom,c=still(l,w,h);l.drawn=null
+  piecewise(c,w,h,(x,y,a,b)=>fix(c,p,r,{x:x/r,y:y/r,w:a/r,h:b/r}),()=>{
+    if(book&&!board()&&seat===l&&l===leaves[idx]&&l.p===p&&!p.away&&rev===was&&zoom===z&&!selected&&!(gesture&&gesture.type!=='pan'))return true
+    if(book&&seat&&!board()){clearTimeout(smooths);smooths=setTimeout(resettle,140)}
+  },()=>{l.drawn=p;l.ratio=r;layout()})
+}
 function resize(){if(gesture?.type==='space')endGesture(true);if(board())layout();else if(book&&seat)anchored(relayout)}
 function magnify(v,cx,cy){
   arrive()
@@ -2115,7 +2164,15 @@ function xy(e,r=(board()?stage:paper).getBoundingClientRect()){return [(e.client
 const force=f=>hand?f**(2**(hand/100)):f
 function weigh(f){const w=.28+force(f)*1.35;return amp>100?clamp(1+(w-1)*amp/100,.1,2):clamp(w,.32,1.65)}
 // The app for the Mac says itself how hard a tablet is pressed, as WebKit takes that for a mouse
-const forceOf=e=>e.pointerType==='pen'?e.pressure:window.tabletForce?.(e)??null
+const forceOf=e=>e.pointerType==='pen'?e.pressure:window.tabletForce?.(e)??unnamed(e)
+// Some tablets never say that a pen came near, and Chromium then calls them a mouse. But a button of a mouse always counts
+// as exactly half pressed, so any other force comes from a pen, for as long as that touch lasts
+let penlike=false
+function unnamed(e){
+  if(e.pointerType!=='mouse'||!e.buttons)return null
+  const f=e.pressure;if(f>0&&f!==.5)penlike=true;else if(e.type==='pointerdown')penlike=false
+  return penlike?f:null
+}
 function pressureVal(e){const f=pressure?forceOf(e):null;return f===null?1:weigh(f)}
 // Every pen is heard: higher with more speed, louder with more force
 // On a chalkboard all ink is chalk

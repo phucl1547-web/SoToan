@@ -3,6 +3,8 @@
 const {app,BrowserWindow,Menu,dialog,shell,session}=require('electron')
 const fs=require('fs'),path=require('path')
 app.setName('Sổ Toán')
+// The movements of the bars, drawers and tabs belong to this app, also on a Mac that is set to show fewer of them
+app.commandLine.appendSwitch('force-prefers-no-reduced-motion')
 // The tests use folders of their own
 const data=process.env.SOTOAN_DATA||path.join(app.getPath('appData'),'SoToan Chromium')
 const older=process.env.SOTOAN_OLDER||path.join(app.getPath('appData'),'SoToan Nhanh','DuLieu')
