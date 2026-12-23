@@ -173,6 +173,9 @@ VIẾT
   chuyển cả nhóm, kéo nút tròn để đổi cỡ, hoặc đổi màu, nhân đôi, xóa. Đổi màu cả
   nhóm không đụng tới nét tô sáng. Nhấn vào một đối tượng để chọn riêng nó, nhấn
   chỗ trống để bỏ chọn. Mỗi lần chỉ khoanh được trong một trang.
+• Chuyển sang trang khác: kéo phần đang chọn qua mép trang rồi thả. Trang sắp nhận có
+  viền xanh; phần lớn hình nằm ở trang nào thì vào trang đó, thả giữa hai trang cũng
+  không bị cắt. Kéo tới sát mép trên hoặc dưới màn hình thì các trang tự cuộn.
 • Sao chép phần đang chọn: Ctrl + C, hoặc Ctrl + X để cắt (Mac: ⌘). Sang trang khác, tab
   khác, nửa màn hình bên kia hoặc bảng vô hạn, đưa con trỏ tới chỗ cần đặt rồi Ctrl + V.
   Dán được nhiều lần. Hình, đồ thị, công thức dán xong vẫn sửa được như bản gốc.

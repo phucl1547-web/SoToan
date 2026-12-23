@@ -248,7 +248,7 @@ function overlay(){
   const c=ctx(live);c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,live.width,live.height);aim(c)
   // While a merging highlight is drawn the browser lays this canvas over the page in the same way
   const blend=gesture?.type==='ink'&&gesture.obj.merge?dark()?'lighten':'darken':'';c.loose=!blend;if(live.style.mixBlendMode!==blend)live.style.mixBlendMode=blend
-  if(selected){
+  if(selected&&!gesture?.lent){
     const o=selected,pic=gesture?.pic,turning=gesture?.turn!==undefined,b=bounds(turning?gesture.original:o)
     // While something is turned its frame turns along; so does the picture of a group
     c.save()
@@ -433,7 +433,7 @@ function stash(){
 function refresh(ms=0){if(!painting){painting=true;setTimeout(paintNext,ms)}}
 async function paintNext(){
   // Never compete with the pen
-  if(gesture&&gesture.type!=='pan'){setTimeout(paintNext,120);return}
+  if(gesture&&gesture.type!=='pan'&&!gesture.grab){setTimeout(paintNext,120);return}
   const l=leaves.filter(l=>l.near&&l!==seat&&(l.drawn!==l.p||Math.abs(l.ratio-ratioOf(l.p))>.01)).sort((a,b)=>Math.abs(a.i-idx)-Math.abs(b.i-idx))[0]
   if(!l){painting=false;return}
   const p=l.p
@@ -539,6 +539,8 @@ function extendAtEnd(motion){
 // A trackpad may send many wheel events, including momentum, for one swipe.
 let wheelScroll=null
 stage.onscroll=()=>{
+  // What is being dragged stays under the pointer
+  if(gesture?.grab&&!board()){carry(gesture);overlay()}
   looking||=requestAnimationFrame(look)
   if(wheelScroll&&performance.now()<wheelScroll.until&&stage.scrollTop>wheelScroll.top)extendAtEnd(wheelScroll)
 }
@@ -1918,7 +1920,7 @@ async function command(id,el){
     case 'overview':overview();break
     case 'rename':rename();break
     case 'help':
-      modal('Cách dùng',keys('<p><b>Chia đôi màn hình</b> bằng nút cạnh dấu + hoặc Ctrl + \\. Nhấn lại để trở về một khung. Bạn cũng có thể kéo một tab xuống nửa trái hoặc nửa phải của trang. Viết được ở cả hai bên. Nhấn tab khác để xem riêng sổ đó, nhấn lại tab đôi để trở về hai bên. Kéo hai nửa tab rời nhau, hoặc kéo vạch giữa sát mép, để thôi. Kéo một tệp PDF từ máy vào trang để vừa đọc vừa ghi chú: bật Đồng bộ nếu muốn chuyển trang cùng nhau; chọn Cắt vùng, khoanh một phần PDF rồi kéo sang trang viết hoặc nhấn Chèn.</p><p><b>Giãn dòng</b> cho phép kéo xuống giữa hai dòng để chèn chỗ trống, kéo lên để thu lại. Phần không vừa sẽ sang trang tiếp theo. Ctrl + Z để hoàn tác.</p><p>Viết bằng bút hoặc chuột. Bút máy (F) cho nét thanh nét đậm, bút chì (P) có vân giấy và tiếng viết. Dùng một ngón tay để kéo trang, hai ngón để thu phóng. Giữ nét cuối khoảng nửa giây để kẻ thẳng.</p><p>Vẽ từng cạnh bằng Đường và hình, các đầu cạnh tự chụm vào nhau. Sau đó dùng Chọn nhấn vào hình: các cạnh thành một khối kéo đỉnh và xoay được.</p><p>Ở chế độ Chọn, khoanh trọn những nét cần chọn rồi kéo đi, đổi màu, nhân đôi hoặc xóa. Nét nào còn lòi ra ngoài vùng khoanh thì không được chọn. Nhấn vào một đối tượng để chọn riêng.</p><p><b>Sao chép</b> phần đang chọn bằng Ctrl + C, hoặc cắt bằng Ctrl + X. Sang trang khác, sổ khác hoặc nửa màn hình bên kia, đưa con trỏ tới chỗ cần đặt rồi nhấn Ctrl + V.</p><p>Đang viết, nhấn giữ vào hình, ảnh, chữ hoặc nét khoảng nửa giây, thấy hiện khung thì thả ra là chọn được: kéo để di chuyển, kéo mũi tên vòng để xoay. Nhấn ra ngoài là viết tiếp. Nhấn nhanh vẫn là chấm mực. Giữ yên hơn một giây thì vòng màu mở ra quanh bút: đưa bút về phía một màu rồi thả để đổi, về giữa rồi thả để thôi.</p><p>Chọn hình rồi kéo đỉnh, kéo góc dưới để đổi cỡ, kéo mũi tên vòng ở góc trên để xoay. Đổi cỡ không làm đổi độ dày nét. Chọn Xoay để xoay khối trong không gian. Chọn Dựng rồi chạm các điểm theo thứ tự.</p><p>Bảng vô hạn: mở từ nút ☰ ở góc trái. Lăn chuột hoặc kéo để đi mọi hướng, nút khung ngắm cạnh số % để xem toàn bảng.</p><p>Đường và hình (L): chọn đường, mũi tên hoặc hình rồi kéo để vẽ. Giữ Shift để vẽ vuông, tròn đều.</p><p>Giá sách (nút cạnh ☰): xem mọi quyển sổ, gom vào thư mục, chọn kiểu bìa và màu bìa. Sổ để lâu bìa sẽ cũ dần.</p><p>Nút lông vũ ở góc trên bên phải: giao diện đơn giản, chỉ còn một thanh nổi. Kéo thanh tới bốn cạnh để đổi chỗ, nó tự bám vào góc hoặc giữa cạnh. Nhấn lại công cụ đang dùng, hoặc rê vào nút mũi tên cạnh nó, để chọn màu, độ dày, kiểu nét.</p><p>Mỗi sổ mở trong một tab ở trên cùng. Nhấn + để mở thêm sổ hoặc nhiều tệp cùng lúc, nhấn × để đóng tab. Đóng tab không xóa sổ.</p><p>Thanh trang bên trái: kéo một trang lên xuống để xếp lại. Kéo trang ra ngoài thanh, hoặc nhấn vào trang rồi nhấn Delete, để xóa.</p><p>Tẩy (E): xóa cả nét, từng phần, hoặc khúc thừa tới giao điểm gần nhất. Khi viết, gạch qua lại nhiều lần lên nét cũng xóa được.</p><p>Băng che đáp án (C): kéo qua dòng cần giấu, chạm vào băng để mở, chạm nút tròn ở góc để che lại.</p><p>B · Bút &nbsp; E · Tẩy &nbsp; V · Chọn &nbsp; H · Kéo trang (giữ H rồi rê chuột, không cần nhấn)<br>Giữ phím công cụ · Dùng tạm, thả ra là về công cụ cũ<br>Ctrl + Z / Y · Hoàn tác / Làm lại<br>Ctrl + B · Đánh dấu trang hoặc vị trí<br>Ctrl + cộng, trừ, 0 · Phóng to, thu nhỏ, về 100%<br>Ctrl + S · Tải bản sao có thể sửa<br>Esc · Bỏ chọn hoặc thoát trình chiếu</p><p>Sổ tự lưu trong trình duyệt trên máy. Tải tệp .sotoan trước khi xóa dữ liệu trình duyệt, chuyển máy hoặc đổi hồ sơ.</p>'),()=>{},'Đã hiểu');break
+      modal('Cách dùng',keys('<p><b>Chia đôi màn hình</b> bằng nút cạnh dấu + hoặc Ctrl + \\. Nhấn lại để trở về một khung. Bạn cũng có thể kéo một tab xuống nửa trái hoặc nửa phải của trang. Viết được ở cả hai bên. Nhấn tab khác để xem riêng sổ đó, nhấn lại tab đôi để trở về hai bên. Kéo hai nửa tab rời nhau, hoặc kéo vạch giữa sát mép, để thôi. Kéo một tệp PDF từ máy vào trang để vừa đọc vừa ghi chú: bật Đồng bộ nếu muốn chuyển trang cùng nhau; chọn Cắt vùng, khoanh một phần PDF rồi kéo sang trang viết hoặc nhấn Chèn.</p><p><b>Giãn dòng</b> cho phép kéo xuống giữa hai dòng để chèn chỗ trống, kéo lên để thu lại. Phần không vừa sẽ sang trang tiếp theo. Ctrl + Z để hoàn tác.</p><p>Viết bằng bút hoặc chuột. Bút máy (F) cho nét thanh nét đậm, bút chì (P) có vân giấy và tiếng viết. Dùng một ngón tay để kéo trang, hai ngón để thu phóng. Giữ nét cuối khoảng nửa giây để kẻ thẳng.</p><p>Vẽ từng cạnh bằng Đường và hình, các đầu cạnh tự chụm vào nhau. Sau đó dùng Chọn nhấn vào hình: các cạnh thành một khối kéo đỉnh và xoay được.</p><p>Ở chế độ Chọn, khoanh trọn những nét cần chọn rồi kéo đi, đổi màu, nhân đôi hoặc xóa. Nét nào còn lòi ra ngoài vùng khoanh thì không được chọn. Nhấn vào một đối tượng để chọn riêng.</p><p>Kéo phần đang chọn qua mép trang là sang được trang khác. Kéo tới sát mép trên hoặc dưới màn hình thì trang tự cuộn.</p><p><b>Sao chép</b> phần đang chọn bằng Ctrl + C, hoặc cắt bằng Ctrl + X. Sang trang khác, sổ khác hoặc nửa màn hình bên kia, đưa con trỏ tới chỗ cần đặt rồi nhấn Ctrl + V.</p><p>Đang viết, nhấn giữ vào hình, ảnh, chữ hoặc nét khoảng nửa giây, thấy hiện khung thì thả ra là chọn được: kéo để di chuyển, kéo mũi tên vòng để xoay. Nhấn ra ngoài là viết tiếp. Nhấn nhanh vẫn là chấm mực. Giữ yên hơn một giây thì vòng màu mở ra quanh bút: đưa bút về phía một màu rồi thả để đổi, về giữa rồi thả để thôi.</p><p>Chọn hình rồi kéo đỉnh, kéo góc dưới để đổi cỡ, kéo mũi tên vòng ở góc trên để xoay. Đổi cỡ không làm đổi độ dày nét. Chọn Xoay để xoay khối trong không gian. Chọn Dựng rồi chạm các điểm theo thứ tự.</p><p>Bảng vô hạn: mở từ nút ☰ ở góc trái. Lăn chuột hoặc kéo để đi mọi hướng, nút khung ngắm cạnh số % để xem toàn bảng.</p><p>Đường và hình (L): chọn đường, mũi tên hoặc hình rồi kéo để vẽ. Giữ Shift để vẽ vuông, tròn đều.</p><p>Giá sách (nút cạnh ☰): xem mọi quyển sổ, gom vào thư mục, chọn kiểu bìa và màu bìa. Sổ để lâu bìa sẽ cũ dần.</p><p>Nút lông vũ ở góc trên bên phải: giao diện đơn giản, chỉ còn một thanh nổi. Kéo thanh tới bốn cạnh để đổi chỗ, nó tự bám vào góc hoặc giữa cạnh. Nhấn lại công cụ đang dùng, hoặc rê vào nút mũi tên cạnh nó, để chọn màu, độ dày, kiểu nét.</p><p>Mỗi sổ mở trong một tab ở trên cùng. Nhấn + để mở thêm sổ hoặc nhiều tệp cùng lúc, nhấn × để đóng tab. Đóng tab không xóa sổ.</p><p>Thanh trang bên trái: kéo một trang lên xuống để xếp lại. Kéo trang ra ngoài thanh, hoặc nhấn vào trang rồi nhấn Delete, để xóa.</p><p>Tẩy (E): xóa cả nét, từng phần, hoặc khúc thừa tới giao điểm gần nhất. Khi viết, gạch qua lại nhiều lần lên nét cũng xóa được.</p><p>Băng che đáp án (C): kéo qua dòng cần giấu, chạm vào băng để mở, chạm nút tròn ở góc để che lại.</p><p>B · Bút &nbsp; E · Tẩy &nbsp; V · Chọn &nbsp; H · Kéo trang (giữ H rồi rê chuột, không cần nhấn)<br>Giữ phím công cụ · Dùng tạm, thả ra là về công cụ cũ<br>Ctrl + Z / Y · Hoàn tác / Làm lại<br>Ctrl + B · Đánh dấu trang hoặc vị trí<br>Ctrl + cộng, trừ, 0 · Phóng to, thu nhỏ, về 100%<br>Ctrl + S · Tải bản sao có thể sửa<br>Esc · Bỏ chọn hoặc thoát trình chiếu</p><p>Sổ tự lưu trong trình duyệt trên máy. Tải tệp .sotoan trước khi xóa dữ liệu trình duyệt, chuyển máy hoặc đổi hồ sơ.</p>'),()=>{},'Đã hiểu');break
     case 'settings':penMenu(el);break
     case 'steady':steadyMenu();break
     case 'pressure':pressure=!pressure;savePen();toast(pressure?'Đã bật lực nhấn':'Nét đều');break
@@ -2415,6 +2417,7 @@ function endGesture(cancel=false){
     if(cancel||!g.obj)return overlay()
     record();list().push(g.obj);born.set(g.obj,Date.now());object(ctx(base),g.obj);uncover(2);dirty();thumbSoon()
   }else if(g.type==='erase'){if(g.mutated){changed();if(mode==='erase'&&only==='color')controls()}else overlay()}
+  else if(g.grab)drop(g)
   else if(g.mutated){if(g.type==='turn'){if(g.pic&&g.turn!==undefined)turn(selected,g.original,g.turn,...g.pivot);hint(rotate?spinHint:'')}if((g.type==='point'||g.type==='rotate')&&solid(selected))fit(selected);changed()}
   else if(g.type==='lasso'){if(cancel)overlay();else choose(g)}
   else if(g.type==='pan'){if(!cancel&&g.ended&&g.tap&&g.reach<steadyHand)peek(g)}
@@ -2782,12 +2785,64 @@ stage.onpointermove=e=>{
   }else if(g.type==='resize'){
     const b=bounds(orig),k=clamp(1+(dx*b.w+dy*b.h)/(b.w**2+b.h**2),Math.min(1,32/Math.max(b.w,b.h)),board()?60:Math.min(pg().w/b.w,pg().h/b.h))
     transform(s,orig,0,0,k,b.x,b.y)
-  }else{
-    const b=bounds(orig)
-    if(!board())dx=clamp(dx,16-b.x-b.w,pg().w-b.x-16),dy=clamp(dy,16-b.y-b.h,pg().h-b.y-16)
-    transform(s,orig,dx,dy)
+  }else if(board())transform(s,orig,dx,dy)
+  else{
+    if(!g.grab)requestAnimationFrame(t=>drift(g,t))
+    g.grab={clientX:e.clientX,clientY:e.clientY};carry(g)
   }
   overlay()
+}
+// ---- Dragging from one page to another. The canvases end with their page, so what sticks out of it is shown by a
+// picture that lies over all pages. The page that has the middle of it when it is let go gets it.
+function carry(g){
+  const b=g.box??=bounds(g.original),[x,y]=xy(g.grab),r=paper.getBoundingClientRect(),place=(v,at)=>(v-at)/scale
+  const top=place(leaves[0].el.getBoundingClientRect().top,r.top),end=place(leaves.at(-1).el.getBoundingClientRect().bottom,r.top),cy=b.y+b.h/2
+  const dy=clamp(y-g.y,Math.min(0,top-cy),Math.max(0,end-cy)),leaf=leafAt(r.top+(cy+dy)*scale),q=leaf.el.getBoundingClientRect(),left=place(q.left,r.left)
+  const dx=clamp(x-g.x,left+16-b.x-b.w,left+q.width/scale-b.x-16)
+  g.dx=dx;g.dy=dy;transform(selected,g.original,dx,dy)
+  if(leaf!==g.over){
+    g.over?.el.classList.remove('aim');g.over=leaf;leaf.el.classList.toggle('aim',leaf!==seat)
+    if(leaf.p.away)bring(leaf.p).catch(console.error)
+  }
+  const p=pg(),out=b.y+dy<-4||b.y+dy+b.h>p.h+4
+  if(out&&!g.sheet){
+    const pic=g.pic||picture(g.original),m=pic.margin,el=g.sheet=document.createElement('div'),pct=(v,all)=>v/all*100+'%'
+    Object.assign(pic.style,{left:pct(4-m,b.w+8),top:pct(4-m,b.h+8),width:pct(b.w+2*m,b.w+8),height:pct(b.h+2*m,b.h+8)})
+    el.className='lent';el.style.outlineColor=mark();el.append(pic)
+  }
+  if(out!==!!g.lent){
+    g.lent=out;seat.el.classList.toggle('lending',out)
+    if(out)seat.el.append(g.sheet);else g.sheet.remove()
+  }
+  if(out)seatGlow({el:g.sheet,x:b.x+dx-4,y:b.y+dy-4,w:b.w+8,h:b.h+8,p})
+}
+// Near the upper and lower edge the pages roll on, once the pointer has moved that way
+function drift(g,last){
+  requestAnimationFrame(t=>{
+    if(gesture!==g)return
+    const s=stage.getBoundingClientRect(),y=g.grab.clientY,edge=Math.min(80,s.height*.15),up=(s.top+edge-y)/edge,down=(y-s.bottom+edge)/edge
+    if(up>0&&y<g.cy-12)stage.scrollTop-=Math.min(1,up)*1.1*Math.min(50,t-last);else if(down>0&&y>g.cy+12)stage.scrollTop+=Math.min(1,down)*1.1*Math.min(50,t-last)
+    drift(g,t)
+  })
+}
+function drop(g){
+  g.over.el.classList.remove('aim');g.sheet?.remove();g.sheet?.firstChild?.removeAttribute('style');seat.el.classList.remove('lending')
+  const s=selected,b=bounds(s),to=g.over,p=to.p
+  // Wholly on the page, unless it only sticks out a little or did so before
+  const inside=(y,h,all,was)=>{const over=y+h-all;return h>all-12?y:y<-16&&!(was<=y)?6:over>16&&!(was+h-all>=over)?all-h-6:y}
+  if(to===seat||p.away){
+    if(to!==seat)toast('Trang này chưa mở xong. Hãy thử lại.')
+    const y=inside(b.y,b.h,pg().h,g.box.y);if(y!==b.y)transform(s,g.original,g.dx,g.dy+y-b.y)
+    changed();return
+  }
+  // The size stays; only what is too large for that page shrinks
+  const r=paper.getBoundingClientRect(),q=to.el.getBoundingClientRect(),n=q.width/p.w,k=Math.min(1,(p.w-12)/b.w,(p.h-12)/b.h),w=b.w*k,h=b.h*k
+  const x=clamp((r.left+(b.x+b.w/2)*scale-q.left)/n-w/2,16-w,p.w-16),y=clamp((r.top+(b.y+b.h/2)*scale-q.top)/n-h/2,6,p.h-h-6)
+  const items=parts(s),gone=new Set(items),from=idx
+  pg().objs=list().filter(o=>!gone.has(o));dirty();activate(to.i)
+  transform(s,structuredClone(s),x-b.x,y-b.y,k,b.x,b.y,k)
+  list().push(...items);setMode(mode,s);changed();thumb(from)
+  toast('Đã chuyển sang trang '+(to.i+1),1600)
 }
 // A quick swipe keeps rolling and slows down, so long notebooks are easy to skim
 let glide=0
