@@ -20,6 +20,9 @@ CHIA ĐÔI VÀ GIÃN DÒNG
   ghi chú riêng và giữ nguyên sổ gốc.
   Hai bên cuộn riêng, chỉ bật Đồng bộ khi cần. Dùng nút mở rộng để xem riêng PDF,
   nhấn × để chỉ xem trang viết; hiện lại bằng Tùy chọn trang → Hiện PDF đi kèm.
+• PDF và sổ thu phóng riêng. Bên nào có con trỏ thì bên đó to nhỏ theo: Ctrl + lăn chuột, chụm
+  hai ngón, hoặc Ctrl và + − 0. PDF còn có nút − 100% + trên thanh của nó, nhấn số % để về vừa
+  khung. Khi PDF đã phóng to, giữ chuột kéo để xem chỗ khác. Mỗi sổ nhớ cỡ PDF của mình.
 • Chọn Cắt vùng, kéo khoanh một phần PDF rồi kéo sang trang viết hoặc nhấn Chèn.
   Xuất tệp .sotoan để giữ cả tài liệu tham chiếu lẫn bài viết.
 • Nhấn Giãn dòng (ở giao diện đơn giản: nút ⋯) rồi kéo giữa hai dòng. Kéo xuống để chèn chỗ trống, kéo lên

@@ -216,12 +216,14 @@ body.reading #spacer{padding-top:14px}
 #readerBar [data-c=refSync]{margin-left:auto}
 #clipBar{border-top:1px solid var(--border);font-size:13px;padding-left:14px}
 #clipBar span{flex:1}
-#slides{position:relative;flex:1;min-height:0;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;padding:14px 16px 0;overflow-anchor:none}
+#slides{position:relative;flex:1;min-height:0;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;padding:14px 16px 0;overflow-anchor:none;touch-action:pan-x pan-y}
 #slides:after{content:"";display:block;height:var(--tail,0px)}
-.slide{position:relative;margin:0 auto 16px;box-shadow:var(--shadow);background:white;border-radius:4px;cursor:pointer;overflow:hidden}
+.slide{position:relative;width:calc(100%*var(--zoom,1));margin:0 auto 16px;box-shadow:var(--shadow);background:white;border-radius:4px;cursor:pointer;overflow:hidden}
 .slide.active{outline:2px solid var(--green);outline-offset:2px}
 .slide img{display:block;width:100%;height:100%;pointer-events:none}
+#slides.large .slide{cursor:grab}#slides.held .slide{cursor:grabbing}
 #slides.cutting .slide{touch-action:none;cursor:crosshair}
+#readerBar .sized{display:flex;align-items:center;margin:0 5px;border-radius:9px;background:var(--hover)}#readerBar .sized button{min-width:30px}#readerBar .sized [data-c=refFit]{min-width:52px;justify-content:center;font-variant-numeric:tabular-nums}
 .clipBox{position:absolute;cursor:grab;border:2px solid #088775;background:#06b9a315;box-shadow:0 0 0 1px white,0 0 0 100vmax #132e4259}
 .clipGhost{position:fixed;transform:translate(-50%,-50%);opacity:.85;pointer-events:none;z-index:45;box-shadow:var(--shadow);outline:2px solid var(--green);border-radius:4px}
 #divider{display:grid;place-items:center;flex:none;width:10px;background:var(--bar);cursor:col-resize;touch-action:none;z-index:1}
@@ -231,7 +233,8 @@ body.readOnly #reference{position:absolute;inset:0;z-index:5}
 body.readOnly #divider,body.readOnly #writing{visibility:hidden}
 @media(max-width:740px){body.reading main{flex-direction:column}#divider{cursor:row-resize;width:auto;height:14px}#divider:after,#divider:hover:after{width:46px;height:4px}body.reading #spacer{padding-top:12px}}
 #reference{container-type:inline-size}
-@container(max-width:465px){#readerBar button span{display:none}#readerBar{gap:1px;padding:4px}#readerBar button{min-width:30px;padding:0 5px}#clipBar{font-size:12px}}
+@container(max-width:465px){#readerBar button span{display:none}#readerBar{gap:1px;padding:4px}#readerBar button{min-width:30px;padding:0 5px}#clipBar{font-size:12px}#readerBar .sized{margin:0 2px}#readerBar .sized button span{display:inline}#readerBar .sized [data-c=refFit]{min-width:44px;font-size:12px}}
+@container(max-width:430px){#readerBar :is([data-c=refOut],[data-c=refIn]){display:none}}
 @container(max-width:300px){#readerBar{flex-wrap:wrap;justify-content:center}#readerBar [data-c=refSync]{margin-left:0}}
 
 /* ---- The simple view has no bar at the top: the tabs hang from the edge, over the page */

@@ -1461,7 +1461,7 @@ function editor(kind,old){
 }
 // PDF and writing have independent geometry. The slide number travels with the note
 // through duplication, sorting, continuation pages, Undo and .sotoan backups.
-const reader=createReader({btn,update,dirty:()=>dirty(false),toast,allowed:()=>!pane&&!halves.on,changed(){splitButton();if(simple()&&book&&seat)float.seat()},canEdit:()=>!busy&&!gesture&&!dialog.open&&!sorter.busy()&&shelfEl.hidden,
+const reader=createReader({mac,btn,update,dirty:()=>dirty(false),toast,allowed:()=>!pane&&!halves.on,changed(){splitButton();if(simple()&&book&&seat)float.seat()},canEdit:()=>!busy&&!gesture&&!dialog.open&&!sorter.busy()&&shelfEl.hidden,
   goNote(i,create){
     let n=book.pages.findIndex(p=>p.slide===i)
     if(n===-1){
@@ -2449,7 +2449,7 @@ document.addEventListener('click',e=>{
 document.onkeydown=e=>{
   // The browser would enlarge the whole app instead of the paper
   const zoomed=mod(e)&&!e.altKey&&{'+':'plus','=':'plus','-':'minus','_':'minus','0':'fit'}[e.key]
-  if(zoomed){e.preventDefault();if(!gesture&&!busy&&!dialog.open&&shelfEl.hidden)command(zoomed);return}
+  if(zoomed){e.preventDefault();if(!gesture&&!busy&&!dialog.open&&shelfEl.hidden)command(reader.over()?{plus:'refIn',minus:'refOut',fit:'refFit'}[zoomed]:zoomed);return}
   if(!shelfEl.hidden){if(e.key==='Escape'&&!dialog.open){e.preventDefault();if(pop.hidden)closeShelf();else close()}return}
   if((e.ctrlKey&&e.key==='Tab'||mod(e)&&e.key.toLowerCase()==='w')&&(pane||tabs.length>1)&&!dialog.open){
     e.preventDefault();if(gesture||busy||sorter.busy())return
