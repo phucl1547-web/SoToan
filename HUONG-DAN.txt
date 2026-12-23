@@ -22,7 +22,7 @@ CHIA ĐÔI VÀ GIÃN DÒNG
   Hai bên cuộn riêng, chỉ bật Đồng bộ khi cần. Dùng nút mở rộng để xem riêng PDF,
   nhấn × để chỉ xem trang viết; hiện lại bằng Tùy chọn trang → Hiện PDF đi kèm.
 • PDF và sổ thu phóng riêng. Bên nào có con trỏ thì bên đó to nhỏ theo: Ctrl + lăn chuột, chụm
-  hai ngón, hoặc Ctrl và + − 0. PDF còn có nút − 100% + trên thanh của nó, nhấn số % để về vừa
+  hai ngón, hoặc Ctrl và + − 0. Hai sổ hay bảng cạnh nhau cũng vậy; nút ⋯ có thêm − 100% +. PDF còn có nút − 100% + trên thanh của nó, nhấn số % để về vừa
   khung. Khi PDF đã phóng to, giữ chuột kéo để xem chỗ khác. Mỗi sổ nhớ cỡ PDF của mình.
 • Chọn Cắt vùng, kéo khoanh một phần PDF rồi kéo sang trang viết hoặc nhấn Chèn.
   Xuất tệp .sotoan để giữ cả tài liệu tham chiếu lẫn bài viết.
@@ -36,7 +36,7 @@ BẮT ĐẦU
   đã lưu hoặc đổi tên sổ. Nhấn đúp vào tab cũng đổi tên được.
 • Rê chuột lên biểu tượng trên thanh công cụ để xem tên và chức năng.
 • Mỗi sổ mở trong một tab ở hàng trên cùng, như trình duyệt. Nhấn tab để sang sổ
-  đó: chỗ đang đọc và mức thu phóng được giữ nguyên. Nhấn + để mở thêm sổ, tạo sổ
+  đó: chỗ đang đọc và mức thu phóng được giữ nguyên, kể cả khi mở lại app. Nhấn + để mở thêm sổ, tạo sổ
   mới hoặc mở tệp; trong hộp chọn tệp có thể chọn nhiều PDF, .sotoan cùng lúc.
   - Nhấn × hoặc nút giữa chuột để đóng tab. Sổ không bị xóa, mở lại từ nút +.
   - Kéo tab sang ngang bằng chuột hoặc bút để đổi thứ tự. Nhấn đúp để đổi tên sổ.
@@ -182,8 +182,10 @@ VIẾT
   - Nhấn nhanh là chấm mực như thường, kể cả đè lên hình hay nét. Đang giữ mà đưa bút đi
     là viết. Giữ lâu hơn một giây thì mở vòng màu (xem dưới).
   - Tắt được ở Cài đặt bút → Nhấn giữ để chọn.
-• Vòng màu: giữ yên bút hơn một giây, các màu mở ra quanh đầu bút. Đưa bút về phía một
-  màu rồi thả để đổi, đưa về giữa rồi thả để thôi. Tắt ở Cài đặt bút → Giữ lâu để đổi
+• Chọn xong về bút: bật ở Cài đặt bút, hoặc ở thanh dưới khi đang cầm công cụ Chọn. Khoanh
+  hay nhấn chọn được rồi thì tự cầm lại bút; phần đã chọn vẫn kéo, xoay được.
+• Vòng màu: giữ yên bút, một vòng tròn quanh đầu bút vơi dần. Vơi hết (hơn một giây) thì
+  các màu mở ra. Đưa bút về phía một màu rồi thả để đổi, đưa về giữa rồi thả để thôi. Tắt ở Cài đặt bút → Giữ lâu để đổi
   màu; khi đó giữ quá 2 giây là một chấm mực.
 • Bút tô sáng: Gộp chỗ chồng nhau (bật sẵn) giữ một màu đều khi tô đè lên nhau. Tắt đi
   thì tô đè sẽ đậm dần. Nét đã tô trước đó giữ nguyên.

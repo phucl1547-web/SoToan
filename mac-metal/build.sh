@@ -35,12 +35,8 @@ sed -i '' 's/^  download(new Blob/  await download(new Blob/' "$tmp/src/files.js
 sed -i '' 's/new ResizeObserver(resize)/new ResizeObserver(()=>requestAnimationFrame(resize))/' "$tmp/src/main.js"
 cat >> "$tmp/src/main.js"  <<'JS'
 
-window.prepareToQuit=async()=>{
-  if(!book)return true
-  if(busy||turning||gesture)return false
-  title.blur()
-  return await flush() && rev===saved
-}
+window.pinchAt=pinchAt
+window.prepareToQuit=readyToQuit
 JS
 cp Ink.metal "$res/"
 cp metal.js "$tmp/src/"

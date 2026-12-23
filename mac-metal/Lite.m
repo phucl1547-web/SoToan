@@ -8,12 +8,53 @@
 @interface PenWindow : NSWindow
 @property(nonatomic,weak) Ink *inkLayer;
 @property(nonatomic,weak) Glide *glide;
+@property(nonatomic,weak) WKWebView *web;
 @end
-@implementation PenWindow
+@implementation PenWindow {double pinched;NSPoint pinchedAt;BOOL telling,rolling,resting;NSTimeInterval rolled;}
+// Paper that still rolls when the pen comes down would slide away below it, so a press ends the scrolling, like a finger
+// on the trackpad does. WebKit is told that it is over, and hears nothing more of it until the next one begins.
+- (BOOL)rests:(NSEvent *)event {
+    const NSEventPhase begun=NSEventPhaseBegan|NSEventPhaseMayBegin,over=NSEventPhaseEnded|NSEventPhaseCancelled;
+    if(event.type==NSEventTypeLeftMouseDown){resting=rolling&&event.timestamp-rolled<.15;return NO;}
+    if(event.type!=NSEventTypeScrollWheel)return NO;
+    if(event.phase&begun||(!event.phase&&!event.momentumPhase))resting=NO;
+    if(!resting){rolling=(event.phase||event.momentumPhase)&&!(event.momentumPhase&over);rolled=event.timestamp;return NO;}
+    return YES;
+}
+- (NSEvent *)lastRoll:(NSEvent *)event {
+    CGEventRef e=CGEventCreateCopy(event.CGEvent);if(!e)return nil;
+    for(CGEventField f:{kCGScrollWheelEventDeltaAxis1,kCGScrollWheelEventDeltaAxis2,kCGScrollWheelEventPointDeltaAxis1,kCGScrollWheelEventPointDeltaAxis2,kCGScrollWheelEventFixedPtDeltaAxis1,kCGScrollWheelEventFixedPtDeltaAxis2})CGEventSetIntegerValueField(e,f,0);
+    if(event.momentumPhase)CGEventSetIntegerValueField(e,kCGScrollWheelEventMomentumPhase,kCGMomentumScrollPhaseEnd);else CGEventSetIntegerValueField(e,kCGScrollWheelEventScrollPhase,kCGScrollPhaseEnded);
+    NSEvent *end=[NSEvent eventWithCGEvent:e];CFRelease(e);return end;
+}
 - (void)sendEvent:(NSEvent *)event {
+    if([self rests:event]){
+        if(rolling){rolling=NO;if(NSEvent *end=[self lastRoll:event])[super sendEvent:end];}
+        return;
+    }
     [self.inkLayer observeInput:event];
     [self.glide observeInput:event];
+    if(event.type==NSEventTypeMagnify&&self.web){[self pinch:event];return;}
     [super sendEvent:event];
+}
+// Two notebooks side by side are a page and a frame in it. After a pinch in the frame WebKit reports the next one in the
+// page with a scale of 0 and no zoom at all, so pinches are read here and the page finds out which half they are over.
+- (void)pinch:(NSEvent *)event {
+    if(event.phase==NSEventPhaseBegan||!pinched)pinched=1;
+    pinched*=fmax(.5,1+event.magnification);
+    NSPoint at=[self.web convertPoint:event.locationInWindow fromView:nil];
+    pinchedAt=NSMakePoint(at.x,self.web.isFlipped?at.y:self.web.bounds.size.height-at.y);
+    [self tellPinch];
+}
+// One step at a time. What comes in the meantime is told together
+- (void)tellPinch {
+    if(telling||pinched==1)return;
+    telling=YES;NSDictionary *m=@{@"x":@(pinchedAt.x),@"y":@(pinchedAt.y),@"k":@(pinched)};pinched=1;
+    __weak PenWindow *me=self;
+    [self.web callAsyncJavaScript:@"window.pinchAt?.(x,y,k)" arguments:m inFrame:nil inContentWorld:WKContentWorld.pageWorld completionHandler:^(id ok,NSError *err){
+        PenWindow *w=me;if(!w)return;
+        w->telling=NO;[w tellPinch];
+    }];
 }
 @end
 
@@ -48,6 +89,7 @@
     self.view=[[WKWebView alloc] initWithFrame:rect configuration:cfg];
     self.view.UIDelegate=self;
     self.view.navigationDelegate=self;
+    ((PenWindow *)self.window).web=self.view;
     NSView *root=[[NSView alloc] initWithFrame:rect];
     self.window.contentView=root;
     self.view.autoresizingMask=NSViewWidthSizable|NSViewHeightSizable;
@@ -96,6 +138,8 @@
         reply(@(result==NSModalResponseOK && !err),err.localizedDescription);
     }];
 }
+// A page that is opened again counts its strokes from the start
+- (void)webView:(WKWebView *)v didCommitNavigation:(WKNavigation *)n {[self.ink resetInk];}
 - (void)webViewWebContentProcessDidTerminate:(WKWebView *)view {
     [self.ink resetInk];
     [self.glide stop];

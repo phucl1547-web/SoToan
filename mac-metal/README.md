@@ -32,3 +32,13 @@ The smoke test also needs Python 3. It opens an isolated QA app, reads back Meta
 WebKit shows a new picture of the page only about 30 times a second while macOS saves power. Glide.mm therefore moves the paper itself while the hand tool or, on a board, the trackpad moves it, by the difference between the hand and the last picture. src/ferry.js tells it how far the page has come. It finds WebKit's layers by name. If a macOS update renames them, panning falls back to the rate of the page, and the smoke test reports it.
 
 The patch targets the current src/main.js. If that file changes, review handwriting.patch before rebuilding. Ink.mm owns the transparent view, the native drag bridge and the geometry cache. Ink.metal shades antialiased round-ended segments. metal.js sends only changed curves and provisional predictions. The original position and pressure filters stay in JavaScript. This build does not guarantee lower latency on every device.
+
+`npm run test:split` puts a PDF, a notebook and a board side by side in every order in the real app, with the frame on either side, and works in each half with AppKit mouse, trackpad and key events. It prints a matrix. It takes about 15 minutes. The window may stay in the background, and the real mouse does not reach it. `split.sh .. '[["pair","pdf","board","right"]]'` does a part. The steps are in `split-audit/scenario.js`, which `panes.test.cjs` also runs in Edge.
+
+While two books stand side by side, live ink is drawn by the Metal layer in both halves. The main window numbers the strokes, knows which half each belongs to and clips it to that half. `split.sh .. hard` tests what may go wrong while a stroke is being written.
+
+WebKit reports a drawing tablet as a mouse without any force. Ink.mm therefore tells the page how hard the pen is pressed, for every pen and with Metal or Canvas. `split.sh .. force` tests it with simulated tablet events. No physical tablet is part of the tests.
+
+On a board the finished picture is moved and enlarged by its layer. It is drawn again only when its margin is used up or the zoom rests. The smoke test compares it with a full redraw.
+
+`npm run test:quit` quits the app right after a stroke in either half and checks that it is on the disk after the next start.

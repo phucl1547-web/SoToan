@@ -104,6 +104,18 @@ const shot=process.argv[2]
     await click('laser');await pick(200,160);await is('laser',0);await click('pen');await click('settings');await snap('-menu');await click('tapping');const m=(await objs()).length;await pick(200,160);await is('pen',0);assert.equal((await objs()).length,m+1)
     await p.reload();await p.waitForTimeout(600);await pick(250,160);await is('pen',0,'remembered');await done();console.log('taps ok')
   }
+  // If wanted, the selection tool gives the pen back as soon as something is chosen
+  const after=async()=>{
+    const {p,click,objs,path,tap,is,wait,done}=await open(),K=p.keyboard,loop=y=>[[80,y-15],[320,y-15],[320,y+15],[80,y+15],[80,y-13]];await click('add')
+    await path([[100,200],[300,200]]);await path([[100,300],[300,300]]);await K.press('v');await path(loop(200));await is('select',1,'off at first');await K.press('Escape')
+    await K.press('v');await click('penAfter');await path(loop(500));await is('select',0,'nothing chosen: the tool stays');await path(loop(200));await is('pen',1,'chosen')
+    const was=await objs();await path([[200,200],[220,240]]);let now=await objs();near(now[0].pts[0][1]-was[0].pts[0][1],40,'still moved');await is('pen',1)
+    await path([[500,600],[600,640]]);await is('pen',0);assert.equal((await objs()).length,3,'and writing goes on beside it')
+    await click('fountain');await K.press('v');await tap(200,300);await is('fountain',1,'the pen used last, after a tap too');await K.press('Escape')
+    // Held with its key it goes back by itself, as before
+    await click('marker');await K.down('v');await wait(300);await path(loop(300));await is('select',1);await K.up('v');await is('marker',1);await K.press('Escape')
+    await p.reload();await wait(600);await K.press('v');await tap(200,300);await is('fountain',1,'remembered');await done();console.log('after ok')
+  }
   const kinds=async()=>{
     const {p,click,objs,path,tap,pick,offered,is,cur,wait,snap,at,done}=await open(),K=p.keyboard;await click('add')
     // Typed words, a solid, a filled shape, a drawn triangle, a picture
@@ -156,5 +168,5 @@ const shot=process.argv[2]
     await fire('pointerdown',200,96);await fire('pointermove',203,102);await fire('pointermove',206,108);await fire('pointerup',206,108);await is('pen',0);assert.equal((await objs()).length,2)
     await done();console.log('pens ok')
   }
-  try{const bad=(await Promise.allSettled([keys(),taps(),kinds(),figures(),board(),pens()])).filter(r=>r.reason);for(const r of bad)console.error(r.reason);if(bad.length)throw Error(bad.length+' failed');console.log('Passed borrowed tools and selecting while writing')}finally{await browser.close()}
+  try{const bad=(await Promise.allSettled([keys(),taps(),after(),kinds(),figures(),board(),pens()])).filter(r=>r.reason);for(const r of bad)console.error(r.reason);if(bad.length)throw Error(bad.length+' failed');console.log('Passed borrowed tools and selecting while writing')}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

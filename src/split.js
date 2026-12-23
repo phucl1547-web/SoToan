@@ -51,7 +51,8 @@ export function splitter(desk,{calm,said,changed,moved,pushed}){
     if(!frame){
       side=where;part=share;folded=false;frame=document.createElement('iframe');frame.id='pane';frame.title='Nửa màn hình thứ hai'
       const ready=ask(null,'opened',20000);if(apart)frame.dataset.pane=book;else frame.src=location.pathname.split('/').pop()+'?pane='+encodeURIComponent(book)
-      id=book;desk.append(frame);if(apart){const d=frame.contentDocument;d.open();d.write(page);d.close()}
+      // Its width first: a page written into it is laid out at once, and finds its place for that width
+      id=book;seat();desk.append(frame);if(apart){const d=frame.contentDocument;d.open();d.write(page);d.close()}
       seat();changed();slide()
       const got=await ready.catch(()=>null);if(got!==book){drop();throw Error('Không mở được sổ ở nửa bên kia')}
     }else{
@@ -74,6 +75,8 @@ export function splitter(desk,{calm,said,changed,moved,pushed}){
     if(!await ask({release:true},'released').catch(()=>false))throw Error('Nửa bên kia chưa lưu xong, hãy thử lại')
     drop()
   })
+  // Is everything there on the disk? `still`: it already was, and nothing was changed since. Without an answer it is not.
+  const kept=()=>inTurn(()=>frame?ask({keep:true},'kept').catch(()=>null):{ok:true,still:true})
   const flip=()=>{side=side==='left'?'right':'left';part=1-part;seat();changed()}
   // ---- The line between them
   let held=null,due=0,gone=''
@@ -96,6 +99,6 @@ export function splitter(desk,{calm,said,changed,moved,pushed}){
     const p=on()?part:.5;zone.style.left=at==='left'?0:p*100+'%';zone.style.width=(at==='left'?p:1-p)*100+'%'
     if(fresh&&!calm())zone.animate([{opacity:0,scale:.94},{opacity:1,scale:1}],{duration:200,easing:'cubic-bezier(.2,1,.3,1)'})
   }
-  return {open,close,fold,flip,tell,aim,show,get on(){return on()},get id(){return id},get side(){return side},get part(){return part},get active(){return active&&on()},
+  return {open,close,kept,fold,flip,tell,aim,show,get on(){return on()},get id(){return id},get side(){return side},get part(){return part},get active(){return active&&on()},
     set active(v){active=v},focus(){frame?.contentWindow.focus()}}
 }

@@ -14,10 +14,11 @@ export function colourWheel(root,{calm,tick}){
       if(span/(n-1)*R>=43||R>230)return {R,at:Array.from({length:n},(_,i)=>from+span*i/(n-1))}
     }
   }
-  // A ring fills while the pen rests, so that the wheel does not come as a surprise
+  // A ring round the pen runs down while it rests: when nothing is left of it the wheel opens. It says how long that takes,
+  // so it also moves for those who want little movement
   function charge(x,y,color,ms){
-    drop();root.hidden=false;root.innerHTML=`<svg class="wait" viewBox="-20 -20 40 40" style="--ink:${color}"><circle r="15"/><circle r="15" pathLength="1"/></svg>`;root.style.translate=`${x}px ${y}px`
-    if(!calm())root.querySelector('circle+circle').animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:ms,fill:'both',easing:'cubic-bezier(.4,0,.7,1)'})
+    drop();root.hidden=false;root.innerHTML=`<svg class="wait" viewBox="-34 -34 68 68" style="--ink:${color}"><circle r="27"/><circle r="27" pathLength="1"/></svg>`;root.style.translate=`${x}px ${y}px`
+    root.querySelector('circle+circle').animate([{strokeDashoffset:0},{strokeDashoffset:-1}],{duration:ms,fill:'both'});root.firstChild.animate([{opacity:0},{opacity:1}],{duration:140})
   }
   function drop(){if(w)return;root.hidden=true;root.innerHTML=''}
   function open(x,y,colors,now){
@@ -26,18 +27,22 @@ export function colourWheel(root,{calm,tick}){
     root.innerHTML=`<i class="halo" style="--R:${R}px"></i><i class="heart" style="--ink:${now}"></i>`+colors.map(([v,shown],i)=>`<b class="${shown===now?'now':''}" style="--ink:${shown};translate:${R*Math.cos(at[i])}px ${R*Math.sin(at[i])}px"></b>`).join('')
     w={x,y,R,at,colors,on:-1,petals:[...root.querySelectorAll('b')],heart:root.querySelector('.heart'),now}
     if(calm())return
-    w.petals.forEach((p,i)=>p.animate([{translate:'0 0',scale:.2,opacity:0},{opacity:1,offset:.35},{translate:p.style.translate,scale:1,opacity:1}],{duration:430,delay:i*22,easing:spring,fill:'backwards'}))
-    root.querySelector('.halo').animate([{scale:.2,opacity:0},{scale:1,opacity:1}],{duration:380,easing:'cubic-bezier(.2,1,.3,1)'});w.heart.animate([{scale:.2},{scale:1}],{duration:420,easing:spring})
+    w.petals.forEach((p,i)=>p.animate([{translate:'0 0',scale:.2,opacity:0},{opacity:1,offset:.35},{translate:p.style.translate,scale:1,opacity:1}],{duration:260,delay:i*12,easing:'cubic-bezier(.2,1.25,.4,1)',fill:'backwards'}))
+    root.querySelector('.halo').animate([{scale:.2,opacity:0},{scale:1,opacity:1}],{duration:260,easing:'cubic-bezier(.2,1,.3,1)'});w.heart.animate([{scale:.2},{scale:1}],{duration:420,easing:spring})
   }
   function move(x,y){
     if(!w)return
     const dx=x-w.x,dy=y-w.y,far=Math.hypot(dx,dy);let on=-1
-    if(far>grown){
+    if(far>(w.on<0?grown:grown-8)){
       const a=Math.atan2(dy,dx),off=w.at.map(b=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)))),i=off.indexOf(Math.min(...off))
       if(off[i]<Math.max(tau/w.at.length,.7))on=i
+      // Halfway between two colours the hand trembles: the one that is lit stays so until the other is clearly nearer
+      if(on>=0&&w.on>=0&&on!==w.on&&off[w.on]-off[on]<.24)on=w.on
     }
     w.heart.style.translate=on<0?'0 0':`${Math.cos(w.at[on])*Math.min(16,far/5)}px ${Math.sin(w.at[on])*Math.min(16,far/5)}px`
     if(on===w.on)return
+    // One that is still on its way out gets there at once, or it would not light up before it has arrived
+    if(on>=0)for(const a of w.petals[on].getAnimations())if(!(a instanceof CSSTransition))a.finish()
     w.on=on;w.petals.forEach((p,i)=>{const r=w.R+(i===on?11:0);p.classList.toggle('on',i===on);p.style.translate=`${r*Math.cos(w.at[i])}px ${r*Math.sin(w.at[i])}px`})
     w.heart.style.setProperty('--ink',on<0?w.now:w.colors[on][1]);if(on>=0){tick(on);if(!calm())w.heart.animate([{scale:.8},{scale:1.18},{scale:1}],{duration:260,easing:'ease-out'})}
   }

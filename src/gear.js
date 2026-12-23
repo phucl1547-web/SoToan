@@ -1,4 +1,4 @@
-import {plain,pane} from './glass.js'
+import {plain,pane,bent} from './glass.js'
 // What the floating bar can be made of: drawn pens for the pencil case, and the lens of the liquid glass
 const dark='#22323c'
 const stroke=`stroke="${dark}" stroke-width="1.1" stroke-linejoin="round"`
@@ -14,17 +14,8 @@ const things={
 }
 export const drawn=k=>Object.hasOwn(things,k)
 export const thing=(k,color)=>`<span class="thing"><svg viewBox="0 0 26 58" fill="none">${things[k](color)}</svg></span>`
-// ---- Liquid glass. A pane is flat in the middle and rounds off towards its rim, so light passes straight through
-// the middle and is bent more and more towards the rim. How far follows from the slope of that rounding and the law
-// of refraction. The map says for every pixel where it looks: red to the side, green up or down, and blue how much
+// ---- Liquid glass, see glass.js for how light is bent. The map says for every pixel where it looks: red to the side, green up or down, and blue how much
 // it belongs to the rim, which stays sharp while the middle is a little frosted.
-const table=(()=>{
-  const n=256,thick=1.15,out=[];let most=0
-  for(let i=0;i<n;i++){
-    const t=(i+.5)/n,h=(1-(1-t)**4)**.25,slope=(1-t)**3/h**3*thick,a=Math.atan(slope),b=Math.asin(Math.sin(a)/1.5),d=(h*thick+.35)*Math.tan(a-b);out.push(d);most=Math.max(most,d)
-  }
-  return out.map(d=>d/most)
-})()
 const maps=new Map()
 export function lens(w,h,r,rim){
   const key=[w,h,r,rim].join();if(maps.has(key))return maps.get(key)
@@ -32,22 +23,20 @@ export function lens(w,h,r,rim){
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
     const X=x+.5-w/2,Y=y+.5-h/2,a=Math.abs(X)-w/2+r,b=Math.abs(Y)-h/2+r,far=Math.hypot(Math.max(a,0),Math.max(b,0)),d=r-far-Math.min(Math.max(a,b),0)
     let u=0,v=0;if(a>0&&b>0){u=a/far;v=b/far}else if(a>b)u=1;else v=1
-    const t=Math.min(1,Math.max(0,d)/rim),k=t<1?table[t*256|0]:0,i=(y*w+x)*4,s=1-t
+    const t=Math.min(1,Math.max(0,d)/rim),k=t<1?bent[t*256|0]:0,i=(y*w+x)*4,s=1-t
     im.data[i]=128-127*k*u*Math.sign(X);im.data[i+1]=128-127*k*v*Math.sign(Y);im.data[i+2]=255*s*s*(3-2*s);im.data[i+3]=255
   }
   c.putImageData(im,0,0);const url=el.toDataURL();maps.set(key,url);if(maps.size>24)maps.delete(maps.keys().next().value)
   return url
 }
-// The filter that looks through the map. Blue light is bent a little more than red, which gives the rim its hint
-// of colour.
+// The filter that looks through the map
 export function grind(id,w,h,{radius,rim,bend,frost}){
   if(plain)return pane(id,{radius,rim,bend,frost})
   let f=document.getElementById(id)
   if(!f){
-    const only=['1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0','0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0','0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0']
+    // One look through the map, one blur, and the two joined
     document.querySelector('#optics').insertAdjacentHTML('beforeend',`<filter id="${id}" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB" x="0" y="0"><feImage result="map" x="0" y="0" preserveAspectRatio="none"/>
-      ${only.map((m,i)=>`<feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G" data-part="${i}" result="d${i}"/><feColorMatrix in="d${i}" values="${m}" result="c${i}"/>`).join('')}
-      <feBlend in="c0" in2="c1" mode="screen" result="c01"/><feBlend in="c01" in2="c2" mode="screen" result="sharp"/>
+      <feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G" result="sharp"/>
       <feGaussianBlur in="SourceGraphic" result="soft"/><feColorMatrix in="map" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 1 0 0" result="edge"/><feComposite in="sharp" in2="edge" operator="in" result="ring"/><feMerge><feMergeNode in="soft"/><feMergeNode in="ring"/></feMerge></filter>`)
     f=document.getElementById(id)
   }
@@ -55,7 +44,7 @@ export function grind(id,w,h,{radius,rim,bend,frost}){
   if(f.dataset.lens===key)return
   const m=f.querySelector('feImage');for(const el of [f,m]){el.setAttribute('width',w);el.setAttribute('height',h)}
   m.setAttribute('href',lens(w,h,radius,rim))
-  f.querySelectorAll('feDisplacementMap').forEach((d,i)=>d.setAttribute('scale',bend*2*(1+(i-1)*.045)))
+  f.querySelector('feDisplacementMap').setAttribute('scale',bend*2)
   f.querySelector('feGaussianBlur').setAttribute('stdDeviation',frost)
   f.dataset.lens=key
 }

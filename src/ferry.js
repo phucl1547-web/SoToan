@@ -3,9 +3,11 @@
 // Glide.mm moves it on from where this page last put it to where the hand is. What this page has to tell it is how far it
 // has come, and that has to reach the screen together with the picture: an empty element inside the paper carries it as
 // its position. In every browser nothing here does anything.
-const bridge=window===window.top&&window.webkit?.messageHandlers?.glide
-// The picture of a board reaches this many CSS pixels beyond the window on every side, so no gap opens at the edge
-export const hem=bridge?128:0
+const mac=window.webkit?.messageHandlers?.glide,bridge=window===window.top&&mac
+// The picture of a board reaches `hem` CSS pixels beyond the window on every side, so no gap opens at the edge. The page
+// itself moves it by up to `room` before it draws again, and the rest is for the app
+export const hem=mac?192:0,room=104
+const reach=hem-room
 const gone=[0,0],tell=m=>bridge.postMessage(m).catch(()=>{})
 let mark=null
 // The hand has moved the paper of a board by this much
@@ -18,8 +20,8 @@ export function tag(paper){
 }
 // Taken in the hand at (x, y): a board, or pages that scroll in `stage`
 export function hold(x,y,stage){
-  if(bridge)tell(stage?{pages:true,x,y,left:stage.scrollLeft,top:stage.scrollTop,right:stage.scrollWidth-stage.clientWidth,bottom:stage.scrollHeight-stage.clientHeight}:{hem,x,y,left:gone[0],top:gone[1]})
+  if(bridge)tell(stage?{pages:true,x,y,left:stage.scrollLeft,top:stage.scrollTop,right:stage.scrollWidth-stage.clientWidth,bottom:stage.scrollHeight-stage.clientHeight}:{hem:reach,x,y,left:gone[0],top:gone[1]})
 }
 export function drop(){if(bridge)tell({drop:true})}
 // Two fingers on the trackpad. The time says which movements are already part of `gone`
-export function roll(e){if(bridge&&!e.deltaMode)tell({hem,wheel:performance.timeOrigin+e.timeStamp,left:gone[0],top:gone[1]})}
+export function roll(e){if(bridge&&!e.deltaMode)tell({hem:reach,wheel:performance.timeOrigin+e.timeStamp,left:gone[0],top:gone[1]})}

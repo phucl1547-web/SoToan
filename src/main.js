@@ -30,7 +30,7 @@ import {slates,woods} from './slate.js'
 import {floatBar,recall as recallFloat,looks,stuffs,heights,kits,dyes as cases} from './float.js'
 import {thing,drawn,grind} from './gear.js'
 import * as ferry from './ferry.js'
-import {behind as backdrop,stir,renew,sway} from './glass.js'
+import {behind as backdrop,stir,renew} from './glass.js'
 import {appear,swap,glider,pop as bounce,still as calm} from './motion.js'
 import {setGround,onGround,dark,tone,paint as stick,base as slate} from './ground.js'
 import {plain,solid,targets,snap,pieces,gather,assemble} from './join.js'
@@ -64,7 +64,7 @@ const writes=m=>m==='pen'||m==='fountain'||m==='pencil'
 // With one of these in the hand a tap selects what is under it and the tool stays: a press beside it writes on
 const inks=m=>writes(m)||m==='marker'||m==='line',holding=()=>inks(mode)?mode:'select'
 function penPreferences(){
-  const defaults={color:colors[0],marker:'#ffda40',size:3,broad:23,nibSize:4,flair:70,leadColor:'#3b3f45',leadSize:3.5,lead:55,sound:true,volume:50,amp:100,hand:0,writer:'pen',penOnly:true,pressure:true,straight:true,foresee:true,catching:true,scratch:true,tapping:true,dialing:true,merging:true,silky:true,strength:60,fast:false,style:'solid',lineStyle:'solid',figure:'line',rubber:'whole',wipe:12,steady:restore()}
+  const defaults={color:colors[0],marker:'#ffda40',size:3,broad:23,nibSize:4,flair:70,leadColor:'#3b3f45',leadSize:3.5,lead:55,sound:true,volume:50,amp:100,hand:0,writer:'pen',penOnly:true,pressure:true,straight:true,foresee:true,catching:true,scratch:true,tapping:true,dialing:true,penAfter:false,merging:true,silky:true,strength:60,fast:false,style:'solid',lineStyle:'solid',figure:'line',rubber:'whole',wipe:12,steady:restore()}
   try{
     const saved=JSON.parse(localStorage.getItem(prefsKey))
     if(saved){
@@ -84,9 +84,9 @@ function penPreferences(){
   }catch{}
   return defaults
 }
-let {color,marker,size,nibSize,flair,leadColor,leadSize,lead,sound,volume,amp,hand,writer,broad,penOnly,pressure,straight,foresee,catching,scratch,tapping,dialing,merging,silky,strength,steady,fast,style,lineStyle,figure,rubber,wipe}=penPreferences()
+let {color,marker,size,nibSize,flair,leadColor,leadSize,lead,sound,volume,amp,hand,writer,broad,penOnly,pressure,straight,foresee,catching,scratch,tapping,dialing,penAfter,merging,silky,strength,steady,fast,style,lineStyle,figure,rubber,wipe}=penPreferences()
 function savePen(){
-  try{localStorage.setItem(prefsKey,JSON.stringify({color,marker,size,nibSize,flair,leadColor,leadSize,lead,sound,volume,amp,hand,writer,broad,penOnly,pressure,straight,foresee,catching,scratch,tapping,dialing,merging,silky,strength,steady,fast,style,lineStyle,figure,rubber,wipe}))}
+  try{localStorage.setItem(prefsKey,JSON.stringify({color,marker,size,nibSize,flair,leadColor,leadSize,lead,sound,volume,amp,hand,writer,broad,penOnly,pressure,straight,foresee,catching,scratch,tapping,dialing,penAfter,merging,silky,strength,steady,fast,style,lineStyle,figure,rubber,wipe}))}
   catch{toast('Không lưu được cài đặt bút cho lần mở sau.')}
   share();prime()
 }
@@ -97,6 +97,8 @@ const tinted=()=>mode==='marker'?marker:mode==='pencil'?leadColor:color
 const pg=()=>book.pages[idx], list=()=>pg().objs, board=()=>!!book?.pages[idx]?.board
 const clamp=(x,l,h)=>Math.min(h,Math.max(l,x))
 function toast(s,ms=2600,undo=false){const t=$('#toast');t.hidden=false;t.textContent=s;if(undo)t.insertAdjacentHTML('beforeend','<button data-c="restore">Hoàn tác</button>');clearTimeout(toastTimer);if(ms)toastTimer=setTimeout(()=>t.hidden=true,ms)}
+// How large the paper is, wherever that is written
+function sized(s){for(const b of all('[data-c=fit]'))b.textContent=s}
 function hint(msg){$('#tip').textContent=msg;$('#tip').hidden=!msg}
 function status(s,theirs){
   $('#title').dataset.state=/✓/.test(s)?'saved':/^Đang/.test(s)?'saving':'open'
@@ -108,7 +110,7 @@ function close(){pop.hidden=true}
 function popup(el,html){
   // In the simple view most buttons are out of sight: open beside the floating bar instead
   if(simple()&&!el?.getClientRects().length)el=$('#float [data-c=more]')
-  pop.innerHTML=html;pop.hidden=false;update()
+  pop.innerHTML=html;pop.hidden=false;update();sized($('[data-c=fit]').textContent)
   const b=el.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight
   pop.style.left=clamp(b.left+(b.width-w)/2,7,innerWidth-w-7)+'px'
   pop.style.top=clamp(b.top>innerHeight/2?b.top-h-7:b.bottom+7,6,innerHeight-h-7)+'px'
@@ -156,6 +158,25 @@ async function flush(){
     status('Chưa lưu');toast('Không lưu được trên máy. Hãy xuất tệp .sotoan để giữ bài.',6500);return false
   }).finally(()=>saving=null)
   return saving
+}
+// Everything of this window on the disk: true only when that is known. Work that is under way may finish first, but a pen
+// that is down is not lifted for anyone
+async function allKept(){
+  for(const from=performance.now();(busy||turning)&&performance.now()-from<6000;)await new Promise(ok=>setTimeout(ok,25))
+  if(busy||turning||gesture)return false
+  if(book&&board()&&keepCamera())dirty()
+  return !book||await flush()&&rev===saved&&!gesture
+}
+// The same for both halves, before the window goes away for good. A half that is folded away or still opening counts as
+// well, and one that does not answer has not saved. What changed while the other half was writing is looked at again.
+async function readyToQuit(){
+  title.blur()
+  for(let i=0;i<4;i++){
+    const at=rev,[mine,theirs]=await Promise.all([allKept(),halves.kept()])
+    if(!mine||!theirs?.ok)return false
+    if(rev===at&&rev===saved&&theirs.still)return true
+  }
+  return false
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()})
 window.onbeforeunload=e=>{if(rev!==saved){flush();e.preventDefault();e.returnValue=true}}
@@ -226,14 +247,20 @@ function changed(){if(!board())pinNear();draw();dirty();thumbSoon()}
 // Low latency must never ask for a desynchronized canvas. The browser may hand such a canvas to the screen as a layer that
 // knows no transparency, and as this one lies over the paper the whole page turns black, on Windows as on a Mac. It only
 // takes pen samples as soon as they arrive, and lets the system draw the last bit of ink where it can.
-function ctx(el){const c=el.getContext('2d');aim(c);return c}
-const aim=c=>{const m=c.canvas===base?rim():0;c.setTransform(ratio,0,0,ratio,m-view.x*ratio,m-view.y*ratio)}
+function ctx(el){if(el===live)topEmpty=false;const c=el.getContext('2d');aim(c);return c}
+// Is the upper canvas empty? Then there is nothing to wipe, and nothing of it to be seen through the glass. While the paper
+// moves WebKit would otherwise copy all of it for every picture
+let topEmpty=false
+const idle=()=>!selected&&!doomed&&(!gesture||gesture.type==='pan')
+const aim=c=>{const low=c.canvas===base,m=low?rim():0,o=low?origin():view;c.setTransform(ratio,0,0,ratio,m-o.x*ratio,m-o.y*ratio)}
+// The place on the board where the picture on the lower canvas begins. In the Mac app that is not always what is in view
+const origin=()=>board()&&shown?.zoom===zoom?shown:view
 // How far the picture of a board reaches beyond the window, in its pixels
 const rim=()=>board()?Math.round(ferry.hem*devicePixelRatio):0
 // What the lower canvas shows at the moment, or null when that is not known. Changing the tool, erasing, undoing
 // or letting go of a selection then only draws what differs, which on a full page saves drawing every stroke again
 let onPaper=null
-const setting=p=>[p.board?'board':'page',p.paper,p.rule||1,p.w,p.h,p.bg,p.ground,ratio,base.width,base.height,...p.board?[view.x,view.y,scale]:[]].join()
+const setting=p=>[p.board?'board':'page',p.paper,p.rule||1,p.w,p.h,p.bg,p.ground,ratio,base.width,base.height,...p.board?[origin().x,origin().y,scale]:[]].join()
 function showing(){
   const p=pg(),hidden=selected?new Set(parts(selected)):null,list=hidden?p.objs.filter(o=>!hidden.has(o)):[...p.objs]
   return {key:setting(p),bg:p.bg&&F.img(p.bg)||null,list,pics:pictures(list,F.img)}
@@ -259,12 +286,19 @@ function refine(){
 }
 function draw(){
   if(!book)return
-  const now=showing(),areas=board()&&blurry?null:stale(now)
   if(board()){
+    if(blurry||!onPaper||shown?.zoom!==zoom)shown=null
+    else if(pending)travel()
     cancelAnimationFrame(pending);clearTimeout(crisp);pending=0;blurry=false
+  }
+  const now=showing(),areas=stale(now)
+  if(board()){
     if(areas)for(const a of areas)mend(a)
-    else{const t=performance.now();paint(0,0,base.width,base.height);cost=performance.now()-t;clearTimeout(resting)}
-    onPaper=now;shown={...view,zoom};ferry.tag(paper);overlay();fetchView();return
+    else{
+      shown={...view,zoom};now.key=setting(pg())
+      const t=performance.now();paint(0,0,base.width,base.height);cost=performance.now()-t;clearTimeout(resting)
+    }
+    onPaper=now;shown||={...view,zoom};poise();ferry.tag(paper);overlay();fetchView();return
   }
   if(areas)for(const a of areas)mend(a)
   else{const t=performance.now();sheet(ctx(base),pg(),selected);cost=performance.now()-t;clearTimeout(resting)}
@@ -283,6 +317,7 @@ function handlesOf(b){
 // Frames and handles, light on the chalk background
 const mark=()=>dark()?'#8df0db':'#0c8e7e'
 function overlay(){
+  if(topEmpty&&idle()){stir();return}
   const c=ctx(live);c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,live.width,live.height);aim(c)
   // While a merging highlight is drawn the browser lays this canvas over the page in the same way
   const blend=gesture?.type==='ink'&&gesture.obj.merge?dark()?'lighten':'darken':'';c.loose=!blend;if(live.style.mixBlendMode!==blend)live.style.mixBlendMode=blend
@@ -319,6 +354,7 @@ function overlay(){
     c.save();c.beginPath();for(const p of gesture.loop)c.lineTo(...p)
     c.fillStyle=mark()+'1c';c.fill();c.lineWidth=1.8/scale;c.strokeStyle=mark();c.lineJoin=c.lineCap='round';c.setLineDash([6/scale,5/scale]);c.stroke();c.restore()
   }
+  topEmpty=idle()
   if(gesture?.type!=='ink')stir()
 }
 // An endless board has no pages. Its canvases are only as large as the window, whatever the size of the
@@ -326,12 +362,12 @@ function overlay(){
 let view={x:0,y:0},shown=null,pending=0,crisp=0,blurry=false,cost=0,fetching=false,camTimer
 const farthest=.003
 const visible=()=>({x:view.x,y:view.y,w:live.width/ratio,h:live.height/ratio})
-const drawnPart=()=>({x:view.x-rim()/ratio,y:view.y-rim()/ratio,w:base.width/ratio,h:base.height/ratio})
+const drawnPart=()=>({x:origin().x-rim()/ratio,y:origin().y-rim()/ratio,w:base.width/ratio,h:base.height/ratio})
 function camera(x,y,z=zoom){
   zoom=scale=z;ratio=z*devicePixelRatio
   // Whole device pixels, so a moved picture stays exact
   view={x:Math.round(x*ratio)/ratio,y:Math.round(y*ratio)/ratio}
-  $('[data-c=fit]').textContent=(zoom<.1?String(+(zoom*100).toFixed(1)).replace('.',','):Math.round(zoom*100))+'%'
+  sized((zoom<.1?String(+(zoom*100).toFixed(1)).replace('.',','):Math.round(zoom*100))+'%')
   pending||=requestAnimationFrame(travel)
   clearTimeout(camTimer);camTimer=setTimeout(()=>{if(board()&&keepCamera())dirty()},900)
 }
@@ -343,8 +379,8 @@ const centre=b=>camera(b.x+b.w/2-stage.clientWidth/2/zoom,b.y+b.h/2-stage.client
 // Draw a rectangle of the canvas, given in device pixels
 function paint(x,y,w,h){
   if(w<=0||h<=0)return
-  const c=ctx(base),m=rim();c.save();c.setTransform(1,0,0,1,0,0);c.beginPath();c.rect(x,y,w,h);c.clip();aim(c)
-  region(c,pg(),{x:view.x+(x-m)/ratio,y:view.y+(y-m)/ratio,w:w/ratio,h:h/ratio,ratio,scale},selected);c.restore()
+  const c=ctx(base),m=rim(),o=origin();c.save();c.setTransform(1,0,0,1,0,0);c.beginPath();c.rect(x,y,w,h);c.clip();aim(c)
+  region(c,pg(),{x:o.x+(x-m)/ratio,y:o.y+(y-m)/ratio,w:w/ratio,h:h/ratio,ratio,scale},selected);c.restore()
 }
 const patch=o=>mend(footprint(o))
 // Draw one area of a page again, at k pixels a unit: whole pixels, so that no seam is left
@@ -358,8 +394,21 @@ function mend(a){
   if(!board())return fix(base.getContext('2d'),pg(),ratio,a,selected)
   if(pending)travel()
   if(blurry)return
-  const m=rim(),x=Math.max(0,Math.floor((a.x-view.x)*ratio)+m),y=Math.max(0,Math.floor((a.y-view.y)*ratio)+m)
-  paint(x,y,Math.min(base.width,Math.ceil((a.x+a.w-view.x)*ratio)+m)-x,Math.min(base.height,Math.ceil((a.y+a.h-view.y)*ratio)+m)-y)
+  const m=rim(),o=origin(),x=Math.max(0,Math.floor((a.x-o.x)*ratio)+m),y=Math.max(0,Math.floor((a.y-o.y)*ratio)+m)
+  paint(x,y,Math.min(base.width,Math.ceil((a.x+a.w-o.x)*ratio)+m)-x,Math.min(base.height,Math.ceil((a.y+a.h-o.y)*ratio)+m)-y)
+}
+// WebKit takes longer to copy a picture this large than the screen has for one frame, while the app can show a finished
+// one anywhere and at any size for nothing. So in the Mac app the lower canvas itself is moved and enlarged, and is
+// drawn anew only when its margin is used up or the fingers rest.
+function poise(){
+  if(!ferry.hem)return
+  const k=zoom/shown.zoom,m=ferry.hem*(1-k),x=(shown.x-view.x)*zoom+m,y=(shown.y-view.y)*zoom+m,s=base.style
+  s.transformOrigin='0 0';s.willChange='transform';s.transform=k===1?`translate(${x}px,${y}px)`:`translate(${x}px,${y}px) scale(${k})`
+}
+// How much of the window, at most, the enlarged or shrunk picture leaves empty on one side
+function bareness(k){
+  const d=devicePixelRatio,W=stage.clientWidth,H=stage.clientHeight,x=(shown.x-view.x)*zoom-ferry.hem*k,y=(shown.y-view.y)*zoom-ferry.hem*k
+  return Math.max(x/W,(W-x-base.width/d*k)/W,y/H,(H-y-base.height/d*k)/H)
 }
 // After the camera moved: shift the picture and draw only the strips that came into view
 function travel(){
@@ -370,9 +419,16 @@ function travel(){
   flags()
   const k=zoom/shown.zoom,dx=Math.round((shown.x-view.x)*ratio),dy=Math.round((shown.y-view.y)*ratio)
   const near=Math.abs(dx)<W&&Math.abs(dy)<H
-  if(k===1?!near:cost<8){sway();return draw()}
+  const easy=ferry.hem&&(k===1?Math.max(Math.abs(dx),Math.abs(dy))<=ferry.room*devicePixelRatio:cost<12?k<2.2&&bareness(k)<.1:k<4&&bareness(k)<.4)
+  if(!easy&&(k===1?!near:ferry.hem||cost<8)){shown=null;return draw()}
+  if(easy){
+    if(k!==1){blurry=true;onPaper=null}
+    if(blurry){clearTimeout(crisp);crisp=setTimeout(draw,90)}
+    poise();ferry.tag(paper);overlay();renew();return
+  }
   const c=base.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='copy'
   const m=rim()*(1-k);c.drawImage(base,dx+m,dy+m,W*k,H*k);c.globalCompositeOperation='source-over'
+  shown={...view,zoom}
   if(k===1){
     paint(dx>0?0:W+dx,0,Math.abs(dx),H);paint(0,dy>0?0:H+dy,W,Math.abs(dy))
     if(onPaper)onPaper.key=setting(pg())
@@ -380,7 +436,7 @@ function travel(){
   }else{blurry=true;onPaper=null}
   // While zooming over a lot of ink, stretch the last picture and redraw it once the fingers rest
   if(blurry){clearTimeout(crisp);crisp=setTimeout(draw,90)}
-  shown={...view,zoom};ferry.tag(paper);overlay();if(!sway())renew();if(!blurry)fetchView()
+  poise();ferry.tag(paper);overlay();renew();if(!blurry)fetchView()
 }
 // Decode the pictures in view, one at a time and no larger than shown, and let go of the others
 async function fetchView(){
@@ -541,13 +597,14 @@ function layout(){
     camera(view.x,view.y);draw();return
   }
   const p=pg(),w=pageWidth(p),l=leaves[idx]
+  document.body.classList.remove('sizing')
   scale=w/p.w;ratio=ratioOf(p)
   spreadOut()
   if(seat!==l){l.el.append(paper);seat=l}
-  if(ferry.hem)paper.style.transform=base.style.left=base.style.top=''
+  if(ferry.hem)paper.style.transform=base.style.left=base.style.top=base.style.transform=''
   for(const c of [base,live]){fitCanvas(c,...pictureOf(p,ratio));exact(c,p)}
   for(const q of leaves)if(q.still)exact(q.still,q.p)
-  $('[data-c=fit]').textContent=Math.round(zoom*100)+'%'
+  sized(Math.round(zoom*100)+'%')
   if(!selected&&l.drawn===p&&l.still.width===base.width&&l.still.height===base.height){
     const c=ctx(base);c.setTransform(1,0,0,1,0,0);c.drawImage(l.still,0,0);onPaper=showing();whole=p;overlay()
   }else draw()
@@ -555,13 +612,18 @@ function layout(){
 }
 const leafAt=y=>leaves.find(l=>l.el.getBoundingClientRect().bottom+9>y)||leaves.at(-1)
 // Change the layout but keep the same spot of the same page under (cx,cy)
+// WebKit scrolls by whole pixels only. So that this does not add up over the many steps of a pinch, the spot is kept
+// from one step to the next for as long as nothing else has moved the page.
+let spot=null
 function anchored(change,cx,cy){
-  const s=stage.getBoundingClientRect();cx??=s.left+s.width/2;cy??=s.top+s.height/2
-  const middle=centred()||!fits(),l=leafAt(cy),a=l.el.getBoundingClientRect(),x=(cx-a.left)/(a.width||1),y=(cy-a.top)/(a.height||1)
+  const s=stage.getBoundingClientRect(),near=cx!==undefined&&spot;cx??=s.left+s.width/2;cy??=s.top+s.height/2
+  const middle=centred()||!fits(),same=near&&spot.cx===cx&&spot.cy===cy&&spot.left===stage.scrollLeft&&spot.top===stage.scrollTop&&leaves.includes(spot.l)
+  const l=same?spot.l:leafAt(cy),a=l.el.getBoundingClientRect();let x=same?spot.x:(cx-a.left)/(a.width||1);const y=same?spot.y:(cy-a.top)/(a.height||1)
   change()
-  const b=l.el.getBoundingClientRect();stage.scrollBy(b.left+x*b.width-cx,b.top+y*b.height-cy)
+  const b=l.el.getBoundingClientRect();stage.scrollBy(Math.round(b.left+x*b.width-cx),Math.round(b.top+y*b.height-cy))
   // A page in the middle stays there, and one that fits again after zooming out goes back to it
-  if(middle&&fits())centreAcross()
+  if(middle&&fits()){centreAcross();const c=l.el.getBoundingClientRect();x=(cx-c.left)/(c.width||1)}
+  spot={l,x,y,cx,cy,left:stage.scrollLeft,top:stage.scrollTop};if(heldAt)heldAt={...heldAt,left:stage.scrollLeft,top:stage.scrollTop}
 }
 // While a page full of ink changes its size, step after step, its picture is only stretched. It is drawn sharply once
 // the size stays. Until then ink still goes where the pen is, as it is measured against the picture.
@@ -569,8 +631,10 @@ let smooths=0
 function relayout(){
   clearTimeout(smooths)
   if(cost<6||!onPaper||onPaper.key!==setting(pg())||seat!==leaves[idx])return layout()
-  const w=pageWidth();scale=w/pg().w;spreadOut();$('[data-c=fit]').textContent=Math.round(zoom*100)+'%'
+  const w=pageWidth();scale=w/pg().w;spreadOut();sized(Math.round(zoom*100)+'%')
   for(const c of [base,live,...leaves.map(l=>l.still)])if(c)exact(c,c===base||c===live?pg():c.parentNode.leaf.p)
+  // The wide soft shadow would be made anew for every size, which takes WebKit longer than all the rest
+  if(ferry.hem)document.body.classList.add('sizing')
   overlay();smooths=setTimeout(resettle,140)
 }
 function resettle(){if(gesture&&gesture.type!=='pan')smooths=setTimeout(resettle,140);else if(book&&seat&&!board())layout()}
@@ -581,7 +645,8 @@ function magnify(v,cx,cy){
     const r=stage.getBoundingClientRect(),dx=(cx??r.left+r.width/2)-r.left,dy=(cy??r.top+r.height/2)-r.top,z=clamp(v,farthest,8)
     camera(view.x+dx/zoom-dx/z,view.y+dy/zoom-dy/z,z);return
   }
-  anchored(()=>{zoom=clamp(v,.35,4);relayout()},cx,cy)}
+  anchored(()=>{zoom=clamp(v,.35,4);relayout()},cx,cy);placeSoon()
+}
 function current(){
   for(const el of all('#pages button.on'))el.classList.remove('on')
   const el=$('#pg'+idx)?.parentElement;el?.classList.add('on');el?.scrollIntoView({block:'nearest'})
@@ -611,7 +676,7 @@ function look(){
   activate(leafAt(s.top+s.height/2).i)
 }
 const lookSoon=()=>{looking||=requestAnimationFrame(look)}
-stage.onscroll=()=>{if(!sway())stir();lookSoon()}
+stage.onscroll=()=>{stir();lookSoon()}
 function thumb(i){
   let t=$('#pg'+i),p=book.pages[i];if(!t||!p)return
   const paint=(q=p)=>{
@@ -684,7 +749,7 @@ async function show(i,reset=true){
   settle();await have(seq)
 }
 // ---- Two books side by side, see split.js
-const halves=pane?{on:false,id:null,active:false,tell(){},close(){},fold(){},show(){},aim(){}}:splitter($('#desk'),{calm,moved(){noted()},pushed:gone=>pushed(gone).catch(sorry),changed(){if(!book)return;noted();/* what stays on the screen is what opens next time */if(!halves.on)F.touch(book).catch(console.error);if(book.slides)reader.mount(book);showTabs();view2();lit()},said:heard})
+const halves=pane?{on:false,id:null,active:false,kept:async()=>({ok:true,still:true}),tell(){},close(){},fold(){},show(){},aim(){}}:splitter($('#desk'),{calm,moved(){noted()},pushed:gone=>pushed(gone).catch(sorry),changed(){if(!book)return;noted();/* what stays on the screen is what opens next time */if(!halves.on)F.touch(book).catch(console.error);if(book.slides)reader.mount(book);showTabs();view2();lit()},said:heard})
 // Books that stand side by side belong together: their tabs are joined, and choosing one brings both back. Any
 // other tab is shown alone meanwhile.
 let pairs=[]
@@ -698,7 +763,10 @@ function noted(){
 async function dissolve(p){if(halves.id===p.id)await halves.close();pairs=pairs.filter(q=>q!==p);showTabs()}
 async function bringBack(p,id=p.main){
   await goTab(p.main);if(book.id!==p.main)return
+  const at=!halves.on&&!board()&&tabs.find(t=>t.id===p.main)?.at
   rooms.delete(p.id);await halves.open(p.id,p.side,p.part);halves.tell({tools:tooling()})
+  // It was laid out for the whole window first, where a page is wider and may not reach as far
+  if(at&&book.id===p.main&&at.zoom===zoom&&idx===at.i){resize();comeTo(at)}
   // Something else was chosen in the meantime
   if(pairOf(book.id)!==p)return halves.fold()
   if(id===p.id){halves.active=true;halves.tell({active:true});halves.focus();lit()}
@@ -719,20 +787,41 @@ const tell=pane?guestLine(async m=>{
   if(m.tools)take(m.tools)
   if('active' in m){awakeHere=m.active;if(!m.active&&gesture?.type!=='ink'&&selected)letGo();lit()}
   if(m.title){book.title=m.title;dirty(false)}
-  if(m.open){try{await goTab(m.open)}catch(e){sorry(e)}tabs=tabs.filter(t=>t.id===book.id);tell({opened:book.id})}
+  if(m.open){if(!tabs.some(t=>t.id===m.open))tabs.push({id:m.open,at:placeOf(m.open)});try{await goTab(m.open)}catch(e){sorry(e)}tabs=tabs.filter(t=>t.id===book.id);tell({opened:book.id})}
   if(m.do)command(m.do).catch(sorry)
-  if(m.release){if(gesture)endGesture();if(board()&&keepCamera())dirty();tell({released:await flush()})}
+  if(m.zoom)zoomHere(m.zoom)
+  if(m.pinch)pinchHere(...m.pinch)
+  if(m.release){if(gesture)endGesture();tell({released:await allKept()})}
+  if(m.keep){const at=rev,was=saved===rev,ok=await allKept();tell({kept:{ok,still:was&&rev===at}})}
 }):m=>halves.tell(m)
 function heard(m){
   if(m.tools)take(m.tools)
   if(m.active){halves.active=true;close();if(selected)letGo();lit()}
   if(m.status){theirStatus=m.status;status(said,theirStatus)}
   if(m.step)step(m.step,halves.id)
+  if(m.zoom)zoomKey(m.zoom,true)
   if('tuck' in m)tuck(m.tuck)
   if(m.files)openFiles(m.files)
   if('ground' in m){theirGround=m.ground;hang()}
   if(m.half){theirHalf=m.half;lightLeaves()}
   if(m.do)command(m.do,m.do==='openTab'||m.do==='library'?$('#openTab'):null).catch(sorry)
+}
+// Zoom keys are about what lies below the pointer, as the wheel is: the PDF, this half or the other one. The window with
+// the tabs decides, for only it sees both halves. With the pointer over neither it is the half that is being used.
+function zoomKey(k,theirs=halves.active){
+  if(halves.on&&($('#pane').matches(':hover')||theirs&&!$('#desk>main').matches(':hover')))halves.tell({zoom:k});else zoomHere(k)
+}
+function zoomHere(k){
+  if(!gesture&&!busy&&!dialog.open&&shelfEl.hidden)command(reader.over()?{plus:'refIn',minus:'refOut',fit:'refFit'}[k]:k).catch(sorry)
+}
+// A pinch that the Mac app has read itself, see mac-metal/Lite.m: in window coordinates, `k` times as large
+function pinchAt(x,y,k){
+  const r=halves.on&&$('#pane').getBoundingClientRect()
+  if(r&&x>=r.left&&x<r.right&&y>=r.top&&y<r.bottom)halves.tell({pinch:[x-r.left,y-r.top,k]});else pinchHere(x,y,k)
+}
+function pinchHere(x,y,k){
+  const el=document.elementFromPoint(x,y);if(!el||gesture||busy||dialog.open||!shelfEl.hidden)return
+  if(el.closest('#reference'))reader.grow(k,x,y);else if(stage.contains(el))magnify(zoom*k,x,y)
 }
 // The same pens, colours and looks in both halves
 // They are sent along, because what one half has just stored may not have reached the other
@@ -742,12 +831,13 @@ function take({mode:m,kept}){
   const quick=fast;deaf=true
   try{
     common.forEach((k,i)=>{if(typeof kept?.[i]==='string')localStorage.setItem(k,kept[i])})
-    ;({color,marker,size,nibSize,flair,leadColor,leadSize,lead,sound,volume,amp,hand,writer,broad,penOnly,pressure,straight,foresee,catching,scratch,tapping,dialing,merging,silky,strength,steady,fast,style,lineStyle,figure,rubber,wipe}=penPreferences())
+    ;({color,marker,size,nibSize,flair,leadColor,leadSize,lead,sound,volume,amp,hand,writer,broad,penOnly,pressure,straight,foresee,catching,scratch,tapping,dialing,penAfter,merging,silky,strength,steady,fast,style,lineStyle,figure,rubber,wipe}=penPreferences())
     theme=recall();wear(theme);const {on,...at}=recallFloat();Object.assign(float.at,at)
     if(fast!==quick)lowLatency()
     hang()
     const known=modes.includes(m)||m==='space'&&!!book&&!board()
-    if(!book||gesture)return void(mode=gesture||!known?mode:m)
+    // In the middle of a stroke the tool stays; it changes once that is done, see catchUp
+    if(!book||gesture){if(gesture&&known)theirTool=m;else if(known)mode=m;return}
     if(known&&m!==mode)setMode(m);else{controls();cursor()}
     float.seat()
   }finally{queueMicrotask(()=>deaf=false)}
@@ -840,10 +930,29 @@ function rename(){
   Object.assign(title.style,{left:r.left+28+'px',top:r.top+3+'px',width:Math.max(110,r.width-58)+'px'})
   title.value=book.title;title.hidden=false;title.focus();title.select()
 }
+// Where a notebook is being read, relative to its page. A board keeps that itself. It is written down too, so that the
+// tabs come back as they were when the app is opened again, in both halves.
+const placesKey='so-toan-places',places=()=>{try{return JSON.parse(localStorage.getItem(placesKey))||{}}catch{return {}}}
+function placeOf(id){
+  const a=places()[id];return a&&Number.isInteger(a.i)&&a.i>=0&&[a.zoom,a.x,a.y].every(Number.isFinite)?{...a,zoom:clamp(a.zoom,.35,4)}:null
+}
+let placing
+function placeSoon(){clearTimeout(placing);placing=setTimeout(keepPlace,400)}
+function keepPlace(){
+  clearTimeout(placing);const t=tabs.find(t=>t.id===book?.id),s=stage.getBoundingClientRect(),a=seat?.el.getBoundingClientRect();if(!t)return
+  t.at=board()||!a?.width||!s.width?null:{i:idx,zoom,x:(s.left-a.left)/a.width,y:(s.top-a.top)/a.height}
+  const all=places();delete all[t.id];if(t.at)all[t.id]=t.at
+  try{localStorage.setItem(placesKey,JSON.stringify(Object.fromEntries(Object.entries(all).slice(-60))))}catch{}
+}
+addEventListener('pagehide',keepPlace)
+stage.addEventListener('scroll',placeSoon,{passive:true})
+function comeTo(at){
+  if(leaves[at.i]&&seat!==leaves[at.i])return
+  const s=stage.getBoundingClientRect(),a=seat.el.getBoundingClientRect();stage.scrollBy(Math.round(a.left-s.left+at.x*a.width),Math.round(a.top-s.top+at.y*a.height))
+}
 // Remember what is on screen, relative to the page being read
 function park(){
-  const t=tabs.find(t=>t.id===book.id),s=stage.getBoundingClientRect(),a=seat?.el.getBoundingClientRect()
-  if(t)t.at=board()||!a?.width?null:{i:idx,zoom,x:(s.left-a.left)/a.width,y:(s.top-a.top)/a.height}
+  keepPlace()
   rooms.set(book.id,{book,history,future})
   for(const id of rooms.keys()){if(rooms.size<=awake)break;rooms.delete(id)}
 }
@@ -887,7 +996,7 @@ async function switchBook(b,stored=false){
   document.body.classList.toggle('board',board());dress();bars();cursor();reader.mount(book)
   const shownAll=show(idx,!at)
   if(!at&&!board())centreAcross()
-  if(at){const s=stage.getBoundingClientRect(),a=seat.el.getBoundingClientRect();stage.scrollBy(a.left-s.left+at.x*a.width,a.top-s.top+at.y*a.height)}
+  if(at)comeTo(at)
   await shownAll
   if(stored&&!room)F.tidy(b).catch(console.error)
   // A long notebook from before is written page by page once
@@ -926,7 +1035,7 @@ function editable(){
 // whether it was before or has been chosen meanwhile, until a press beside it.
 // A short press changes the tool for good.
 const toolKeys={b:'pen',f:'fountain',e:'erase',v:'select',h:'pan',l:'line',m:'marker',p:'pencil'},brief=250
-let borrowed=null,due=null
+let borrowed=null,due=null,theirTool=''
 // While the key of the hand is down the page is held: it follows the pointer without any button
 let leash=null,lately=null
 function haul(e){
@@ -966,17 +1075,23 @@ function giveBack(){
 function catchUp(){
   if(gesture)return
   if(borrowed?.over)giveBack()
+  if(theirTool){const m=theirTool;theirTool='';if(m!==mode)setMode(m)}
   if(due){const d=due;due=null;borrow(...d)}
 }
+// What the selection tool holds once it has chosen something: the pen again if that is wanted. A tool borrowed with
+// its key goes back by itself.
+const chooser=()=>mode==='select'&&penAfter&&!borrowed?writer:holding()
 // Drop the selection; a tool that writes stays in the hand
 const letGo=()=>setMode(selected&&inks(mode)?mode:writer)
 function setMode(m,o=null){
   if(m!==mode)borrowed=null
   // The last 30 seconds are counted back from when the eraser is picked up, not from every touch
   if(m==='erase'&&mode!=='erase')since=Date.now()-30000
+  // Known before it is stored, as storing also tells the other half which tool is in the hand
+  const other=m!==mode;mode=m
   if(writes(m)&&m!==writer){writer=m;savePen()}
-  if(m!==mode)queueMicrotask(share)
-  mode=m;selected=o;rotate=false;construction='';picks=[];doomed=null;hint('')
+  else if(other)queueMicrotask(share)
+  selected=o;rotate=false;construction='';picks=[];doomed=null;hint('')
   controls();cursor();draw();prime()
 }
 // What the first stroke with a tool would otherwise wait for is made in quiet moments: the sound of the paper, the
@@ -1093,7 +1208,7 @@ function tuck(v){
   if(v)document.body.classList.add('tuck');else tucked=setTimeout(()=>document.body.classList.remove('tuck'),650)
 }
 function moreMenu(el){
-  popup(el,'<strong>Chèn</strong><div class="tiles">'+[['shapes','shapes','Hình học'],['graph','chart-spline','Đồ thị'],['formula','sigma','Công thức'],['text','type','Chữ'],['img','image-plus','Ảnh'],['laser','mouse-pointer-click','Laser'],...board()?[]:[['space','unfold-vertical','Giãn dòng']]].map(v=>btn(...v,true,mode===v[0])).join('')+'</div><hr>'
+  popup(el,'<strong>Chèn</strong><div class="tiles">'+[['shapes','shapes','Hình học'],['graph','chart-spline','Đồ thị'],['formula','sigma','Công thức'],['text','type','Chữ'],['img','image-plus','Ảnh'],['laser','mouse-pointer-click','Laser'],...board()?[]:[['space','unfold-vertical','Giãn dòng']]].map(v=>btn(...v,true,mode===v[0])).join('')+'</div>'+row([['minus','minus','Thu nhỏ'],['fit','','100%',true],['plus','plus','Phóng to']])+'<hr>'
     +btn('paper','grid-2x2',board()?'Nền giấy':'Kiểu giấy',true)+(board()?btn('overview','scan','Xem toàn bảng',true)+btn('marks','map-pin','Dấu vị trí',true)+btn('home','locate-fixed','Về giữa bảng, 100%',true):btn('add','plus','Thêm trang sau trang này',true)+btn('marks','bookmark','Dấu trang',true))+notesItem()+btn('shelf','library','Giá sách',true)+btn('import','file-up','Mở tệp',true)+btn('export','download','Xuất',true)+btn('theme','palette','Màu giao diện',true)+btn('help','lightbulb','Cách dùng',true)
     +'<hr>'+btn('dress','sliders-horizontal','Tùy chỉnh thanh này',true)+(pane||halves.on?'':btn('plain','panels-top-left','Giao diện đầy đủ',true)))
 }
@@ -1251,7 +1366,7 @@ function controls(){
       const used=usedColors();if(!used.includes(onlyColor))onlyColor=used.includes(color)?color:used[0]||color
       for(const k of used.length?used:[onlyColor])html+=`<button class="swatch ${onlyColor===k?'on':''}" data-c="only-${k}" aria-label="Chỉ tẩy màu ${k}" title="Chỉ tẩy màu này" style="--col:${tone(k)};background:${tone(k)}">${onlyColor===k?ico('check'):''}</button>`
     }
-  }else html+=btn(...tools.find(t=>t[0]===writer),true)+sep+row([...board()?[]:[['prev','chevron-left','Trang trước'],['next','chevron-right','Trang sau']],['settings','settings-2','Cài đặt bút']])
+  }else html+=btn(...tools.find(t=>t[0]===writer),true)+(mode==='select'?btn('penAfter',penAfter?'check':'minus','Chọn xong về bút',true,penAfter):'')+sep+row([...board()?[]:[['prev','chevron-left','Trang trước'],['next','chevron-right','Trang sau']],['settings','settings-2','Cài đặt bút']])
   const tall=simple()&&float.open&&dock.offsetHeight
   dock.innerHTML=html;update()
   if(simple()){float.seat();if(tall&&dock.offsetHeight!==tall&&!calm())dock.animate([{height:tall+'px'},{height:dock.offsetHeight+'px'}],{duration:200,easing:'cubic-bezier(.3,1,.4,1)'})}
@@ -1312,7 +1427,7 @@ function penMenu(el){
     btn('touch',penOnly?'hand':'pointer',penOnly?'Chạm để kéo trang':'Chạm để viết',true)+
     btn('pressure',pressure?'check':'minus','Nhận lực nhấn',true)+btn('straight',straight?'check':'minus','Giữ để kẻ thẳng',true)+
     btn('catch',catching?'check':'minus','Bắt điểm khi vẽ đường',true)+
-    btn('scratch',scratch?'check':'minus','Gạch bỏ để xóa',true)+btn('tapping',tapping?'check':'minus','Nhấn giữ để chọn',true)+btn('dialing',dialing?'check':'minus','Giữ lâu để đổi màu',true)+
+    btn('scratch',scratch?'check':'minus','Gạch bỏ để xóa',true)+btn('tapping',tapping?'check':'minus','Nhấn giữ để chọn',true)+btn('dialing',dialing?'check':'minus','Giữ lâu để đổi màu',true)+btn('penAfter',penAfter?'check':'minus','Chọn xong về bút',true)+
     btn('predict',foresee?'check':'minus','Dự đoán nét',true)+
     btn('fast',fast?'check':'minus','Độ trễ thấp',true)+`<div class="smoothing"><label for="volume">Tiếng bút <output for="volume">${sound?volume:0}%</output></label><input id="volume" type="range" min="0" max="100" value="${sound?volume:0}"></div><hr>`+
     btn('smoothPage','pen-line','Làm mượt nét cũ trên trang',true)+btn('help','lightbulb','Cách dùng',true))
@@ -1383,8 +1498,8 @@ function forceMenu(){
   const el=$('#trial'),c=el.getContext('2d');let pts=null,done=[]
   const wavy=()=>({kind:'stroke',size:3,color,smooth:true,crisp:true,pts:Array.from({length:60},(_,i)=>[22+i*3.85,60+16*Math.sin(i/5),weigh(i/59)])})
   const paint=()=>onGround(null,()=>{c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,270,120);for(const q of done.length||pts?done:[wavy()])ink(c,{...q,pts:q.raw?q.raw.map(([x,y,f])=>[x,y,weigh(f)]):q.pts});if(pts)ink(c,{kind:'stroke',size:3,color,pts:pts.map(([x,y,f])=>[x,y,weigh(f)])})})
-  const at=e=>{const r=el.getBoundingClientRect(),f=e.pointerType==='pen'?e.pressure:.533;$('#meter i').style.width=f*100+'%'
-    $('#reading').textContent=e.pointerType==='pen'?`Lực bút báo về ${Math.round(f*100)}% · nét dày ${Math.round(weigh(f)*100)}%`:'Chuột và ngón tay không báo lực nhấn. Hãy thử bằng bút.'
+  const at=e=>{const r=el.getBoundingClientRect(),felt=forceOf(e),f=felt??.533;$('#meter i').style.width=f*100+'%'
+    $('#reading').textContent=felt!==null?`Lực bút báo về ${Math.round(f*100)}% · nét dày ${Math.round(weigh(f)*100)}%`:'Chuột và ngón tay không báo lực nhấn. Hãy thử bằng bút.'
     return [(e.clientX-r.left)*270/r.width,(e.clientY-r.top)*120/r.height,f]}
   el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);pts=[at(e)];paint()}
   el.onpointermove=e=>{if(!pts)return;for(const v of e.getCoalescedEvents?.()||[e])pts.push(at(v));paint()}
@@ -1824,7 +1939,8 @@ document.onpaste=e=>{
 const ours=/^(open|tab|shut)-|^(library|openTab|splitView|shelf|new|newBoard|import|rename)$/
 async function command(id,el){
   if(busy||!book||gesture)return
-  close()
+  // The menu stays for the next step of the size
+  if(!(/^(plus|minus|fit)$/.test(id)&&el&&pop.contains(el)))close()
   if(pane&&ours.test(id))return tell({do:id})
   if(id==='splitView')return quickSplit()
   if(id==='besidePdf')return chooseBesidePdf()
@@ -1895,6 +2011,9 @@ async function command(id,el){
     case 'straight':straight=!straight;savePen();toast(straight?'Giữ để kẻ thẳng':'Đã tắt kẻ thẳng tự động');break
     case 'scratch':scratch=!scratch;savePen();toast(scratch?'Dùng bút gạch qua lại nhiều lần lên nét để xóa':'Đã tắt gạch bỏ để xóa',3500);break
     case 'merging':merging=!merging;savePen();controls();toast(merging?'Tô chồng lên nhau vẫn một màu, không đậm thêm':'Tô chồng lên nhau sẽ đậm dần',3000);break
+    case 'penAfter':
+      penAfter=!penAfter;savePen();if(mode==='select'){if(penAfter&&selected)setMode(writer,selected);else controls()}
+      toast(penAfter?'Khoanh hoặc nhấn chọn xong là cầm lại bút. Phần đã chọn vẫn kéo, xoay được':'Chọn xong vẫn giữ công cụ Chọn',3500);break
     case 'dialing':dialing=!dialing;savePen();toast(dialing?'Giữ yên bút hơn một giây để mở vòng màu, đưa bút về phía màu rồi thả':'Đã tắt vòng màu',3500);break
     case 'tapping':tapping=!tapping;savePen();toast(tapping?'Đang viết, nhấn giữ vào hình hoặc nét tới khi hiện khung rồi thả ra để chọn':'Đã tắt nhấn giữ để chọn',3500);break
     case 'catch':catching=!catching;savePen();toast(catching?'Đầu đường thẳng tự bắt vào đỉnh, trung điểm, giao điểm':'Đã tắt bắt điểm');break
@@ -1976,11 +2095,13 @@ function xy(e,r=(board()?stage:paper).getBoundingClientRect()){return [(e.client
 // From the force a pen reports to the weight of the line. Amplifying it moves light and heavy further apart
 const force=f=>hand?f**(2**(hand/100)):f
 function weigh(f){const w=.28+force(f)*1.35;return amp>100?clamp(1+(w-1)*amp/100,.1,2):clamp(w,.32,1.65)}
-function pressureVal(e){return pressure&&e.pointerType==='pen'?weigh(e.pressure):1}
+// The app for the Mac says itself how hard a tablet is pressed, as WebKit takes that for a mouse
+const forceOf=e=>e.pointerType==='pen'?e.pressure:window.tabletForce?.(e)??null
+function pressureVal(e){const f=pressure?forceOf(e):null;return f===null?1:weigh(f)}
 // Every pen is heard: higher with more speed, louder with more force
 // On a chalkboard all ink is chalk
 const voice=()=>dark()&&mode!=='marker'?'chalk':inks(mode)?mode:'pencil'
-const firmness=e=>e.pointerType==='pen'?clamp(force(e.pressure)*(1+(amp-100)/300),0,1):.5
+const firmness=e=>{const f=forceOf(e);return f===null?.5:clamp(force(f)*(1+(amp-100)/300),0,1)}
 function hear(g,e){
   if(!sound||g.laser)return
   g.heard=true
@@ -2253,7 +2374,7 @@ const tapHits=(o,x,y)=>inks(mode)?drawnAt(o,x,y,6/scale):hit(o,x,y,9/scale)
 // frame it is a dot, held on until the frame is gone it is a dot again, and moving always writes.
 const offerAt=400,inkAgain=2000,steadyHand=6
 // Held longer still, the colours open round the pen, see wheel.js
-const dialAt=1200,chargeAt=480
+const dialAt=1200,chargeAt=380
 const wheel=colourWheel($('#wheel'),{calm,tick:i=>sound&&tick(volume/100,i*2)})
 function ponder(g){
   if(dialing){
@@ -2304,7 +2425,7 @@ function choose(g){
   if(on.length&&on.every(o=>plain(o)&&!o.loose||solid(o))){
     const made=joined(on[0]);if(made&&(tap||made.used.length===on.length&&on.every(o=>made.used.includes(o))))return combine(made)
   }
-  setMode(holding(),on.length>1?{kind:'group',items:on}:on[0]||null)
+  setMode(on.length?chooser():holding(),on.length>1?{kind:'group',items:on}:on[0]||null)
 }
 function joined(o,free=false){
   const found=gather(list(),o,1/scale,free),made=found&&assemble(found,1/scale)
@@ -2326,7 +2447,7 @@ function offer(o,again){
 function combine({made,used}){
   record();const gone=new Set(used),at=list().findLastIndex(o=>gone.has(o))
   pg().objs=list().flatMap((o,i)=>i===at?[made]:gone.has(o)?[]:[o])
-  told=2;setMode(holding(),made);changed();toast('Đã ghép thành hình. Kéo đỉnh để chỉnh, chọn Xoay để xoay.',3600)
+  told=2;setMode(chooser(),made);changed();toast('Đã ghép thành hình. Kéo đỉnh để chỉnh, chọn Xoay để xoay.',3600)
 }
 const strokeOf=(s,loose)=>{const o={kind:'stroke',color:s.color,size:s.size,line:true,pts:[[...s.a,1],[...s.b,1]]};if(s.dash)o.dash=s.dash;if(loose)o.loose=true;return board()?pack(o):o}
 function split(){
@@ -2605,7 +2726,7 @@ stage.onpointermove=e=>{
   overlay()
 }
 // A quick swipe keeps rolling and slows down, so long notebooks are easy to skim
-let glide=0
+let glide=0,heldAt=null
 function flick(path,now,sideways){
   const recent=path.filter(q=>now-q[1]<90)
   if(recent.length<2)return
@@ -2651,6 +2772,15 @@ function up(e){
 }
 stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=up
 window.onblur=()=>{leash=null;if(halves.on)close();endGesture();due=null;giveBack();touches.clear();pinch=null}
+// Pages may still be rolling when the pen comes down. They stay where it touched them, or the ink would run off below it.
+const writing=()=>['ink','erase','figure','lasso'].includes(gesture?.type)&&!board()
+stage.addEventListener('pointerdown',()=>{if(writing()&&heldAt?.g!==gesture)heldAt={g:gesture,left:stage.scrollLeft,top:stage.scrollTop}})
+stage.addEventListener('wheel',e=>{if(writing()&&e.cancelable&&!mod(e))e.preventDefault()},{passive:false})
+stage.addEventListener('scroll',()=>{
+  if(!writing())return void(heldAt=null)
+  if(heldAt?.g!==gesture)return
+  if(Math.abs(stage.scrollTop-heldAt.top)>=1||Math.abs(stage.scrollLeft-heldAt.left)>=1)stage.scrollTo(heldAt.left,heldAt.top)
+})
 stage.onwheel=e=>{
   glide=0;flight.now=null
   // A Mac trackpad reports pinching as Ctrl + wheel with small steps
@@ -2661,6 +2791,8 @@ stage.onwheel=e=>{
     ferry.carry(-dx*k,-dy*k);scrollView(dx*k,dy*k);ferry.roll(e)
   }
 }
+// Over the tabs, a bar or the line between two halves there is nothing to enlarge, and the window itself must not be
+document.addEventListener('wheel',e=>{if(mod(e))e.preventDefault()},{passive:false})
 document.addEventListener('pointerdown',e=>{
   if(!pop.contains(e.target))close()
   if(!e.target.closest('aside,[data-c=sidebar]'))document.body.classList.remove('showPages')
@@ -2674,7 +2806,7 @@ document.addEventListener('click',e=>{
 document.onkeydown=e=>{
   // The browser would enlarge the whole app instead of the paper
   const zoomed=mod(e)&&!e.altKey&&{'+':'plus','=':'plus','-':'minus','_':'minus','0':'fit'}[e.key]
-  if(zoomed){e.preventDefault();if(!gesture&&!busy&&!dialog.open&&shelfEl.hidden)command(reader.over()?{plus:'refIn',minus:'refOut',fit:'refFit'}[zoomed]:zoomed);return}
+  if(zoomed){e.preventDefault();if(pane)tell({zoom:zoomed});else zoomKey(zoomed);return}
   if(!shelfEl.hidden){if(e.key==='Escape'&&!dialog.open){e.preventDefault();if(pop.hidden)closeShelf();else close()}return}
   if((e.ctrlKey&&e.key==='Tab'||mod(e)&&e.key.toLowerCase()==='w')&&(pane||tabs.length>1)&&!dialog.open){
     e.preventDefault();if(gesture||busy||sorter.busy())return
@@ -2741,7 +2873,7 @@ new ResizeObserver(()=>{resize();if(simple())float.seat()}).observe(stage)
 async function init(){
   const list=await F.books(),known=new Map(list.map(b=>[b.id,b]));let ids=[]
   try{ids=[...new Set(JSON.parse(localStorage.getItem(tabsKey)))]}catch{}
-  tabs=ids.filter(id=>known.has(id)).map(id=>({id,title:known.get(id).title,board:known.get(id).board}))
+  tabs=ids.filter(id=>known.has(id)).map(id=>({id,title:known.get(id).title,board:known.get(id).board,at:placeOf(id)}))
   // What was on the screen last. If that was one of two books side by side, it takes the place it had.
   const was=recallPairs(),open=id=>tabs.some(t=>t.id===id);pairs=was.pairs.filter(p=>open(p.id)&&open(p.main))
   const last=pairs.some(p=>p.main===was.shown)?was.shown:list[0]&&(pairOf(list[0].id)?.main||list[0].id)
@@ -2750,7 +2882,7 @@ async function init(){
 async function start(){
   if(pane){
     const b=await F.read(pane);if(!b)return tell({opened:null})
-    tabs=[{id:b.id,title:b.title}];await switchBook(b,true);tell({opened:b.id});return
+    tabs=[{id:b.id,title:b.title,at:placeOf(b.id)}];await switchBook(b,true);tell({opened:b.id});return
   }
   if(!navigator.locks)return init().then(bookInPlace)
   await navigator.locks.request('so-toan-active',{ifAvailable:true},async lock=>{
@@ -2763,6 +2895,12 @@ async function start(){
     await new Promise(()=>{})
   })
 }
+// The dots of the desk as one small tile. Hundreds of small circles would take longer than everything else behind the glass
+let speck=null
+function dots(color){
+  if(speck?.color===color)return speck
+  speck=F.canvas(54,54);speck.color=color;const c=speck.getContext('2d');c.fillStyle=color;c.beginPath();c.arc(27,27,2.7,0,7);c.fill();return speck
+}
 // What lies behind the glass: the pages on the desk, or the board. A PDF or a book in the other half cannot be copied
 backdrop((c,pane,r)=>{
   const s=stage.getBoundingClientRect();
@@ -2771,12 +2909,11 @@ backdrop((c,pane,r)=>{
   const put=el=>{if(!el?.width||!el.isConnected)return;const q=el.getBoundingClientRect();if(q.right>r.left&&q.left<r.right&&q.bottom>r.top&&q.top<r.bottom)c.drawImage(el,q.left,q.top,q.width,q.height)}
   const css=getComputedStyle(stage);c.fillStyle=css.backgroundColor;c.fillRect(r.left,r.top,r.width,r.height)
   if(!board()){
-    c.save();c.globalAlpha=.13;c.fillStyle=css.getPropertyValue('--ondesk');c.beginPath()
-    for(let y=s.top+9+18*Math.floor((r.top-s.top)/18);y<r.bottom+1;y+=18)for(let x=s.left+9+18*Math.floor((r.left-s.left)/18);x<r.right+1;x+=18){c.moveTo(x+.9,y);c.arc(x,y,.9,0,7)}
-    c.fill();c.restore()
+    const x=s.left+18*Math.floor((r.left-s.left)/18),y=s.top+18*Math.floor((r.top-s.top)/18)
+    c.save();c.globalAlpha=.13;c.translate(x,y);c.scale(1/3,1/3);c.fillStyle=c.createPattern(dots(css.getPropertyValue('--ondesk')),'repeat');c.fillRect(0,0,(r.right+1-x)*3,(r.bottom+1-y)*3);c.restore()
     for(const l of leaves){const q=l.el.getBoundingClientRect();if(q.bottom<=r.top||q.top>=r.bottom)continue;c.fillStyle='white';c.fillRect(q.left,q.top,q.width,q.height);put(l.still)}
   }
-  put(base);put(live);return true
+  put(base);if(!topEmpty)put(live);return true
 })
 window.addEventListener('pointermove',()=>{if(float.busy)stir(500)})
 wear(theme);if(pane)document.body.classList.add('pane');view2();lit()

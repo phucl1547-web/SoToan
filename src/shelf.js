@@ -55,6 +55,8 @@ export function shelfView(root,{icon,escape,update,ready,picture,open,move,go}){
   function enter(id){inside=id;show();go?.(id)}
   // A book is dragged onto a folder, or onto the way back to the shelf. Fingers scroll and use the menu instead
   root.addEventListener('pointerdown',e=>{
+    // Only the click that ends a drag is no click. This is the start of another one
+    if(!d)last=-1e9
     const el=e.target.closest('.book');if(d||!el||e.button||e.pointerType==='touch'||e.target.closest('.more')||!ready())return
     d={id:e.pointerId,el,x:e.clientX,y:e.clientY}
   })

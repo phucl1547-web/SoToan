@@ -91,22 +91,22 @@ setTimeout(async()=>{
    for(const y of [380,350,301])stage.onpointermove(new PointerEvent('pointermove',{pointerId:9,clientX:390,clientY:y}))
    gesture=null;await sleep(60)
    check(Math.abs(view.x-10)<1&&Math.abs(view.y-99)<1,'hand '+JSON.stringify(view))
-   // From the second step in a row on the glass is plain frost, and the lens comes back sharp once the paper rests
-   const root=document.documentElement,strip=$('#float .strip'),glass=strip.querySelector(':scope>.behind')
-   const frosted=()=>root.classList.contains('swaying')&&glass.isConnected&&getComputedStyle(glass).visibility==='hidden'&&getComputedStyle(strip).backdropFilter!=='none'
-   const lens=()=>!root.classList.contains('swaying')&&glass.isConnected&&getComputedStyle(glass).visibility==='visible'&&getComputedStyle(strip).backdropFilter==='none'&&glass.width===Math.round(strip.offsetWidth*Math.min(2,devicePixelRatio))
-   // A slow or busy Mac draws fewer steps, so keep moving until two have followed each other
-   const swayed=async(name,step,end)=>{
-     for(let i=0;i<4||i<40&&!frosted();i++){step(i);await sleep(16)}
-     check(frosted(),name+': glass while moving');end?.();await sleep(330);check(lens(),name+': glass at rest')
+   // The middle is plain frost and the rim is bent, at rest and also in every picture while the paper moves
+   const strip=$('#float .strip'),glass=strip.querySelector(':scope>.behind')
+   const print=()=>{const d=glass.getContext('2d').getImageData(0,0,glass.width,glass.height).data;let h=0;for(let i=0;i<d.length;i+=4)h=(h*31+d[i]+d[i+1]*3+d[i+2]*7+d[i+3])|0;return h}
+   const alpha=(x,y)=>glass.getContext('2d').getImageData(Math.round(x*glass.width),Math.round(y*glass.height),1,1).data[3]
+   const lens=()=>glass.isConnected&&getComputedStyle(glass).visibility==='visible'&&getComputedStyle(strip).backdropFilter.includes('blur')&&alpha(.02,.5)>200&&alpha(.5,.5)<12
+   const moved=async(name,step,end)=>{
+     let same=0,last=print();for(let i=0;i<6;i++){step(i);await sleep(34);check(lens(),name+': glass while moving');const now=print();if(now===last)same++;last=now}
+     check(same<2,name+': the rim does not follow, '+same);end?.();await sleep(200);check(lens(),name+': glass at rest')
    }
-   await sleep(300);check(lens(),'glass before moving')
-   camera(view.x+40,view.y+9);travel();check(!root.classList.contains('swaying'),'a single step keeps the lens');await sleep(300)
-   await swayed('pan',i=>{camera(view.x+30,view.y-20);travel()})
-   await swayed('zoom',i=>magnify(1+i*.03));camera(0,0,1);await sleep(300)
-   for(const end of ['pointerup','pointercancel'])await swayed('hand '+end,i=>{
+   const wave=Array.from({length:40},(_,i)=>({kind:'stroke',color:'#1d3c78',size:5,smooth:true,crisp:true,pts:Array.from({length:60},(_,j)=>[j*30-500,i*37-400+15*Math.sin(j+i),1])}))
+   pg().objs.push(...wave.map(pack));onPaper=null;draw();await sleep(300);check(lens(),'glass before moving '+[alpha(.02,.5),alpha(.5,.5)])
+   await moved('pan',i=>{camera(view.x+30,view.y-20);travel()})
+   await moved('zoom',i=>magnify(1+i*.03));camera(0,0,1);await sleep(300)
+   for(const end of ['pointerup','pointercancel'])await moved('hand '+end,i=>{
      if(!gesture)gesture={id:9,type:'pan',cx:400,cy:400,sx:view.x,sy:view.y,path:[]}
-     stage.onpointermove(new PointerEvent('pointermove',{pointerId:9,clientX:391-9*i,clientY:390}));arrive()
+     stage.onpointermove(new PointerEvent('pointermove',{pointerId:9,clientX:391-9*i,clientY:390-7*i}));arrive()
    },()=>stage.onpointerup(new PointerEvent(end,{pointerId:9,clientX:364,clientY:390})))
    check(!gesture,'hand let go')
    // Between two pictures of the page the app moves the paper itself, which it can only do while it finds WebKit's layers
@@ -121,6 +121,26 @@ setTimeout(async()=>{
      check((board()?view.x:stage.scrollTop)!==from,name+': the page did not follow')
    }
    check(base.width>live.width&&$('#ferry'),'margin of the board')
+   // The lower canvas is moved and enlarged instead of copied. What is seen of it has to be what a new drawing shows
+   {
+     const seen=()=>{
+       const d=devicePixelRatio,c=F.canvas(stage.clientWidth*d,stage.clientHeight*d),q=base.getBoundingClientRect(),r=stage.getBoundingClientRect(),x=c.getContext('2d')
+       x.drawImage(base,(q.left-r.left)*d,(q.top-r.top)*d,q.width*d,q.height*d);return x.getImageData(0,0,c.width,c.height).data
+     }
+     const whole=name=>{
+       const a=seen();onPaper=null;draw();const b=seen();let n=0;for(let i=0;i<a.length;i++)if(Math.abs(a[i]-b[i])>40)n++
+       check(n<a.length/20000,name+': the moved picture differs in '+n+' of '+a.length)
+     }
+     const by=(x,y)=>{camera(view.x+x/scale,view.y+y/scale);travel()},was=pg().objs.length
+     camera(0,0,1);travel();whole('start')
+     for(const [x,y] of [[31,17],[-40,55],[-90,-20],[70,-95],[300,260],[-520,33]]){by(x,y);by(x/3,y/3);whole('pan '+[x,y])}
+     by(50,40);check(base.style.transform.includes('50px'),'not moved but copied '+base.style.transform)
+     setMode('pen');const at=(t,i)=>stage.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerType:'pen',pointerId:6,buttons:t==='pointerup'?0:1,pressure:.5,clientX:stage.getBoundingClientRect().left+300+9*i,clientY:300+4*i}))
+     at('pointerdown',0);for(let i=1;i<12;i++)at('pointermove',i);at('pointerup',12);check(pg().objs.length===was+1,'no stroke after moving');whole('written after moving')
+     by(-30,60);pg().objs=pg().objs.slice();const gone=pg().objs.splice(3,1)[0];draw();whole('taken away after moving');by(20,20);pg().objs.push(gone);draw();whole('put back')
+     by(45,-35);magnify(1.13);travel();magnify(1.27);travel();check(blurry&&/scale/.test(base.style.transform),'zoom does not enlarge the picture');await sleep(220);check(!blurry,'not sharp again');whole('zoomed in')
+     magnify(.9);by(30,10);magnify(.5);travel();await sleep(220);whole('zoomed out');by(33,-61);whole('moved while small');setMode('pan');camera(0,0,1);await sleep(200)
+   }
    stage.setPointerCapture=capture
    await carried('board')
    ferry.carry(3000,3000);camera(view.x+5,view.y);travel()

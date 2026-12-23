@@ -29,6 +29,19 @@ const shot=process.argv[2]
     await p.locator('#float [data-c=marker]').click();await press(700,560);assert.equal((await petals()).length,5);await p.mouse.move(700,640,{steps:4});await p.mouse.up();assert.notEqual((await pens()).marker,'#ffda40');assert.equal((await pens()).color,got,'only its own')
     await p.locator('#float [data-c=erase]').click();await press(900,700);assert.equal((await petals()).length,0);await p.mouse.up();await done()
   }
+  // The ring runs down until the wheel opens, every colour can be taken, also while the wheel still opens, and pointing
+  // between two of them does not make them flicker
+  const every=async()=>{
+    const {p,wait,petals,press,pens,snap,done}=await open(),x=700,y=560,lit=async()=>(await petals()).findIndex(q=>q.on)
+    const left=()=>p.evaluate(()=>{const c=document.querySelector('#wheel .wait circle+circle');return c?1+parseFloat(getComputedStyle(c).strokeDashoffset):null})
+    await press(x,y,500);const a=await left();await snap('-ring');await wait(400);const b=await left();assert(a>.5&&a<=1&&b<a-.25&&b>0,`runs down: ${a} ${b}`);await p.mouse.move(x,y+90,{steps:5});await wait(60);assert.equal(await left(),null,'moving stops it');await p.mouse.up()
+    const inks=await p.evaluate(()=>[...document.querySelectorAll('#dock .swatch')].map(b=>b.dataset.c)),got=[]
+    for(let i=0;i<6;i++){const t=-Math.PI/2+i/6*2*Math.PI;await press(x,y,1260);await p.mouse.move(x+70*Math.cos(t),y+70*Math.sin(t),{steps:4});assert.equal(await lit(),i,'lights up at once');await p.mouse.up();got.push((await pens()).color);await wait(120)}
+    assert.deepEqual(got,inks,'every colour, the lowest one too')
+    // Five colours: straight down lies just between two
+    await p.locator('#float [data-c=marker]').click();await press(x,y);await p.mouse.move(x-4,y+60,{steps:6});const first=await lit();assert(first>=0);for(let i=0;i<12;i++){await p.mouse.move(x+(i%2?-5:5),y+60+i);assert.equal(await lit(),first,'no flicker')}
+    const own=(await petals())[first===2?3:2];await p.mouse.move(own.x,own.y,{steps:4});assert.equal(await lit(),first===2?3:2,'and the other one can still be had');await p.mouse.up();await done()
+  }
   const edges=async()=>{
     const {p,wait,petals,press,done}=await open();await p.locator('#stage').evaluate(s=>s.scrollTop=70);await wait(100)
     for(const [x,y] of [[700,50],[700,772],[100,400],[1125,60],[1125,770]]){await press(x,y);const l=await petals();assert.equal(l.length,6);for(const q of l)assert(q.l>=0&&q.t>=0&&q.r<=1200&&q.b<=780,`outside at ${x},${y}`);for(let i=0;i<6;i++)for(let j=0;j<i;j++)assert(Math.hypot(l[i].x-l[j].x,l[i].y-l[j].y)>36,'apart');await p.mouse.move(x,y);await p.mouse.up();await wait(350)}
@@ -56,6 +69,6 @@ const shot=process.argv[2]
     }
     await done()
   }
-  await choose('no-preference');console.log('choose ok');await choose('reduce');console.log('calm ok');await edges();console.log('edges ok');await off();console.log('off ok');await sound();console.log('sound ok');await chalk();console.log('chalk ok')
+  await choose('no-preference');console.log('choose ok');await choose('reduce');console.log('calm ok');await every();console.log('every ok');await edges();console.log('edges ok');await off();console.log('off ok');await sound();console.log('sound ok');await chalk();console.log('chalk ok')
   await browser.close()
 })().catch(e=>{console.error(e);process.exit(1)})

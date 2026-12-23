@@ -40,7 +40,21 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allo
     if(!active())return
     const el=items[state.index]
     slides.scrollTop=el.offsetTop-14
-    target=slides.scrollTop
+    target=slides.scrollTop;keep()
+  }
+  // Where on its page the PDF is being read, so that it is there again after another tab, another start of the app or
+  // a different width, as the notebook beside it is
+  let kept
+  function keep(){
+    const el=items[state.index],at={x:slides.scrollLeft/(slides.scrollWidth||1),y:(slides.scrollTop-el.offsetTop+14)/(el.offsetHeight||1)},was=state.at
+    if(!slides.clientHeight||was&&Math.abs(was.x-at.x)+Math.abs(was.y-at.y)<.001)return
+    state.at=at;clearTimeout(kept);const b=book;kept=setTimeout(()=>{if(b===book)dirty()},600)
+  }
+  function stay(){
+    if(!active())return
+    if(!state.at)return align()
+    const el=items[state.index];slides.scrollLeft=state.at.x*slides.scrollWidth
+    slides.scrollTop=el.offsetTop-14+state.at.y*el.offsetHeight;target=slides.scrollTop
   }
   function choose(i,fromNote=false,scroll=true){
     if(!active()||!items[i])return
@@ -55,7 +69,8 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allo
   }
   // Ignore scroll events caused by our own jumps, including the clamped last page.
   slides.onscroll=()=>{
-    if(!active()||Math.abs(slides.scrollTop-target)<1||drag||resizing)return
+    if(!active()||drag||resizing)return
+    if(Math.abs(slides.scrollTop-target)<1)return keep()
     target=slides.scrollTop
     const y=target+Math.min(110,slides.clientHeight*.28)
     // Slides are stacked in document order. Find the last top at or above y.
@@ -67,6 +82,7 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allo
     }
     const at=lo-1
     if(at>=0&&state.index!==at)choose(at,false,false)
+    keep()
   }
   // Only the slides near the view are held in memory
   const near=new IntersectionObserver(entries=>{for(const e of entries){
@@ -78,18 +94,22 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allo
   const tail=()=>slides.style.setProperty('--tail',Math.max(0,slides.clientHeight-items.at(-1).offsetHeight-30)+'px')
   // The PDF is enlarged on its own: the notebook beside it has a size of its own too
   const least=.4,most=5
+  let spot=null
   function size(){slides.style.setProperty('--zoom',state.zoom);tail()}
   function enlarge(v,cx,cy){
     if(!active())return
     const r=slides.getBoundingClientRect();cx??=r.left+slides.clientWidth/2;cy??=r.top+slides.clientHeight/2
     // What lies below the pointer, or between the fingers, stays there
-    const el=items.find(el=>el.getBoundingClientRect().bottom+8>cy)||items.at(-1),a=el.getBoundingClientRect()
-    const x=limit((cx-a.left)/a.width,0,1),y=limit((cy-a.top)/a.height,0,1),dx=cx-a.left-x*a.width,dy=cy-a.top-y*a.height
+    // from one step to the next, as WebKit scrolls by whole pixels only and that would add up
+    const same=spot&&spot.cx===cx&&spot.cy===cy&&spot.left===slides.scrollLeft&&spot.top===slides.scrollTop&&items.includes(spot.el)
+    const el=same?spot.el:items.find(el=>el.getBoundingClientRect().bottom+8>cy)||items.at(-1),a=el.getBoundingClientRect()
+    const x=same?spot.x:limit((cx-a.left)/a.width,0,1),y=same?spot.y:limit((cy-a.top)/a.height,0,1),dx=same?spot.dx:cx-a.left-x*a.width,dy=same?spot.dy:cy-a.top-y*a.height
     state.zoom=limit(v,least,most);size()
-    const b=el.getBoundingClientRect();shift(b.left+x*b.width+dx-cx,b.top+y*b.height+dy-cy);paint();dirty()
+    const b=el.getBoundingClientRect();shift(Math.round(b.left+x*b.width+dx-cx),Math.round(b.top+y*b.height+dy-cy));paint();dirty()
+    spot={el,x,y,dx,dy,cx,cy,left:slides.scrollLeft,top:slides.scrollTop}
   }
   // Moving it by hand is no reason to follow in the notebook
-  function shift(dx,dy){slides.scrollLeft+=dx;slides.scrollTop+=dy;target=slides.scrollTop}
+  function shift(dx,dy){slides.scrollLeft+=dx;slides.scrollTop+=dy;target=slides.scrollTop;keep()}
   // Without this the browser would enlarge the whole window
   pane.addEventListener('wheel',e=>{
     if(!(mac?e.metaKey||e.ctrlKey:e.ctrlKey))return
@@ -108,6 +128,11 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allo
   // Dragging the reference never enters the notebook's writing tools. Keep capture
   // on the slide so a tap still selects it and crossing the divider can't start ink.
   let held=null,moved=false
+  // WebKit scrolls by whole pixels and drops the rest, which is therefore added to the next step
+  function haul(e){
+    const x=slides.scrollLeft+held.x-e.clientX+held.dx,y=slides.scrollTop+held.y-e.clientY+held.dy,u=Math.round(x),v=Math.round(y)
+    slides.scrollLeft=u;slides.scrollTop=v;Object.assign(held,{x:e.clientX,y:e.clientY,dx:x-u,dy:y-v});keep()
+  }
   function release(){
     held=null
     slides.classList.remove('held')
@@ -119,7 +144,7 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allo
     const el=e.target.closest('.slide')||slides
     if(el===slides&&e.clientX>=slides.getBoundingClientRect().left+slides.clientWidth)return
     moved=false
-    held={id:e.pointerId,touch:e.pointerType==='touch',x:e.clientX,y:e.clientY}
+    held={id:e.pointerId,touch:e.pointerType==='touch',x:e.clientX,y:e.clientY,dx:0,dy:0}
     el.setPointerCapture(e.pointerId)
   })
   slides.addEventListener('pointermove',e=>{
@@ -130,17 +155,20 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allo
       if(Math.hypot(dx,dy)<4)return
       moved=true;slides.classList.add('held')
     }
-    slides.scrollLeft+=dx;slides.scrollTop+=dy;held.x=e.clientX;held.y=e.clientY
+    haul(e)
   })
   for(const t of ['pointerup','pointercancel','lostpointercapture'])slides.addEventListener(t,e=>{
-    if(held?.id===e.pointerId)release()
+    if(held?.id!==e.pointerId)return
+    // The last movement may only come with letting go
+    if(t==='pointerup'&&moved)haul(e)
+    release()
   })
   let previousWidth=0
   new ResizeObserver(()=>{
     if(!active())return
     ratio(state.ratio)
     tail()
-    if(slides.clientWidth!==previousWidth)align()
+    if(slides.clientWidth!==previousWidth)stay()
     previousWidth=slides.clientWidth
   }).observe(slides)
   function mount(b){
@@ -170,7 +198,7 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allo
       el.onpointerdown=e=>start(e,el)
       return el
     })
-    slides.replaceChildren(...items);items.forEach(el=>near.observe(el));button('refFit').title='Vừa khung PDF';size();paint();update();align();changed()
+    slides.replaceChildren(...items);items.forEach(el=>near.observe(el));button('refFit').title='Vừa khung PDF';size();paint();update();stay();changed()
   }
   grip.onpointerdown=e=>{
     if(e.button||!canEdit())return
@@ -277,5 +305,6 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allo
   }
   // Which side the keys are about: the one under the pointer
   const over=()=>active()&&(body.classList.contains('readOnly')||pane.matches(':hover'))
-  return {mount,active,action,follow,escape,over}
+  const grow=(k,x,y)=>enlarge(state.zoom*k,x,y)
+  return {mount,active,action,follow,escape,over,grow}
 }

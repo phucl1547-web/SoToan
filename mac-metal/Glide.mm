@@ -37,13 +37,18 @@ static NSTimeInterval clockNow(){return NSProcessInfo.processInfo.systemUptime;}
 }
 - (BOOL)gliding {return active&&held&&movers.count>0;}
 - (void)dealloc {CFRunLoopObserverInvalidate(observer);CFRelease(observer);}
+// The other half of a split window is a frame with a stage and scrollers of its own, often of the same size. It has its
+// own layers inside that of the frame, and none of them may move along.
+static BOOL otherHalf(CALayer *layer){return [layer.name containsString:@"id='pane'"];}
 static CALayer *named(CALayer *layer,NSString *name){
+    if(otherHalf(layer))return nil;
     if([layer.name containsString:name])return layer;
     for(CALayer *l in layer.sublayers)if(CALayer *hit=named(l,name))return hit;
     return nil;
 }
 // The other layers inside the pages each hang in a copy of the scroller
 - (void)followers:(CALayer *)layer size:(CGSize)size {
+    if(otherHalf(layer))return;
     for(CALayer *l in layer.sublayers){
         if([l.name isEqual:@"scrolling proxy"]&&CGSizeEqualToSize(layer.bounds.size,size)&&CGPointEqualToPoint(l.bounds.origin,place.bounds.origin))[movers addObject:layer];
         else [self followers:l size:size];
@@ -96,7 +101,7 @@ static CALayer *named(CALayer *layer,NSString *name){
     double k=web.window.backingScaleFactor?:1;
     by={round(by.x*k)/k,round(by.y*k)/k};
     // Let go: the page arrives at the same place a moment later
-    if(!held&&((!by.x&&!by.y)||clockNow()-last>.15)){[self stop];return;}
+    if(!held&&((fabs(by.x)<1&&fabs(by.y)<1)||clockNow()-last>.15)){[self stop];return;}
     if(!pages)by={MAX(-hem,MIN(hem,by.x)),MAX(-hem,MIN(hem,by.y))};
     [self move:by];
 }
@@ -117,7 +122,10 @@ static CALayer *named(CALayer *layer,NSString *name){
     }
     switch(event.type){
         case NSEventTypeLeftMouseDown:case NSEventTypeOtherMouseDown:
-            pressed=YES;pointer=event.locationInWindow;return;
+            pressed=YES;pointer=event.locationInWindow;
+            // Whatever is written now belongs to the place that the page knows. The picture may still arrive there
+            if(active&&held){held=NO;[self settleSoon];}
+            return;
         case NSEventTypeLeftMouseUp:case NSEventTypeOtherMouseUp:
             pressed=NO;
             if(active&&!wheel&&held){held=NO;[self settleSoon];}
@@ -144,7 +152,7 @@ static CALayer *named(CALayer *layer,NSString *name){
         return;
     }
     if(m[@"wheel"]){
-        if(active&&!wheel&&held)return;
+        if(pressed||(active&&!wheel&&held))return;
         // Which movement was the last one the page knew of?
         double at=n(@"wheel")/1000-NSDate.date.timeIntervalSince1970+clockNow(),best=.004;
         const Roll *hit=nullptr;
