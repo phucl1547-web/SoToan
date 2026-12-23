@@ -1,0 +1,11 @@
+{
+  "name": "sotoan-chromium",
+  "productName": "Sổ Toán",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sổ Toán trong cửa sổ Chromium của riêng nó, không cần Chrome",
+  "main": "main.cjs",
+  "devDependencies": {
+    "electron": "45.8.2"
+  }
+}

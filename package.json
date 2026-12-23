@@ -4,6 +4,9 @@
   "scripts": {
     "build": "node build-target.cjs",
     "build:web": "node build.cjs",
+    "build:chromium": "node build.cjs && node chromium/build.cjs",
+    "test:chromium": "node chromium/app.test.cjs",
+    "test:panes": "node panes.test.cjs && node panes.test.cjs drift",
     "build:metal": "node build-target.cjs --metal",
     "zip": "node build-target.cjs --zip",
     "zip:mac": "node build.cjs && node build-mac.cjs --zip",
@@ -12,7 +15,7 @@
     "test:quit": "node mac-metal/quit.cjs",
     "test:ink": "bash mac-metal/split.sh . drift > split-audit/last.log 2>&1; bash mac-metal/split.sh . hard >> split-audit/last.log 2>&1; node split-audit/matrix.cjs --why split-audit/last.log",
     "test:split": "bash mac-metal/split.sh > split-audit/last.log 2>&1; node split-audit/matrix.cjs --why split-audit/last.log",
-    "test": "node build-target.test.cjs && node spacing.test.mjs && node reading.test.cjs && node pdfzoom.test.cjs && node pdfpan.test.cjs && node boardpdf.test.cjs && node panes.test.cjs && node panes.test.cjs drift && node shortcut.test.cjs && node sheet.test.cjs && node orient.test.mjs && node beside.test.cjs && node math.test.mjs && node smooth.test.mjs && node predict.test.mjs && node stabilizer.test.mjs && node pack.test.mjs && node figures.test.mjs && node sketch.test.mjs && node turn.test.mjs && node eraser.test.mjs && node nib.test.mjs && node repaint.test.mjs && node pen.test.cjs && node steady.test.cjs && node latency.test.cjs && node scroll.test.cjs && node select.test.cjs && node hold.test.cjs && node wheel.test.cjs && node far.test.cjs && node marker.test.cjs && node split.test.cjs && node pencil.test.cjs && node shelf.test.cjs && node ground.test.cjs && node simple.test.cjs && node marks.test.cjs && node board.test.cjs && node figures.test.cjs && node sketch.test.cjs && node turn.test.cjs && node laser.test.cjs && node eraser.test.cjs && node pages.test.cjs && node tabs.test.cjs && node cursors.test.cjs && node fountain.test.cjs && node orient.test.cjs && node repaint.test.cjs && node check.cjs"
+    "test": "node run-tests.cjs"
   },
   "dependencies": {
     "esbuild": "^0.25.12",

@@ -3,6 +3,7 @@ node_modules/
 /app/
 /SoToan.app/
 /SoToan Nhanh.app/
+/chromium/*.app/
 *.exe
 *.zip
 # Tệp sinh ra khi chạy kiểm thử

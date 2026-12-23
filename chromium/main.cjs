@@ -1,0 +1,94 @@
+// Sổ Toán in a Chromium window of its own, made with Electron: its own icon in the Dock, one window, and no Chrome.
+// The page is the same as in the browser version. It has no access to anything beyond what a page in a browser has.
+const {app,BrowserWindow,Menu,dialog,shell,session}=require('electron')
+const fs=require('fs'),path=require('path')
+app.setName('Sổ Toán')
+// The tests use folders of their own
+const data=process.env.SOTOAN_DATA||path.join(app.getPath('appData'),'SoToan Chromium')
+const older=process.env.SOTOAN_OLDER||path.join(app.getPath('appData'),'SoToan Nhanh','DuLieu')
+fs.mkdirSync(data,{recursive:true});app.setPath('userData',data)
+const page=path.join(__dirname,'app','index.html'),placeFile=path.join(data,'window.json'),testing=!!process.env.SOTOAN_DATA
+let win=null,quitting=false
+
+// Opened again, the app shows the window it has
+if(!app.requestSingleInstanceLock())app.quit()
+else{
+  app.on('second-instance',show)
+  app.on('activate',show)
+  app.on('before-quit',()=>{quitting=true})
+  app.on('window-all-closed',()=>app.quit())
+  app.whenReady().then(start)
+}
+function show(){if(!win)return;if(win.isMinimized())win.restore();win.show();win.focus()}
+
+// Notebooks and settings of "SoToan Nhanh", which lie in a profile of Chrome. They are copied once, before the first page
+// opens, and the originals are never written to
+const parts=[['IndexedDB/file__0.indexeddb.leveldb'],['IndexedDB/file__0.indexeddb.blob'],['Local Storage/leveldb']]
+function inUse(){
+  // Chrome keeps a link that names its process while the profile is open
+  try{const pid=+fs.readlinkSync(path.join(older,'SingletonLock')).split('-').pop();process.kill(pid,0);return true}catch(e){return e.code==='EPERM'}
+}
+async function bringOver(){
+  const done=path.join(data,'copied.json'),from=path.join(older,'Default')
+  if(fs.existsSync(done)||fs.existsSync(path.join(data,'IndexedDB'))||!fs.existsSync(path.join(from,parts[0][0])))return
+  const ask=o=>testing?Promise.resolve({response:0}):dialog.showMessageBox({title:'Sổ Toán',noLink:true,...o})
+  const {response}=await ask({type:'question',message:'Chép sổ từ SoToan Nhanh sang đây?',detail:'Sổ cũ vẫn giữ nguyên trong SoToan Nhanh. Từ đó về sau hai ứng dụng lưu riêng, nên hãy chỉ viết ở một nơi.',buttons:['Chép sang','Bắt đầu với sổ trống'],defaultId:0,cancelId:1})
+  if(response===0){
+    while(inUse()){
+      const r=await ask({type:'warning',message:'Hãy đóng cửa sổ SoToan Nhanh trước',detail:'Khi cửa sổ đó còn mở thì sổ chưa chép được trọn vẹn. Bấm ⌘Q ở cửa sổ đó rồi thử lại.',buttons:['Thử lại','Thoát'],defaultId:0,cancelId:1})
+      if(r.response===1||testing){app.exit(0);return new Promise(()=>{})}
+    }
+    // All of it or nothing
+    const temp=path.join(data,'copying');fs.rmSync(temp,{recursive:true,force:true})
+    try{
+      for(const [p] of parts)if(fs.existsSync(path.join(from,p)))fs.cpSync(path.join(from,p),path.join(temp,p),{recursive:true,filter:f=>path.basename(f)!=='LOCK'})
+      for(const dir of ['Local Storage','IndexedDB'])if(fs.existsSync(path.join(temp,dir))){fs.rmSync(path.join(data,dir),{recursive:true,force:true});fs.renameSync(path.join(temp,dir),path.join(data,dir))}
+    }catch(e){
+      fs.rmSync(temp,{recursive:true,force:true});dialog.showErrorBox('Chưa chép được sổ',String(e.message||e)+'\n\nSổ cũ vẫn còn nguyên. Hãy mở lại ứng dụng để thử lần nữa.');app.exit(1);return new Promise(()=>{})
+    }
+    fs.rmSync(temp,{recursive:true,force:true})
+  }
+  fs.writeFileSync(done,JSON.stringify({copied:response===0,at:new Date().toISOString()}))
+}
+
+function place(){
+  try{const p=JSON.parse(fs.readFileSync(placeFile,'utf8'));const {screen}=require('electron'),a=screen.getDisplayMatching(p).workArea;if(p.width>=480&&p.height>=360&&p.x<a.x+a.width-80&&p.x+p.width>a.x+80&&p.y>=a.y-5&&p.y<a.y+a.height-60)return p}catch{}
+  return {width:1280,height:840}
+}
+async function start(){
+  await bringOver()
+  Menu.setApplicationMenu(menu())
+  // A page of notes needs none of these
+  session.defaultSession.setPermissionRequestHandler((w,what,answer)=>answer(['clipboard-sanitized-write','clipboard-read','fullscreen','pointerLock'].includes(what)))
+  const p=place()
+  win=new BrowserWindow({...p,minWidth:480,minHeight:360,title:'Sổ Toán',backgroundColor:'#eef2f3',show:false,webPreferences:{contextIsolation:true,sandbox:true,nodeIntegration:false,spellcheck:false,backgroundThrottling:!testing}})
+  if(p.full)win.maximize()
+  win.once('ready-to-show',()=>testing?win.showInactive():win.show())
+  win.on('page-title-updated',e=>e.preventDefault())
+  const web=win.webContents
+  web.setWindowOpenHandler(({url})=>{if(/^https?:/.test(url))shell.openExternal(url);return {action:'deny'}})
+  web.on('will-navigate',(e,url)=>{if(url.split(/[?#]/)[0]!==web.getURL().split(/[?#]/)[0]){e.preventDefault();if(/^https?:/.test(url))shell.openExternal(url)}})
+  web.on('render-process-gone',(e,d)=>{if(d.reason!=='clean-exit')web.reload()})
+  // The page holds the window open while something is not on the disk yet, and saves it. So try again a little later, and
+  // only ask if that takes long
+  let tries=0
+  web.on('will-prevent-unload',()=>{
+    const leaving=quitting;quitting=false
+    if(++tries<=25)return void setTimeout(()=>leave(leaving),200)
+    tries=0
+    const go=dialog.showMessageBoxSync(win,{type:'warning',message:'Sổ chưa lưu xong',detail:'Nếu thoát bây giờ, những nét cuối có thể bị mất.',buttons:['Ở lại','Vẫn thoát'],defaultId:0,cancelId:0,noLink:true})
+    if(go===1)app.exit(0)
+  })
+  const leave=all=>{if(!win)return;if(all)app.quit();else win.close()}
+  web.on('before-input-event',()=>{tries=0})
+  win.on('close',()=>{try{fs.writeFileSync(placeFile,JSON.stringify({...win.getNormalBounds(),full:win.isMaximized()}))}catch{}})
+  win.on('closed',()=>{win=null})
+  win.loadFile(page)
+}
+function menu(){
+  return Menu.buildFromTemplate([
+    {label:'Sổ Toán',submenu:[{role:'about',label:'Giới thiệu Sổ Toán'},{type:'separator'},{role:'hide',label:'Ẩn Sổ Toán'},{role:'hideOthers',label:'Ẩn ứng dụng khác'},{type:'separator'},{role:'quit',label:'Thoát Sổ Toán'}]},
+    {label:'Chỉnh sửa',submenu:[{role:'cut',label:'Cắt'},{role:'copy',label:'Sao chép'},{role:'paste',label:'Dán'},{role:'selectAll',label:'Chọn tất cả'}]},
+    {label:'Cửa sổ',submenu:[{role:'minimize',label:'Thu nhỏ'},{role:'togglefullscreen',label:'Toàn màn hình'}]}
+  ])
+}

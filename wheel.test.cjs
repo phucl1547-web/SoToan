@@ -69,6 +69,8 @@ const shot=process.argv[2]
     }
     await done()
   }
-  await choose('no-preference');console.log('choose ok');await choose('reduce');console.log('calm ok');await every();console.log('every ok');await edges();console.log('edges ok');await off();console.log('off ok');await sound();console.log('sound ok');await chalk();console.log('chalk ok')
+  // Each opens a page of its own, so two at a time can run beside each other
+  const jobs=[['choose',()=>choose('no-preference')],['calm',()=>choose('reduce')],['every',every],['edges',edges],['off',off],['sound',sound],['chalk',chalk]]
+  await Promise.all([0,1].map(async()=>{while(jobs.length){const [name,f]=jobs.shift();await f();console.log(name+' ok')}}))
   await browser.close()
 })().catch(e=>{console.error(e);process.exit(1)})
