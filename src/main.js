@@ -462,7 +462,8 @@ function layout(){
     const across=pageWidth({w:1600}),bar=besideBar()
     set('--wide',across+'px');set('--span',across+bar+'px');set('--beside',float.at.side==='left'?`0 0 0 ${bar}px`:`0 ${bar}px 0 0`)
   }else room.removeProperty('--span')
-  if(seat!==l){l.el.append(paper);seat=l}
+  // Strips that hide answers were laid on this page before, and they stay on top of the paper
+  if(seat!==l){l.el.insertBefore(paper,l.el.querySelector('.tapes'));seat=l}
   for(const c of [base,live]){c.width=Math.ceil(p.w*ratio);c.height=Math.ceil(p.h*ratio);c.style.width=c.style.height=''}
   $('[data-c=fit]').textContent=Math.round(zoom*100)+'%'
   if(!selected&&l.drawn===p&&l.still.width===base.width&&l.still.height===base.height){

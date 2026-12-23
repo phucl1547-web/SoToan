@@ -69,6 +69,14 @@ const shot=process.argv[2]
     // In the simple view it is among the other tools
     await p.evaluate(()=>localStorage.setItem('so-toan:simple:v1',JSON.stringify({on:true})));await p.reload();await ready();await click('more');await click('tape');await drag([200,420],[400,424]);assert((await seen()).length>=1);await done()
   }
+  const away=async()=>{
+    // The answer stays covered on the screen whichever page is the current one
+    const {p,wait,ready,click,drag,until,done}=await open(),K=p.keyboard;await click('add');await ready();await K.press('PageUp');await wait(400);for(let i=0;i<4;i++)await K.press('Control+-');const top=async()=>{await p.evaluate(()=>{document.querySelector('#stage').scrollTop=0});await wait(300)};await top()
+    await K.press('c');await drag([100,300],[330,302]);await K.press('b');const b=await p.locator('.tape').boundingBox(),clip={x:Math.round(b.x+b.width/2-20),y:Math.round(b.y+b.height*.3),width:40,height:3}
+    const covers=async()=>{const d=(await p.screenshot({clip})).toString('base64');return p.evaluate(async d=>{const i=new Image();i.src='data:image/png;base64,'+d;await i.decode();const c=document.createElement('canvas');c.width=40;c.height=3;const x=c.getContext('2d');x.drawImage(i,0,0);const a=x.getImageData(0,0,40,3).data;for(let k=0;k<a.length;k+=4)if(a[k]>225)return false;return true},d)}
+    await until(covers,'just made');for(const [k,m] of [['PageDown','the other page is current'],['PageUp','back on its page'],['PageDown','away again'],['PageUp','and back again']]){await K.press(k);await wait(400);await top();await until(covers,m)}
+    await done()
+  }
   const board=async()=>{
     const {p,wait,ready,click,drag,tap,seen,done}=await open();await click('library');await click('newBoard');await p.fill('#name','Bảng');await p.click('#ok');await p.waitForFunction(()=>document.body.classList.contains('board'));await ready()
     await click('pen');await drag([300,300],[500,305]);await click('tape');await drag([280,303],[530,304]);assert.deepEqual(await seen(),[false]);const el=p.locator('.tape'),a=await el.boundingBox();assert(Math.abs(a.width-250)<2&&Math.abs(a.height-40)<1)
@@ -83,5 +91,5 @@ const shot=process.argv[2]
     // Another book does not show it
     await p.locator('.tab').first().click();await ready();await wait(200);assert.deepEqual(await seen(),[]);await done()
   }
-  try{const bad=(await Promise.allSettled([page(),files(),board()].map(async(q,i)=>{await q;console.log(['page','files','board'][i],'ok')}))).filter(r=>r.reason);for(const r of bad)console.error(r.reason);if(bad.length)throw Error(bad.length+' failed');console.log('Passed strips that hide answers')}finally{await browser.close()}
+  try{const bad=(await Promise.allSettled([page(),files(),away(),board()].map(async(q,i)=>{await q;console.log(['page','files','away','board'][i],'ok')}))).filter(r=>r.reason);for(const r of bad)console.error(r.reason);if(bad.length)throw Error(bad.length+' failed');console.log('Passed strips that hide answers')}finally{await browser.close()}
 })().catch(e=>{console.error(e.message);process.exitCode=1})
