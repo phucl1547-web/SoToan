@@ -17,7 +17,7 @@ import {tabStrip} from './tabs.js'
 import {pointer,ring} from './cursors.js'
 import {rub,crossings,stretch as between,struck,scratched,union} from './eraser.js'
 import {linesOf,edgeAt,without,slider,slide,fit} from './sketch.js'
-import {hardness,shade} from './pencil.js'
+import {hardness} from './pencil.js'
 import {rub as scrape,hush,tick,knock} from './sound.js'
 import {colourWheel,splash} from './wheel.js'
 import {pane,recallPairs,keepPairs,guestLine,splitter} from './split.js'
@@ -28,7 +28,7 @@ import {slates,woods} from './slate.js'
 import {floatBar,recall as recallFloat,looks,stuffs,heights,kits,dyes as cases} from './float.js'
 import {thing,drawn,grind} from './gear.js'
 import {appear,swap,glider,pop as bounce,still as calm} from './motion.js'
-import {grounds,setGround,onGround,dark,tone} from './ground.js'
+import {setGround,onGround,dark,tone} from './ground.js'
 import {plain,solid,targets,snap,pieces,gather,assemble} from './join.js'
 const icons={ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,PanelRight,Columns2,UnfoldVertical,Link2,LocateFixed,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Blend,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Scissors,CircleDashed,Menu,Library,Palette,Folder,FolderPlus,FolderInput,Volume2,VolumeX,Gauge,Brush,Feather,GripVertical,PanelsTopLeft,Bookmark,BookmarkPlus,MapPin,MapPinPlus,SlidersHorizontal,Infinity:Endless,
   // Lucide's pencil looks just like its pen, so this one has wood, a dark tip and a line it has drawn
@@ -332,7 +332,7 @@ function scrollView(dx,dy){if(board())camera(view.x+dx/scale,view.y+dy/scale);el
 let leaves=[],seat=null,whole=null,painting=false,looking=0,indexTimer
 const pageWidth=()=>Math.round(Math.min(1070,stage.clientWidth-40)*zoom)
 const ratioOf=p=>Math.min(3,Math.max(1,pageWidth()/p.w*devicePixelRatio),4800/p.h,4800/p.w)
-const loaded=p=>!p.away&&[p.bg,...p.objs.map(o=>o.img)].filter(Boolean).every(F.img)
+const loaded=p=>!p.away&&(!p.bg||F.img(p.bg))&&p.objs.every(o=>!o.img||F.img(o.img))
 const pinNear=()=>F.pin([pg(),...leaves.filter(l=>l.near).map(l=>l.p)])
 // Of a long notebook only the pages round this one are held in memory, see files.js
 const reachable=5
@@ -384,7 +384,11 @@ function refresh(ms=0){if(!painting){painting=true;setTimeout(paintNext,ms)}}
 async function paintNext(){
   // Never compete with the pen
   if(gesture&&gesture.type!=='pan'){setTimeout(paintNext,120);return}
-  const l=leaves.filter(l=>l.near&&l!==seat&&(l.drawn!==l.p||Math.abs(l.ratio-ratioOf(l.p))>.01)).sort((a,b)=>Math.abs(a.i-idx)-Math.abs(b.i-idx))[0]
+  let l
+  for(const item of leaves){
+    if(!item.near||item===seat||l&&Math.abs(l.i-idx)<=Math.abs(item.i-idx))continue
+    if(item.drawn!==item.p||Math.abs(item.ratio-ratioOf(item.p))>.01)l=item
+  }
   if(!l){painting=false;return}
   const p=l.p
   await bring(p).then(()=>prepare(p)).catch(console.error)
@@ -463,7 +467,7 @@ function thumb(i){
   const paint=(q=p)=>{if(book.pages[i]!==p||!t.isConnected)return;t.width=260;t.height=260*p.h/p.w
     const c=t.getContext('2d');c.scale(260/p.w,260/p.w);sheet(c,q);F.evict()}
   if(p.away)F.peek(book,p).then(q=>prepare(q).then(()=>paint(q))).catch(console.error)
-  else if(p.bg&&!F.img(p.bg)||p.objs.some(o=>o.img&&!F.img(o.img)))prepare(p).then(paint)
+  else if(!loaded(p))prepare(p).then(paint)
   else paint()
 }
 // Pictures far out of sight are let go
@@ -989,7 +993,11 @@ function flags(again,fresh){
     for(const b of all('#pages button')){const m=book.pages[+b.dataset.c.slice(1)]?.mark;b.classList.toggle('marked',!!m);if(m)b.style.setProperty('--ink',m.color)}
     return
   }
-  const list=pg().marks||[]
+  const list=pg().marks
+  if(!list?.length){
+    if(planted){for(const f of all('#paper .flag'))f.remove();planted=null}
+    return
+  }
   if(again||planted!==list){
     for(const f of all('#paper .flag'))f.remove()
     for(const m of list){const f=document.createElement('button');f.className='flag'+(m.id===fresh?' fresh':'');f.dataset.c='mk-edit-'+m.id;f.title=markName(m);f.setAttribute('aria-label','Dấu vị trí: '+markName(m));f.style.setProperty('--ink',m.color);f.innerHTML=ico('map-pin')+`<span>${escape(markName(m))}</span>`;paper.append(f)}
@@ -1059,7 +1067,8 @@ function controls(){
     }
   }else html+=btn(...tools.find(t=>t[0]===writer),true)+sep+row([...board()?[]:[['prev','chevron-left','Trang trước'],['next','chevron-right','Trang sau']],['settings','settings-2','Cài đặt bút']])
   const tall=simple()&&float.open&&dock.offsetHeight
-  dock.innerHTML=html;if(simple()){update();float.seat();if(tall&&dock.offsetHeight!==tall&&!calm())dock.animate([{height:tall+'px'},{height:dock.offsetHeight+'px'}],{duration:200,easing:'cubic-bezier(.3,1,.4,1)'})}
+  dock.innerHTML=html;update()
+  if(simple()){float.seat();if(tall&&dock.offsetHeight!==tall&&!calm())dock.animate([{height:tall+'px'},{height:dock.offsetHeight+'px'}],{duration:200,easing:'cubic-bezier(.3,1,.4,1)'})}
   highlight()
   if($('#wipe')){$('#wipe').oninput=e=>{wipe=+e.target.value;$('#width').textContent=wipe;cursor()};$('#wipe').onchange=savePen}
   if($('#only'))$('#only').onchange=e=>{only=e.target.value;controls()}
@@ -1072,13 +1081,12 @@ function controls(){
       $('#width').textContent=v;overlay();dirty()
     }
     $('#thick').onchange=()=>{begun=false;changed()}
-    update();return
+    return
   }
   if($('#thick'))$('#thick').oninput=e=>{let val=+e.target.value;if(mode==='marker')broad=val;else if(mode==='fountain')nibSize=val;else if(mode==='pencil')leadSize=val;else size=val;$('#width').textContent=val}
   if($('#thick'))$('#thick').onchange=savePen
   if($('#lead')){$('#lead').oninput=e=>{lead=+e.target.value;$('#leadName').textContent=hardness(lead)};$('#lead').onchange=savePen}
   if($('#flair'))$('#flair').oninput=e=>{flair=+e.target.value;savePen()}
-  update()
 }
 // The colours that can be erased on this page, the most used first
 function usedColors(){
@@ -1263,14 +1271,14 @@ const shelfEl=$('#shelf')
 const shelf=shelfView(shelfEl,{icon:ico,escape,update,ready:()=>!busy&&!dialog.open,picture:firstPage,
   open:id=>job(async()=>{await reach(id);closeShelf()},''),
   move:(id,folder)=>arrange(()=>F.mark(id,{folder}),folder?'Đã chuyển vào '+shelf.find(folder).title:'Đã đưa ra giá sách')})
-const reloadShelf=async()=>{if(!shelfEl.hidden)shelf.show(await F.books(),await F.folders())}
+const reloadShelf=async()=>{if(!shelfEl.hidden)shelf.show(...await F.shelfItems())}
 async function arrange(change,say){await change();await reloadShelf();if(say)toast(say,1800)}
 async function openShelf(){
   if(gesture)return
   if(board()&&keepCamera())dirty()
   await flush();shelf.forget(book.id);shelfEl.hidden=false;document.body.classList.add('shelved');appear(shelfEl,null,'rise')
   // It opens where it was left, at the shelf or in a folder
-  const [books,folders]=[await F.books(),await F.folders()];shelf.show(books,folders)
+  await reloadShelf()
 }
 function closeShelf(){close();shelfEl.hidden=true;shelfEl.innerHTML='';document.body.classList.remove('shelved')}
 // A small picture of the first page, kept until the book is opened again
@@ -1278,7 +1286,7 @@ async function firstPage(b){
   let src=b.id!==book.id&&b.thumb?.at===b.at?b.thumb.src:null
   if(!src){
     const full=b.id===book.id?book:rooms.get(b.id)?.book||await F.read(b.id);if(!full)return null
-    await F.initAssets(full);const p=await F.peek(full,full.pages[0]);let c
+    const p=await F.peek(full,full.pages[0]);let c
     if(p.board){const a=p.objs.length?extent(p):{x:0,y:0,w:900,h:1200};c=await renderArea(p,a,260/a.w)}
     else{await prepare(p);c=F.canvas(260,260*p.h/p.w);const x=c.getContext('2d');x.scale(260/p.w,260/p.w);sheet(x,p);F.evict()}
     src=c.toDataURL('image/jpeg',.82);if(b.id!==book.id)await F.mark(b.id,{thumb:{src,at:b.at}})
@@ -1688,7 +1696,7 @@ function pickVertex(i){
 
 const touches=new Map()
 let pinch=null,lastPen=0,hold
-function xy(e){const r=(board()?stage:paper).getBoundingClientRect();return [(e.clientX-r.left)/scale+view.x,(e.clientY-r.top)/scale+view.y]}
+function xy(e,r=(board()?stage:paper).getBoundingClientRect()){return [(e.clientX-r.left)/scale+view.x,(e.clientY-r.top)/scale+view.y]}
 // From the force a pen reports to the weight of the line. Amplifying it moves light and heavy further apart
 const force=f=>hand?f**(2**(hand/100)):f
 function weigh(f){const w=.28+force(f)*1.35;return amp>100?clamp(1+(w-1)*amp/100,.1,2):clamp(w,.32,1.65)}
@@ -1704,7 +1712,7 @@ function hear(g,e){
   scrape(Math.hypot(x-t[j][0],y-t[j][1])*scale/Math.max(6,at-t[j][2]),firmness(e),volume/100,voice())
 }
 // The end of a stroke in progress is wet: the last few points may still be smoothed, and a predicted
-// tail may run ahead of them. It is repainted on every sample; the tail never enters o.pts.
+// tail may run ahead of them. It is repainted on every sample and never saved.
 function area(p,from,to,size){
   let l=Infinity,t=Infinity,r=-Infinity,b=-Infinity,long=0
   for(let i=from;i<=to;i++){
@@ -1727,7 +1735,14 @@ function retract(g){
   c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(x,y,w,h)
   c.beginPath();c.rect(x,y,w,h);c.clip();aim(c)
   if(o.pts.length===1)ink(c,o)
-  for(let i=1;i<dry(g);i++){
+  // Bounds of complete blocks are stable once all their segments are dry.
+  // Revisit every intersecting block, including earlier loops of this stroke.
+  const blocks=g.blocks??=[],stop=dry(g),step=64
+  for(let i=1;i<stop;i++){
+    if((i-1)%step===0&&i+step<=stop){
+      const box=blocks[(i-1)/step]??=area(o.pts,i-1,i+step-1,o.size)
+      if(box[2]<=r[0]||box[0]>=r[2]||box[3]<=r[1]||box[1]>=r[3]){i+=step-1;continue}
+    }
     const b=area(o.pts,i-1,i,o.size)
     if(b[2]>r[0]&&b[0]<r[2]&&b[3]>r[1]&&b[1]<r[3])ink(c,o,i,i+1,run)
   }
@@ -1736,11 +1751,15 @@ function retract(g){
 function extend(g,ahead=true){
   const o=g.obj,c=ctx(live),end=o.pts.at(-1)
   const next=ahead&&foresee&&!o.line?predict(g.trace,30/scale,.03/scale):[]
-  const pts=[...o.pts,...next.map(([x,y])=>[x,y,end[2]])],from=dry(g)
-  if(o.marker||o.line){overlay();ink(c,{...o,pts})}
-  else if(from<pts.length)ink(c,{...o,pts},from,Infinity,o.dash&&measure(o,g.run,from))
-  else return
-  g.wet=area(pts,Math.min(from,pts.length)-1,pts.length-1,o.size)
+  const pts=o.pts,from=dry(g),n=pts.length
+  // Prediction exists only for this synchronous paint, even if the canvas throws.
+  try{
+    for(const [x,y] of next)pts.push([x,y,end[2]])
+    if(o.marker||o.line){overlay();ink(c,o)}
+    else if(from<pts.length)ink(c,o,from,Infinity,o.dash&&measure(o,g.run,from))
+    else return
+    g.wet=area(pts,Math.min(from,pts.length)-1,pts.length-1,o.size)
+  }finally{pts.length=n}
   // No new sample means the pen has stopped: pull the tail back to it
   if(next.length)g.settle=setTimeout(()=>{if(gesture===g){retract(g);extend(g,false)}},45)
 }
@@ -1759,10 +1778,12 @@ function soften(g){
   const {pts,done}=smooth(g.raw,g.filter,g.done)
   if(!g.stab){o.pts.splice(g.done,Infinity,...pts);g.done=done;return shape(g,from,g.filter.times)}
   // The stabilised points trail behind: join them to the pen, but settle nothing on that provisional part
-  const tail=g.stab.tail(),filter={...g.filter,times:[...g.filter.times,...tail.map(q=>q[3])]}
-  g.whole=[...g.raw,...tail.map(q=>q.slice(0,3))]
+  // Keep the provisional tail for hold-to-straighten and nib lift. The next
+  // sample replaces only that tail, leaving the settled arrays in place.
+  g.settled=g.raw.length
+  for(const [x,y,w,t] of g.stab.tail()){g.raw.push([x,y,w]);g.filter.times.push(t)}
   o.pts.splice(g.done,Infinity,...pts.slice(0,done-g.done));g.done=done
-  o.pts.push(...smooth(g.whole,filter,done).pts);shape(g,from,filter.times)
+  o.pts.push(...smooth(g.raw,g.filter,done).pts);shape(g,from,g.filter.times)
 }
 // The fountain pen turns pressure into width, from the first point that is not final yet
 function shape(g,from,times){
@@ -1770,6 +1791,10 @@ function shape(g,from,times){
   g.times=times;widths(g.obj.pts,times,from,{scale:g.filter.scale,size:g.obj.size,flair})
 }
 function follow(g,x,y,w,t){
+  if(g.settled!==undefined){
+    g.raw.length=g.filter.times.length=g.settled
+    g.settled=undefined
+  }
   for(const q of g.stab.push(x,y,w,t)){g.raw.push(q.slice(0,3));g.filter.times.push(q[3])}
 }
 function smoothPage(){
@@ -1821,14 +1846,15 @@ function lay(g){
   c.save();c.beginPath();c.arc(g.caught[0],g.caught[1],7/scale,0,7);c.lineWidth=2/scale;c.strokeStyle=mark();c.fillStyle='#ffffffb0';c.fill();c.stroke();c.restore()
 }
 function write(g,e,batch){
-  const [x,y]=xy(e),dx=x-g.x,dy=y-g.y,o=g.obj,was=dry(g);let moved=false
+  const rect=(board()?stage:paper).getBoundingClientRect()
+  const [x,y]=xy(e,rect),dx=x-g.x,dy=y-g.y,o=g.obj,was=dry(g);let moved=false
   g.late=[]
   if(o.line){o.pts[1]=[...land(g,x,y),1];lay(g)}
   else{
     retract(g)
     const times=spread(g.trace.at(-1)[2],batch.map(ev=>ev.timeStamp))
     batch.forEach((ev,i)=>{
-      const [a,b]=xy(ev),[u,v,w]=g.pen
+      const [a,b]=xy(ev,rect),[u,v,w]=g.pen
       if(Math.hypot(a-u,b-v)>.55/scale){
         moved=true;g.pen=[a,b,w*.45+pressureVal(ev)*.55]
         if(!g.stab){g.raw.push(g.pen);g.filter.times.push(ev.timeStamp)}
@@ -1839,7 +1865,7 @@ function write(g,e,batch){
     if(g.trace.length>64)g.trace.splice(0,g.trace.length-64)
     if(straight&&!g.laser&&Math.hypot(dx,dy)>48&&moved){
       clearTimeout(hold)
-      hold=setTimeout(()=>{const p=g.whole||g.raw;if(gesture===g&&nearlyStraight(p)){
+      hold=setTimeout(()=>{const p=g.raw;if(gesture===g&&nearlyStraight(p)){
         retract(g);o.line=true;delete o.nib;o.pts=[[...land(g,p[0][0],p[0][1],null),1]];o.pts[1]=[...land(g,p.at(-1)[0],p.at(-1)[1]),1];lay(g)
       }},580)
     }

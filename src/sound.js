@@ -1,7 +1,7 @@
 // The sound of a pen rubbing over paper. The paper is a strip of rough noise and the tip runs along it: a faster
 // stroke runs through the same roughness in less time, so it sounds higher, just as with a real pen. Pressing makes
 // it louder. All of it is made here, so there are no recordings to load.
-let ctx=null,src,crumbs,grit,out,body,edge,air,master,rest
+let ctx=null,src,crumbs,grit,out,body,edge,air,rest
 // Where each tip rings when it barely moves, how much that rises with speed, how sharply, and how loud it is
 const tips={
   pencil:{at:720,rise:640,ring:.75,bright:3600,loud:1},
@@ -30,8 +30,8 @@ function start(){
   crumbs=ctx.createBufferSource();crumbs.buffer=chips;crumbs.loop=true
   const filter=(type,f,q)=>{const v=ctx.createBiquadFilter();v.type=type;v.frequency.value=f;v.Q.value=q;return v}
   const low=filter('highpass',420,.5),dull=ctx.createGain();body=filter('bandpass',900,.7);air=filter('lowpass',3400,.4);edge=filter('peaking',1800,1);edge.gain.value=4
-  out=ctx.createGain();out.gain.value=0;dull.gain.value=.22;master=ctx.createGain()
-  src.connect(low);low.connect(body).connect(edge).connect(air);low.connect(dull).connect(air);air.connect(out).connect(master).connect(ctx.destination);src.start()
+  out=ctx.createGain();out.gain.value=0;dull.gain.value=.22
+  src.connect(low);low.connect(body).connect(edge).connect(air);low.connect(dull).connect(air);air.connect(out).connect(ctx.destination);src.start()
   grit=ctx.createGain();grit.gain.value=0;const dry=filter('bandpass',2700,.6);crumbs.connect(dry).connect(grit).connect(air);crumbs.start()
 }
 function wake(){if(!ctx)start();clearTimeout(rest);if(ctx.state==='suspended')ctx.resume();return ctx.currentTime}

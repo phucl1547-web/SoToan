@@ -49,8 +49,11 @@ export function grind(id,w,h,{radius,rim,bend,frost}){
       <feGaussianBlur in="SourceGraphic" result="soft"/><feColorMatrix in="map" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 1 0 0" result="edge"/><feComposite in="sharp" in2="edge" operator="in" result="ring"/><feMerge><feMergeNode in="soft"/><feMergeNode in="ring"/></feMerge></filter>`)
     f=document.getElementById(id)
   }
+  const key=[w,h,radius,rim,bend,frost].join()
+  if(f.dataset.lens===key)return
   const m=f.querySelector('feImage');for(const el of [f,m]){el.setAttribute('width',w);el.setAttribute('height',h)}
   m.setAttribute('href',lens(w,h,radius,rim))
   f.querySelectorAll('feDisplacementMap').forEach((d,i)=>d.setAttribute('scale',bend*2*(1+(i-1)*.045)))
   f.querySelector('feGaussianBlur').setAttribute('stdDeviation',frost)
+  f.dataset.lens=key
 }

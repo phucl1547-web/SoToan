@@ -1,0 +1,119 @@
+#import "Ink.h"
+#import <Cocoa/Cocoa.h>
+#import <WebKit/WebKit.h>
+
+// WebKit keeps hit testing, capture and gesture ownership. Only the active
+// handwriting stroke receives native drag samples. All events still reach WebKit.
+@interface PenWindow : NSWindow
+@property(nonatomic,weak) Ink *inkLayer;
+@end
+@implementation PenWindow
+- (void)sendEvent:(NSEvent *)event {
+    [self.inkLayer observeInput:event];
+    [super sendEvent:event];
+}
+@end
+
+@interface Lite : NSObject <NSApplicationDelegate, NSWindowDelegate, WKUIDelegate, WKNavigationDelegate, WKScriptMessageHandlerWithReply>
+@property NSWindow *window;
+@property WKWebView *view;
+@property BOOL saving;
+@property Ink *ink;
+@end
+@implementation Lite
+- (void)applicationDidFinishLaunching:(NSNotification *)note {
+    NSMenu *bar = [NSMenu new];
+    NSMenu *app = [NSMenu new];
+    [bar addItemWithTitle:@"" action:NULL keyEquivalent:@""].submenu = app;
+    [app addItemWithTitle:@"Ẩn Sổ Toán Metal" action:@selector(hide:) keyEquivalent:@"h"];
+    [app addItemWithTitle:@"Thoát Sổ Toán Metal" action:@selector(terminate:) keyEquivalent:@"q"];
+    NSMenu *edit = [[NSMenu alloc] initWithTitle:@"Chỉnh sửa"];
+    [bar addItemWithTitle:@"" action:NULL keyEquivalent:@""].submenu = edit;
+    [edit addItemWithTitle:@"Cắt" action:@selector(cut:) keyEquivalent:@"x"];
+    [edit addItemWithTitle:@"Sao chép" action:@selector(copy:) keyEquivalent:@"c"];
+    [edit addItemWithTitle:@"Dán" action:@selector(paste:) keyEquivalent:@"v"];
+    [edit addItemWithTitle:@"Chọn tất cả" action:@selector(selectAll:) keyEquivalent:@"a"];
+    NSApp.mainMenu = bar;
+    WKWebViewConfiguration *cfg = [WKWebViewConfiguration new];
+    [cfg.userContentController addScriptMessageHandlerWithReply:self contentWorld:WKContentWorld.pageWorld name:@"saveFile"];
+    NSRect rect=NSMakeRect(0,0,1120,740);
+    self.window=[[PenWindow alloc] initWithContentRect:rect styleMask:NSWindowStyleMaskTitled|NSWindowStyleMaskResizable|NSWindowStyleMaskClosable|NSWindowStyleMaskMiniaturizable backing:NSBackingStoreBuffered defer:NO];
+    self.window.title=@"Sổ Toán Metal";
+    self.window.delegate=self;
+    self.window.minSize=NSMakeSize(660,460);
+    self.view=[[WKWebView alloc] initWithFrame:rect configuration:cfg];
+    self.view.UIDelegate=self;
+    self.view.navigationDelegate=self;
+    NSView *root=[[NSView alloc] initWithFrame:rect];
+    self.window.contentView=root;
+    self.view.autoresizingMask=NSViewWidthSizable|NSViewHeightSizable;
+    [root addSubview:self.view];
+    id<MTLDevice> gpu=MTLCreateSystemDefaultDevice();
+    if(gpu){
+        self.ink=[[Ink alloc] initWithFrame:rect device:gpu];
+        if([self.ink setup]){
+            self.ink.web=self.view;
+            ((PenWindow *)self.window).inkLayer=self.ink;
+            [root addSubview:self.ink positioned:NSWindowAbove relativeTo:self.view];
+            [cfg.userContentController addScriptMessageHandlerWithReply:self.ink contentWorld:WKContentWorld.pageWorld name:@"metalInk"];
+        } else self.ink=nil;
+    }
+    [self.window center];
+    [self.window makeKeyAndOrderFront:nil];
+    [self.window makeFirstResponder:self.view];
+    NSURL *dir=[NSBundle.mainBundle.resourceURL URLByAppendingPathComponent:@"app"];
+    [self.view loadFileURL:[dir URLByAppendingPathComponent:@"index.html"] allowingReadAccessToURL:dir];
+}
+- (void)webView:(WKWebView *)v decidePolicyForNavigationAction:(WKNavigationAction *)a decisionHandler:(void (^)(WKNavigationActionPolicy))done {
+    NSURL *page=[NSBundle.mainBundle.resourceURL URLByAppendingPathComponent:@"app/index.html"];
+    done(a.request.URL.isFileURL && [a.request.URL.path isEqual:page.path] ? WKNavigationActionPolicyAllow : WKNavigationActionPolicyCancel);
+}
+- (void)webView:(WKWebView *)v runOpenPanelWithParameters:(WKOpenPanelParameters *)params initiatedByFrame:(WKFrameInfo *)frame completionHandler:(void (^)(NSArray<NSURL *> *))done {
+    NSOpenPanel *panel=[NSOpenPanel openPanel];
+    panel.allowsMultipleSelection=params.allowsMultipleSelection;
+    [panel beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse result){done(result==NSModalResponseOK?panel.URLs:nil);}];
+}
+- (void)userContentController:(WKUserContentController *)controller didReceiveScriptMessage:(WKScriptMessage *)msg replyHandler:(void (^)(id, NSString *))reply {
+    if(!msg.frameInfo.mainFrame || ![msg.body isKindOfClass:NSDictionary.class] || self.saving){reply(nil,@"Đang bận");return;}
+    NSString *name=msg.body[@"name"], *data=msg.body[@"data"];
+    if(![name isKindOfClass:NSString.class] || ![data isKindOfClass:NSString.class] || ![@[@"sotoan",@"png",@"pdf"] containsObject:name.pathExtension]){reply(nil,@"Tệp không hợp lệ");return;}
+    NSData *bytes=[[NSData alloc] initWithBase64EncodedString:data options:0];
+    if(!bytes.length){reply(nil,@"Tệp rỗng");return;}
+    self.saving=YES;
+    NSSavePanel *panel=[NSSavePanel savePanel];panel.nameFieldStringValue=name.lastPathComponent;
+    [panel beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse result){
+        NSError *err=nil;
+        if(result==NSModalResponseOK) [bytes writeToURL:panel.URL options:NSDataWritingAtomic error:&err];
+        self.saving=NO;
+        if(err) [NSApp presentError:err];
+        reply(@(result==NSModalResponseOK && !err),err.localizedDescription);
+    }];
+}
+- (void)webViewWebContentProcessDidTerminate:(WKWebView *)view {
+    [self.ink resetInk];
+    [view reload];
+}
+- (BOOL)windowShouldClose:(NSWindow *)sender { [NSApp terminate:nil];return NO; }
+- (NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication *)sender {
+    if(self.saving)return NSTerminateCancel;
+    [self.view callAsyncJavaScript:@"return window.prepareToQuit ? await window.prepareToQuit() : true" arguments:@{} inFrame:nil inContentWorld:WKContentWorld.pageWorld completionHandler:^(id ok, NSError *err){
+        BOOL exitNow=[ok boolValue] && !err;
+        if(!exitNow){
+            NSAlert *a=[NSAlert new];a.messageText=@"Sổ có thể chưa lưu xong.";
+            a.informativeText=@"Hãy đợi thao tác hoàn tất hoặc xuất bản sao .sotoan trước khi thoát.";
+            [a addButtonWithTitle:@"Quay lại"];[a addButtonWithTitle:@"Vẫn thoát"];
+            exitNow=[a runModal]==NSAlertSecondButtonReturn;
+        }
+        [NSApp replyToApplicationShouldTerminate:exitNow];
+    }];
+    return NSTerminateLater;
+}
+@end
+int main(void){
+    @autoreleasepool {
+        [NSApplication sharedApplication];
+        [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
+        Lite *delegate=[Lite new];NSApp.delegate=delegate;[NSApp run];
+    }
+    return 0;
+}

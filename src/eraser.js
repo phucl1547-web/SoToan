@@ -6,7 +6,7 @@ import {handles} from './smooth.js'
 import {rim,inside} from './figures.js'
 import {bounds,measure,spin} from './render.js'
 import {linesOf} from './sketch.js'
-import {outline} from './lasso.js'
+import {outline,hull} from './lasso.js'
 const len=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),mix=(a,b,t)=>a+(b-a)*t,tau=2*Math.PI
 export function toSegment(p,a,b){
   const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1)))
@@ -157,10 +157,6 @@ export function struck(o,a,b){
   return null
 }
 // ---- Scratching out: a dense zigzag over ink
-function hull(p){
-  const s=[...p].sort((a,b)=>a[0]-b[0]||a[1]-b[1]),half=q=>{const h=[];for(const c of q){while(h.length>1&&(h.at(-1)[0]-h.at(-2)[0])*(c[1]-h.at(-2)[1])-(h.at(-1)[1]-h.at(-2)[1])*(c[0]-h.at(-2)[0])<=0)h.pop();h.push(c)}h.pop();return h}
-  return [...half(s),...half(s.reverse())]
-}
 // How often the stroke runs to and fro along direction (u,v)
 function legs(p,u,v){
   const d=p.map(q=>q[0]*u+q[1]*v),lo=Math.min(...d),hi=Math.max(...d),need=.4*(hi-lo);let n=0,dir=0,last=d[0]

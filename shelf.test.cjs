@@ -25,7 +25,19 @@ const shot=process.argv[2]
     await p.keyboard.press('e');await p.keyboard.press('Escape');assert(!await p.locator('#shelf').isVisible());assert.equal(await p.locator('nav .on').getAttribute('data-c'),'pen');await shelf()
     // Folders: by dragging, by the menu, and what is made inside one stays there
     await click('bk-folder');await p.fill('#name','Học kỳ 1');await p.click('#ok');await wait(300)
-    const drag=async(n,to)=>{const a=await item(n).locator('canvas').first().boundingBox(),f=await p.locator(to).first().boundingBox();await p.mouse.move(a.x+50,a.y+60);await p.mouse.down();await p.mouse.move(f.x+40,f.y+f.height/2,{steps:8});await p.mouse.up();await wait(300)}
+    const drag=async(n,to)=>{
+      // The shelf slides into place. Wait before measuring the narrow home target.
+      await p.locator('#shelf').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)))
+      const source=item(n),target=p.locator(to).first()
+      const folder=await target.evaluate(el=>el.closest('[data-folder]')?.dataset.folder||null)
+      await source.locator('canvas').first().hover()
+      await p.mouse.down()
+      const f=await target.boundingBox()
+      await p.mouse.move(f.x+f.width/2,f.y+f.height/2,{steps:8})
+      await p.mouse.up()
+      await source.waitFor({state:'detached'})
+      assert.equal((await info(n)).folder,folder)
+    }
     await drag('Giải tích','.folder .face');same(await names(),['Học kỳ 1','Đại số','Sổ tay Toán học']);assert(await p.locator('#shelf').isVisible(),'a drag does not open')
     await menu('Đại số','move');await p.locator('#pop button',{hasText:'Học kỳ 1'}).click();await wait(300);same(await names(),['Học kỳ 1','Sổ tay Toán học']);assert.match(await item('Học kỳ 1').innerText(),/2 quyển/);await snap('-folder')
     await item('Học kỳ 1').locator('.face').click();same(await names(),['Giải tích','Đại số']);await make('Xác suất');const f=(await db('info')).find(q=>q.kind==='folder');assert.equal((await info('Xác suất')).folder,f.id)

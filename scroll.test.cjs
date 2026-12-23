@@ -1,8 +1,12 @@
 // Pages joined in one scrolling strip: writing, switching, zoom, touch, long notebooks
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pathToFileURL}=require('url'),{resolve}=require('path')
 ;(async()=>{
-  const browser=await chromium.launch({channel:'msedge',headless:true})
-  const open=async(opt={})=>{
+  const options={channel:'msedge',headless:true}
+  // Software 2D makes the page screenshots repeatable. Keep normal acceleration
+  // for the zoom and long-notebook performance checks.
+  const normal=await chromium.launch(options)
+  const exact=await chromium.launch({...options,args:['--disable-accelerated-2d-canvas']})
+  const open=async(opt={},browser=normal)=>{
     const c=await browser.newContext({viewport:{width:1300,height:850},...opt}),p=await c.newPage(),errors=[];p.setDefaultTimeout(8000);p.on('pageerror',e=>errors.push(e.stack))
     const ready=()=>p.waitForFunction(()=>document.querySelector('#status').innerText.includes('✓'))
     await p.goto(pathToFileURL(resolve('app/index.html')).href);await ready()
@@ -16,7 +20,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pat
   }
   const same=async(a,b,note)=>{assert(a.equals(b),note)}
   const writing=async()=>{
-    const {c,p,errors,wait,click,on,leaf,top,scroll,objs,line}=await open()
+    const {c,p,errors,wait,click,on,leaf,top,scroll,objs,line}=await open({},exact)
     const start=await objs(),one=await leaf(0),two=await leaf(1);assert.equal(start.length,2)
     assert(Math.abs(two.y-one.b-18)<1.5,'pages must be joined')
     // The wheel alone reaches the next page, which becomes current
@@ -46,10 +50,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pat
   const zooming=async()=>{
     const {c,p,errors,wait,leaf,scroll}=await open()
     await scroll(1000);await wait(200);const spot=async()=>{const l=await leaf(1);return [(600-l.x)/l.w,(700-l.y)/l.h]}
-    const a=await spot();await p.mouse.move(600,700);await p.keyboard.down('Control')
+    // On Mac, Control-wheel emulates a trackpad pinch with a different scale.
+    const modifier=await p.evaluate(()=>navigator.platform.includes('Mac')?'Meta':'Control')
+    const a=await spot();await p.mouse.move(600,700);await p.keyboard.down(modifier)
     for(const d of [-300,-300,700,300,-200]){await p.mouse.wheel(0,d);await wait(60)
       const b=await spot();assert(Math.abs(a[1]-b[1])<.004,'zoom must keep the spot '+a+' '+b)}
-    await p.keyboard.up('Control');await wait(500)
+    await p.keyboard.up(modifier);await wait(500)
     const sharp=await p.evaluate(()=>[...document.querySelectorAll('.leaf')].map(l=>{const c=l.querySelector('canvas');return c&&c.width/l.getBoundingClientRect().width}));assert(sharp.every(r=>r>=.99),'blurry '+sharp)
     // Hiding the sidebar keeps the place as well
     const h=await leaf(1);await p.locator('[data-c=sidebar]').click();await wait(300);const k=await leaf(1);assert(Math.abs((500-h.y)/h.h-(500-k.y)/k.h)<.06)
@@ -73,7 +79,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pat
     const t0=Date.now();await t('touchStart',700);for(let y=680;y>=400;y-=20){await t('touchMove',y);await wait(8)}const speed=280/(Date.now()-t0);await t('touchEnd');const lift=await top();await wait(500);const rolled=await top()-lift;assert(rolled>speed*325*.35,'no momentum '+rolled+' at '+speed)
     assert.deepEqual(errors,[]);await c.close();console.log(`150 pages ok, frame ${g[g.length>>1].toFixed(0)} ms, 95%: ${g[Math.floor(g.length*.95)].toFixed(0)} ms, worst ${g.at(-1).toFixed(0)} ms, swipe ${speed.toFixed(2)} px/ms rolls ${rolled.toFixed(0)} px`)
   }
-  const all=await Promise.allSettled([writing(),zooming(),long()]);await browser.close()
+  const all=await Promise.allSettled([writing(),zooming(),long()]);await Promise.all([normal.close(),exact.close()])
   for(const r of all)if(r.status==='rejected'){console.error(r.reason);process.exitCode=1}
   if(!process.exitCode)console.log('Passed continuous pages')
 })()

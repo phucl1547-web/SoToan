@@ -23,7 +23,7 @@ export const wearOf=(cover,made,now)=>cover.age==='fresh'?0:cover.age==='old'?.8
 const rgb=v=>[1,3,5].map(i=>parseInt(v.slice(i,i+2),16))
 const mix=(a,b,k)=>{const x=rgb(a),y=rgb(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*k).toString(16).padStart(2,'0')).join('')}
 const lum=v=>{const [r,g,b]=rgb(v);return (.299*r+.587*g+.114*b)/255}
-const cream='#f7efdc',tau=2*Math.PI
+const tau=2*Math.PI
 
 const textures={
   plain(){},

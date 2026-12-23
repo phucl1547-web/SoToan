@@ -2,7 +2,14 @@ const fs=require('fs'),es=require('esbuild')
 fs.mkdirSync('app',{recursive:true})
 for(let n of ['index.html','config.js','mark.svg','style.css'])fs.copyFileSync('src/'+n,'app/'+n)
 fs.copyFileSync('node_modules/mathjax/es5/tex-svg.js','app/math.js')
-es.build({entryPoints:['src/main.js'],bundle:true,minify:true,target:'chrome126',outfile:'app/main.js',define:{'import.meta.url':'location.href'}}).catch(()=>process.exitCode=1)
+// Classic scripts also work when the app is opened offline from file://.
+const bundle={bundle:true,minify:true,target:'chrome126',define:{'import.meta.url':'location.href'}}
+es.buildSync({...bundle,entryPoints:['src/main.js'],outfile:'app/main.js'})
+function feature(name,contents){
+  es.buildSync({...bundle,stdin:{contents,resolveDir:process.cwd()},globalName:name,outfile:'app/'+name+'.js'})
+}
+feature('pdfReader', "export {getDocument} from 'pdfjs-dist/build/pdf.mjs'; import 'pdfjs-dist/build/pdf.worker.mjs'")
+feature('pdfWriter', "export {PDFDocument,rgb} from 'pdf-lib'")
 let notices=''
 for(let d of ['pdfjs-dist','mathjax','pdf-lib','lucide','fflate','@pdf-lib/standard-fonts','@pdf-lib/upng','pako','tslib']){
   let dir='node_modules/'+d

@@ -1,6 +1,3 @@
-import { PDFDocument,rgb } from 'pdf-lib'
-import * as pdf from 'pdfjs-dist/build/pdf.mjs'
-import 'pdfjs-dist/build/pdf.worker.mjs'
 import {zipSync,unzipSync,strToU8,strFromU8} from 'fflate'
 import {curves} from './math.js'
 import {shapes} from './geo.js'
@@ -8,6 +5,18 @@ import {pack,unpack} from './pack.js'
 import {clean} from './covers.js'
 import {grounds} from './ground.js'
 
+// Share one load across previews and repeated clicks. A failed load can be retried.
+const loading=new Map()
+function feature(name){
+  if(!loading.has(name))loading.set(name,new Promise((ok,no)=>{
+    const script=document.createElement('script')
+    script.src=name+'.js'
+    script.onload=()=>ok(window[name])
+    script.onerror=()=>{loading.delete(name);script.remove();no(Error('Không tải được '+name+'.js'))}
+    document.head.append(script)
+  }))
+  return loading.get(name)
+}
 export const uid=()=>crypto.randomUUID()
 export const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:Math.round(w),height:Math.round(h)})
 export const encode=(c,type='image/png')=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('Không tạo được ảnh')),type,.94))
@@ -27,8 +36,12 @@ async function query(table,op,key){
 // What the shelf knows about each book (cover, folder, when it was made) lies in the small `info` records, next
 // to the folders themselves, so nothing large is read or written to show or arrange it
 const records=async()=>(await query('info','getAll')).sort((a,b)=>b.at-a.at)
-export const books=async()=>(await records()).filter(b=>b.kind!=='folder')
-export const folders=async()=>(await records()).filter(b=>b.kind==='folder').sort((a,b)=>a.title.localeCompare(b.title,'vi'))
+const notebooks=rows=>rows.filter(b=>b.kind!=='folder')
+export const books=async()=>notebooks(await records())
+export async function shelfItems(){
+  const rows=await records()
+  return [notebooks(rows),rows.filter(b=>b.kind==='folder').sort((a,b)=>a.title.localeCompare(b.title,'vi'))]
+}
 export const about=id=>query('info','get',id)
 const finished=tx=>new Promise((ok,no)=>{tx.oncomplete=()=>ok();tx.onabort=()=>no(tx.error)})
 // Change what is known about a book or folder, inside a transaction, keeping everything else
@@ -99,14 +112,14 @@ export async function tidy(b){
   const used=new Set(b.pages.map(p=>b.id+'/'+p.key)),left=(await query('books','getAllKeys',cells(b.id))).filter(k=>!used.has(k));if(!left.length)return
   const tx=(await db).transaction('books','readwrite');for(const k of left)tx.objectStore('books').delete(k);return finished(tx)
 }
-export const assets=new Map()
+const assets=new Map()
 const dirty=new Set(),thumbs=new Map(),natural=new Map()
 let pinned=new Set()
 export function pin(ps){pinned=new Set(ps.flatMap(p=>[p.bg,...p.objs.map(o=>o.img)]).filter(Boolean))}
 export function evict(keep=12){
   for(const [id,im] of thumbs){
     if(thumbs.size<=keep)break
-    if(!pinned.has(id)){im.close();thumbs.delete(id)}
+    if(!pinned.has(id)){im.close();thumbs.delete(id);natural.delete(id)}
   }
 }
 export const refs=b=>[...new Set([...b.pages.flatMap(p=>[p.bg,...imgs(p)]),...(b.slides||[]).map(s=>s.bg)].filter(Boolean))]
@@ -121,7 +134,7 @@ export async function touch(b){
 export async function save(b,touched=new Set()){
   const con=await db
   const tx=con.transaction(['books','img','info'],'readwrite')
-  const ids=refs(b).filter(id=>dirty.has(id))
+  const ids=dirty.size?refs(b).filter(id=>dirty.has(id)):[]
   const all=tx.objectStore('books'),news=[]
   if(paged(b)&&!b.pages[0].board){
     const {was,kept}=ledger(b),seen=new Set();b.split=true
@@ -142,9 +155,10 @@ export async function save(b,touched=new Set()){
 }
 // The pictures of a long notebook are fetched when they are to be shown
 export async function initAssets(b){
-  if(b.split)return
-  const ids=refs(b)
-  await Promise.all(ids.map(async id=>{if(!assets.has(id)){
+  // Keep pending writes even if the user switches tabs before a save completes.
+  const ids=new Set(b.split?[]:refs(b))
+  for(const id of assets.keys())if(!dirty.has(id)&&!ids.has(id))assets.delete(id)
+  await Promise.all([...ids].map(async id=>{if(!assets.has(id)){
     const blob=await query('img','get',id)
     if(!blob)throw Error('Thiếu ảnh của sổ')
     assets.set(id,blob)
@@ -156,16 +170,26 @@ export async function blob(id){const b=assets.get(id)||await query('img','get',i
 // Is the decoded picture good enough to show px pixels wide?
 export const sharp=(id,px)=>thumbs.has(id)&&thumbs.get(id).width>=Math.min(px,natural.get(id))
 // A photo seen from far away is decoded small: the full one can take 50 MB
+// The thumbnail and the page can request the same bitmap concurrently.
+const decoding=new Map()
 export async function load(id,px=Infinity){
-  if(!sharp(id,px)){
-    let im=await createImageBitmap(await blob(id));natural.set(id,im.width)
-    if(px<im.width*.75){
-      const small=await createImageBitmap(im,{resizeWidth:Math.max(1,Math.ceil(px)),resizeHeight:Math.max(1,Math.ceil(px*im.height/im.width)),resizeQuality:'medium'})
-      im.close();im=small
-    }
-    thumbs.get(id)?.close();thumbs.set(id,im)
+  while(!sharp(id,px)){
+    if(decoding.has(id)){await decoding.get(id);continue}
+    const job=decode(id,px)
+    decoding.set(id,job)
+    try{return await job}finally{decoding.delete(id)}
   }
   return img(id)
+}
+async function decode(id,px){
+  let im=await createImageBitmap(await blob(id));natural.set(id,im.width)
+  if(px<im.width*.75){
+    const full=im
+    try{im=await createImageBitmap(full,{resizeWidth:Math.max(1,Math.ceil(px)),resizeHeight:Math.max(1,Math.ceil(px*full.height/full.width)),resizeQuality:'medium'})}
+    finally{full.close()}
+  }
+  thumbs.get(id)?.close();thumbs.set(id,im)
+  return im
 }
 export async function backup(b){
   const {cover,made,pdf}=await about(b.id)||{}
@@ -236,6 +260,7 @@ export async function restore(file){
 }
 export async function pdfPages(file,report){
   // Use the bundled parser directly for local file URLs (no CDN or server).
+  const pdf=await feature('pdfReader')
   const task=pdf.getDocument({data:new Uint8Array(await file.arrayBuffer()),useWasm:false,isEvalSupported:false,useSystemFonts:true})
   try{
     const doc=await task.promise, out=[]
@@ -254,6 +279,7 @@ export async function pdfPages(file,report){
   }finally{await task.destroy()}
 }
 export async function exportPdf(b,render,report){
+  const {PDFDocument}=await feature('pdfWriter')
   const doc=await PDFDocument.create()
   for(let i=0;i<b.pages.length;i++){
     report(i+1,b.pages.length)
@@ -266,6 +292,7 @@ export async function exportPdf(b,render,report){
 }
 // A board becomes one large PDF page made of tiles, so only one tile is in memory at a time
 export async function exportBoard(b,area,list,render,report){
+  const {PDFDocument,rgb}=await feature('pdfWriter')
   const p=b.pages[0],back=grounds[p.ground]
   const doc=await PDFDocument.create(),k=Math.min(.595,14000/Math.max(area.w,area.h)),page=doc.addPage([area.w*k,area.h*k])
   // Tiles with nothing on them are left out, so the colour of the board lies below
@@ -280,6 +307,7 @@ export async function exportBoard(b,area,list,render,report){
   download(new Blob([await doc.save()],{type:'application/pdf'}),b.title+'.pdf')
 }
 export async function formula(source,color){
+  await feature('math')
   const mj=window.MathJax
   await mj.startup.promise
   if(!source.trim()||source.length>1500||/\\(href|require|class|style|cssId|html|includegraphics|unicode|def|newcommand|renewcommand)/.test(source))throw Error('Kiểm tra cú pháp công thức')

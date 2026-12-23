@@ -30,10 +30,10 @@ export function outline(o){
   return (o.kind==='geo'?drawn(o):grid.flatMap(x=>grid.map(y=>[x*o.w,y*o.h]))).map(([x,y])=>[x+o.x,y+o.y])
 }
 // Smallest convex outline round some points
-function hull(p){
+export function hull(p){
   const s=[...p].sort((a,b)=>a[0]-b[0]||a[1]-b[1]),half=q=>{
-    const h=[];for(const c of q){while(h.length>1){const [a,b]=h.slice(-2);if((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])>0)break;h.pop()}h.push(c)}
-    return h.slice(0,-1)}
+    const h=[];for(const c of q){while(h.length>1){const a=h[h.length-2],b=h[h.length-1];if((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])>0)break;h.pop()}h.push(c)}
+    h.pop();return h}
   return [...half(s),...half(s.reverse())]
 }
 // Is there something drawn at this point? Ready-made figures count only by their lines, solids by their body

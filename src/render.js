@@ -151,9 +151,8 @@ export function ink(c,o,start=0,end=Infinity,run=null,ease=0){
   // its own (`loose`) such a stroke is only see-through.
   if(o.merge&&!c.loose){c.strokeStyle=c.fillStyle=stain(o.color);c.globalCompositeOperation=dark()?'lighten':'darken'}
   else if(o.marker){c.globalAlpha=.38;if(!dark())c.globalCompositeOperation='multiply'}
-  if(p.length===1&&o.lead!==undefined)graphite(c,o,p,from,end,to,tone(o.color),base())
+  if(o.lead!==undefined)graphite(c,o,p,from,end,to,tone(o.color),base())
   else if(p.length===1){c.beginPath();c.arc(p[0][0],p[0][1],o.size/2,0,7);c.fill()}
-  else if(o.lead!==undefined)graphite(c,o,p,from,end,to,tone(o.color),base())
   else if(o.tip){
     const [a,b]=tips(c,o,p[0],p.at(-1))
     c.beginPath();c.lineWidth=o.size;c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()
@@ -165,10 +164,11 @@ export function ink(c,o,start=0,end=Infinity,run=null,ease=0){
   else{
     let open=0
     // A piece of a dashed stroke goes on where the erased part left off
+    const period=dashes&&dashes.reduce((a,b)=>a+b)
     let at=dashes?(o.phase||0)+(run||measure(o,[0],from))[from-1]:0
     for(let i=from;i<Math.min(p.length,end);i++){
       const [x,y,s]=p[i-1],t=p[i][2]
-      if(dashes){c.lineDashOffset=at%dashes.reduce((a,b)=>a+b);at+=span(o,i)}
+      if(dashes){c.lineDashOffset=at%period;at+=span(o,i)}
       const width=o.size*((s+t)*.5||1)
       if(open&&Math.abs(width-open)<ease){to(i);continue}
       if(open)c.stroke()
@@ -300,7 +300,8 @@ function leaf(c,p,skip,area){
   c.restore()
 }
 export async function prepare(p){
-  for(const id of [p.bg,...p.objs.map(o=>o.img)].filter(Boolean))await load(id)
+  if(p.bg)await load(p.bg)
+  for(const o of p.objs)if(o.img)await load(o.img)
 }
 export async function render(p,scale=Math.min(2,3200/p.h)){
   await prepare(p)

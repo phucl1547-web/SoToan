@@ -169,7 +169,7 @@ export function fit(o){
   const k=out/.48,w=o.w*k;o.pen=thickness(o);o.x-=(w-o.w)/2;o.y-=(w-o.h)/2;o.w=o.h=w;o.pts=o.pts.map(p=>p.map(v=>v/k))
   return o
 }
-function assembled(P,z,pitch,vs,core,wires,on,faces,s,E){
+function assembled(P,z,pitch,vs,core,wires,on,faces,s){
   const O=[...mid(vs.map(v=>P[v])),mean(vs.map(v=>z.get(v)))],cam=v=>[P[v][0]-O[0],P[v][1]-O[1],z.get(v)-O[2]]
   const R=Math.max(12,...vs.map(v=>Math.hypot(...cam(v)))),w=R/.48,rot=view({yaw:0,pitch}),at=new Map(vs.map((v,i)=>[v,i]))
   const names=[];let k=0

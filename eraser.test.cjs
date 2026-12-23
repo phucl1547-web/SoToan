@@ -77,7 +77,9 @@ const shot=process.argv[2]
   const scratch=async()=>{
     const t=await open(),{p,click,objs,path,see,done}=t,zig=(x,y,w,h,n)=>Array.from({length:n+1},(_,i)=>[x+(i%2?w:0),y+h*i/n])
     await click('pen');await path([[100,100],[112,130],[124,100]]);await path([[135,100],[135,130]]);await path([[150,105],[175,125]]);await path([[60,160],[500,165]]);const o=await objs();assert.equal(o.length,4)
-    await path(zig(92,95,92,40,8),false);await see('scratch');await p.mouse.up();let n=await objs();assert.equal(n.length,1,'the word and the scribble are gone');assert.deepEqual(n[0],o[3]);assert.match(await p.locator('#toast').innerText(),/Ctrl \+ Z/)
+    await path(zig(92,95,92,40,8),false);await see('scratch');await p.mouse.up();let n=await objs();assert.equal(n.length,1,'the word and the scribble are gone');assert.deepEqual(n[0],o[3])
+    const mac=await p.evaluate(()=>navigator.platform.includes('Mac'))
+    assert.match(await p.locator('#toast').innerText(),mac?/⌘ Z/:/Ctrl \+ Z/)
     await click('undo');assert.deepEqual(await objs(),o);await path(zig(300,300,90,40,8));assert.equal((await objs()).length,5,'on empty paper it is a drawing');await click('undo')
     await click('settings');await click('scratch');await path(zig(92,95,92,40,8));assert.equal((await objs()).length,5,'switched off');await done();console.log('scratch ok')
   }

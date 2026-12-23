@@ -105,7 +105,14 @@ const shot=process.argv[2]
     // The ink seen while writing must be the ink that stays
     const write=y0=>p.evaluate(async y0=>{
       const live=document.querySelector('#live'),base=document.querySelector('#sheet'),stage=document.querySelector('#stage');stage.setPointerCapture=()=>{}
-      const r=live.getBoundingClientRect(),px=c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data,wait=ms=>new Promise(f=>setTimeout(f,ms))
+      const r=live.getBoundingClientRect(),wait=ms=>new Promise(f=>setTimeout(f,ms))
+      // Repeated getImageData on the drawing canvases can switch their rendering
+      // backend midway through the comparison. Read from a dedicated copy.
+      const copy=document.createElement('canvas')
+      copy.width=base.width;copy.height=base.height
+      const read=copy.getContext('2d',{willReadFrequently:true})
+      read.globalCompositeOperation='copy'
+      const px=c=>{read.drawImage(c,0,0);return read.getImageData(0,0,c.width,c.height).data}
       const ev=(t,x,y,f)=>live.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:5,pointerType:'pen',pressure:f,button:t==='pointerdown'?0:-1,buttons:1,clientX:r.left+x,clientY:r.top+y}))
       const before=px(base),t0=performance.now();let x=90,y=y0,cost=[];ev('pointerdown',x,y,.4)
       for(let t=0;t<900;){await wait(4);t=performance.now()-t0;x=90+t*.8;y=y0+26*Math.sin(t/90);const a=performance.now();ev('pointermove',x,y,.4+.2*Math.sin(t/200));cost.push(performance.now()-a)}

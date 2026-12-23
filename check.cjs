@@ -3,7 +3,8 @@ const {chromium}=require('playwright'),path=require('path'),fs=require('fs'),ass
   const browser=await chromium.launch({channel:'msedge',headless:true})
   try{
     const p=await browser.newPage({viewport:{width:1366,height:881},acceptDownloads:true})
-    const errors=[]
+    const errors=[],scripts=[]
+    p.on('request',req=>{if(req.resourceType()==='script')scripts.push(path.basename(req.url()))})
     p.on('pageerror',err=>{errors.push(err.message);console.log('PAGE',err.message,err.stack?.slice(0,300))})
     p.on('console',msg=>{if(['warning','error'].includes(msg.type()))console.log(msg.type(),msg.text().slice(0,300))})
     p.on('request',req=>{if(req.url().startsWith('http'))errors.push(req.url())})
@@ -18,10 +19,13 @@ const {chromium}=require('playwright'),path=require('path'),fs=require('fs'),ass
     const save=async(id,name)=>{await cl('export');const [d]=await Promise.all([p.waitForEvent('download'),cl(id)]);await d.saveAs(name)}
     const n=async()=>p.evaluate(async()=>{let db=await new Promise(r=>indexedDB.open('SoToanOffline').onsuccess=e=>r(e.target.result));return await new Promise(r=>db.transaction('books').objectStore('books').getAll().onsuccess=e=>r(e.target.result.map(b=>[b.title,b.pages.map(g=>g.objs.map(o=>o.kind))])))})
     await p.goto(pathToFileURL(path.resolve('app/index.html')).href);await delay(650);await snap('desktop')
-    const logo=await p.evaluate(async source=>{
-      const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(source);await im.decode()
-      const c=document.createElement('canvas');c.width=c.height=128;c.getContext('2d').drawImage(im,0,0,128,128);return c.toDataURL().split(',')[1]},fs.readFileSync('src/mark.svg','utf8'))
-    const png=Buffer.from(logo,'base64'),ico=Buffer.from([0,0,1,0,1,0,128,128,0,0,1,0,32,0,0,0,0,0,22,0,0,0]);ico.writeUInt32LE(png.length,14);fs.writeFileSync('src/Logo.ico',Buffer.concat([ico,png]))
+    for(const file of ['math.js','pdfReader.js','pdfWriter.js'])assert(!scripts.includes(file),file+' loaded at startup')
+    if(process.argv.includes('--write-logo')){
+      const logo=await p.evaluate(async source=>{
+        const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(source);await im.decode()
+        const c=document.createElement('canvas');c.width=c.height=128;c.getContext('2d').drawImage(im,0,0,128,128);return c.toDataURL().split(',')[1]},fs.readFileSync('src/mark.svg','utf8'))
+      const png=Buffer.from(logo,'base64'),ico=Buffer.from([0,0,1,0,1,0,128,128,0,0,1,0,32,0,0,0,0,0,22,0,0,0]);ico.writeUInt32LE(png.length,14);fs.writeFileSync('src/Logo.ico',Buffer.concat([ico,png]))
+    }
     console.log('Start',await p.locator('#status').textContent());await wait()
     await drag(500,490,770,565);await delay(500);await wait()
     assert.equal((await n())[0][1][0].at(-1),'stroke')

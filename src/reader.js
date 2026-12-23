@@ -54,7 +54,14 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allo
     if(!active()||Math.abs(slides.scrollTop-target)<1||drag||resizing)return
     target=slides.scrollTop
     const y=target+Math.min(110,slides.clientHeight*.28)
-    const at=items.findLastIndex(el=>el.offsetTop<=y)
+    // Slides are stacked in document order. Find the last top at or above y.
+    let lo=0,hi=items.length
+    while(lo<hi){
+      const mid=(lo+hi)>>>1
+      if(items[mid].offsetTop<=y)lo=mid+1
+      else hi=mid
+    }
+    const at=lo-1
     if(at>=0&&state.index!==at)choose(at,false,false)
   }
   // Only the slides near the view are held in memory

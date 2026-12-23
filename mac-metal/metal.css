@@ -1,0 +1,6 @@
+
+#inkMode{margin-right:8px;gap:5px;border:1px solid var(--border);padding:3px;border-radius:10px;background:#f4f7f8}
+#inkMode button{font-size:12px;height:27px;padding:0 10px;border-radius:7px;color:#556a7a}
+#inkMode button.on{background:#087664;color:white;box-shadow:0 1px 3px #1837501c}
+#inkMode button:focus-visible{outline:2px solid #158271}
+@media(max-width:960px){#inkMode{display:none}}
