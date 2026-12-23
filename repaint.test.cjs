@@ -9,7 +9,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pat
     await p.goto(pathToFileURL(resolve('app/index.html')).href);await ready();await run(board?'newBoard':'add');await wait(300);if(board){await p.click('#ok');await wait(400)}
     const b=await p.locator('#stage').boundingBox(),line=async pts=>{await p.mouse.move(b.x+pts[0][0],b.y+pts[0][1]);await p.mouse.down();for(const [x,y] of pts.slice(1))await p.mouse.move(b.x+x,b.y+y);await p.mouse.up()}
     const wave=(x,y,w,h,n=14)=>Array.from({length:n+1},(_,i)=>[x+w*i/n,y+h*Math.sin(i*.9)])
-    const look=()=>p.evaluate(()=>{const s=document.querySelector('#sheet'),q=document.createElement('canvas');q.width=s.width;q.height=s.height-2;const x=q.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,q.width,q.height);x.drawImage(s,0,0);return [...new Uint8Array(x.getImageData(0,0,q.width,q.height).data.buffer)].filter((_,i)=>i%4===1)})
+    const look=()=>p.evaluate(()=>{const s=document.querySelector('#sheet'),q=document.createElement('canvas');q.width=s.width;q.height=s.height-2;const x=q.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,q.width,q.height);x.drawImage(s,0,0);const d=x.getImageData(0,0,q.width,q.height).data,g=new Uint8Array(d.length/4);for(let i=0;i<g.length;i++)g[i]=d[i*4+1];return Array.from(g)})
     await run('pen');for(let i=0;i<7;i++)await line(wave(150+i*14,100+i*62,560,16))
     for(const m of ['pencil','fountain','marker']){await run(m);await line(wave(200,130+m.length*40,400,50))}
     await run('erase');await run('rub-whole');await line([[300,150],[330,240]]);await run('undo');await run('redo')

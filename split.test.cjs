@@ -12,8 +12,14 @@ const shot=process.argv[2]
   const drag=async(i,x,y,drop=true)=>{const t=await (typeof i==='string'?tab(i):p.locator('.tab').nth(i)).boundingBox();await p.mouse.move(t.x+50,t.y+14);await p.mouse.down();await p.mouse.move((t.x+x)/2,200,{steps:4});await p.mouse.move(x,y,{steps:5});await wait(60);if(drop)await p.mouse.up()}
   const make=async name=>{await p.click('#openTab');await p.click('#pop [data-c=new]');await p.fill('#name',name);await p.click('#ok');await ready()}
   await p.goto(pathToFileURL(resolve('app/index.html')).href);await ready()
-  // One book alone cannot be split
-  await drag(0,1000,400,false);assert(!await p.locator('#zone').isVisible());await p.mouse.up();assert.equal(await p.locator('#pane').count(),0)
+  // One book alone: a new one comes beside it, and after that the one read last
+  {
+    const c2=await browser.newContext({viewport:{width:1300,height:850}}),q=await c2.newPage();q.setDefaultTimeout(9000);await q.goto(pathToFileURL(resolve('app/index.html')).href);await q.waitForFunction(()=>document.querySelector('#status').innerText.includes('✓'))
+    const pull=async()=>{const t=await q.locator('.tab').first().boundingBox();await q.mouse.move(t.x+50,t.y+14);await q.mouse.down();await q.mouse.move(700,200,{steps:4});await q.mouse.move(1000,400,{steps:5});await wait(60);assert(await q.locator('#zone').isVisible());await q.mouse.up();await q.waitForFunction(()=>document.querySelector('#pane')&&document.querySelectorAll('.tab.pair').length===2);await wait(500)}
+    await pull();assert.deepEqual(await q.locator('.tab').allInnerTexts(),['Sổ mới','Sổ tay Toán học'])
+    const shut=q.locator('.tab',{hasText:'Sổ mới'}).locator('button').last();await shut.click();await q.waitForFunction(()=>!document.querySelector('#pane')&&document.querySelectorAll('.tab').length===1);await wait(300)
+    await pull();assert.equal((await q.evaluate(async()=>{const db=await new Promise(r=>indexedDB.open('SoToanOffline').onsuccess=e=>r(e.target.result)),n=await new Promise(r=>db.transaction('books').objectStore('books').getAll().onsuccess=e=>r(e.target.result));db.close();return n})).length,2);await c2.close()
+  }
   await make('Hai');await make('Ba');const [a,b,t]=await ids(),n=(await objs(a)).length
   // Let go in the strip again it is only moved
   await drag(0,1000,400,false);assert(await p.locator('#zone').isVisible());assert.equal(await p.locator('#carried').innerText(),'Sổ tay Toán học');await snap('-zone');await p.mouse.move(60,15,{steps:4});assert(!await p.locator('#zone').isVisible());await p.mouse.up();assert.equal(await p.locator('#pane').count(),0);assert.deepEqual(await ids(),[a,b,t])

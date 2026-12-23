@@ -2,7 +2,11 @@
 // written in at once, each with its own pages and undo steps. This window keeps the tabs and decides which book is
 // where: a book is never open in both. The halves speak in small messages.
 const key='so-toan-split'
-export const pane=new URLSearchParams(location.search).get('pane')
+// WebKit gives a frame opened from a file a storage of its own, in which there are no notebooks. There the page is
+// written into an empty frame, which belongs to this window, instead of being opened again.
+const apart=!/Chrom(e|ium)\//.test(navigator.userAgent),page=apart?'<!doctype html>'+document.documentElement.outerHTML:''
+const given=()=>{try{return window.frameElement?.dataset.pane}catch{return null}}
+export const pane=new URLSearchParams(location.search).get('pane')||given()||null
 // Two books that stand side by side are a pair: which one this window has (`main`), which one is in the frame, on
 // what side that is and how wide. `shown` tells whether the last one read was beside its partner.
 export function recallPairs(){
@@ -46,7 +50,9 @@ export function splitter(desk,{calm,said,changed,moved,pushed}){
     const slide=()=>calm()||frame.animate([{translate:side==='left'?'-60px 0':'60px 0',opacity:0},{translate:'0 0',opacity:1}],{duration:320,easing:'cubic-bezier(.2,1,.3,1)'})
     if(!frame){
       side=where;part=share;folded=false;frame=document.createElement('iframe');frame.id='pane';frame.title='Nửa màn hình thứ hai'
-      const ready=ask(null,'opened',20000);frame.src=location.pathname.split('/').pop()+'?pane='+encodeURIComponent(book);id=book;desk.append(frame);seat();changed();slide()
+      const ready=ask(null,'opened',20000);if(apart)frame.dataset.pane=book;else frame.src=location.pathname.split('/').pop()+'?pane='+encodeURIComponent(book)
+      id=book;desk.append(frame);if(apart){const d=frame.contentDocument;d.open();d.write(page);d.close()}
+      seat();changed();slide()
       const got=await ready.catch(()=>null);if(got!==book){drop();throw Error('Không mở được sổ ở nửa bên kia')}
     }else{
       const was={id,folded,side,part};side=where;part=share;folded=false;id=book

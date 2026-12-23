@@ -736,11 +736,19 @@ async function replace(id,at){
   else{p.main=id;wakeHere();await goTab(id)}
   showTabs()
 }
+// The only open book was dragged to a half: beside it comes the one read last, or a new one if there is no other
+async function company(side){
+  if(!roomForTwo())return
+  let b=(await F.books()).find(b=>b.id!==book.id);const old=!!b
+  if(!old)await F.save(b=fresh('Sổ mới',[blank()]))
+  if(!tabs.some(t=>t.id===b.id))tabs.push({id:b.id,title:b.title,board:b.board})
+  await beside(b.id,side);toast((old?'Đã mở bên cạnh: ':'Đã tạo sổ mới bên cạnh: ')+b.title,3400)
+}
 // What letting go of a tab over a half would do, if anything
 function dropping(id,at){
   if(!halves.on){
     if(id!==book.id)return ()=>beside(id,at)
-    const i=tabs.findIndex(t=>t.id===id),near=[...tabs.slice(i+1),...tabs.slice(0,i).reverse()],other=near.find(t=>!pairOf(t.id))||near[0];return other&&(()=>beside(other.id,at==='left'?'right':'left'))
+    const i=tabs.findIndex(t=>t.id===id),near=[...tabs.slice(i+1),...tabs.slice(0,i).reverse()],other=near.find(t=>!pairOf(t.id))||near[0],away=at==='left'?'right':'left';return other?()=>beside(other.id,away):()=>company(away)
   }
   if(id===halves.id||id===book.id)return (id===halves.id)===(at!==halves.side)&&(async()=>halves.flip())
   return ()=>replace(id,at)
