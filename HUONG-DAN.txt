@@ -206,6 +206,11 @@ VIẾT
   Hình tô đặc chỉ xóa được bằng Cả nét. Tẩy một phần của khối thì khối tách ra
   thành nét rời. Hình có sẵn, đồ thị, công thức, chữ và ảnh: dùng Chọn rồi nhấn
   thùng rác.
+• Xóa hết trang đang xem: nút cây chổi cạnh Hoàn tác, Làm lại ở góc trên. App luôn hỏi lại,
+  nhấn Xóa hết mới xóa, còn Enter hay Esc là thôi. Nền giấy, trang PDF bên dưới và các
+  trang khác giữ nguyên; Ctrl + Z để lấy lại. Trên bảng vô hạn, nút này xóa cả phần nằm
+  ngoài màn hình. Ở giao diện đơn giản, nút nằm trong … và trong bảng của Tẩy; muốn có sẵn
+  trên thanh thì chọn Xóa hết trong Tùy chỉnh thanh này.
 • Gạch bỏ để xóa: đang cầm Bút hoặc Bút máy, gạch qua lại từ năm lượt trở lên, trùm lên chữ hoặc
   nét cần bỏ. Ctrl + Z để lấy lại, tắt được trong cài đặt bút.
 • Laser làm nổi nét trong chốc lát rồi mờ dần, không lưu vào bài. Viết liền nhiều nét

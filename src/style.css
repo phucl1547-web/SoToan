@@ -79,7 +79,7 @@ dialog::backdrop{background:#102f4140;backdrop-filter:blur(2px)}
 #body label{display:block;margin:10px 0 6px;color:var(--muted);font-size:13px}
 #body input:not([type=checkbox]),textarea,select{border:1px solid var(--border);outline-color:var(--green);border-radius:9px;padding:10px;width:100%;font-size:15px;user-select:text}textarea{min-height:80px;resize:vertical}
 #body button{font-size:13px;background:var(--hover);margin:3px 3px 3px 0;height:32px}
-#ok{margin-top:16px;width:100%;height:42px}#error{color:#b9392c;margin-top:7px}
+#ok{margin-top:16px;width:100%;height:42px}#error{color:#b9392c;margin-top:7px}#body #keep{margin-top:14px;width:100%;height:42px;border:1px solid var(--border)}.danger #ok{margin-top:8px;background:#b9392c;color:#fff}
 #preview{height:174px;display:grid;place-items:center;overflow:auto;margin:12px 0;background:#f7fafb;border-radius:10px;color:#24426a}
 #preview svg{width:auto;height:auto;max-width:97%;max-height:150px;stroke-width:initial}#preview canvas{max-height:170px;max-width:98%}
 input[type=range]{width:94px;accent-color:var(--green);flex-shrink:0}input[type=color]{width:30px;height:32px;padding:1px;cursor:pointer;flex-shrink:0}
@@ -183,7 +183,7 @@ button{transition:background-color .13s,color .13s}#dock button:active,header bu
 .dark #toast{background:#0a1013;box-shadow:0 0 0 1px var(--border),var(--shadow)}
 @media(max-width:820px){.crumbs{padding:8px 10px}.acts{margin-left:0;width:100%}.acts button:not(.primary) span{display:none}.acts [data-c=bk-close]{margin-left:auto}.grid2{padding:0 4px;grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}.maker{grid-template-columns:1fr}.maker #cover{position:static;margin:auto}}
 @media(max-width:1150px){#dock{max-width:calc(100% - 477px)}#dock{gap:4px}#dock .sep{margin:0}#dock button:not(.swatch){min-width:32px;padding:0 6px}#dock #thick,#dock #wipe{width:64px}#dock [data-c^=rub] span{display:none}#width{display:none}}
-@media(max-width:1090px){header{gap:1px}nav,#actions{gap:1px}header button{width:34px;min-width:34px}header .sep{margin:0 3px}}
+@media(max-width:1090px){header{gap:1px}nav,#actions{gap:1px}header button{width:34px;min-width:34px}header .sep{margin:0 3px}}@media(max-width:940px){header button{width:32px;min-width:32px}}
 @media(max-width:820px){#title{padding:0}#status{display:none}header{padding:0 4px;gap:1px}nav,#actions{gap:1px}header button{width:35px;min-width:35px}header .sep{margin:0 2px}#dock,body.closed #dock,body.focus #dock,body.board #dock{left:50%;max-width:96%;bottom:12px}#zoom{bottom:76px;right:8px}aside{position:absolute;height:100%;z-index:6;box-shadow:var(--shadow)}#spacer{padding-top:12px}}
 @media(max-width:480px){#actions .sep,#actions #import{display:none}#pagesTitle{padding-top:7px}#pop .grid button{font-size:10.5px}#pop .grid{gap:2px}}
 /* ---- Two halves */
