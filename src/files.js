@@ -151,6 +151,12 @@ export async function initAssets(b){
   }}))
 }
 export function add(blob){const id=uid();assets.set(id,blob);dirty.add(id);return id}
+// Write pictures at once, also those no page holds any more: the other half finds them on the disk
+export async function keep(ids){
+  const fresh=ids.filter(id=>dirty.has(id));if(!fresh.length)return
+  const tx=(await db).transaction('img','readwrite');for(const id of fresh)tx.objectStore('img').put(assets.get(id),id)
+  return finished(tx)
+}
 export const img=id=>thumbs.get(id)
 export async function blob(id){const b=assets.get(id)||await query('img','get',id);if(!b)throw Error('Thiếu ảnh của sổ');return b}
 // Is the decoded picture good enough to show px pixels wide?
@@ -185,6 +191,23 @@ const sound=o=>{
     &&(o.wires||[]).length<=500&&(o.wires||[]).every(w=>ids(w.slice(0,2))&&w.length===3&&['','dash','dot','dashdot'].includes(w[2]))&&Object.values(o.tint||{}).every(hex)
 }
 const valid=n=>Number.isFinite(n)&&n>0&&n<=20000
+// One object as it comes from outside. With `strict` every place and size is looked at as well: on a board they are all there is
+export function vet(o,strict=false){
+  if(!['stroke','geo','graph','text','formula','image','tape'].includes(o.kind)||!/^#[a-f0-9]{6}$/i.test(o.color))throw Error('Đối tượng không hợp lệ')
+  if(o.kind==='graph'){
+    curves(o.expr)
+    const lim=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&a<b&&Math.abs(a)<=1000&&Math.abs(b)<=1000
+    if((o.xmin!==undefined||o.xmax!==undefined)&&!lim(o.xmin,o.xmax)){delete o.xmin;delete o.xmax}
+    if((o.ymin!==undefined||o.ymax!==undefined)&&!lim(o.ymin,o.ymax)){delete o.ymin;delete o.ymax}
+    if(o.details!==undefined&&typeof o.details!=='boolean')delete o.details
+  }
+  if(o.kind==='tape'&&!(valid(o.w)&&valid(o.h)&&Number.isFinite(o.x)&&Number.isFinite(o.y)))throw Error('Đối tượng không hợp lệ')
+  if(strict&&(o.kind==='stroke'?!Array.isArray(o.pts)||!o.pts.length||!o.pts.every(q=>q.length===3&&q.every(Number.isFinite)):![o.x,o.y,o.w,o.h].every(Number.isFinite)))throw Error('Đối tượng không hợp lệ')
+  if(o.kind==='geo'&&(!(Object.hasOwn(shapes,o.type)||o.size>0&&['poly','pill'].includes(o.type)||o.type==='sketch')||o.pts.length>150||o.aux.length>250||!sound(o)))throw Error('Hình không hợp lệ')
+  if(o.angle!==undefined&&!Number.isFinite(o.angle)||o.pen!==undefined&&!valid(o.pen))throw Error('Đối tượng không hợp lệ')
+  if(o.lead!==undefined&&!(o.lead>=0&&o.lead<=1))throw Error('Đối tượng không hợp lệ')
+  return o
+}
 export async function restore(file){
   let total=0
   const data=unzipSync(new Uint8Array(await file.arrayBuffer()),{filter:f=>{
@@ -214,21 +237,7 @@ export async function restore(file){
     if(p.mark!==undefined&&(p.board||!sane(p.mark)))delete p.mark
     if(p.marks!==undefined)p.marks=p.board&&Array.isArray(p.marks)?p.marks.filter(m=>sane(m)&&[m.x,m.y,m.z].every(Number.isFinite)&&m.z>0).slice(0,500):undefined
     if(p.ground!==undefined&&!(p.board&&Object.hasOwn(grounds,p.ground)))delete p.ground
-    for(let o of p.objs){
-      if(!['stroke','geo','graph','text','formula','image','tape'].includes(o.kind)||!/^#[a-f0-9]{6}$/i.test(o.color))throw Error('Đối tượng không hợp lệ')
-      if(o.kind==='graph'){
-        curves(o.expr)
-        const lim=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&a<b&&Math.abs(a)<=1000&&Math.abs(b)<=1000
-        if((o.xmin!==undefined||o.xmax!==undefined)&&!lim(o.xmin,o.xmax)){delete o.xmin;delete o.xmax}
-        if((o.ymin!==undefined||o.ymax!==undefined)&&!lim(o.ymin,o.ymax)){delete o.ymin;delete o.ymax}
-        if(o.details!==undefined&&typeof o.details!=='boolean')delete o.details
-      }
-      if(o.kind==='tape'&&!(valid(o.w)&&valid(o.h)&&Number.isFinite(o.x)&&Number.isFinite(o.y)))throw Error('Đối tượng không hợp lệ')
-      if(p.board&&(o.kind==='stroke'?!Array.isArray(o.pts)||!o.pts.length||!o.pts.every(q=>q.length===3&&q.every(Number.isFinite)):![o.x,o.y,o.w,o.h].every(Number.isFinite)))throw Error('Đối tượng không hợp lệ')
-      if(o.kind==='geo'&&(!(Object.hasOwn(shapes,o.type)||o.size>0&&['poly','pill'].includes(o.type)||o.type==='sketch')||o.pts.length>150||o.aux.length>250||!sound(o)))throw Error('Hình không hợp lệ')
-      if(o.angle!==undefined&&!Number.isFinite(o.angle)||o.pen!==undefined&&!valid(o.pen))throw Error('Đối tượng không hợp lệ')
-      if(o.lead!==undefined&&!(o.lead>=0&&o.lead<=1))throw Error('Đối tượng không hợp lệ')
-    }
+    for(const o of p.objs)vet(o,p.board)
   }
   const map=new Map(),pdfIds=new Set([...b.pages.map(p=>p.pdf),...(b.slides||[]).map(s=>s.pdf)].filter(Boolean))
   for(let id of refs(b)){

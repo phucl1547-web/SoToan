@@ -10,7 +10,7 @@ import {smooth} from './smooth.js'
 import {widths,lift} from './nib.js'
 import {stabilizer,stabilize,spread,averaging,preprocessors,ranges,recommended,restore,active} from './stabilizer.js'
 import {bounds,parts,transform,turn,spin,hit,object,sheet,render,renderOverlay,prepare,ink,measure,blank,samples,textObj,region,cover,meets,extent,tiles,renderArea,easing,spill,spacing,inFrame,strips as shut} from './render.js'
-import {pack,points} from './pack.js'
+import {pack,points,unpack} from './pack.js'
 import {palette,ends,icon,makeFigure,shortest} from './figures.js'
 import {enclosed,nearly,drawnAt} from './lasso.js'
 import {reorder} from './reorder.js'
@@ -1787,8 +1787,58 @@ async function insertImage(file){
   let k=Math.min(670/im.width,pg().h*.7/im.height,1)
   place({kind:'image',img,color,w:k*im.width,h:k*im.height})
 }
+// ---- Copying: what is selected goes to the clipboard of the computer in a form only this app reads. So it can be put
+// on another page, in the other half or in another notebook, and what was copied last, here or elsewhere, is pasted.
+// Words being typed are left alone; a slider that was just moved is no place for words
+const clipping='application/x-sotoan',elsewhere=e=>busy||gesture||dialog.open||!shelfEl.hidden||!!e.target?.matches?.('input:not([type=range],[type=checkbox],[type=color],[type=radio]),textarea')
+document.oncopy=document.oncut=e=>{
+  if(!book||elsewhere(e))return
+  if(!selected)return toast('Chọn phần cần chép trước (phím V)',1800)
+  e.preventDefault()
+  const objs=parts(selected),words=objs.map(o=>o.kind==='text'?o.text:o.kind==='formula'||o.kind==='graph'?o.expr:'').filter(Boolean)
+  e.clipboardData.setData(clipping,JSON.stringify({book:book.id,board:board(),zoom:board()?scale:1,objs:objs.map(unpack)}))
+  if(words.length)e.clipboardData.setData('text/plain',words.join('\n'))
+  F.keep(objs.map(o=>o.img).filter(Boolean)).catch(console.error)
+  if(e.type==='cut')command('remove')
+  toast((e.type==='cut'?'Đã cắt':'Đã chép')+(objs.length>1?` ${objs.length} đối tượng`:'')+` · ${keys('Ctrl + V')} để dán`,1800)
+}
+// Where to put it: under the pointer when that is over the paper, otherwise in the middle of what is in view
+function landing(){
+  const s=stage.getBoundingClientRect(),over=lately&&document.elementFromPoint(lately.x,lately.y)?.closest('#stage')
+  const [cx,cy]=over?[lately.x,lately.y]:[s.left+s.width/2,s.top+s.height*.45]
+  if(board()){const r=paper.getBoundingClientRect();return {i:idx,x:view.x+(cx-r.left)/scale,y:view.y+(cy-r.top)/scale}}
+  const on=(l,x,y)=>{const r=l.el.getBoundingClientRect();return y>=r.top&&y<=r.bottom&&(!over||x>=r.left&&x<=r.right)}
+  const i=leaves.findIndex(l=>on(l,cx,cy)),at=i<0?idx:i,r=leaves[at].el.getBoundingClientRect(),k=book.pages[at].w/r.width
+  return {i:at,x:(cx-r.left)*k,y:(cy-r.top)*k}
+}
+async function putDown(c){
+  const {book:from,board:loose,zoom:near,objs}=c||{}
+  if(!Array.isArray(objs)||!objs.length||objs.length>50000)throw Error('Không dán được phần đã chép')
+  objs.forEach(o=>F.vet(o,true))
+  const {i,x,y}=landing();if(i!==idx)activate(i);await bring(pg())
+  // Every notebook has its own copies of its pictures
+  if(from!==book.id){const own=new Map();for(const o of objs)if(o.img){if(!own.has(o.img))own.set(o.img,F.add(await F.blob(o.img)));o.img=own.get(o.img)}}
+  for(const o of objs)if(o.img)await F.load(o.img)
+  // The size stays, except between a board and something else, where it is the size on the screen that counts, and on
+  // a page too small for it
+  const o=objs.length>1?{kind:'group',items:objs}:objs[0],b=bounds(o),p=pg(),edge=6
+  let k=from===book.id||!loose&&!board()?1:(near>0?near:1)/(board()?scale:1)
+  if(!board())k=Math.min(k,(p.w-2*edge)/b.w,(p.h-2*edge)/b.h)
+  const w=b.w*k,h=b.h*k,within=(v,size,room)=>board()?v:clamp(v,edge,Math.max(edge,room-size-edge)),step=22/(board()?scale:1)
+  let X=within(x-w/2,w,p.w),Y=within(y-h/2,h,p.h)
+  // Not right on top of the same thing, where it could not be told apart
+  const first=bounds(parts(o)[0]),dx=(first.x-b.x)*k,dy=(first.y-b.y)*k,like=list().filter(q=>q.kind===parts(o)[0].kind).map(bounds).filter(q=>Math.abs(q.w-first.w*k)<1&&Math.abs(q.h-first.h*k)<1)
+  for(let n=0;n<40&&like.some(q=>Math.abs(q.x-X-dx)<step/2&&Math.abs(q.y-Y-dy)<step/2);n++){X+=step;Y+=step}
+  transform(o,structuredClone(o),X-b.x,Y-b.y,k,b.x,b.y,k)
+  if(board()){const packed=objs.map(q=>q.kind==='stroke'?pack(q):q);insert(packed.length>1?{kind:'group',items:packed}:packed[0])}else insert(o)
+}
 document.onpaste=e=>{
-  if(busy||dialog.open||!shelfEl.hidden||document.activeElement===title)return
+  if(!book||elsewhere(e))return
+  const own=e.clipboardData.getData(clipping)
+  if(own){
+    e.preventDefault();let c={};try{c=JSON.parse(own)}catch{}
+    job(()=>putDown(c),'');return
+  }
   const file=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'))
   if(file){e.preventDefault();job(()=>insertImage(file))}
 }
@@ -1866,7 +1916,7 @@ async function command(id,el){
     case 'overview':overview();break
     case 'rename':rename();break
     case 'help':
-      modal('Cách dùng',keys('<p><b>Chia đôi màn hình</b> bằng nút cạnh dấu + hoặc Ctrl + \\. Nhấn lại để trở về một khung. Bạn cũng có thể kéo một tab xuống nửa trái hoặc nửa phải của trang. Viết được ở cả hai bên. Nhấn tab khác để xem riêng sổ đó, nhấn lại tab đôi để trở về hai bên. Kéo hai nửa tab rời nhau, hoặc kéo vạch giữa sát mép, để thôi. Kéo một tệp PDF từ máy vào trang để vừa đọc vừa ghi chú: bật Đồng bộ nếu muốn chuyển trang cùng nhau; chọn Cắt vùng, khoanh một phần PDF rồi kéo sang trang viết hoặc nhấn Chèn.</p><p><b>Giãn dòng</b> cho phép kéo xuống giữa hai dòng để chèn chỗ trống, kéo lên để thu lại. Phần không vừa sẽ sang trang tiếp theo. Ctrl + Z để hoàn tác.</p><p>Viết bằng bút hoặc chuột. Bút máy (F) cho nét thanh nét đậm, bút chì (P) có vân giấy và tiếng viết. Dùng một ngón tay để kéo trang, hai ngón để thu phóng. Giữ nét cuối khoảng nửa giây để kẻ thẳng.</p><p>Vẽ từng cạnh bằng Đường và hình, các đầu cạnh tự chụm vào nhau. Sau đó dùng Chọn nhấn vào hình: các cạnh thành một khối kéo đỉnh và xoay được.</p><p>Ở chế độ Chọn, khoanh trọn những nét cần chọn rồi kéo đi, đổi màu, nhân đôi hoặc xóa. Nét nào còn lòi ra ngoài vùng khoanh thì không được chọn. Nhấn vào một đối tượng để chọn riêng.</p><p>Đang viết, nhấn giữ vào hình, ảnh, chữ hoặc nét khoảng nửa giây, thấy hiện khung thì thả ra là chọn được: kéo để di chuyển, kéo mũi tên vòng để xoay. Nhấn ra ngoài là viết tiếp. Nhấn nhanh vẫn là chấm mực. Giữ yên hơn một giây thì vòng màu mở ra quanh bút: đưa bút về phía một màu rồi thả để đổi, về giữa rồi thả để thôi.</p><p>Chọn hình rồi kéo đỉnh, kéo góc dưới để đổi cỡ, kéo mũi tên vòng ở góc trên để xoay. Đổi cỡ không làm đổi độ dày nét. Chọn Xoay để xoay khối trong không gian. Chọn Dựng rồi chạm các điểm theo thứ tự.</p><p>Bảng vô hạn: mở từ nút ☰ ở góc trái. Lăn chuột hoặc kéo để đi mọi hướng, nút khung ngắm cạnh số % để xem toàn bảng.</p><p>Đường và hình (L): chọn đường, mũi tên hoặc hình rồi kéo để vẽ. Giữ Shift để vẽ vuông, tròn đều.</p><p>Giá sách (nút cạnh ☰): xem mọi quyển sổ, gom vào thư mục, chọn kiểu bìa và màu bìa. Sổ để lâu bìa sẽ cũ dần.</p><p>Nút lông vũ ở góc trên bên phải: giao diện đơn giản, chỉ còn một thanh nổi. Kéo thanh tới bốn cạnh để đổi chỗ, nó tự bám vào góc hoặc giữa cạnh. Nhấn lại công cụ đang dùng, hoặc rê vào nút mũi tên cạnh nó, để chọn màu, độ dày, kiểu nét.</p><p>Mỗi sổ mở trong một tab ở trên cùng. Nhấn + để mở thêm sổ hoặc nhiều tệp cùng lúc, nhấn × để đóng tab. Đóng tab không xóa sổ.</p><p>Thanh trang bên trái: kéo một trang lên xuống để xếp lại. Kéo trang ra ngoài thanh, hoặc nhấn vào trang rồi nhấn Delete, để xóa.</p><p>Tẩy (E): xóa cả nét, từng phần, hoặc khúc thừa tới giao điểm gần nhất. Khi viết, gạch qua lại nhiều lần lên nét cũng xóa được.</p><p>Băng che đáp án (C): kéo qua dòng cần giấu, chạm vào băng để mở, chạm nút tròn ở góc để che lại.</p><p>B · Bút &nbsp; E · Tẩy &nbsp; V · Chọn &nbsp; H · Kéo trang (giữ H rồi rê chuột, không cần nhấn)<br>Giữ phím công cụ · Dùng tạm, thả ra là về công cụ cũ<br>Ctrl + Z / Y · Hoàn tác / Làm lại<br>Ctrl + B · Đánh dấu trang hoặc vị trí<br>Ctrl + cộng, trừ, 0 · Phóng to, thu nhỏ, về 100%<br>Ctrl + S · Tải bản sao có thể sửa<br>Esc · Bỏ chọn hoặc thoát trình chiếu</p><p>Sổ tự lưu trong trình duyệt trên máy. Tải tệp .sotoan trước khi xóa dữ liệu trình duyệt, chuyển máy hoặc đổi hồ sơ.</p>'),()=>{},'Đã hiểu');break
+      modal('Cách dùng',keys('<p><b>Chia đôi màn hình</b> bằng nút cạnh dấu + hoặc Ctrl + \\. Nhấn lại để trở về một khung. Bạn cũng có thể kéo một tab xuống nửa trái hoặc nửa phải của trang. Viết được ở cả hai bên. Nhấn tab khác để xem riêng sổ đó, nhấn lại tab đôi để trở về hai bên. Kéo hai nửa tab rời nhau, hoặc kéo vạch giữa sát mép, để thôi. Kéo một tệp PDF từ máy vào trang để vừa đọc vừa ghi chú: bật Đồng bộ nếu muốn chuyển trang cùng nhau; chọn Cắt vùng, khoanh một phần PDF rồi kéo sang trang viết hoặc nhấn Chèn.</p><p><b>Giãn dòng</b> cho phép kéo xuống giữa hai dòng để chèn chỗ trống, kéo lên để thu lại. Phần không vừa sẽ sang trang tiếp theo. Ctrl + Z để hoàn tác.</p><p>Viết bằng bút hoặc chuột. Bút máy (F) cho nét thanh nét đậm, bút chì (P) có vân giấy và tiếng viết. Dùng một ngón tay để kéo trang, hai ngón để thu phóng. Giữ nét cuối khoảng nửa giây để kẻ thẳng.</p><p>Vẽ từng cạnh bằng Đường và hình, các đầu cạnh tự chụm vào nhau. Sau đó dùng Chọn nhấn vào hình: các cạnh thành một khối kéo đỉnh và xoay được.</p><p>Ở chế độ Chọn, khoanh trọn những nét cần chọn rồi kéo đi, đổi màu, nhân đôi hoặc xóa. Nét nào còn lòi ra ngoài vùng khoanh thì không được chọn. Nhấn vào một đối tượng để chọn riêng.</p><p><b>Sao chép</b> phần đang chọn bằng Ctrl + C, hoặc cắt bằng Ctrl + X. Sang trang khác, sổ khác hoặc nửa màn hình bên kia, đưa con trỏ tới chỗ cần đặt rồi nhấn Ctrl + V.</p><p>Đang viết, nhấn giữ vào hình, ảnh, chữ hoặc nét khoảng nửa giây, thấy hiện khung thì thả ra là chọn được: kéo để di chuyển, kéo mũi tên vòng để xoay. Nhấn ra ngoài là viết tiếp. Nhấn nhanh vẫn là chấm mực. Giữ yên hơn một giây thì vòng màu mở ra quanh bút: đưa bút về phía một màu rồi thả để đổi, về giữa rồi thả để thôi.</p><p>Chọn hình rồi kéo đỉnh, kéo góc dưới để đổi cỡ, kéo mũi tên vòng ở góc trên để xoay. Đổi cỡ không làm đổi độ dày nét. Chọn Xoay để xoay khối trong không gian. Chọn Dựng rồi chạm các điểm theo thứ tự.</p><p>Bảng vô hạn: mở từ nút ☰ ở góc trái. Lăn chuột hoặc kéo để đi mọi hướng, nút khung ngắm cạnh số % để xem toàn bảng.</p><p>Đường và hình (L): chọn đường, mũi tên hoặc hình rồi kéo để vẽ. Giữ Shift để vẽ vuông, tròn đều.</p><p>Giá sách (nút cạnh ☰): xem mọi quyển sổ, gom vào thư mục, chọn kiểu bìa và màu bìa. Sổ để lâu bìa sẽ cũ dần.</p><p>Nút lông vũ ở góc trên bên phải: giao diện đơn giản, chỉ còn một thanh nổi. Kéo thanh tới bốn cạnh để đổi chỗ, nó tự bám vào góc hoặc giữa cạnh. Nhấn lại công cụ đang dùng, hoặc rê vào nút mũi tên cạnh nó, để chọn màu, độ dày, kiểu nét.</p><p>Mỗi sổ mở trong một tab ở trên cùng. Nhấn + để mở thêm sổ hoặc nhiều tệp cùng lúc, nhấn × để đóng tab. Đóng tab không xóa sổ.</p><p>Thanh trang bên trái: kéo một trang lên xuống để xếp lại. Kéo trang ra ngoài thanh, hoặc nhấn vào trang rồi nhấn Delete, để xóa.</p><p>Tẩy (E): xóa cả nét, từng phần, hoặc khúc thừa tới giao điểm gần nhất. Khi viết, gạch qua lại nhiều lần lên nét cũng xóa được.</p><p>Băng che đáp án (C): kéo qua dòng cần giấu, chạm vào băng để mở, chạm nút tròn ở góc để che lại.</p><p>B · Bút &nbsp; E · Tẩy &nbsp; V · Chọn &nbsp; H · Kéo trang (giữ H rồi rê chuột, không cần nhấn)<br>Giữ phím công cụ · Dùng tạm, thả ra là về công cụ cũ<br>Ctrl + Z / Y · Hoàn tác / Làm lại<br>Ctrl + B · Đánh dấu trang hoặc vị trí<br>Ctrl + cộng, trừ, 0 · Phóng to, thu nhỏ, về 100%<br>Ctrl + S · Tải bản sao có thể sửa<br>Esc · Bỏ chọn hoặc thoát trình chiếu</p><p>Sổ tự lưu trong trình duyệt trên máy. Tải tệp .sotoan trước khi xóa dữ liệu trình duyệt, chuyển máy hoặc đổi hồ sơ.</p>'),()=>{},'Đã hiểu');break
     case 'settings':penMenu(el);break
     case 'steady':steadyMenu();break
     case 'pressure':pressure=!pressure;savePen();toast(pressure?'Đã bật lực nhấn':'Nét đều');break
