@@ -1,0 +1,57 @@
+// The tab-strip shortcut works in either layout and from either side of a pair.
+const assert=require('node:assert/strict'),{chromium}=require('playwright'),{PDFDocument}=require('pdf-lib')
+const {resolve}=require('path'),{pathToFileURL}=require('url')
+;(async()=>{
+  const browser=await chromium.launch({channel:'msedge',headless:true})
+  try{
+    for(const mac of [false,true]){
+      const p=await browser.newPage({viewport:{width:1280,height:800},reducedMotion:'reduce'}),errors=[]
+      p.setDefaultTimeout(8000);p.on('pageerror',e=>errors.push(e.message))
+      await p.addInitScript(v=>Object.defineProperty(Navigator.prototype,'platform',{get:()=>v}),mac?'MacIntel':'Win32')
+      const key=()=>p.keyboard.press((mac?'Meta':'Control')+'+Backslash')
+      const ready=()=>p.waitForFunction(()=>document.querySelector('#status').textContent.includes('✓'))
+      const button=p.locator('#splitView'),pressed=()=>button.getAttribute('aria-pressed')
+      const snap=async n=>{if(process.env.SNAP&&!mac)await p.screenshot({path:'../shortcut-'+n+'.png'})}
+      const make=async name=>{
+        await p.click('#openTab');await p.click('#pop [data-c=new]');await p.fill('#name',name)
+        await key();assert.equal(await p.locator('#pane').count(),0)
+        await p.click('#ok');await p.waitForSelector('dialog',{state:'hidden'});await ready()
+      }
+      await p.goto(pathToFileURL(resolve('app/index.html')).href);await ready()
+      assert(await button.isVisible());assert.equal(await pressed(),'false')
+      assert((await button.getAttribute('title')).includes(mac?'⌘':'Ctrl'))
+      await snap('full')
+      const [dialog]=await Promise.all([p.waitForEvent('filechooser'),button.click()])
+      const doc=await PDFDocument.create();doc.addPage([680,480]).drawText('Lesson')
+      await dialog.setFiles({name:'Lesson.pdf',mimeType:'application/pdf',buffer:Buffer.from(await doc.save())})
+      await p.waitForSelector('.slide.active');await ready();assert.equal(await pressed(),'true')
+      assert.equal(await p.locator('[data-c=refSync]').getAttribute('aria-pressed'),'false')
+      await key();await p.waitForSelector('#reference',{state:'hidden'});assert.equal(await pressed(),'false')
+      await p.click('#plain');await snap('simple')
+      await key();await p.waitForSelector('.slide.active');await button.click();await ready()
+      await make('Sổ thứ hai')
+      await key()
+      const paneReady=()=>p.frameLocator('#pane').locator('#title[data-state=saved]').waitFor({state:'attached'})
+      await paneReady()
+      assert.equal(await pressed(),'true');await snap('pair')
+      await p.locator('.tab.pair.aside .name').click()
+      await p.waitForFunction(()=>document.body.classList.contains('elsewhere')&&document.activeElement.id==='pane')
+      await key();await p.waitForSelector('#pane',{state:'detached'})
+      await p.waitForFunction(()=>document.querySelector('.tab.on .name').innerText.includes('Sổ tay'))
+      assert.equal(await p.locator('.tab').count(),2)
+      await p.locator('.tab .name').filter({hasText:'Sổ thứ hai'}).click();await ready()
+      await make('Sổ thứ ba')
+      await button.click();await p.waitForSelector('#pop .book')
+      await snap('choice')
+      await p.locator('#pop .book').filter({hasText:'Sổ thứ hai'}).click()
+      await paneReady()
+      await button.click();await p.waitForSelector('#pane',{state:'detached'})
+      assert.equal(await p.locator('.tab').count(),3);assert.equal(await pressed(),'false')
+      await p.setViewportSize({width:375,height:800});await p.waitForTimeout(180)
+      const b=await button.boundingBox();assert(b.x>0&&b.x+b.width<=375)
+      await snap('mobile')
+      assert.deepEqual(errors,[]);await p.close()
+      console.log('Split shortcut passed',mac?'MacIntel':'Win32')
+    }
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

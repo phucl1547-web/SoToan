@@ -239,13 +239,14 @@ export async function restore(file){
     if(b.pages[0].board||!Array.isArray(b.slides)||!b.slides.length||b.slides.length>800||
       !b.slides.every(s=>s&&valid(s.w)&&valid(s.h)&&typeof s.bg==='string'&&/^[a-f0-9-]{36}$/.test(s.bg)))throw Error('Tài liệu tham chiếu không hợp lệ')
     const r=b.reader||{}
-    b.reader={open:r.open!==false,linkedScroll:r.linkedScroll===true,ratio:r.ratio>=25&&r.ratio<=70?+r.ratio:45,index:Number.isInteger(r.index)&&b.slides[r.index]?r.index:0}
+    b.reader={open:r.open!==false,linkedScroll:r.linkedScroll===true,ratio:r.ratio>=25&&r.ratio<=70?+r.ratio:45,zoom:r.zoom>=.4&&r.zoom<=5?+r.zoom:1,index:Number.isInteger(r.index)&&b.slides[r.index]?r.index:0}
   }else delete b.reader
   for(let p of b.pages){
     delete p.key;delete p.pics;delete p.away
     if(!Number.isInteger(p.slide)||!b.slides?.[p.slide])delete p.slide
     if(!valid(p.w)||!valid(p.h)||!Array.isArray(p.objs))throw Error('Trang không hợp lệ')
     if(p.rule!==undefined&&!(p.rule>=.2&&p.rule<=5))delete p.rule
+    if(p.shrunk!==undefined&&!(p.shrunk>.01&&p.shrunk<1))delete p.shrunk
     const sane=m=>m&&/^[a-z0-9-]{1,40}$/i.test(m.id)&&typeof m.name==='string'&&m.name.length<=60&&/^#[a-f0-9]{6}$/i.test(m.color)
     if(p.mark!==undefined&&(p.board||!sane(p.mark)))delete p.mark
     if(p.marks!==undefined)p.marks=p.board&&Array.isArray(p.marks)?p.marks.filter(m=>sane(m)&&[m.x,m.y,m.z].every(Number.isFinite)&&m.z>0).slice(0,500):undefined
@@ -299,7 +300,7 @@ export async function exportPdf(b,render,report){
   const doc=await PDFDocument.create()
   for(let i=0;i<b.pages.length;i++){
     report(i+1,b.pages.length)
-    const p=await peek(b,b.pages[i]),c=await render(p),w=595*(p.bg?1:p.w/1000),h=w*p.h/p.w
+    const p=await peek(b,b.pages[i]),c=await render(p),w=.595*p.w,h=.595*p.h
     const image=await doc.embedJpg(await (await encode(c,'image/jpeg')).arrayBuffer())
     doc.addPage([w,h]).drawImage(image,{x:0,y:0,width:w,height:h})
     c.width=0

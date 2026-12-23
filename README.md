@@ -26,6 +26,11 @@ Sổ tay Toán học ngoại tuyến cho Windows và macOS. Bạn có thể mở
 
 ## Ghi chú cạnh tài liệu
 
+Nhấn **Chia đôi** cạnh dấu **+** trên hàng tab, hoặc dùng `Ctrl + \` trên Windows và `⌘ + \` trên Mac. Nhấn lại để về một khung. Nút này có trong cả giao diện đầy đủ và đơn giản.
+
+- Khi có hai sổ thường đang mở, ứng dụng đặt chúng cạnh nhau. Nếu có nhiều sổ để chọn, bạn chọn sổ bên phải.
+- Nếu chỉ mở một sổ thường, bạn có thể chọn PDF để đọc cạnh trang viết. Trong sổ PDF, nút này mở ghi chú của tài liệu.
+
 ![Sổ Toán mở đề hình học bên trái, bên phải đang chèn bốn dòng vào bài giải](Ghi-chu.png)
 
 - Kéo một tệp PDF từ máy thả vào trang để mở PDF và vùng viết cạnh nhau. Trên màn hình hẹp, PDF nằm phía trên. Nếu đang đọc một sổ PDF, chọn **Tùy chọn trang → Sổ ghi chú cho PDF này** để mở một sổ **Ghi chú** riêng, giữ nguyên các nét trên sổ gốc.

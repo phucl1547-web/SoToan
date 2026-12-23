@@ -104,9 +104,17 @@ const shot=process.argv[2]
     await p.click('#openTab');await p.click('#pop [data-c=newBoard]');await p.click('#ok');await p.waitForFunction(()=>document.body.classList.contains('board'));await ready()
     // Control-wheel is a trackpad pinch on Mac. Exercise normal modifier-wheel zoom.
     const modifier=await p.evaluate(()=>navigator.platform.includes('Mac')?'Meta':'Control')
-    const away=async()=>{await p.mouse.move(600,400);for(let i=0;i<5;i++)await p.mouse.wheel(300,420);await p.keyboard.down(modifier);await p.mouse.wheel(0,500);await p.keyboard.up(modifier);await wait(900);await ready();const c=await cam();assert(c[0]>200&&c[2]<.9,JSON.stringify(c))}
-    await away();const [m,h]=[await p.locator('#float [data-c=marks]').boundingBox(),await p.locator('#float [data-c=home]').boundingBox()];assert(Math.abs(m.y+m.height-h.y)<8,'side by side');await p.locator('#float [data-c=home]').click();await wait(900);await ready();assert.deepEqual(await cam(),[0,0,1])
-    await p.click('#plain');await wait(300);await away();await p.click('#zoom [data-c=home]');await wait(900);await ready();assert.deepEqual(await cam(),[0,0,1]);assert.match(await p.locator('#zoom [data-c=fit]').innerText(),/100/);await done();console.log('home ok')
+    // The camera starts saving after 900 ms. Wait for the new position on disk, not the previous save indicator.
+    const savedCamera=async matches=>{
+      const deadline=Date.now()+5000
+      let pos
+      do{await wait(100);pos=await cam()}while(!matches(pos)&&Date.now()<deadline)
+      return pos
+    }
+    const atHome=()=>savedCamera(c=>c?.[0]===0&&c[1]===0&&c[2]===1)
+    const away=async()=>{await p.mouse.move(600,400);for(let i=0;i<5;i++)await p.mouse.wheel(300,420);await p.keyboard.down(modifier);await p.mouse.wheel(0,500);await p.keyboard.up(modifier);const c=await savedCamera(v=>v?.[0]>200&&v[2]<.9);assert(c[0]>200&&c[2]<.9,JSON.stringify(c))}
+    await away();const [m,h]=[await p.locator('#float [data-c=marks]').boundingBox(),await p.locator('#float [data-c=home]').boundingBox()];assert(Math.abs(m.y+m.height-h.y)<8,'side by side');await p.locator('#float [data-c=home]').click();assert.deepEqual(await atHome(),[0,0,1])
+    await p.click('#plain');await wait(300);await away();await p.click('#zoom [data-c=home]');assert.deepEqual(await atHome(),[0,0,1]);assert.match(await p.locator('#zoom [data-c=fit]').innerText(),/100/);await done();console.log('home ok')
   }
   // The tabs hang from the upper edge over the page, on a plate of the same make as the toolbar
   const hanging=async()=>{

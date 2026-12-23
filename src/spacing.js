@@ -34,6 +34,7 @@ export function applyGap(page,gap,plan,transform){
   const current={...page,objs:[]}
   const extra={w:page.w,h:page.h,paper:page.bg?'dots':page.paper,objs:[]}
   if(page.rule)extra.rule=page.rule
+  if(page.shrunk)extra.shrunk=page.shrunk
   if(Number.isInteger(page.slide))extra.slide=page.slide
   for(const o of page.objs){
     if(!gap.below.has(o)){current.objs.push(o);continue}

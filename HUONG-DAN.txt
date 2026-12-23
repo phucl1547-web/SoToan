@@ -5,6 +5,10 @@ Mở SoToan.exe. Nếu dùng bản ZIP, hãy giải nén cả thư mục trướ
 Giữ tệp exe cạnh thư mục app. Không cần Node.js để sử dụng.
 
 CHIA ĐÔI VÀ GIÃN DÒNG
+• Nhấn Chia đôi cạnh dấu + hoặc dùng Ctrl + \. Nhấn lại để về một khung.
+  Với hai sổ thường đang mở, mỗi sổ hiện ở một bên. Nếu có nhiều sổ để chọn,
+  hãy chọn sổ bên phải. Nếu chỉ mở một sổ thường, bạn có thể chọn PDF để đọc
+  bên cạnh. Trong sổ PDF, nút này mở phần ghi chú của tài liệu.
 • Hai sổ cạnh nhau: kéo một tab xuống nửa trái hoặc nửa phải của trang rồi thả. Viết
   được ở cả hai bên, thanh công cụ đi theo bên đang dùng, bút và màu dùng chung.
 • Hai sổ đó nằm chung một tab. Nhấn tab khác thì xem riêng sổ ấy; nhấn lại tab đôi thì
@@ -16,6 +20,9 @@ CHIA ĐÔI VÀ GIÃN DÒNG
   ghi chú riêng và giữ nguyên sổ gốc.
   Hai bên cuộn riêng, chỉ bật Đồng bộ khi cần. Dùng nút mở rộng để xem riêng PDF,
   nhấn × để chỉ xem trang viết; hiện lại bằng Tùy chọn trang → Hiện PDF đi kèm.
+• PDF và sổ thu phóng riêng. Bên nào có con trỏ thì bên đó to nhỏ theo: Ctrl + lăn chuột, chụm
+  hai ngón, hoặc Ctrl và + − 0. PDF còn có nút − 100% + trên thanh của nó, nhấn số % để về vừa
+  khung. Khi PDF đã phóng to, giữ chuột kéo để xem chỗ khác. Mỗi sổ nhớ cỡ PDF của mình.
 • Chọn Cắt vùng, kéo khoanh một phần PDF rồi kéo sang trang viết hoặc nhấn Chèn.
   Xuất tệp .sotoan để giữ cả tài liệu tham chiếu lẫn bài viết.
 • Nhấn Giãn dòng (ở giao diện đơn giản: nút ⋯) rồi kéo giữa hai dòng. Kéo xuống để chèn chỗ trống, kéo lên
@@ -45,6 +52,11 @@ BẮT ĐẦU
   Phím Esc bỏ dở khi đang kéo.
 • Dấu + thêm một trang sau trang hiện tại. Dấu … dưới danh sách trang có thêm
   nhân đôi trang.
+• Khổ giấy: nhấn Kiểu giấy (cuối thanh trang, hoặc nút ⋯ ở giao diện đơn giản), chọn Dọc hoặc
+  Ngang. Trang ngang rộng hết màn hình, chữ và dòng kẻ gần như giữ cỡ nên mỗi dòng viết dài
+  hơn khoảng 60%. Đổi mọi trang bằng Xoay ngang cả sổ, có ở cả Kiểu giấy lẫn nút … cạnh đó. Khi tạo sổ mới cũng chọn
+  được khổ giấy, và trang thêm mới theo khổ của trang đang xem. Phần bài không vừa khổ mới được
+  thu nhỏ lại, xoay về thì trở lại cỡ cũ. Trang PDF giữ khổ gốc.
 • Nền giấy: chấm, ô vuông, kẻ ngang hoặc trắng. Cỡ kẻ có Nhỏ, Vừa, Lớn, hoặc kéo thanh
   trượt, nhập số mm (tính theo trang rộng 210 mm). Dùng nền này cho cả sổ đổi mọi trang,
   trừ trang PDF. Trang thêm mới theo cỡ của trang đang xem.

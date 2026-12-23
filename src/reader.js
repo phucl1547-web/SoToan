@@ -2,7 +2,7 @@ import {blob,canvas,encode} from './files.js'
 
 // The reader owns the PDF view. Navigation uses slide indices, never the current order
 // of notebook pages: a slide can have multiple pages of working, or none after a deletion.
-export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allowed,changed}){
+export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allowed,changed,mac}){
   const $=s=>document.querySelector(s),pane=$('#reference'),slides=$('#slides'),bar=$('#readerBar')
   const grip=$('#divider'),clipBar=$('#clipBar'),body=document.body
   const stacked=matchMedia('(max-width:740px)')
@@ -22,6 +22,7 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allo
     sync.title=state.linkedScroll?'Tắt đồng bộ để cuộn riêng':'Bật đồng bộ trang PDF và ghi chú'
     button('refCut').classList.toggle('on',selecting)
     button('refWide').classList.toggle('on',body.classList.contains('readOnly'))
+    button('refFit').firstElementChild.textContent=Math.round(state.zoom*100)+'%'
     button('refAdd').hidden=book.pages.some(p=>p.slide===i)
     slides.querySelector('.active')?.classList.remove('active')
     items[i].classList.add('active')
@@ -70,12 +71,53 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allo
     if(!el.near){if(img.src&&clip?.el!==el){URL.revokeObjectURL(img.src);img.removeAttribute('src')}}
     else if(!img.src)blob(bg).then(b=>{if(el.near&&el.isConnected&&!img.src)img.src=URL.createObjectURL(b)}).catch(()=>toast('Không mở được một trang PDF',4000))
   }},{root:slides,rootMargin:'250% 0px'})
+  // Enough trailing room to put even a landscape last slide at the top.
+  const tail=()=>slides.style.setProperty('--tail',Math.max(0,slides.clientHeight-items.at(-1).offsetHeight-30)+'px')
+  // The PDF is enlarged on its own: the notebook beside it has a size of its own too
+  const least=.4,most=5
+  function size(){slides.style.setProperty('--zoom',state.zoom);slides.classList.toggle('large',state.zoom>1.001);tail()}
+  function enlarge(v,cx,cy){
+    if(!active())return
+    const r=slides.getBoundingClientRect();cx??=r.left+slides.clientWidth/2;cy??=r.top+slides.clientHeight/2
+    // What lies below the pointer, or between the fingers, stays there
+    const el=items.find(el=>el.getBoundingClientRect().bottom+8>cy)||items.at(-1),a=el.getBoundingClientRect()
+    const x=limit((cx-a.left)/a.width,0,1),y=limit((cy-a.top)/a.height,0,1),dx=cx-a.left-x*a.width,dy=cy-a.top-y*a.height
+    state.zoom=limit(v,least,most);size()
+    const b=el.getBoundingClientRect();shift(b.left+x*b.width+dx-cx,b.top+y*b.height+dy-cy);paint();dirty()
+  }
+  // Moving it by hand is no reason to follow in the notebook
+  function shift(dx,dy){slides.scrollLeft+=dx;slides.scrollTop+=dy;target=slides.scrollTop}
+  // Without this the browser would enlarge the whole window
+  pane.addEventListener('wheel',e=>{
+    if(!(mac?e.metaKey||e.ctrlKey:e.ctrlKey))return
+    e.preventDefault();if(drag||resizing!==null&&resizing!==undefined)return
+    const k=Math.exp(-e.deltaY*(mac&&e.ctrlKey?.01:.002)),inside=slides.contains(e.target);enlarge(state.zoom*k,...inside?[e.clientX,e.clientY]:[])
+  },{passive:false})
+  let spread=null
+  const fingers=e=>{const [a,b,more]=[...e.touches].filter(t=>slides.contains(t.target));return b&&!more?{x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,d:Math.max(20,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))}:null}
+  slides.addEventListener('touchstart',e=>{spread=selecting?null:fingers(e);if(spread&&e.cancelable)e.preventDefault()},{passive:false})
+  slides.addEventListener('touchmove',e=>{
+    const now=spread&&fingers(e);if(!now)return
+    if(e.cancelable)e.preventDefault()
+    enlarge(state.zoom*now.d/spread.d,spread.x,spread.y);shift(spread.x-now.x,spread.y-now.y);spread=now
+  },{passive:false})
+  slides.ontouchend=slides.ontouchcancel=e=>{spread=fingers(e)}
+  // The mouse takes hold of the PDF, since an enlarged page is wider than its frame
+  let held=null
+  slides.addEventListener('pointerdown',e=>{if(!selecting&&e.pointerType==='mouse'&&e.button===0&&e.target.closest('.slide'))held={id:e.pointerId,x:e.clientX,y:e.clientY}})
+  slides.addEventListener('pointermove',e=>{
+    if(held?.id!==e.pointerId)return
+    if(!(e.buttons&1)){held=null;slides.classList.remove('held');return}
+    const dx=held.x-e.clientX,dy=held.y-e.clientY
+    if(!held.moved){if(Math.hypot(dx,dy)<5)return;held.moved=true;slides.setPointerCapture(e.pointerId);slides.classList.add('held')}
+    slides.scrollLeft+=dx;slides.scrollTop+=dy;held.x=e.clientX;held.y=e.clientY
+  })
+  for(const t of ['pointerup','pointercancel'])slides.addEventListener(t,()=>{held=null;slides.classList.remove('held')})
   let previousWidth=0
   new ResizeObserver(()=>{
     if(!active())return
     ratio(state.ratio)
-    // Enough trailing room to put even a landscape last slide at the top.
-    slides.style.setProperty('--tail',Math.max(0,slides.clientHeight-items.at(-1).offsetHeight-30)+'px')
+    tail()
     if(slides.clientWidth!==previousWidth)align()
     previousWidth=slides.clientWidth
   }).observe(slides)
@@ -90,10 +132,10 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allo
     pane.hidden=grip.hidden=!active()
     if(!active())return changed()
     if(state.linkedScroll&&Number.isInteger(index()))state.index=index()
-    ratio(state.ratio)
+    ratio(state.ratio);if(!(state.zoom>=least&&state.zoom<=most))state.zoom=1
     bar.innerHTML=btn('refPrev','chevron-left','Trang PDF trước')+
       '<select id="slideNumber" aria-label="Trang PDF">'+b.slides.map((_,i)=>'<option value="'+i+'">'+(i+1)+' / '+b.slides.length+'</option>').join('')+'</select>'+
-      btn('refNext','chevron-right','Trang PDF sau')+btn('refAdd','plus','Thêm ghi chú cho trang này')+
+      btn('refNext','chevron-right','Trang PDF sau')+'<span class="sized">'+btn('refOut','minus','Thu nhỏ PDF')+btn('refFit','','100%',true)+btn('refIn','plus','Phóng to PDF')+'</span>'+btn('refAdd','notebook-pen','Thêm ghi chú cho trang này')+
       btn('refSync','link-2','Đồng bộ',true)+btn('refCut','scissors','Cắt vùng',true)+
       btn('refWide','maximize-2','Ẩn hoặc hiện vùng viết')+btn('refClose','x','Ẩn PDF')
     $('#slideNumber').onchange=e=>{choose(+e.target.value);e.target.blur()}
@@ -106,7 +148,7 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allo
       el.onpointerdown=e=>start(e,el)
       return el
     })
-    slides.replaceChildren(...items);items.forEach(el=>near.observe(el));paint();update();align();changed()
+    slides.replaceChildren(...items);items.forEach(el=>near.observe(el));button('refFit').title='Vừa khung PDF';size();paint();update();align();changed()
   }
   grip.onpointerdown=e=>{
     if(e.button||!canEdit())return
@@ -195,6 +237,9 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allo
     switch(id){
       case 'refPrev':case 'refNext':choose(state.index+(id==='refNext'?1:-1));break
       case 'refAdd':goNote(state.index,true);break
+      case 'refIn':enlarge(state.zoom*1.2);break
+      case 'refOut':enlarge(state.zoom/1.2);break
+      case 'refFit':enlarge(1);break
       case 'refSync':state.linkedScroll=!state.linkedScroll;follow();dirty();toast(state.linkedScroll?'Đồng bộ theo trang ghi chú':'Cuộn hai bên độc lập');break
       case 'refWide':body.classList.toggle('readOnly');paint();break
       case 'refCut':selecting?cancel():cut();break
@@ -207,5 +252,7 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allo
     if(body.classList.contains('readOnly')){action('refWide');return true}
     return false
   }
-  return {mount,active,action,follow,escape}
+  // Which side the keys are about: the one under the pointer
+  const over=()=>active()&&(body.classList.contains('readOnly')||pane.matches(':hover'))
+  return {mount,active,action,follow,escape,over}
 }

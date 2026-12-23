@@ -1,3 +1,4 @@
+import {upright,lying} from './orient.js'
 import {geometry,makeGeo,thickness,view} from './geo.js'
 import {graph} from './math.js'
 import {handles} from './smooth.js'
@@ -15,16 +16,7 @@ export function textObj(text,x,y,size=26,color='#183750',bold=false){
 // How far apart the ruling is, in page units (a page is 1000 wide, like 210 mm). `rule` is a factor that a page
 // may carry, so the size chosen stays when lines become squares
 export const spacing=p=>(p.paper==='lines'?40:25)*(p.rule||1)
-export const blank=(paper='dots',rule=1,wide=false)=>({paper,w:wide?1294:1000,h:wide?1000:1294,objs:[],...rule&&rule!==1&&{rule}})
-export const sideways=p=>p.w>p.h
-// Turn a sheet of paper by a quarter. What is on it stays where it is and upright; only if some of it would hang over
-// the edge is all of it made as much smaller as needed.
-export function turnPaper(p,margin=14){
-  const [w,h]=[p.h,p.w];let right=0,bottom=0
-  for(const o of p.objs){const b=bounds(o),m=o.kind==='stroke'?o.size/2:0;right=Math.max(right,b.x+b.w+m);bottom=Math.max(bottom,b.y+b.h+m)}
-  const over=right>w||bottom>h,k=over?Math.min((w-margin)/right,(h-margin)/bottom):1
-  return {w,h,k,objs:over?p.objs.map(o=>{const q=structuredClone(o);transform(q,o,0,0,k,0,0,k);return q}):[...p.objs]}
-}
+export const blank=(paper='dots',rule=1,lie=false)=>({paper,...lie?lying:upright,objs:[],...rule&&Math.abs(rule-1)>.002&&{rule}})
 export function samples(){
   const p=blank('dots'),q=blank('white')
   const a=makeGeo('pyr4',95,205,405)
