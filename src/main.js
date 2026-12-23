@@ -2854,7 +2854,7 @@ window.onblur=()=>{if(leash&&(pane||halves.on))tell({hand:null});handOff();leash
 // ---- The zoom wheel, see handwheel.js. It opens when the hand is held, by the key or by a press, and has not moved since.
 // What it is about: the board or the pages of this half, or the PDF beside the notes
 // A hand that presses a button on the pen meanwhile trembles, so it may stray this far from where the hold began
-const restFor=700,ringFrom=220,looseHand=20
+const restFor=350,ringFrom=100,looseHand=20
 const sheetLens={get zoom(){return zoom},to:magnify,range:()=>board()?[farthest,8]:[leastPage,4],near:()=>board()?2:1.8}
 const pdfLens={get zoom(){return reader.zoom},to:reader.to,range:()=>reader.range,near:()=>2}
 let rest=null,spinning=null,homing=false,handAt=null

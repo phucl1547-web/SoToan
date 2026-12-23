@@ -297,7 +297,7 @@ Ctrl và +, −, 0  Phóng to, thu nhỏ, về 100%       P  Bút chì
 Dùng tạm một công cụ: giữ phím của nó (B F P M L E V H), làm việc cần làm rồi thả ra
 là về công cụ cũ. Ví dụ đang viết, giữ E để tẩy. Nhấn nhanh rồi thả thì đổi hẳn.
 Giữ H rồi rê chuột là kéo trang, không cần nhấn chuột.
-Vòng thu phóng: giữ H, hoặc cầm Bàn tay rồi nhấn giữ chuột hay bút, và để yên khoảng 0,7 giây.
+Vòng thu phóng: giữ H, hoặc cầm Bàn tay rồi nhấn giữ chuột hay bút, và để yên khoảng 0,35 giây.
   Một vòng tròn đếm ngược hiện ra, rồi mở vòng thu phóng ngay tại đó. Di chuyển trước lúc ấy
   thì vẫn là kéo trang như thường.
   - Phía trên có ba cỡ: Gần (để viết), Vừa (để đọc), Rộng (thấy mọi thứ đã viết). Rê vào một
