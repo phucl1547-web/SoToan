@@ -853,7 +853,7 @@ function setSimple(on){
 // Two halves are too narrow for the full view, so there the simple one is used whatever was chosen
 function view2(){
   const on=simple(),top=!!book&&!board()&&stage.scrollTop<3;close();float.set(false);document.body.classList.remove('focus');document.body.classList.toggle('simple',on)
-  $('#plain').hidden=halves.on
+  $('#plain').hidden=halves.on;splitButton()
   if(!on)dock.style.left=dock.style.top=''
   hang()
   const b=$('#plain');b.innerHTML=ico(on?'panels-top-left':'feather');b.title=on?'Giao diện đầy đủ':'Giao diện đơn giản';b.setAttribute('aria-label',b.title)
@@ -1413,7 +1413,7 @@ function editor(kind,old){
 }
 // PDF and writing have independent geometry. The slide number travels with the note
 // through duplication, sorting, continuation pages, Undo and .sotoan backups.
-const reader=createReader({btn,update,dirty:()=>dirty(false),toast,allowed:()=>!pane&&!halves.on,changed(){if(simple()&&book&&seat)float.seat()},canEdit:()=>!busy&&!gesture&&!dialog.open&&!sorter.busy()&&shelfEl.hidden,
+const reader=createReader({btn,update,dirty:()=>dirty(false),toast,allowed:()=>!pane&&!halves.on,changed(){splitButton();if(simple()&&book&&seat)float.seat()},canEdit:()=>!busy&&!gesture&&!dialog.open&&!sorter.busy()&&shelfEl.hidden,
   goNote(i,create){
     let n=book.pages.findIndex(p=>p.slide===i)
     if(n===-1){
@@ -1442,6 +1442,45 @@ function attach(b,slides){
   b.reader={open:true,linkedScroll:false,index:clamp(b.index,0,slides.length-1),ratio:45}
   while(b.pages.length<slides.length)b.pages.push(blank())
   b.pages.forEach((p,i)=>p.slide=Math.min(i,slides.length-1))
+}
+// The tab strip stays available in both layouts, including when the other pane has focus.
+function splitButton(){
+  if(pane)return
+  const b=$('#splitView'),on=halves.on||reader.active()
+  const label=halves.on?'Tách hai sổ':on?'Ẩn PDF':'Chia đôi màn hình'
+  b.classList.toggle('on',on)
+  b.setAttribute('aria-pressed',on)
+  b.setAttribute('aria-label',label)
+  b.setAttribute('aria-keyshortcuts',(mac?'Meta':'Control')+'+\\')
+  b.title=label+' ('+keys('Ctrl + \\')+')'
+  b.querySelector('span').textContent=on?label:'Chia đôi'
+}
+function chooseBesidePdf(){
+  const input=document.createElement('input'),target=book
+  input.type='file';input.accept='.pdf,application/pdf'
+  input.onchange=()=>{
+    const file=input.files[0]
+    if(file&&book===target&&!halves.on&&!book.slides)job(()=>attachPdf(file),'')
+  }
+  input.click()
+}
+function quickSplit(){
+  if(halves.on){
+    // Keep the book currently in use and return both tabs to the strip.
+    return pushed(halves.active?(halves.side==='left'?'right':'left'):halves.side)
+  }
+  if(book.slides||book.pages.some(p=>p.bg))return toggleReading()
+  // Never take a book away from an existing pair just to fill the other half.
+  const other=tabs.filter(t=>t.id!==book.id&&!pairOf(t.id))
+  if(innerWidth<640||!other.length){
+    if(!board())return chooseBesidePdf()
+    if(roomForTwo())toast('Nhấn + để mở thêm một sổ, rồi chọn Chia đôi')
+    return
+  }
+  if(other.length===1)return beside(other[0].id,'right')
+  const list=other.map(t=>'<button class="book" data-c="beside-'+escape(t.id)+'">'+ico(t.board?'infinity':'book-open')+'<span>'+escape(t.title)+'</span></button>').join('')
+  popup($('#splitView'),'<strong>Chọn sổ bên phải</strong>'+list+(board()?'':'<hr>'+btn('besidePdf','file-text','Mở PDF bên cạnh',true)))
+  pop.querySelector('button').focus({preventScroll:true})
 }
 // What a book has to do with a PDF: notes of its own for it, or the one it was written beside
 const notesItem=()=>board()||pane||halves.on||reader.active()||!book.slides&&!book.pages.some(p=>p.bg)?'':btn('reading','notebook-pen',book.slides?'Hiện PDF đi kèm':'Sổ ghi chú cho PDF này',true)
@@ -1546,11 +1585,18 @@ document.onpaste=e=>{
   if(file){e.preventDefault();job(()=>insertImage(file))}
 }
 // What concerns the tabs and the shelf is done by the window that has them
-const ours=/^(open|tab|shut)-|^(library|openTab|shelf|new|newBoard|import|rename)$/
+const ours=/^(open|tab|shut)-|^(library|openTab|splitView|shelf|new|newBoard|import|rename)$/
 async function command(id,el){
   if(busy||!book||gesture)return
   close()
   if(pane&&ours.test(id))return tell({do:id})
+  if(id==='splitView')return quickSplit()
+  if(id==='besidePdf')return chooseBesidePdf()
+  if(id.startsWith('beside-')){
+    const other=id.slice(7)
+    if(!halves.on&&tabs.some(t=>t.id===other&&other!==book.id&&!pairOf(other)))return beside(other,'right')
+    return
+  }
   if(id==='reading'||id==='refClose')return toggleReading()
   if(id.startsWith('ref')||id==='insertClip'||id==='cancelClip')return reader.action(id)
   if(id==='space'&&!board()){setMode(mode==='space'?writer:'space');return}
@@ -1605,7 +1651,7 @@ async function command(id,el){
     case 'overview':overview();break
     case 'rename':rename();break
     case 'help':
-      modal('Cách dùng',keys('<p><b>Chia đôi màn hình</b>: kéo một tab xuống nửa trái hoặc nửa phải của trang. Viết được ở cả hai bên. Nhấn tab khác để xem riêng sổ đó, nhấn lại tab đôi để trở về hai bên. Kéo hai nửa tab rời nhau, hoặc kéo vạch giữa sát mép, để thôi. Kéo một tệp PDF từ máy vào trang để vừa đọc vừa ghi chú: bật Đồng bộ nếu muốn chuyển trang cùng nhau; chọn Cắt vùng, khoanh một phần PDF rồi kéo sang trang viết hoặc nhấn Chèn.</p><p><b>Giãn dòng</b> cho phép kéo xuống giữa hai dòng để chèn chỗ trống, kéo lên để thu lại. Phần không vừa sẽ sang trang tiếp theo. Ctrl + Z để hoàn tác.</p><p>Viết bằng bút hoặc chuột. Bút máy (F) cho nét thanh nét đậm, bút chì (P) có vân giấy và tiếng viết. Dùng một ngón tay để kéo trang, hai ngón để thu phóng. Giữ nét cuối khoảng nửa giây để kẻ thẳng.</p><p>Vẽ từng cạnh bằng Đường và hình, các đầu cạnh tự chụm vào nhau. Sau đó dùng Chọn nhấn vào hình: các cạnh thành một khối kéo đỉnh và xoay được.</p><p>Ở chế độ Chọn, khoanh trọn những nét cần chọn rồi kéo đi, đổi màu, nhân đôi hoặc xóa. Nét nào còn lòi ra ngoài vùng khoanh thì không được chọn. Nhấn vào một đối tượng để chọn riêng.</p><p>Đang viết, nhấn giữ vào hình, ảnh, chữ hoặc nét khoảng nửa giây, thấy hiện khung thì thả ra là chọn được: kéo để di chuyển, kéo mũi tên vòng để xoay. Nhấn ra ngoài là viết tiếp. Nhấn nhanh vẫn là chấm mực. Giữ yên hơn một giây thì vòng màu mở ra quanh bút: đưa bút về phía một màu rồi thả để đổi, về giữa rồi thả để thôi.</p><p>Chọn hình rồi kéo đỉnh, kéo góc dưới để đổi cỡ, kéo mũi tên vòng ở góc trên để xoay. Đổi cỡ không làm đổi độ dày nét. Chọn Xoay để xoay khối trong không gian. Chọn Dựng rồi chạm các điểm theo thứ tự.</p><p>Bảng vô hạn: mở từ nút ☰ ở góc trái. Lăn chuột hoặc kéo để đi mọi hướng, nút khung ngắm cạnh số % để xem toàn bảng.</p><p>Đường và hình (L): chọn đường, mũi tên hoặc hình rồi kéo để vẽ. Giữ Shift để vẽ vuông, tròn đều.</p><p>Giá sách (nút cạnh ☰): xem mọi quyển sổ, gom vào thư mục, chọn kiểu bìa và màu bìa. Sổ để lâu bìa sẽ cũ dần.</p><p>Nút lông vũ ở góc trên bên phải: giao diện đơn giản, chỉ còn một thanh nổi. Kéo thanh tới bốn cạnh để đổi chỗ, nó tự bám vào góc hoặc giữa cạnh. Nhấn lại công cụ đang dùng, hoặc rê vào nút mũi tên cạnh nó, để chọn màu, độ dày, kiểu nét.</p><p>Mỗi sổ mở trong một tab ở trên cùng. Nhấn + để mở thêm sổ hoặc nhiều tệp cùng lúc, nhấn × để đóng tab. Đóng tab không xóa sổ.</p><p>Thanh trang bên trái: kéo một trang lên xuống để xếp lại. Kéo trang ra ngoài thanh, hoặc nhấn vào trang rồi nhấn Delete, để xóa.</p><p>Tẩy (E): xóa cả nét, từng phần, hoặc khúc thừa tới giao điểm gần nhất. Khi viết, gạch qua lại nhiều lần lên nét cũng xóa được.</p><p>B · Bút &nbsp; E · Tẩy &nbsp; V · Chọn &nbsp; H · Kéo trang (giữ H rồi rê chuột, không cần nhấn)<br>Giữ phím công cụ · Dùng tạm, thả ra là về công cụ cũ<br>Ctrl + Z / Y · Hoàn tác / Làm lại<br>Ctrl + B · Đánh dấu trang hoặc vị trí<br>Ctrl + cộng, trừ, 0 · Phóng to, thu nhỏ, về 100%<br>Ctrl + S · Tải bản sao có thể sửa<br>Esc · Bỏ chọn hoặc thoát trình chiếu</p><p>Sổ tự lưu trong trình duyệt trên máy. Tải tệp .sotoan trước khi xóa dữ liệu trình duyệt, chuyển máy hoặc đổi hồ sơ.</p>'),()=>{},'Đã hiểu');break
+      modal('Cách dùng',keys('<p><b>Chia đôi màn hình</b> bằng nút cạnh dấu + hoặc Ctrl + \\. Nhấn lại để trở về một khung. Bạn cũng có thể kéo một tab xuống nửa trái hoặc nửa phải của trang. Viết được ở cả hai bên. Nhấn tab khác để xem riêng sổ đó, nhấn lại tab đôi để trở về hai bên. Kéo hai nửa tab rời nhau, hoặc kéo vạch giữa sát mép, để thôi. Kéo một tệp PDF từ máy vào trang để vừa đọc vừa ghi chú: bật Đồng bộ nếu muốn chuyển trang cùng nhau; chọn Cắt vùng, khoanh một phần PDF rồi kéo sang trang viết hoặc nhấn Chèn.</p><p><b>Giãn dòng</b> cho phép kéo xuống giữa hai dòng để chèn chỗ trống, kéo lên để thu lại. Phần không vừa sẽ sang trang tiếp theo. Ctrl + Z để hoàn tác.</p><p>Viết bằng bút hoặc chuột. Bút máy (F) cho nét thanh nét đậm, bút chì (P) có vân giấy và tiếng viết. Dùng một ngón tay để kéo trang, hai ngón để thu phóng. Giữ nét cuối khoảng nửa giây để kẻ thẳng.</p><p>Vẽ từng cạnh bằng Đường và hình, các đầu cạnh tự chụm vào nhau. Sau đó dùng Chọn nhấn vào hình: các cạnh thành một khối kéo đỉnh và xoay được.</p><p>Ở chế độ Chọn, khoanh trọn những nét cần chọn rồi kéo đi, đổi màu, nhân đôi hoặc xóa. Nét nào còn lòi ra ngoài vùng khoanh thì không được chọn. Nhấn vào một đối tượng để chọn riêng.</p><p>Đang viết, nhấn giữ vào hình, ảnh, chữ hoặc nét khoảng nửa giây, thấy hiện khung thì thả ra là chọn được: kéo để di chuyển, kéo mũi tên vòng để xoay. Nhấn ra ngoài là viết tiếp. Nhấn nhanh vẫn là chấm mực. Giữ yên hơn một giây thì vòng màu mở ra quanh bút: đưa bút về phía một màu rồi thả để đổi, về giữa rồi thả để thôi.</p><p>Chọn hình rồi kéo đỉnh, kéo góc dưới để đổi cỡ, kéo mũi tên vòng ở góc trên để xoay. Đổi cỡ không làm đổi độ dày nét. Chọn Xoay để xoay khối trong không gian. Chọn Dựng rồi chạm các điểm theo thứ tự.</p><p>Bảng vô hạn: mở từ nút ☰ ở góc trái. Lăn chuột hoặc kéo để đi mọi hướng, nút khung ngắm cạnh số % để xem toàn bảng.</p><p>Đường và hình (L): chọn đường, mũi tên hoặc hình rồi kéo để vẽ. Giữ Shift để vẽ vuông, tròn đều.</p><p>Giá sách (nút cạnh ☰): xem mọi quyển sổ, gom vào thư mục, chọn kiểu bìa và màu bìa. Sổ để lâu bìa sẽ cũ dần.</p><p>Nút lông vũ ở góc trên bên phải: giao diện đơn giản, chỉ còn một thanh nổi. Kéo thanh tới bốn cạnh để đổi chỗ, nó tự bám vào góc hoặc giữa cạnh. Nhấn lại công cụ đang dùng, hoặc rê vào nút mũi tên cạnh nó, để chọn màu, độ dày, kiểu nét.</p><p>Mỗi sổ mở trong một tab ở trên cùng. Nhấn + để mở thêm sổ hoặc nhiều tệp cùng lúc, nhấn × để đóng tab. Đóng tab không xóa sổ.</p><p>Thanh trang bên trái: kéo một trang lên xuống để xếp lại. Kéo trang ra ngoài thanh, hoặc nhấn vào trang rồi nhấn Delete, để xóa.</p><p>Tẩy (E): xóa cả nét, từng phần, hoặc khúc thừa tới giao điểm gần nhất. Khi viết, gạch qua lại nhiều lần lên nét cũng xóa được.</p><p>B · Bút &nbsp; E · Tẩy &nbsp; V · Chọn &nbsp; H · Kéo trang (giữ H rồi rê chuột, không cần nhấn)<br>Giữ phím công cụ · Dùng tạm, thả ra là về công cụ cũ<br>Ctrl + Z / Y · Hoàn tác / Làm lại<br>Ctrl + B · Đánh dấu trang hoặc vị trí<br>Ctrl + cộng, trừ, 0 · Phóng to, thu nhỏ, về 100%<br>Ctrl + S · Tải bản sao có thể sửa<br>Esc · Bỏ chọn hoặc thoát trình chiếu</p><p>Sổ tự lưu trong trình duyệt trên máy. Tải tệp .sotoan trước khi xóa dữ liệu trình duyệt, chuyển máy hoặc đổi hồ sơ.</p>'),()=>{},'Đã hiểu');break
     case 'settings':penMenu(el);break
     case 'steady':steadyMenu();break
     case 'pressure':pressure=!pressure;savePen();toast(pressure?'Đã bật lực nhấn':'Nét đều');break
@@ -2362,6 +2408,11 @@ document.onkeydown=e=>{
     return step(e.shiftKey?-1:1)
   }
   if(dialog.open||e.target.matches('input,textarea,select')||busy)return
+  if(mod(e)&&!e.altKey&&!e.shiftKey&&(e.key==='\\'||e.code==='Backslash')){
+    e.preventDefault()
+    if(!e.repeat&&!gesture&&!sorter.busy())command('splitView').catch(sorry)
+    return
+  }
   let k=e.key.toLowerCase()
   const tool=!mod(e)&&!e.metaKey&&!e.altKey&&toolKeys[k]
   if(k==='escape'&&gesture?.type==='space'){endGesture(true);return}

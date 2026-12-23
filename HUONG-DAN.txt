@@ -5,6 +5,10 @@ Mở SoToan.exe. Nếu dùng bản ZIP, hãy giải nén cả thư mục trướ
 Giữ tệp exe cạnh thư mục app. Không cần Node.js để sử dụng.
 
 CHIA ĐÔI VÀ GIÃN DÒNG
+• Nhấn Chia đôi cạnh dấu + hoặc dùng Ctrl + \. Nhấn lại để về một khung.
+  Với hai sổ thường đang mở, mỗi sổ hiện ở một bên. Nếu có nhiều sổ để chọn,
+  hãy chọn sổ bên phải. Nếu chỉ mở một sổ thường, bạn có thể chọn PDF để đọc
+  bên cạnh. Trong sổ PDF, nút này mở phần ghi chú của tài liệu.
 • Hai sổ cạnh nhau: kéo một tab xuống nửa trái hoặc nửa phải của trang rồi thả. Viết
   được ở cả hai bên, thanh công cụ đi theo bên đang dùng, bút và màu dùng chung.
 • Hai sổ đó nằm chung một tab. Nhấn tab khác thì xem riêng sổ ấy; nhấn lại tab đôi thì
