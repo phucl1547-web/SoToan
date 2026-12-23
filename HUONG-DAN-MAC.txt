@@ -48,6 +48,7 @@ THAO TÁC TRÊN MAC
 ⌘ Z  Hoàn tác        ⇧ ⌘ Z  Làm lại        ⌘ S  Sao lưu      ⌘ O  Mở tệp
 ⌘ D  Nhân đôi        ⌘ V  Dán ảnh          Delete  Xóa đối tượng đã chọn
 Chụm hai ngón trên trackpad để thu phóng, vuốt hai ngón để cuộn trang.
+Cuộn xuống cuối sổ để tự thêm một trang cùng kiểu giấy. Nhấn ⌘ Z để hoàn tác.
 Viết bằng chuột, trackpad hoặc bảng vẽ. Lực nhấn tùy bảng vẽ và trình điều khiển.
 
 DỮ LIỆU

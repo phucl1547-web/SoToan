@@ -466,6 +466,7 @@ function layout(){
 const leafAt=y=>leaves.find(l=>l.el.getBoundingClientRect().bottom+9>y)||leaves.at(-1)
 // Change the layout but keep the same spot of the same page under (cx,cy)
 function anchored(change,cx,cy){
+  if(!wheelScroll?.added)wheelScroll=null
   const s=stage.getBoundingClientRect();cx??=s.left+s.width/2;cy??=s.top+s.height/2
   const l=leafAt(cy),a=l.el.getBoundingClientRect(),x=(cx-a.left)/(a.width||1),y=(cy-a.top)/(a.height||1)
   change()
@@ -505,7 +506,24 @@ function look(){
   if((selected||construction)&&a.bottom>s.top+40&&a.top<s.bottom-40)return
   activate(leafAt(s.top+s.height/2).i)
 }
-stage.onscroll=()=>{looking||=requestAnimationFrame(look)}
+// Only a downward input may extend the book. Opening, zooming and following a
+// slide can also scroll to the bottom. Keep the paper under the pen in place.
+function extendAtEnd(motion){
+  if(motion.added||!book||board()||busy||dialog.open||!shelfEl.hidden||sorter.busy()||pinch||gesture&&gesture!==motion)return
+  if(!stage.clientHeight||stage.scrollHeight-stage.clientHeight-stage.scrollTop>2||book.pages.length>=800)return
+  motion.added=true
+  const page=notePage(book.pages.at(-1))
+  // A large wheel step can reach the end before look() updates the current page.
+  record();history.at(-1).idx=book.pages.length-1
+  book.pages.push(page);syncLeaves();pages()
+  touched.add(page);dirty(false)
+}
+// A trackpad may send many wheel events, including momentum, for one swipe.
+let wheelScroll=null
+stage.onscroll=()=>{
+  looking||=requestAnimationFrame(look)
+  if(wheelScroll&&performance.now()<wheelScroll.until&&stage.scrollTop>wheelScroll.top)extendAtEnd(wheelScroll)
+}
 function thumb(i){
   let t=$('#pg'+i),p=book.pages[i];if(!t||!p)return
   const paint=(q=p)=>{if(book.pages[i]!==p||!t.isConnected)return;t.width=260;t.height=260*p.h/p.w
@@ -556,7 +574,7 @@ const sorter=reorder($('#pages'),$('aside'),{label:'Thả để xóa',ready:()=>
   lifted(){close();holdPage(false)},move(a,b){rearrange(all=>all.splice(b,0,...all.splice(a,1)))},remove:removePage})
 async function show(i,reset=true){
   const seq=++token
-  stash();clearTimeout(indexTimer);glide=0
+  stash();clearTimeout(indexTimer);glide=0;wheelScroll=null
   idx=clamp(i,0,book.pages.length-1);book.index=idx;selected=null;construction='';picks=[];hint('')
   if(board()){
     dress();cursor();flags(true)
@@ -817,6 +835,7 @@ function haul(e){
   if(mode!=='pan'||gesture||e.buttons||dialog.open){leash.x=null;return}
   const h=leash,{clientX:x,clientY:y}=e;if(h.x!=null){
     glide=0;flight.now=null;scrollView(h.x-x,h.y-y);h.far+=Math.hypot(x-h.x,y-h.y)
+    if(h.y>y&&h.far>10)extendAtEnd(h)
     // A short press still picks the hand for good, even if the mouse trembles
     if(borrowed&&h.far>10)borrowed.used=true
   }
@@ -2383,7 +2402,10 @@ stage.onpointermove=e=>{
   if(g.type==='space')return previewSpace(g,dy)
   if(g.type==='pan'){
     if(board())camera(g.sx+(g.cx-e.clientX)/scale,g.sy+(g.cy-e.clientY)/scale)
-    else stage.scrollTo(g.sx+g.cx-e.clientX,g.sy+g.cy-e.clientY)
+    else{
+      stage.scrollTo(g.sx+g.cx-e.clientX,g.sy+g.cy-e.clientY)
+      if(g.cy-e.clientY>12&&e.clientY<g.path.at(-1)[0])extendAtEnd(g)
+    }
     g.path.push([e.clientY,e.timeStamp,e.clientX]);if(g.path.length>12)g.path.shift()
     return
   }
@@ -2448,8 +2470,8 @@ stage.onpointermove=e=>{
 }
 // A quick swipe keeps rolling and slows down, so long notebooks are easy to skim
 let glide=0
-function flick(path,now){
-  const recent=path.filter(q=>now-q[1]<90)
+function flick(g,now){
+  const recent=g.path.filter(q=>now-q[1]<90)
   if(recent.length<2)return
   const [a,b]=[recent[0],recent.at(-1)]
   const speed=k=>(a[k]-b[k])/Math.max(1,b[1]-a[1]),free=board()
@@ -2459,6 +2481,7 @@ function flick(path,now){
   requestAnimationFrame(function roll(t){
     if(glide!==run)return
     const dt=clamp(t-last,0,50);last=t;if(free)scrollView(u*dt,v*dt);else stage.scrollTop=at+=v*dt
+    if(!free&&v>0)extendAtEnd(g)
     u*=Math.exp(-dt/325);v*=Math.exp(-dt/325)
     if(Math.hypot(u,v)>.03&&(free||Math.abs(stage.scrollTop-at)<2))requestAnimationFrame(roll);else glide=0
   })
@@ -2472,7 +2495,7 @@ function up(e){
   }
   if(g?.id!==e.pointerId)return catchUp()
   if(g.type==='space'&&e.type==='pointerup')previewSpace(g,xy(e)[1]-g.y)
-  if(g.type==='pan'&&g.touch&&e.type==='pointerup')flick(g.path,e.timeStamp)
+  if(g.type==='pan'&&g.touch&&e.type==='pointerup')flick(g,e.timeStamp)
   if(g.late?.length)write(g,g.late.at(-1),g.late)
   if(g.type==='figure'&&e.type==='pointerup')stretch(g,...xy(e),e.shiftKey)
   if(g.draws&&e.type==='pointerup')unroll(g,...xy(e))
@@ -2496,15 +2519,24 @@ stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=up
 window.onblur=()=>{leash=null;if(halves.on)close();endGesture();due=null;giveBack();touches.clear();pinch=null}
 stage.onwheel=e=>{
   glide=0;flight.now=null
+  const down=!mod(e)&&!e.shiftKey&&!gesture&&e.deltaY>Math.abs(e.deltaX)
+  if(!down)wheelScroll=null
   // A Mac trackpad reports pinching as Ctrl + wheel with small steps
   if(mod(e)){e.preventDefault();if(!gesture)magnify(zoom*Math.exp(-e.deltaY*(mac&&e.ctrlKey?.01:.002)),e.clientX,e.clientY)}
   else if(board()){
     e.preventDefault();if(gesture)return
     const k=e.deltaMode===1?40:1,[dx,dy]=e.shiftKey&&!e.deltaX?[e.deltaY,0]:[e.deltaX,e.deltaY]
     scrollView(dx*k,dy*k)
+  }else if(down){
+    const now=performance.now()
+    if(!wheelScroll||now>=wheelScroll.until)wheelScroll={}
+    wheelScroll.until=now+350;wheelScroll.top=stage.scrollTop
+    // There is no native scroll event if the last sheet already fits on screen.
+    extendAtEnd(wheelScroll)
   }
 }
 document.addEventListener('pointerdown',e=>{
+  wheelScroll=null
   if(!pop.contains(e.target))close()
   if(!e.target.closest('aside,[data-c=sidebar]'))document.body.classList.remove('showPages')
   if(innerWidth<=820&&stage.contains(e.target))document.body.classList.add('closed')

@@ -44,7 +44,9 @@ BẮT ĐẦU
     các bước cũ, bài viết vẫn đủ.
 • Các trang nối liền nhau, lướt xuống là sang trang tiếp theo và viết được ngay.
   Danh sách bên trái tự đánh dấu trang đang xem, nhấn vào để tới nhanh một trang.
-  Cuối sổ có nút Thêm trang.
+  Cuộn hoặc vuốt xuống cuối sổ để tự thêm một trang cùng kiểu giấy. Mỗi lần
+  cuộn liên tục chỉ thêm một trang. Nhấn Ctrl + Z để hoàn tác nếu lỡ cuộn quá.
+  Bạn vẫn có thể dùng nút Thêm trang ở cuối sổ.
 • Xếp lại trang: kéo trang lên xuống trong thanh trang. Bằng ngón tay thì giữ yên
   một chút cho trang nổi lên rồi kéo, vì vuốt lên xuống là để cuộn danh sách.
 • Xóa trang: kéo hoặc vuốt trang ra khỏi thanh trang, hoặc nhấn vào trang rồi nhấn
