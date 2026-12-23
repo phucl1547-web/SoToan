@@ -315,5 +315,4 @@ node sketch.test.cjs, xoay và độ dày nét bằng node turn.test.cjs,
 bút laser bằng node laser.test.cjs, tẩy bằng node eraser.test.mjs và
 node eraser.test.cjs, thanh trang bằng node pages.test.cjs, tab bằng node tabs.test.cjs, con trỏ bằng
 node cursors.test.cjs, bút máy bằng node nib.test.mjs và node fountain.test.cjs.
-Trên Mac, npm run build tạo SoToan.app dùng trình duyệt. Trên Windows, dùng npm run zip:mac để tạo SoToan-Mac.zip.
-Trên Mac hỗ trợ Metal, dùng npm run build -- --metal để tạo mac-metal/SoToan Metal.app.
+Trên Mac, npm run build tạo chromium/Sổ Toán.app, npm run build -- --browser tạo SoToan.app dùng trình duyệt. Trên Windows, dùng npm run zip:mac để tạo SoToan-Mac.zip.

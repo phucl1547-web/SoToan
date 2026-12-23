@@ -7,14 +7,9 @@
     "build:chromium": "node build.cjs && node chromium/build.cjs",
     "test:chromium": "node chromium/app.test.cjs",
     "test:panes": "node panes.test.cjs && node panes.test.cjs drift",
-    "build:metal": "node build-target.cjs --metal",
     "zip": "node build-target.cjs --zip",
     "zip:mac": "node build.cjs && node build-mac.cjs --zip",
     "test:build": "node build-target.test.cjs",
-    "test:metal": "bash mac-metal/test.sh",
-    "test:quit": "node mac-metal/quit.cjs",
-    "test:ink": "bash mac-metal/split.sh . drift > split-audit/last.log 2>&1; bash mac-metal/split.sh . hard >> split-audit/last.log 2>&1; node split-audit/matrix.cjs --why split-audit/last.log",
-    "test:split": "bash mac-metal/split.sh > split-audit/last.log 2>&1; node split-audit/matrix.cjs --why split-audit/last.log",
     "test": "node run-tests.cjs"
   },
   "dependencies": {

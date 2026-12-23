@@ -29,8 +29,6 @@ import {shelfView} from './shelf.js'
 import {slates,woods} from './slate.js'
 import {floatBar,recall as recallFloat,looks,stuffs,heights,kits,dyes as cases} from './float.js'
 import {thing,drawn,grind} from './gear.js'
-import * as ferry from './ferry.js'
-import {behind as backdrop,stir,renew} from './glass.js'
 import {appear,swap,glider,pop as bounce,still as calm} from './motion.js'
 import {setGround,onGround,dark,tone,paint as stick,base as slate} from './ground.js'
 import {plain,solid,targets,snap,pieces,gather,assemble} from './join.js'
@@ -43,7 +41,7 @@ const ico=n=>n?`<i data-i="${n}"></i>`:''
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn=(id,ic,name,show=false,on=false)=>`<button data-c="${id}" title="${name}" aria-label="${name}" class="${on?'on':''}">${ico(ic)}${show?'<span>'+name+'</span>':''}</button>`
 const sep='<div class="sep"></div>', row=a=>a.map(v=>btn(...v)).join('')
-let base=$('#sheet')
+const base=$('#sheet')
 const stage=$('#stage'),paper=$('#paper'),dock=$('#dock'),pop=$('#pop'),dialog=$('dialog'),title=$('#title input')
 let live=$('#live')
 const colors=['#183750','#2060cf','#dc473e','#087664','#904ac4','#ef961e']
@@ -249,26 +247,21 @@ function changed(){if(!board())pinNear();draw();dirty();thumbSoon()}
 // knows no transparency, and as this one lies over the paper the whole page turns black, on Windows as on a Mac. It only
 // takes pen samples as soon as they arrive, and lets the system draw the last bit of ink where it can.
 function ctx(el){if(el===live)topEmpty=false;const c=el.getContext('2d');aim(c);return c}
-// Is the upper canvas empty? Then there is nothing to wipe, and nothing of it to be seen through the glass. While the paper
-// moves WebKit would otherwise copy all of it for every picture
+// Is the upper canvas empty? Then there is nothing to wipe, and nothing of it to be seen through the glass.
 let topEmpty=false
 const idle=()=>!selected&&!doomed&&(!gesture||gesture.type==='pan')
-const aim=c=>{const low=c.canvas===base,m=low?rim():0,o=low?origin():view;c.setTransform(ratio,0,0,ratio,m-o.x*ratio,m-o.y*ratio)}
-// The place on the board where the picture on the lower canvas begins. In the Mac app that is not always what is in view
-const origin=()=>board()&&shown?.zoom===zoom?shown:view
-// How far the picture of a board reaches beyond the window, in its pixels
-const rim=()=>board()?Math.round(ferry.hem*devicePixelRatio):0
+const aim=c=>c.setTransform(ratio,0,0,ratio,-view.x*ratio,-view.y*ratio)
 // What the lower canvas shows at the moment, or null when that is not known. Changing the tool, erasing, undoing
 // or letting go of a selection then only draws what differs, which on a full page saves drawing every stroke again
 let onPaper=null
-const setting=p=>[p.board?'board':'page',p.paper,p.rule||1,p.w,p.h,p.bg,p.ground,ratio,base.width,base.height,...p.board?[origin().x,origin().y,scale]:[]].join()
+const setting=p=>[p.board?'board':'page',p.paper,p.rule||1,p.w,p.h,p.bg,p.ground,ratio,base.width,base.height,...p.board?[view.x,view.y,scale]:[]].join()
 function showing(){
   const p=pg(),hidden=selected?new Set(parts(selected)):null,list=hidden?p.objs.filter(o=>!hidden.has(o)):[...p.objs]
   return {key:setting(p),bg:p.bg&&F.img(p.bg)||null,list,pics:pictures(list,F.img)}
 }
 function stale(now){
   const was=onPaper;if(!was||was.key!==now.key||was.bg!==now.bg)return null
-  return differences(was,now,board()?drawnPart():{x:0,y:0,w:pg().w,h:pg().h})
+  return differences(was,now,board()?visible():{x:0,y:0,w:pg().w,h:pg().h})
 }
 // A new stroke was drawn on top. From far away a board shows strokes in a simpler way than that
 function laid(o){
@@ -279,20 +272,6 @@ function laid(o){
 // The browser may take the picture away when it runs out of memory
 const restored=()=>{onPaper=null;for(const l of leaves)l.drawn=null;draw();refresh()}
 base.addEventListener('contextrestored',restored)
-// WebKit loses a frame when a canvas this large is drawn onto itself, but not when it is drawn onto another one. So in the
-// Mac app a board has two that take turns
-let spare=null
-function flip(dx,dy){
-  const was=base,W=was.width,H=was.height
-  if(!spare){spare=document.createElement('canvas');spare.addEventListener('contextrestored',restored)}
-  if(spare.width!==W||spare.height!==H){spare.width=W;spare.height=H}
-  const c=spare.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='copy';c.drawImage(was,dx,dy);c.globalCompositeOperation='source-over'
-  spare.className=was.className;spare.style.cssText=was.style.cssText;if(spare.parentNode!==was.parentNode)was.after(spare)
-  was.removeAttribute('id');was.style.visibility='hidden';spare.id='sheet'
-  base=spare;spare=was
-}
-// Pages need only one
-function single(){if(spare){spare.remove();spare.width=spare.height=0;spare=null}}
 // Repairs can leave the soft edge of a line a shade different where they meet. Once the hand has been away for a
 // while, everything is drawn afresh
 let resting=0,stirred=0
@@ -315,7 +294,7 @@ function draw(){
       shown={...view,zoom};now.key=setting(pg())
       const t=performance.now();paint(0,0,base.width,base.height);cost=performance.now()-t;if(pictured())cost=Math.max(cost,slow);clearTimeout(resting)
     }
-    onPaper=now;shown||={...view,zoom};poise();ferry.tag(paper);overlay();fetchView();return
+    onPaper=now;shown||={...view,zoom};overlay();fetchView();return
   }
   if(areas)for(const a of areas)mend(a)
   else{const t=performance.now();sheet(ctx(base),pg(),selected);cost=performance.now()-t;clearTimeout(resting)}
@@ -334,7 +313,7 @@ function handlesOf(b){
 // Frames and handles, light on the chalk background
 const mark=()=>dark()?'#8df0db':'#0c8e7e'
 function overlay(){
-  if(topEmpty&&idle()){stir();return}
+  if(topEmpty&&idle())return
   const c=ctx(live);c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,live.width,live.height);aim(c)
   // While a merging highlight is drawn the browser lays this canvas over the page in the same way
   const blend=gesture?.type==='ink'&&gesture.obj.merge?dark()?'lighten':'darken':'';c.loose=!blend;if(live.style.mixBlendMode!==blend)live.style.mixBlendMode=blend
@@ -372,14 +351,12 @@ function overlay(){
     c.fillStyle=mark()+'1c';c.fill();c.lineWidth=1.8/scale;c.strokeStyle=mark();c.lineJoin=c.lineCap='round';c.setLineDash([6/scale,5/scale]);c.stroke();c.restore()
   }
   topEmpty=idle()
-  if(gesture?.type!=='ink')stir()
 }
 // An endless board has no pages. Its canvases are only as large as the window, whatever the size of the
 // board, and a camera moves over the paper: `view` is the point in the top left corner.
 let movedAt=0,view={x:0,y:0},shown=null,pending=0,crisp=0,blurry=false,cost=0,fetching=false,camTimer
 const farthest=.003
 const visible=()=>({x:view.x,y:view.y,w:live.width/ratio,h:live.height/ratio})
-const drawnPart=()=>({x:origin().x-rim()/ratio,y:origin().y-rim()/ratio,w:base.width/ratio,h:base.height/ratio})
 function camera(x,y,z=zoom){
   movedAt=performance.now()
   zoom=scale=z;ratio=z*devicePixelRatio
@@ -395,12 +372,12 @@ function keepCamera(){
 }
 const centre=b=>camera(b.x+b.w/2-stage.clientWidth/2/zoom,b.y+b.h/2-stage.clientHeight/2/zoom)
 // Large pictures take the graphics card longer than this page can measure
-function pictured(){const a=drawnPart();let n=0;for(const o of list())if(o.img&&meets(o,a)){const im=F.img(o.img);if(im)n+=im.width*im.height}return n>3e6}
+function pictured(){const a=visible();let n=0;for(const o of list())if(o.img&&meets(o,a)){const im=F.img(o.img);if(im)n+=im.width*im.height}return n>3e6}
 // Draw a rectangle of the canvas, given in device pixels
 function paint(x,y,w,h){
   if(w<=0||h<=0)return
-  const c=ctx(base),m=rim(),o=origin();c.save();c.setTransform(1,0,0,1,0,0);c.beginPath();c.rect(x,y,w,h);c.clip();aim(c)
-  region(c,pg(),{x:o.x+(x-m)/ratio,y:o.y+(y-m)/ratio,w:w/ratio,h:h/ratio,ratio,scale},selected);c.restore()
+  const c=ctx(base);c.save();c.setTransform(1,0,0,1,0,0);c.beginPath();c.rect(x,y,w,h);c.clip();aim(c)
+  region(c,pg(),{x:view.x+x/ratio,y:view.y+y/ratio,w:w/ratio,h:h/ratio,ratio,scale},selected);c.restore()
 }
 const patch=o=>mend(footprint(o))
 // Draw one area of a page again, at k pixels a unit: whole pixels, so that no seam is left
@@ -428,18 +405,18 @@ function piecewise(c,w,h,part,still,done){
 let draft=null
 function sharpenView(){
   if(!board()||!blurry||cost<slow||selected||gesture&&gesture.type!=='pan')return draw()
-  const w=base.width,h=base.height,at={...view,zoom},r=ratio,k=scale,m=rim(),p=pg(),was=rev
+  const w=base.width,h=base.height,at={...view,zoom},r=ratio,k=scale,p=pg(),was=rev
   draft||=document.createElement('canvas');if(draft.width!==w||draft.height!==h){draft.width=w;draft.height=h}
   const c=draft.getContext('2d')
   piecewise(c,w,h,(x,y,a,b)=>{
-    c.save();c.setTransform(1,0,0,1,0,0);c.beginPath();c.rect(x,y,a,b);c.clip();c.setTransform(r,0,0,r,m-at.x*r,m-at.y*r)
-    region(c,p,{x:at.x+(x-m)/r,y:at.y+(y-m)/r,w:a/r,h:b/r,ratio:r,scale:k});c.restore()
+    c.save();c.setTransform(1,0,0,1,0,0);c.beginPath();c.rect(x,y,a,b);c.clip();c.setTransform(r,0,0,r,-at.x*r,-at.y*r)
+    region(c,p,{x:at.x+x/r,y:at.y+y/r,w:a/r,h:b/r,ratio:r,scale:k});c.restore()
   },()=>{
     if(blurry&&board()&&p===pg()&&rev===was&&!selected&&view.x===at.x&&view.y===at.y&&zoom===at.zoom&&base.width===w&&base.height===h)return true
     if(blurry&&board()){clearTimeout(crisp);crisp=setTimeout(sharpenView,90)}
   },()=>{
     const b=base.getContext('2d');b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation='copy';b.drawImage(draft,0,0);b.globalCompositeOperation='source-over'
-    clearTimeout(crisp);clearTimeout(resting);blurry=false;shown=at;onPaper=showing();poise();ferry.tag(paper);overlay();renew();fetchView()
+    clearTimeout(crisp);clearTimeout(resting);blurry=false;shown=at;onPaper=showing();overlay();fetchView()
   })
 }
 // Draw one area of the paper again
@@ -448,21 +425,8 @@ function mend(a){
   if(!board())return fix(base.getContext('2d'),pg(),ratio,a,selected)
   if(pending)travel()
   if(blurry){slicing++;clearTimeout(crisp);crisp=setTimeout(sharpenView,90);return}
-  const m=rim(),o=origin(),x=Math.max(0,Math.floor((a.x-o.x)*ratio)+m),y=Math.max(0,Math.floor((a.y-o.y)*ratio)+m)
-  paint(x,y,Math.min(base.width,Math.ceil((a.x+a.w-o.x)*ratio)+m)-x,Math.min(base.height,Math.ceil((a.y+a.h-o.y)*ratio)+m)-y)
-}
-// WebKit takes longer to copy a picture this large than the screen has for one frame, while the app can show a finished
-// one anywhere and at any size for nothing. So in the Mac app the lower canvas itself is moved and enlarged, and is
-// drawn anew only when its margin is used up or the fingers rest.
-function poise(){
-  if(!ferry.hem)return
-  const k=zoom/shown.zoom,m=ferry.hem*(1-k),x=(shown.x-view.x)*zoom+m,y=(shown.y-view.y)*zoom+m,s=base.style
-  s.transformOrigin='0 0';s.willChange='transform';s.transform=k===1?`translate(${x}px,${y}px)`:`translate(${x}px,${y}px) scale(${k})`
-}
-// How much of the window, at most, the enlarged or shrunk picture leaves empty on one side
-function bareness(k){
-  const d=devicePixelRatio,W=stage.clientWidth,H=stage.clientHeight,x=(shown.x-view.x)*zoom-ferry.hem*k,y=(shown.y-view.y)*zoom-ferry.hem*k
-  return Math.max(x/W,(W-x-base.width/d*k)/W,y/H,(H-y-base.height/d*k)/H)
+  const x=Math.max(0,Math.floor((a.x-view.x)*ratio)),y=Math.max(0,Math.floor((a.y-view.y)*ratio))
+  paint(x,y,Math.min(base.width,Math.ceil((a.x+a.w-view.x)*ratio))-x,Math.min(base.height,Math.ceil((a.y+a.h-view.y)*ratio))-y)
 }
 // After the camera moved: shift the picture and draw only the strips that came into view
 function travel(){
@@ -473,18 +437,9 @@ function travel(){
   flags()
   const k=zoom/shown.zoom,dx=Math.round((shown.x-view.x)*ratio),dy=Math.round((shown.y-view.y)*ratio)
   const near=Math.abs(dx)<W&&Math.abs(dy)<H
-  const easy=ferry.hem&&(k===1?Math.max(Math.abs(dx),Math.abs(dy))<=ferry.room*devicePixelRatio:cost<12?k<2.2&&bareness(k)<.1:k<4&&bareness(k)<.4)
-  if(!easy&&(k===1?!near:ferry.hem||cost<8)){shown=null;return draw()}
-  if(easy){
-    if(k!==1){blurry=true;onPaper=null}
-    if(blurry){clearTimeout(crisp);crisp=setTimeout(sharpenView,90)}
-    poise();ferry.tag(paper);overlay();renew();return
-  }
-  if(ferry.hem&&k===1)flip(dx,dy)
-  else{
-    const c=base.getContext('2d'),m=rim()*(1-k);c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='copy'
-    c.drawImage(base,dx+m,dy+m,W*k,H*k);c.globalCompositeOperation='source-over'
-  }
+  if(k===1?!near:cost<8){shown=null;return draw()}
+  const c=base.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='copy'
+  c.drawImage(base,dx,dy,W*k,H*k);c.globalCompositeOperation='source-over'
   shown={...view,zoom}
   if(k===1){
     paint(dx>0?0:W+dx,0,Math.abs(dx),H);paint(0,dy>0?0:H+dy,W,Math.abs(dy))
@@ -493,7 +448,7 @@ function travel(){
   }else{blurry=true;onPaper=null}
   // While zooming over a lot of ink, stretch the last picture and redraw it once the fingers rest
   if(blurry){clearTimeout(crisp);crisp=setTimeout(sharpenView,90)}
-  poise();ferry.tag(paper);overlay();renew();if(!blurry)fetchView()
+  overlay();if(!blurry)fetchView()
 }
 // Decode the pictures in view, one at a time and no larger than shown, and let go of the others
 async function fetchView(){
@@ -501,7 +456,7 @@ async function fetchView(){
   fetching=true
   try{
     while(board()){
-      const a=drawnPart(),near=list().filter(o=>o.img&&meets(o,a)),size=o=>2**Math.ceil(Math.log2(Math.max(64,o.w*ratio)))
+      const a=visible(),near=list().filter(o=>o.img&&meets(o,a)),size=o=>2**Math.ceil(Math.log2(Math.max(64,o.w*ratio)))
       F.pin([{objs:near}]);if(!busy)F.trim(120e6)
       const o=near.find(o=>!F.sharp(o.img,size(o)))
       if(!o)break
@@ -527,7 +482,7 @@ function haulTo(x,y){if(!hauling)requestAnimationFrame(arrive);hauling=[x,y]}
 function arrive(){
   if(!hauling)return
   const [x,y]=hauling;hauling=null
-  if(board()){const was=view;camera(x,y);ferry.carry((was.x-view.x)*scale,(was.y-view.y)*scale);travel()}else stage.scrollTo(x,y)
+  if(board()){camera(x,y);travel()}else stage.scrollTo(x,y)
 }
 // Is the paper in the hand at the moment?
 const inHand=()=>gesture?.type==='pan'||leash?.x!=null
@@ -633,7 +588,7 @@ async function paintNext(){
   await bring(p).then(()=>prepare(p)).catch(console.error)
   if(l.p===p&&!p.away&&l.near&&l!==seat){
     const r=ratioOf(p),c=still(l,...pictureOf(p,r))
-    c.scale(r,r);sheet(c,p);l.drawn=p;l.ratio=r;F.evict();stir()
+    c.scale(r,r);sheet(c,p);l.drawn=p;l.ratio=r;F.evict()
   }
   requestAnimationFrame(paintNext)
 }
@@ -646,21 +601,14 @@ function layout(){
   if(board()){
     const d=devicePixelRatio
     if(paper.parentNode!==stage)stage.append(paper)
-    for(const c of [base,live]){
-      const m=c===base?rim():0
-      fitCanvas(c,Math.round(stage.clientWidth*d)+2*m,Math.round(stage.clientHeight*d)+2*m)
-      c.style.width=c.width/d+'px';c.style.height=c.height/d+'px';c.style.left=c.style.top=m?-m/d+'px':''
-    }
-    // WebKit cuts a layer down to what can be seen of it, unless it lies in something with a transform
-    if(ferry.hem)paper.style.transform='translateZ(0)'
+    for(const c of [base,live]){fitCanvas(c,Math.round(stage.clientWidth*d),Math.round(stage.clientHeight*d));c.style.width=c.width/d+'px';c.style.height=c.height/d+'px'}
     camera(view.x,view.y);draw();return
   }
   const p=pg(),w=pageWidth(p),l=leaves[idx]
-  document.body.classList.remove('sizing')
   scale=w/p.w;ratio=ratioOf(p)
   spreadOut()
   if(seat!==l){l.el.append(paper);seat=l}
-  draft=null;single();if(ferry.hem)paper.style.transform=base.style.left=base.style.top=base.style.transform=''
+  draft=null
   for(const c of [base,live]){fitCanvas(c,...pictureOf(p,ratio));exact(c,p)}
   for(const q of leaves)if(q.still)exact(q.still,q.p)
   sized(Math.round(zoom*100)+'%')
@@ -692,8 +640,6 @@ function relayout(){
   if(cost<6||!onPaper||onPaper.key!==setting(pg())||seat!==leaves[idx])return layout()
   const w=pageWidth();scale=w/pg().w;spreadOut();sized(Math.round(zoom*100)+'%')
   for(const c of [base,live,...leaves.map(l=>l.still)])if(c)exact(c,c===base||c===live?pg():c.parentNode.leaf.p)
-  // The wide soft shadow would be made anew for every size, which takes WebKit longer than all the rest
-  if(ferry.hem)document.body.classList.add('sizing')
   overlay();smooths=setTimeout(resettle,140)
 }
 function resettle(){
@@ -744,7 +690,7 @@ function look(){
   activate(leafAt(s.top+s.height/2).i)
 }
 const lookSoon=()=>{looking||=requestAnimationFrame(look)}
-stage.onscroll=()=>{stir();lookSoon()}
+stage.onscroll=lookSoon
 function thumb(i){
   let t=$('#pg'+i),p=book.pages[i];if(!t||!p)return
   const paint=(q=p)=>{
@@ -842,7 +788,7 @@ async function bringBack(p,id=p.main){
 const sorry=e=>{console.error(e);toast(e.message,4500)}
 // The bar stands in the half that is being used. The tools in it are the same for both.
 function lit(){
-  const away=pane?!awakeHere:halves.active;document.body.classList.toggle('elsewhere',away);if(away)float.set(false);else{if(simple()&&book){float.seat();highlight(true)}stir(600)}
+  const away=pane?!awakeHere:halves.active;document.body.classList.toggle('elsewhere',away);if(away)float.set(false);else{if(simple()&&book){float.seat();highlight(true)}}
   if(!pane){status(said,halves.active?theirStatus:'');lightLeaves()}
 }
 let awakeHere=false,theirStatus='',theirGround='',deaf=false
@@ -881,11 +827,6 @@ function zoomKey(k,theirs=halves.active){
 }
 function zoomHere(k){
   if(!gesture&&!busy&&!dialog.open&&shelfEl.hidden)command(reader.over()?{plus:'refIn',minus:'refOut',fit:'refFit'}[k]:k).catch(sorry)
-}
-// A pinch that the Mac app has read itself, see mac-metal/Lite.m: in window coordinates, `k` times as large
-function pinchAt(x,y,k){
-  const r=halves.on&&$('#pane').getBoundingClientRect()
-  if(r&&x>=r.left&&x<r.right&&y>=r.top&&y<r.bottom)halves.tell({pinch:[x-r.left,y-r.top,k]});else pinchHere(x,y,k)
 }
 function pinchHere(x,y,k){
   const el=document.elementFromPoint(x,y);if(!el||gesture||busy||dialog.open||!shelfEl.hidden)return
@@ -2163,8 +2104,7 @@ function xy(e,r=(board()?stage:paper).getBoundingClientRect()){return [(e.client
 // From the force a pen reports to the weight of the line. Amplifying it moves light and heavy further apart
 const force=f=>hand?f**(2**(hand/100)):f
 function weigh(f){const w=.28+force(f)*1.35;return amp>100?clamp(1+(w-1)*amp/100,.1,2):clamp(w,.32,1.65)}
-// The app for the Mac says itself how hard a tablet is pressed, as WebKit takes that for a mouse
-const forceOf=e=>e.pointerType==='pen'?e.pressure:window.tabletForce?.(e)??unnamed(e)
+const forceOf=e=>e.pointerType==='pen'?e.pressure:unnamed(e)
 // Some tablets never say that a pen came near, and Chromium then calls them a mouse. But a button of a mouse always counts
 // as exactly half pressed, so any other force comes from a pen, for as long as that touch lasts
 let penlike=false
@@ -2415,7 +2355,6 @@ function finishSpace(g,cancel){
 function endGesture(cancel=false){
   const g=gesture;gesture=null;clearTimeout(hold)
   if(!g)return
-  if(g.type==='pan')ferry.drop()
   if(g.tuck)tuck(false)
   if(g.type==='space')return finishSpace(g,cancel)
   const offered=!!g.offer;unoffer(g);noDial(g);if(g.type==='dial')return dialled(g,cancel)
@@ -2666,7 +2605,6 @@ stage.onpointerdown=e=>{
   const touch=e.pointerType==='touch',free=board()
   if(reference||mode==='pan'||(touch&&penOnly&&mode!=='space')||!leaf&&!free||e.button===1){
     gesture={id:e.pointerId,touch,reference:!!reference,type:'pan',sideways:zoom>1,cx:e.clientX,cy:e.clientY,sx:free?view.x:stage.scrollLeft,sy:free?view.y:stage.scrollTop,path:[[e.clientY,e.timeStamp,e.clientX]]}
-    if(!touch)ferry.hold(e.clientX,e.clientY,free?null:stage)
     return
   }
   const had=!!selected
@@ -2864,7 +2802,7 @@ stage.onwheel=e=>{
   else if(board()){
     e.preventDefault();if(gesture)return
     const k=e.deltaMode===1?40:1,[dx,dy]=e.shiftKey&&!e.deltaX?[e.deltaY,0]:[e.deltaX,e.deltaY]
-    ferry.carry(-dx*k,-dy*k);scrollView(dx*k,dy*k);ferry.roll(e)
+    scrollView(dx*k,dy*k)
   }
 }
 // Over the tabs, a bar or the line between two halves there is nothing to enlarge, and the window itself must not be
@@ -2875,7 +2813,6 @@ document.addEventListener('pointerdown',e=>{
   if(innerWidth<=820&&stage.contains(e.target))document.body.classList.add('closed')
 })
 document.addEventListener('click',e=>{
-  stir(700)
   const el=e.target.closest('[data-c]')
   if(el)command(el.dataset.c,el).catch(err=>{console.error(err);toast(err.message)})
 })
@@ -2971,27 +2908,6 @@ async function start(){
     await new Promise(()=>{})
   })
 }
-// The dots of the desk as one small tile. Hundreds of small circles would take longer than everything else behind the glass
-let speck=null
-function dots(color){
-  if(speck?.color===color)return speck
-  speck=F.canvas(54,54);speck.color=color;const c=speck.getContext('2d');c.fillStyle=color;c.beginPath();c.arc(27,27,2.7,0,7);c.fill();return speck
-}
-// What lies behind the glass: the pages on the desk, or the board. A PDF or a book in the other half cannot be copied
-backdrop((c,pane,r)=>{
-  const s=stage.getBoundingClientRect();
-  // The plates of the tabs reach out of the window at the top
-  if(!book||pane.left<s.left-1||pane.right>s.right+1||Math.max(0,pane.top)<s.top-1||pane.bottom>s.bottom+1)return false
-  const put=el=>{if(!el?.width||!el.isConnected)return;const q=el.getBoundingClientRect();if(q.right>r.left&&q.left<r.right&&q.bottom>r.top&&q.top<r.bottom)c.drawImage(el,q.left,q.top,q.width,q.height)}
-  const css=getComputedStyle(stage);c.fillStyle=css.backgroundColor;c.fillRect(r.left,r.top,r.width,r.height)
-  if(!board()){
-    const x=s.left+18*Math.floor((r.left-s.left)/18),y=s.top+18*Math.floor((r.top-s.top)/18)
-    c.save();c.globalAlpha=.13;c.translate(x,y);c.scale(1/3,1/3);c.fillStyle=c.createPattern(dots(css.getPropertyValue('--ondesk')),'repeat');c.fillRect(0,0,(r.right+1-x)*3,(r.bottom+1-y)*3);c.restore()
-    for(const l of leaves){const q=l.el.getBoundingClientRect();if(q.bottom<=r.top||q.top>=r.bottom)continue;c.fillStyle='white';c.fillRect(q.left,q.top,q.width,q.height);put(l.still)}
-  }
-  put(base);if(!topEmpty)put(live);return true
-})
-window.addEventListener('pointermove',()=>{if(float.busy)stir(500)})
 wear(theme);if(pane)document.body.classList.add('pane');view2();lit()
 if(fast)lowLatency()
 start().catch(async err=>{

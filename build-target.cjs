@@ -1,16 +1,16 @@
-// The browser bundle stays independent: the Metal build also uses build.cjs in a temporary checkout.
+// On a Mac this makes the app with its own Chromium. --browser and --beside make the small ones that open in Chrome.
 const {execFileSync}=require('node:child_process')
 const {join}=require('node:path')
 const fs=require('node:fs')
 
 function target(platform,args){
-  for(const arg of args)if(!['--metal','--beside','--zip'].includes(arg))throw Error('Unknown option: '+arg)
-  const metal=args.includes('--metal'),beside=args.includes('--beside')
-  if(metal&&beside)throw Error('Choose either --metal or --beside.')
-  if((metal||beside)&&platform!=='darwin')throw Error('Metal and Nhanh require macOS. Use npm run build for the browser version.')
-  if(metal)return 'metal'
+  for(const arg of args)if(!['--browser','--beside','--zip'].includes(arg))throw Error('Unknown option: '+arg)
+  const browser=args.includes('--browser'),beside=args.includes('--beside')
+  if(browser&&beside)throw Error('Choose either --browser or --beside.')
+  if((browser||beside)&&platform!=='darwin')throw Error('These are apps for macOS. Use npm run build:web for the browser version.')
   if(platform==='win32')return 'windows'
-  if(platform==='darwin'||args.includes('--zip'))return 'mac'
+  if(args.includes('--zip')||browser||beside)return 'mac'
+  if(platform==='darwin')return 'chromium'
   return 'web'
 }
 
@@ -24,13 +24,9 @@ function windowsZip(){
 
 function build(platform,args,run){
   const type=target(platform,args),zip=args.includes('--zip')
-  if(type==='metal'){
-    run('/bin/bash',['mac-metal/build.sh',__dirname])
-    if(zip)run('/usr/bin/ditto',['-c','-k','--keepParent','mac-metal/SoToan Metal.app','SoToan-Metal.zip'])
-    return zip?'SoToan-Metal.zip':'mac-metal/SoToan Metal.app'
-  }
   run(process.execPath,['build.cjs'])
-  if(type==='mac')run(process.execPath,['build-mac.cjs',...args])
+  if(type==='chromium')run(process.execPath,['chromium/build.cjs'])
+  if(type==='mac')run(process.execPath,['build-mac.cjs',...args.filter(a=>a!=='--browser')])
   if(type==='windows'){
     const compiler=join(process.env.WINDIR||'C:\\Windows','Microsoft.NET','Framework64','v4.0.30319','csc.exe')
     run(compiler,['/nologo','/target:winexe','/optimize+','/codepage:65001','/win32icon:src/Logo.ico',

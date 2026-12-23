@@ -82,21 +82,21 @@ git clone https://github.com/phucl1547-web/SoToan.git
 cd SoToan
 ```
 
-Sau khi tải mã nguồn, chạy `npm ci` một lần. Lệnh `npm run build` mặc định dùng trình duyệt trên cả Windows và macOS.
+Sau khi tải mã nguồn, chạy `npm ci` một lần. Trên Mac, chạy thêm `npm install --prefix chromium` một lần để tải Chromium cho ứng dụng (khoảng vài trăm MB).
 
 | Nền tảng | Lệnh | Kết quả |
 |---|---|---|
 | Windows x64 | `npm run build` hoặc `.\build.ps1` | `SoToan.exe` và thư mục `app` |
-| macOS | `npm run build` | `SoToan.app` |
+| macOS | `npm run build` | `chromium/Sổ Toán.app`, có Chromium riêng |
+| macOS, mở bằng Chrome hoặc Edge | `npm run build -- --browser` | `SoToan.app` |
 | macOS, hồ sơ trình duyệt riêng | `npm run build -- --beside` | `SoToan Nhanh.app` |
-| macOS 26, Apple Silicon | `npm run build -- --metal` hoặc `npm run build:metal` | `mac-metal/SoToan Metal.app` |
 | Chỉ dựng phần web | `npm run build:web` | `app/index.html` |
 
 ### macOS
 
-Mở `SoToan.app` hoặc kéo ứng dụng vào **Applications**. Bản Nhanh dùng hồ sơ riêng. Bản [Metal](mac-metal/README.md) cần Xcode Command Line Tools để biên dịch và có kho sổ riêng. Muốn chuyển sổ giữa các bản, hãy xuất tệp `.sotoan` rồi mở tệp đó trong bản đích.
+Mở `chromium/Sổ Toán.app` hoặc kéo ứng dụng vào **Applications**. Ứng dụng có biểu tượng và cửa sổ riêng, không cần Chrome. `SoToan.app` nhẹ hơn nhưng cần Chrome, Edge hoặc Brave. Mỗi bản có kho sổ riêng. Muốn chuyển sổ giữa các bản, hãy xuất tệp `.sotoan` rồi mở tệp đó trong bản đích.
 
-Chạy `npm run zip` để tạo `SoToan-Mac.zip` hoặc `npm run zip -- --metal` để tạo `SoToan-Metal.zip`. Gói Metal được ký cục bộ. Xem [hướng dẫn dành cho Mac](HUONG-DAN-MAC.txt) về lần mở đầu tiên.
+Chạy `npm run zip` để tạo `SoToan-Mac.zip`, chứa bản dùng trình duyệt. Xem [hướng dẫn dành cho Mac](HUONG-DAN-MAC.txt) về lần mở đầu tiên.
 
 ### Windows
 
@@ -110,7 +110,7 @@ Sau khi chạy `npm run build:web`, mở `app/index.html` bằng Chrome hoặc E
 
 ## Kiểm thử
 
-Chạy `npm run test:build` để kiểm tra lựa chọn bản dựng. Trên Mac hỗ trợ Metal, chạy `npm run test:metal` để thử ứng dụng trong kho dữ liệu kiểm thử riêng. Cần Python 3.
+Chạy `npm run test:build` để kiểm tra lựa chọn bản dựng. Trên Mac, sau `npm run build`, chạy `npm run test:chromium` để thử ứng dụng trong kho dữ liệu kiểm thử riêng.
 
 Các bài kiểm thử giao diện dùng Playwright và Microsoft Edge. Sau `npm ci`, chạy các lệnh sau trong thư mục dự án.
 

@@ -1,5 +1,5 @@
 // PDF, notebook and board in every order side by side, each half worked in while the other must not notice, in Edge.
-// The steps are in split-audit/scenario.js. mac-metal/split.sh does the same in the real Mac app.
+// The steps are in split-audit/scenario.js.
 // node panes.test.cjs [plan.json] [checkout]
 const {chromium}=require('playwright'),fs=require('fs'),os=require('os'),http=require('http'),{join,resolve,extname}=require('path'),{execFileSync}=require('child_process')
 const root=resolve(process.argv[3]||'.'),{named}=require('./split-audit/plan.cjs'),given=process.argv[2]
@@ -24,8 +24,6 @@ const plan=named[given]||(given?JSON.parse(given):require('./split-audit/plan.cj
         switch(o.do){
           case 'wait':await p.waitForTimeout(o.ms);return true
           case 'plan':return JSON.stringify(part)
-          case 'layers':return []
-          case 'ink':return {pixels:0,box:[],hidden:true}
           case 'mouse':if(o.t==='down'){await p.mouse.move(o.x,o.y);await p.mouse.down()}else if(o.t==='up')await p.mouse.up();else await p.mouse.move(o.x,o.y);return true
           case 'wheel':await wheel([o.x,o.y],-o.dx,-o.dy,o.mod);return true
           // This is how Chromium reports a trackpad pinch

@@ -1,15 +1,12 @@
 
-// ---- Only in test builds: appended to main.js by mac-metal/split.sh (real AppKit events in the Metal app) and by
-// panes.test.cjs (Edge). It puts a PDF, a notebook or a board in each half, works in one half with real input and
+// ---- Only in test builds: appended to main.js by panes.test.cjs. It puts a PDF, a notebook or a board in each half, works in one half with real input and
 // checks that it does what it should there and nothing in the other. Every check is recorded; none stops the run.
-import {bentByHost} from './glass.js'
 {
-const drive=c=>window.webkit?.messageHandlers?.saveFile?webkit.messageHandlers.saveFile.postMessage({qa:c}):window.qaDrive(c)
+const drive=c=>window.qaDrive(c)
 const kindOf=()=>board()?'board':pg().bg?'pdf':'notebook'
 window.qa={
-  bent:()=>bentByHost(),
   ready:()=>!!book&&!busy&&!turning&&!gesture&&rev===saved,
-  state(){const s=stage.getBoundingClientRect();return {kind:kindOf(),id:book.id,zoom,scale,room:[s.left,s.top,s.width,s.height].map(Math.round),pos:board()?[view.x,view.y]:[stage.scrollLeft,stage.scrollTop],n:book.pages.reduce((n,p)=>n+p.objs.length,0),mode,picked:!!selected,window:[visualViewport.scale,devicePixelRatio],metal:typeof useMetal==='function'?useMetal():null,ink:!!gesture?.metal}},
+  state(){const s=stage.getBoundingClientRect();return {kind:kindOf(),id:book.id,zoom,scale,room:[s.left,s.top,s.width,s.height].map(Math.round),pos:board()?[view.x,view.y]:[stage.scrollLeft,stage.scrollTop],n:book.pages.reduce((n,p)=>n+p.objs.length,0),mode,picked:!!selected,window:[visualViewport.scale,devicePixelRatio]}},
   // What is at a point: on a board its place there, on pages the page and the place on it in parts of its width
   at(x,y){
     if(board()){const r=stage.getBoundingClientRect();return [0,view.x+(x-r.left)/scale,view.y+(y-r.top)/scale,scale]}
@@ -27,12 +24,6 @@ window.qa={
   },
   pen:()=>({mode,leash:!!leash,borrowed:!!borrowed,cursor:(c=>/svg/.test(c)?'tool':c)(getComputedStyle(board()?stage:$('.leaf')).cursor)}),radius:()=>size*scale/2,blank(){pg().objs=[];draw()},centre(){if(!board())centreAcross()},roomAt:y=>board()||all('.leaf').some(l=>{const r=l.getBoundingClientRect();return r.top<y-12&&r.bottom>y+60}),
   setMode,command,pages:()=>book.pages.map(p=>JSON.stringify(p.objs)),letGo:()=>letGo(),objs:()=>JSON.stringify(list()),stored:async()=>{const b=await F.read(book.id);return b&&JSON.stringify(b.pages[idx].objs)},end:c=>endGesture(c),busy:()=>gesture?.type||'',raw:()=>gesture?.raw?.map(p=>p[2]),weigh:f=>weigh(f),plainPen(){scratch=false;savePen()},choose:on=>{if(typeof useMetal==='function'&&useMetal()!==on)toggleRenderer()},
-  // One stroke with set times, so that two of them can be compared to the last digit
-  async sample(shape,pointerType='pen'){
-    const cap=stage.setPointerCapture;stage.setPointerCapture=()=>{};const el=board()?stage:$('.leaf'),r=stage.getBoundingClientRect(),q=board()?r:el.getBoundingClientRect(),n=list().length;let metal=null
-    shape.forEach(([x,y],i)=>{const e=new PointerEvent(i===0?'pointerdown':i===shape.length-1?'pointerup':'pointermove',{bubbles:true,pointerType,pointerId:4,buttons:i===shape.length-1?0:1,pressure:.5+.3*Math.sin(i/5),clientX:q.left+x,clientY:Math.max(q.top,r.top)+y});Object.defineProperty(e,'timeStamp',{value:5e5+8*i});el.dispatchEvent(e);if(i===1)metal=!!gesture?.metal})
-    stage.setPointerCapture=cap;const o=list().length>n?JSON.stringify(list().at(-1)):null;return {metal,o}
-  },
   button(k){const b=all(`[data-c="${k}"]`).find(b=>b.checkVisibility({visibilityProperty:true,opacityProperty:true}));if(!b)return null;const r=b.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}
 }
 if(!pane)setTimeout(async()=>{
@@ -82,7 +73,7 @@ if(!pane)setTimeout(async()=>{
     const about=(p,up=true)=>(was,now,c)=>{const [d]=keeps(p,c);return [(up?now.zoom>was.zoom*1.03:now.zoom<was.zoom*.97)&&d<2.5,`zoom ${was.zoom.toFixed(3)} -> ${now.zoom.toFixed(3)}, off pointer ${d.toFixed(2)} px`]}
     const P=H.pt(.62,.42)
     await guarded('scroll',()=>wheel(P,0,-90),(a,b)=>[Math.abs(b.pos[1]-a.pos[1]-(kind==='board'?90/a.zoom:90))<45&&a.zoom===b.zoom,'moved '+(b.pos[1]-a.pos[1])])
-    await guarded('pan by hand',async()=>{const c=H.at(...P);const seen=await drag(line(P,[P[0]-50,P[1]-70]),async()=>(await drive({do:'layers'}))?.filter(l=>H.inner||l.startsWith('frame')));return {c,seen}},(a,b,{c,seen})=>{let [d,q]=keeps([P[0]-50,P[1]-70],c);/* a PDF that fits its frame has nowhere to go sideways */if(H.ref&&a.zoom<=1)d=Math.abs(q[1]-P[1]+70);return [d<2.5&&a.n===b.n&&a.zoom===b.zoom&&!(seen?.length),`off ${d.toFixed(2)} px`+(seen?.length?', layers moved in the other half: '+seen:'')]})
+    await guarded('pan by hand',async()=>{const c=H.at(...P);await drag(line(P,[P[0]-50,P[1]-70]));return c},(a,b,c)=>{let [d,q]=keeps([P[0]-50,P[1]-70],c);/* a PDF that fits its frame has nowhere to go sideways */if(H.ref&&a.zoom<=1)d=Math.abs(q[1]-P[1]+70);return [d<2.5&&a.n===b.n&&a.zoom===b.zoom,`off ${d.toFixed(2)} px`]})
     await guarded('zoom Cmd+wheel',zoomed(P,async()=>{for(let i=0;i<4;i++){await wheel(P,0,60,'cmd');await sleep(20)}}),about(P))
     await guarded('zoom Ctrl+wheel',zoomed(P,async()=>{for(let i=0;i<3;i++){await wheel(P,0,-6,'ctrl');await sleep(20)}}),about(P,false))
     await guarded('zoom pinch',zoomed(P,()=>drive({do:'pinch',x:P[0],y:P[1],by:.03,n:8})),about(P))
@@ -105,38 +96,22 @@ if(!pane)setTimeout(async()=>{
   async function marks(H,guarded,A,B,reads,tag){
     await mode('pen')
     if(reads){await guarded('a PDF takes no ink'+tag,()=>drag(line(A,B)),(a,b)=>[a.n===b.n&&!near(a.pos,b.pos,.6),'objects '+a.n+' -> '+b.n]);await mode('pan');return}
-    let native=false
-    await guarded('draw'+tag,async()=>{await drag(line(A,B,12),async()=>{native=H.state().ink});return H.last()},(a,b,r)=>{const e=r?Math.max(...[A[0]-r[0],A[1]-r[1],B[0]-r[2],B[1]-r[3]].map(Math.abs)):99;return [b.n===a.n+1&&e<4,`objects ${a.n} -> ${b.n}, off ${e.toFixed(2)} px`]})
-    say('INK',{name,half,tag,native,metal:H.state().metal})
+    await guarded('draw'+tag,async()=>{await drag(line(A,B,12),null);return H.last()},(a,b,r)=>{const e=r?Math.max(...[A[0]-r[0],A[1]-r[1],B[0]-r[2],B[1]-r[3]].map(Math.abs)):99;return [b.n===a.n+1&&e<4,`objects ${a.n} -> ${b.n}, off ${e.toFixed(2)} px`]})
     const M=[(A[0]+B[0])/2,(A[1]+B[1])/2]
     await mode('select');await guarded('select'+tag,()=>drag([M,M]),(a,b)=>[b.picked,'picked '+b.picked]);H.q().letGo();await sleep(60)
     await mode('erase');await guarded('erase'+tag,()=>drag(line([M[0]+8,M[1]-24],[M[0]-8,M[1]+24],10)),(a,b)=>[b.n!==a.n,'objects '+a.n+' -> '+b.n])
     await mode('pan')
   }
-  // ---- Live ink of the Metal app in both halves: what the layer over the page shows while the pen is down
-  const pixels=()=>drive({do:'ink'})
-  const reaches=(box,A,B,by=5)=>box?.length===4&&Math.max(...[A[0]-box[0],A[1]-box[1],B[0]-box[2],B[1]-box[3]].map(Math.abs))<=by
-  async function inkIn(H,O,tag){
-    await mode('pen');const A=H.pt(.4,.42),B=[A[0]+100,A[1]+60],o=O.state(),n=H.state().n
-    let seen,mine,theirs;await drag(line(A,B,14),async()=>{await sleep(30);mine=H.state().ink;theirs=O.state().ink;seen=await pixels()});await sleep(150)
-    const r=H.last(),after=await pixels(),err=r?Math.max(...[A[0]-r[0],A[1]-r[1],B[0]-r[2],B[1]-r[3]].map(Math.abs)):99
-    rec('live ink on Metal'+tag,mine&&!theirs&&seen?.pixels>100&&reaches(seen.box,A,B),{mine,theirs,seen,A,B})
-    rec('one stroke saved, in this half only'+tag,H.state().n===n+1&&O.same(o)&&err<4,{n:[n,H.state().n],err})
-    rec('layer empty after the pen is lifted'+tag,after.hidden&&!after.pixels,after)
-  }
   // ---- Is the ink where the pointer is? Dot, line, page and saved points against the place that was pressed, all in window px
   const place=async(H,O,tag,opt={})=>{
     const q=H.q(),f=(()=>{if(!H.inner)return [0,0];const r=frame().getBoundingClientRect();return [r.left,r.top]})(),P=[.4,.52,.28,.64].map(v=>H.pt(.42,v).map(n=>n+.5)).find(p=>q.roomAt(p[1]-f[1]))||H.pt(.42,.4),B=[P[0]+64,P[1]+38],mid=opt.during||(async()=>{})
-    const metal=opt.canvas!==true&&H.state().metal===true,out={},pen=q.pen()
-    await down(P);const r=q.radius();let shift=[],v=metal?await pixels():null;/* the layer draws with the next picture of the screen */for(let i=0;metal&&!v.box.length&&i<8;i++){await sleep(8);v=await pixels()}
-    const moved=()=>Math.max(0,...shift.map(l=>Math.max(...l.split(' ')[1].split(',').map(n=>Math.abs(+n)))))
-    out.dot=metal?(v.box.length?Math.max(Math.abs((v.box[0]+v.box[2])/2-P[0]),Math.abs((v.box[1]+v.box[3])/2-P[1])):99):0
-    const off=(b,by=r)=>b?Math.max(Math.abs(b[0]+by-P[0]),Math.abs(b[1]+by-P[1]),Math.abs(b[2]-by-B[0]),Math.abs(b[3]-by-B[1])):99
-    for(let i=1;i<=12;i++){await to([P[0]+64*i/12,P[1]+38*i/12]);if(i===5){await mid();await sleep(35);shift=(await drive({do:'layers'})).filter(l=>!l.startsWith('frame')===!H.inner);out.paper=moved()}}
-    await sleep(70);v=metal?await pixels():null;out.live=metal?off(v.box):0;await up(B)
+    const out={},pen=q.pen()
+    await down(P);const r=q.radius(),off=(b,by=r)=>b?Math.max(Math.abs(b[0]+by-P[0]),Math.abs(b[1]+by-P[1]),Math.abs(b[2]-by-B[0]),Math.abs(b[3]-by-B[1])):99
+    for(let i=1;i<=12;i++){await to([P[0]+64*i/12,P[1]+38*i/12]);if(i===5)await mid()}
+    await sleep(70);await up(B)
     const b=q.inkBox([P[0]-f[0]-50,P[1]-f[1]-50,B[0]-f[0]+50,B[1]-f[1]+50]);out.page=off(b&&[b[0]+f[0],b[1]+f[1],b[2]+f[0],b[3]+f[1]]);out.saved=off(H.last(),0)
-    const good=q.objs()!=='[]'&&out.dot<=1&&out.live<=1.5&&out.page<=1.5&&out.saved<=1&&out.paper<=.5&&pen.mode==='pen'&&pen.cursor==='tool'
-    rec('ink under the pointer: '+tag,good,{...out,pen,r,P,live:v?.box});if(good)seen.push(out);await sleep(30);q.end(true);await until(()=>q.ready());q.blank();q.centre();await sleep(20)
+    const good=q.objs()!=='[]'&&out.page<=1.5&&out.saved<=1&&pen.mode==='pen'&&pen.cursor==='tool'
+    rec('ink under the pointer: '+tag,good,{...out,pen,r,P});if(good)seen.push(out);await sleep(30);q.end(true);await until(()=>q.ready());q.blank();q.centre();await sleep(20)
   }
   const seen=[]
   const hkey=(only)=>drive({do:'key',key:'h',only})
@@ -156,10 +131,10 @@ if(!pane)setTimeout(async()=>{
     await throwIt();await W(0,0,{coast:3});await place(H,O,'right after coasting')
     p=P();await drive({do:'pinch',x:p[0],y:p[1],by:.023,n:6});await place(H,O,'right after a pinch')
     for(let i=0;i<3;i++)await W(0,17,{mod:'cmd'});await place(H,O,'right after zooming')
-    await W(3,-37);await place(H,O,'scrolled by an odd amount');Q.choose(false);await place(H,O,'on Canvas',{canvas:true});await mode('pan');await hand(4);await mode('pen');await place(H,O,'on Canvas, after the hand',{canvas:true});Q.choose(true);await place(H,O,'on Metal again')
+    await W(3,-37);await place(H,O,'scrolled by an odd amount');
     await drive({do:'key',key:'0',mod:'cmd'})
   }
-  const most=tag=>rec('largest offsets'+tag+': '+['dot','live','page','saved','paper'].map(k=>k+' '+Math.max(0,...seen.map(o=>o[k])).toFixed(2)).join(', '),true)
+  const most=tag=>rec('largest offsets'+tag+': '+['page','saved'].map(k=>k+' '+Math.max(0,...seen.map(o=>o[k])).toFixed(2)).join(', '),true)
   async function drift(left,right,side){
     if(!right){const b=await book2(left,'một');tabs.push({id:b.id,title:b.title,board:left==='board'});await goTab(b.id);await sleep(500);const M=make(false);await drifts(M,null);return most('')}
     if(!side){await openRead(right);await sleep(300);half='right';await drifts(make(false),null);half='';return most('')}
@@ -171,85 +146,7 @@ if(!pane)setTimeout(async()=>{
     halves.flip();await sleep(200);[l,r]=sides();for(const [H,O,s] of [[l,r,'left'],[r,l,'right']])if(H.state().kind!=='pdf'){half=s;H.q().blank();await place(H,O,'swapped')}
     half='';most('')
   }
-  const inkAt=part=>drive({do:'ink',in:part})
   const down=p=>drive({do:'mouse',t:'down',x:p[0],y:p[1]}),to=p=>drive({do:'mouse',t:'drag',x:p[0],y:p[1]}),up=p=>drive({do:'mouse',t:'up',x:p[0],y:p[1]})
-  const boxOf=el=>{const r=el.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]}
-  const shapes={word:Array.from({length:70},(_,i)=>[60+2.2*i,120+26*Math.sin(i/5)+8*Math.sin(i*1.7)]),dot:[[80,200],[80,200],[80,200]],exponent:Array.from({length:14},(_,i)=>[100+4*Math.sin(i/2),210-6*Math.cos(i/3)]),corner:[...Array.from({length:12},(_,i)=>[60+5*i,250]),...Array.from({length:12},(_,i)=>[115,250+5*i])],long:Array.from({length:900},(_,i)=>[140+(60+i/22)*Math.sin(i/9),260+(50+i/30)*Math.cos(i/11)])}
-  async function hard(left,right,side){
-    if(!await pairUp(left,right,side))return
-    let [l,r]=sides()
-    for(const [H,s] of [[l,'left'],[r,'right']]){
-      half=s;await wake(H);await mode('pen');H.q().plainPen()
-      if(window.webkit?.messageHandlers?.glass){await sleep(700);const on=await H.q().bent();rec('the toolbar is bent natively',on.includes('lens'),[on,simple()])}
-      // The same strokes on both kinds of layer are saved alike
-      for(const k in shapes){H.q().choose(true);const a=await H.q().sample(shapes[k]);await sleep(140);H.q().choose(false);const b=await H.q().sample(shapes[k]);await sleep(60);H.q().choose(true);rec('saved like on canvas: '+k,!!(a.metal&&b.metal===false&&a.o&&a.o===b.o),{metal:[a.metal,b.metal],a:a.o?.slice(0,150),b:b.o?.slice(0,150)})}
-      const all=H.q().objs();await H.q().command('undo');const less=H.q().objs();await H.q().command('redo');rec('undo and redo',less!==all&&H.q().objs()===all,'')
-      await H.settled();await until(()=>H.q().ready());rec('stored',await H.q().stored()===H.q().objs(),'')
-    }
-    // Nothing that lies over the paper is drawn on, and nothing in the other half
-    for(const [H,O,s] of [[l,r,'left'],[r,l,'right']]){
-      half=s;await mode('pen');const a=H.state().room,off=H.pt(0,0),b=O.pt(0,0),Ob=O.state().room,other=[b[0],b[1],b[0]+Ob[2],b[1]+Ob[3]]
-      const from=H.pt(.5,.62),over=s==='left'?[off[0]+a[2]+90,from[1]+10]:[off[0]-90,from[1]+10]
-      await drag(line(from,over,16),async()=>{const v=await inkAt(other),w=await inkAt(boxOf(document.querySelector('#divide')));rec('no ink across the divider',H.state().ink&&v.pixels>100&&v.inside===0&&w.inside===0,[v,w])})
-      const lid=boxOf(document.querySelector('#tabs .lid')),near=[Math.min(Math.max(H.pt(.5,0)[0],lid[0]+60),lid[2]-60),lid[3]+50]
-      await drag(line(near,[near[0]+20,lid[3]-20],12),async()=>{/* they slide away from the pen, so where they are now counts */await sleep(420);const now=boxOf(document.querySelector('#tabs .lid')),v=await inkAt(now);rec('no ink over the tabs',H.state().ink&&v.pixels>50&&v.inside===0,{v,lid,now})})
-      const bar=document.querySelector('#float .strip'),q=boxOf(bar),mid=[(q[0]+q[2])/2,(q[1]+q[3])/2],hb=[off[0],off[1],off[0]+a[2],off[1]+a[3]]
-      if(mid[0]>hb[0]&&mid[0]<hb[2]){const tall=q[3]-q[1]>q[2]-q[0],p=tall?[q[2]+50<hb[2]?q[2]+50:q[0]-50,mid[1]]:[mid[0],q[1]-50>hb[1]+60?q[1]-50:q[3]+50];await drag(line(p,mid,12),async()=>{const v=await inkAt([q[0]+6,q[1]+6,q[2]-6,q[3]-6]);rec('no ink over the toolbar',H.state().ink&&v.pixels>50&&v.inside===0,{v,q,p})})}
-    }
-    // Pen in one half, then at once in the other
-    half='';const n=[l.state().n,r.state().n];let metal=0;await mode('pen')
-    for(let i=0;i<50;i++){const H=i%2?r:l,[x,y]=H.pt(.3+.012*(i>>1),.3+.1*(i%5));await drive({do:'mouse',t:'move',x,y});await down([x,y]);await to([x+5,y+7]);metal+=H.state().ink;await to([x+9,y+3]);await up([x+9,y+3])}
-    await sleep(250);const m=[l.state().n,r.state().n],e=await pixels();rec('50 short strokes, in turn',m[0]-n[0]===25&&m[1]-n[1]===25&&metal===50&&e.hidden,{n,m,metal,e})
-    // What may happen while the pen is down
-    for(const [H,s] of [[l,'left'],[r,'right']]){
-      half=s;const start=async()=>{await H.settled();await mode('pen');const p=H.pt(.45,.4);await drive({do:'mouse',t:'move',x:p[0],y:p[1]});await down(p);for(let i=1;i<9;i++)await to([p[0]+7*i,p[1]+3*i]);return [p,[p[0]+56,p[1]+24]]}
-      const gone=async(tag,more)=>{await sleep(170);const v=await pixels();rec(tag,v.hidden&&!v.pixels&&H.q().busy()===''&&(more?more():true),{v,busy:H.q().busy(),n:H.state().n})}
-      let c=H.state().n,[p,z]=await start();H.q().end(true);await up(z);await gone('cancelled',()=>H.state().n===c)
-      ;[p,z]=await start();(H.inner?frame().contentWindow:window).onblur();await up(z);await gone('focus lost: the stroke is kept',()=>H.state().n===c+1)
-      ;[p,z]=await start();const D=document.querySelector('#desk'),w=D.style.getPropertyValue('--part');D.style.setProperty('--part',(parseFloat(w)-6)+'%');await sleep(120);let q=[z[0]+3,z[1]+3];await to(q);await sleep(40)
-      const v=await pixels(),box=H.last();rec('halves resized under the pen',H.state().ink&&v.pixels>60&&v.box[0]>=H.pt(0,0)[0]-1&&v.box[2]<=H.pt(1,0)[0]+1,{v,room:H.pt(0,0)});await up(q);D.style.setProperty('--part',w);await gone('and lifted')
-      ;[p,z]=await start();halves.flip();await sleep(60);await to([z[0]+2,z[1]+2]);await sleep(40);const f=await pixels(),e0=H.pt(0,0),e1=H.pt(1,1);rec('sides swapped under the pen',f.pixels===0||f.box[0]>=e0[0]-1&&f.box[2]<=e1[0]+1,{f,e0,e1});await up([z[0]+2,z[1]+2]);await gone('swapped and lifted');halves.flip();await sleep(200);[l,r]=sides()
-      // The layer loses a stroke: that one goes on on the canvas, the next one is on the layer again
-      c=H.state().n;[p,z]=await start();const id=await drive({do:'lose'});for(let i=1;i<5;i++)await to([z[0]+6*i,z[1]]);await sleep(60);const lost=!H.state().ink;await up([z[0]+24,z[1]]);await sleep(150);[p,z]=await start();const again=H.state().ink;await up(z);await gone('a lost stroke is saved, the next is on Metal',()=>lost&&again&&H.state().n===c+2&&H.state().metal)
-      // Moving the paper right after the pen is lifted leaves nothing behind
-      ;[p,z]=await start();await up(z);const P=H.pt(.6,.5);await wheel(P,0,-40);const g=await pixels();rec('paper moved right after lifting',g.hidden||!g.pixels,g);await sleep(200)
-    }
-    // The frame is closed while the pen is down in it
-    half='';const G=make(true);await mode('pen');const p=G.pt(.45,.4);await down(p);for(let i=1;i<6;i++)await to([p[0]+7*i,p[1]+3*i]);const ink=G.state().ink;halves.fold();await sleep(120);const v=await pixels();rec('the frame folds away under the pen',ink&&v.hidden&&!v.pixels,{ink,v});await up([p[0]+40,p[1]+20]);await sleep(200)
-    // One notebook alone again
-    const M=make(false);await mode('pen');await drag(line(M.pt(.45,.4),M.pt(.6,.5),9),async()=>{const v=await pixels();rec('alone again: on Metal',M.state().ink&&v.pixels>50,v)})
-  }
-  async function inked(left,right,side){
-    if(!await pairUp(left,right,side))return
-    const [l,r]=sides()
-    for(const [H,O,s] of [[l,r,'left'],[r,l,'right']]){
-      half=s;await wake(H);await inkIn(H,O,'')
-      const p=H.pt(.55,.45);for(let i=0;i<4;i++){await wheel(p,0,50,'cmd');await sleep(20)}await wheel(p,0,-70);await sleep(250);await inkIn(H,O,' zoomed in')
-      for(let i=0;i<7;i++){await wheel(p,0,-50,'cmd');await sleep(20)}await sleep(250);await inkIn(H,O,' zoomed out')
-      await drive({do:'key',key:'0',mod:'cmd'});await sleep(150)
-    }
-    half='';await pushed(halves.side);await until(()=>!halves.on&&qa.ready())
-  }
-  // A drawing tablet, which WebKit takes for a mouse: the force has to reach every pen from the first point on. `bare`: a
-  // driver that gives the force and does not say what it comes from. A mouse after it writes evenly again
-  async function forced(left,right,side){
-    if(!await pairUp(left,right,side))return
-    const [l,r]=sides()
-    for(const [H,s] of [[l,'left'],[r,'right']]){
-      half=s;await wake(H);const metal=inkHost.on()
-      for(const on of [true,false]){
-        if(inkHost.on()!==on)inkHost.toggle()
-        for(const m of ['pen','fountain','pencil'])for(const kind of on?['tablet','bare','mouse']:['tablet','mouse']){
-          await mode(m);const A=H.pt(.3,.4),q=H.q(),at=i=>({x:A[0]+i*4,y:A[1]+18*Math.sin(i/4),...kind==='mouse'?{}:{force:i<16?.15:.9},...kind==='bare'?{bare:true}:{}});let raw=null
-          await drive({do:'mouse',t:'move',x:A[0],y:A[1]});await drive({do:'mouse',t:'down',...at(0)});const first=q.raw()?.[0],none=first===undefined?[q.busy(),q.state(),busy,!!gesture,document.elementFromPoint(A[0],A[1])?.id,A]:null;for(let i=1;i<34;i++){await drive({do:'mouse',t:'drag',...at(i)});if(i===12||i===33)(raw||=[]).push(q.raw()?.at(-1))}
-          await drive({do:'mouse',t:'up',x:at(33).x,y:at(33).y});await sleep(60)
-          const want=kind==='mouse'?[1,1,1]:[q.weigh(.15),q.weigh(.15),q.weigh(.9)],got=[first,...raw];rec(`force: ${m}, ${kind}, ${on?'Metal':'Canvas'}`,got.every((v,i)=>Math.abs(v-want[i])<.06),{got,want,why:none})
-        }
-      }
-      if(inkHost.on()!==metal)inkHost.toggle()
-    }
-    half=''
-  }
   const book2=async(kind,k)=>{
     const t={pdf:'PDF',notebook:'Vở',board:'Bảng'}[kind]+' '+k,b=fresh(t,kind==='board'?[{...blank(),board:true}]:[blank(),blank(),blank()])
     if(kind==='pdf')for(const p of b.pages){const c=F.canvas(500,707),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,500,707);x.fillStyle='#1b7fcb';x.fillRect(60,80,380,240);x.fillStyle='#c33';x.fillRect(200,430,90,60);p.bg=F.add(await F.encode(c))}
@@ -326,7 +223,7 @@ if(!pane)setTimeout(async()=>{
     scratch=false;style='solid'
     while(run.i<plan.length){
       const [how,left,right,side]=plan[run.i];name=`${how} ${left}`+(right?`|${right}`:'')+(side?` frame ${side}`:'')
-      if(how==='ink')await inked(left,right,side);else if(how==='drift')await drift(left,right,side);else if(how==='hard')await hard(left,right,side);else if(how==='force')await forced(left,right,side);else if(run.phase==='new'){const go=how==='pair'?await paired(left,right,side):await read(right);if(go){run.phase='again';save();await sleep(80);location.reload();return}}
+      if(how==='drift')await drift(left,right,side);else if(run.phase==='new'){const go=how==='pair'?await paired(left,right,side):await read(right);if(go){run.phase='again';save();await sleep(80);location.reload();return}}
       else{await (how==='pair'?restored():readAgain());run.phase='new'}
       run.i++;run.expect=null;save()
     }
