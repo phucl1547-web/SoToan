@@ -208,6 +208,14 @@ VIẾT
   nét cần bỏ. Ctrl + Z để lấy lại, tắt được trong cài đặt bút.
 • Laser làm nổi nét trong chốc lát rồi mờ dần, không lưu vào bài. Viết liền nhiều nét
   thì các nét chờ nhau và cùng mờ đi.
+• Băng che đáp án (C, nút con mắt gạch chéo): kéo ngang qua một dòng để che dòng đó, kéo chéo
+  để che cả đoạn. Chạm vào băng là mở, dù đang cầm bút, laser, bàn tay hay dùng ngón tay. Chạm
+  nút tròn ở góc để che lại. Khi cầm Băng che, thanh dưới có Mở hết và Che hết cho cả sổ.
+  Dùng Chọn, hoặc nhấn giữ bút lên băng, để dời, kéo dài, đổi màu hay xóa. Đang che thì
+  tẩy không chạm tới nét bên dưới.
+  Mỗi lần mở lại sổ, mọi băng đều che lại. PDF và ảnh xuất ra giống lúc đang xem: che hết
+  rồi xuất thì được đề, mở hết rồi xuất thì được lời giải. Tệp .sotoan có băng che cần
+  bản Sổ Toán mới để mở.
 
 BẢNG VÔ HẠN
 • Mặt bảng: giấy trắng, bảng phấn xanh hoặc bảng phấn đen có hạt phấn li ti. Chọn khi tạo bảng, hoặc đổi
@@ -282,12 +290,13 @@ LƯU VÀ CHUYỂN MÁY
 
 PHÍM TẮT
 B  Bút           F  Bút máy      M  Tô sáng      L  Đường và hình
+C  Băng che đáp án
 E  Tẩy           V  Chọn         H  Kéo trang    Delete  Xóa đối tượng hoặc trang đã chọn
 Ctrl + D  Nhân đôi đối tượng     Ctrl + O  Mở tệp     Ctrl + S  Sao lưu
 Ctrl + Tab  Sang tab kế tiếp     Ctrl + W  Đóng tab đang mở
 Ctrl + Z / Ctrl + Y  Hoàn tác / Làm lại          Page Up / Down  Đổi trang
 Ctrl và +, −, 0  Phóng to, thu nhỏ, về 100%       P  Bút chì
-Dùng tạm một công cụ: giữ phím của nó (B F P M L E V H), làm việc cần làm rồi thả ra
+Dùng tạm một công cụ: giữ phím của nó (B F P M L E V H C), làm việc cần làm rồi thả ra
 là về công cụ cũ. Ví dụ đang viết, giữ E để tẩy. Nhấn nhanh rồi thả thì đổi hẳn.
 Giữ H rồi rê chuột là kéo trang, không cần nhấn chuột.
 Giữ V để khoanh rồi thả phím: phần đã chọn vẫn được chọn, bút trở lại trên tay. Nhấn một
@@ -307,7 +316,7 @@ node wheel.test.cjs, sổ dài bằng node far.test.cjs, chia đôi màn hình b
 node pencil.test.cjs, giá sách, giao diện và cỡ kẻ bằng node shelf.test.cjs, bảng vô hạn bằng node board.test.cjs,
 đường và hình bằng node figures.test.cjs, ghép cạnh thành khối bằng
 node sketch.test.cjs, xoay và độ dày nét bằng node turn.test.cjs,
-bút laser bằng node laser.test.cjs, tẩy bằng node eraser.test.mjs và
+bút laser bằng node laser.test.cjs, băng che bằng node tape.test.cjs, tẩy bằng node eraser.test.mjs và
 node eraser.test.cjs, thanh trang bằng node pages.test.cjs, tab bằng node tabs.test.cjs, con trỏ bằng
 node cursors.test.cjs, bút máy bằng node nib.test.mjs và node fountain.test.cjs.
 Bản cho Mac: npm run build tạo SoToan.app, npm run zip tạo SoToan-Mac.zip để gửi đi, kiểm tra bằng node mac.test.cjs.

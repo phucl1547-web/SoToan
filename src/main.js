@@ -9,7 +9,7 @@ import {predict} from './predict.js'
 import {smooth} from './smooth.js'
 import {widths,lift} from './nib.js'
 import {stabilizer,stabilize,spread,averaging,preprocessors,ranges,recommended,restore,active} from './stabilizer.js'
-import {bounds,parts,transform,turn,spin,hit,object,sheet,render,prepare,ink,measure,blank,samples,textObj,region,cover,meets,extent,tiles,renderArea,easing,spill,spacing} from './render.js'
+import {bounds,parts,transform,turn,spin,hit,object,sheet,render,prepare,ink,measure,blank,samples,textObj,region,cover,meets,extent,tiles,renderArea,easing,spill,spacing,inFrame,strips as shut} from './render.js'
 import {pack,points} from './pack.js'
 import {palette,ends,icon,makeFigure,shortest} from './figures.js'
 import {enclosed,nearly,drawnAt} from './lasso.js'
@@ -30,6 +30,7 @@ import {floatBar,recall as recallFloat,looks,stuffs,heights,kits,dyes as cases} 
 import {thing,drawn,grind} from './gear.js'
 import {appear,swap,glider,pop as bounce,still as calm} from './motion.js'
 import {grounds,setGround,onGround,dark,tone} from './ground.js'
+import * as tape from './tape.js'
 import {plain,solid,targets,snap,pieces,gather,assemble} from './join.js'
 const icons={RectangleHorizontal,RectangleVertical,ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,PanelRight,Columns2,UnfoldVertical,Link2,LocateFixed,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Blend,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Scissors,CircleDashed,Menu,Library,Palette,Folder,FolderPlus,FolderInput,Volume2,VolumeX,Gauge,Brush,Feather,GripVertical,PanelsTopLeft,Bookmark,BookmarkPlus,MapPin,MapPinPlus,SlidersHorizontal,Infinity:Endless,
   // Lucide's pencil looks just like its pen, so this one has wood, a dark tip and a line it has drawn
@@ -43,7 +44,7 @@ const sep='<div class="sep"></div>', row=a=>a.map(v=>btn(...v)).join('')
 const stage=$('#stage'),paper=$('#paper'),base=$('#sheet'),dock=$('#dock'),pop=$('#pop'),dialog=$('dialog'),title=$('#title input')
 let live=$('#live')
 const colors=['#183750','#2060cf','#dc473e','#087664','#904ac4','#ef961e']
-const tools=[['select','lasso-select','Chọn'],['pan','hand','Di chuyển'],['pen','pen','Bút'],['fountain','pen-tool','Bút máy'],['pencil','graphite','Bút chì'],['marker','highlighter','Tô sáng'],['erase','eraser','Tẩy'],['line','slash','Đường và hình'],['shapes','shapes','Hình học'],['graph','chart-spline','Đồ thị'],['formula','sigma','Công thức'],['text','type','Chữ'],['img','image-plus','Ảnh'],['laser','mouse-pointer-click','Laser']]
+const tools=[['select','lasso-select','Chọn'],['pan','hand','Di chuyển'],['pen','pen','Bút'],['fountain','pen-tool','Bút máy'],['pencil','graphite','Bút chì'],['marker','highlighter','Tô sáng'],['erase','eraser','Tẩy'],['line','slash','Đường và hình'],['shapes','shapes','Hình học'],['graph','chart-spline','Đồ thị'],['formula','sigma','Công thức'],['text','type','Chữ'],['img','image-plus','Ảnh'],['laser','mouse-pointer-click','Laser'],['tape','eye-off','Băng che đáp án']]
 const markers=['#ffda40','#66eda2','#67d4ff','#ffa9cd','#f99a42']
 const modes=tools.map(t=>t[0]),papers={dots:'Chấm',grid:'Ô vuông',lines:'Kẻ ngang',white:'Trắng'}
 let book,idx=0,mode='pen'
@@ -193,10 +194,44 @@ function draw(){
   if(board()){
     cancelAnimationFrame(pending);clearTimeout(crisp);pending=0;blurry=false
     const t=performance.now();paint(0,0,base.width,base.height);cost=performance.now()-t
-    shown={...view,zoom};overlay();fetchView();return
+    shown={...view,zoom};stick();overlay();fetchView();return
   }
   sheet(ctx(base),pg(),selected);whole=!selected&&loaded(pg())?pg():null
-  overlay()
+  stick();overlay()
+}
+// ---- Strips that hide answers, see tape.js. These are the ones on the page being edited; one that is selected is
+// drawn with its frame instead.
+let strips=[]
+function stick(){
+  const off=selected?parts(selected):[]
+  if(board()){strips=tape.lay(paper,pg(),off);tape.glue(paper,view.x,view.y,scale)}else strips=seat?tape.lay(seat.el,pg(),off):[]
+}
+function openAll(on){
+  tape.liftAll(on);stick();for(const l of leaves)if(l!==seat&&l.near&&!l.p.away)tape.lay(l.el,l.p)
+}
+// The strip at a point. An open one answers only at the tab in its corner, so that writing goes on inside it;
+// for tools that do not write, `all` of it will do.
+const stripAt=(x,y,r=12,all=false)=>strips.findLast(o=>{
+  if(!tape.lifted(o)||all&&inFrame(o,x,y))return inFrame(o,x,y)
+  const [u,v]=o.angle?spin([o.x+o.w,o.y],[o.x+o.w/2,o.y+o.h/2],o.angle):[o.x+o.w,o.y]
+  return Math.hypot(x-u,y-v)*scale<r
+})
+const peel=o=>{tape.lift(o);stick()}
+// With the hand, or a finger that only moves the page, a tap opens and closes too
+function peek({leaf,cx,cy}){
+  if(!board()){if(!leaf?.p.objs?.some(o=>o.kind==='tape'))return;activate(leaf.i);if(pg().away)return}
+  const o=stripAt(...xy({clientX:cx,clientY:cy}),18,true);if(o)peel(o)
+}
+// A press on a strip, or one with its tool in the hand, which draws a strip. Held still on one it offers to select it.
+function press(g,on){gesture={...g,type:'cover',on,draws:mode==='tape'};if(on)propose(gesture)}
+// A swipe along a line covers that line, a wider drag covers a block
+function unroll(g,x,y){
+  g.obj=null
+  if(g.reach>=steadyHand){
+    const line=board()?40/scale:40,h=Math.max(line,Math.abs(y-g.y)),w=Math.max(line/2,Math.abs(x-g.x)),p=pg(),fit=(v,m,all)=>board()?v:clamp(v,0,all-m)
+    g.obj={kind:'tape',color:'#c9dfd9',x:fit(Math.min(x,g.x),w,p.w),y:fit((y+g.y-h)/2,h,p.h),w,h};tape.lift(g.obj,false)
+  }
+  overlay();if(g.obj)object(ctx(live),g.obj)
 }
 // Corners of a small shape are too close together to grab one by one
 const roomy=o=>construction||!o.size||o.kind!=='geo'||o.pts.length<2||shortest(o)*scale>36
@@ -289,7 +324,7 @@ function travel(){
   const W=base.width,H=base.height
   if(!board()||!shown||!W||!H)return
   for(const q of glows)seatGlow(q)
-  flags()
+  flags();tape.glue(paper,view.x,view.y,scale)
   const k=zoom/shown.zoom,dx=Math.round((shown.x-view.x)*ratio),dy=Math.round((shown.y-view.y)*ratio)
   const near=Math.abs(dx)<W&&Math.abs(dy)<H
   if(k===1?!near:cost<8)return draw()
@@ -357,6 +392,7 @@ const nearby=new IntersectionObserver(entries=>{
   for(const e of entries){
     const l=e.target.leaf;l.near=e.isIntersecting
     if(!l.near&&l.still){l.still.remove();l.still=l.drawn=null}
+    if(!l.near&&l!==seat)tape.lay(l.el,{objs:[]})
   }
   if(book&&!board()){settle();pinNear();refresh()}
 },{root:stage,rootMargin:'70% 0px'})
@@ -397,7 +433,7 @@ async function paintNext(){
   await bring(p).then(()=>prepare(p)).catch(console.error)
   if(l.p===p&&!p.away&&l.near&&l!==seat){
     const r=ratioOf(p),c=still(l,Math.ceil(p.w*r),Math.ceil(p.h*r))
-    c.scale(r,r);sheet(c,p);l.drawn=p;l.ratio=r;F.evict()
+    tape.lay(l.el,p);c.scale(r,r);sheet(c,p);l.drawn=p;l.ratio=r;F.evict()
   }
   requestAnimationFrame(paintNext)
 }
@@ -423,7 +459,7 @@ function layout(){
   for(const c of [base,live]){c.width=Math.ceil(p.w*ratio);c.height=Math.ceil(p.h*ratio);c.style.width=c.style.height=''}
   $('[data-c=fit]').textContent=Math.round(zoom*100)+'%'
   if(!selected&&l.drawn===p&&l.still.width===base.width&&l.still.height===base.height){
-    const c=ctx(base);c.setTransform(1,0,0,1,0,0);c.drawImage(l.still,0,0);whole=p;overlay()
+    const c=ctx(base);c.setTransform(1,0,0,1,0,0);c.drawImage(l.still,0,0);whole=p;stick();overlay()
   }else draw()
   l.drawn=null;refresh(120)
 }
@@ -473,7 +509,7 @@ stage.onscroll=()=>{looking||=requestAnimationFrame(look)}
 function thumb(i){
   let t=$('#pg'+i),p=book.pages[i];if(!t||!p)return
   const paint=(q=p)=>{if(book.pages[i]!==p||!t.isConnected)return;t.width=260;t.height=260*p.h/p.w
-    const c=t.getContext('2d');c.scale(260/p.w,260/p.w);sheet(c,q);F.evict()}
+    const c=t.getContext('2d');c.scale(260/p.w,260/p.w);sheet(c,q);shut(c,q,true);F.evict()}
   if(p.away)F.peek(book,p).then(q=>prepare(q).then(()=>paint(q))).catch(console.error)
   else if(p.bg&&!F.img(p.bg)||p.objs.some(o=>o.img&&!F.img(o.img)))prepare(p).then(paint)
   else paint()
@@ -525,7 +561,9 @@ async function show(i,reset=true){
   if(board()){
     dress();cursor();flags(true)
     for(const l of leaves){nearby.unobserve(l.el);l.el.remove()}
-    leaves=[];seat=whole=null;keepCamera();pages();controls();layout();return
+    leaves=[];seat=whole=null;keepCamera();pages();controls();layout()
+    // At start-up the list of pages may still take up room for a moment, and the stage reports no change after that
+    requestAnimationFrame(()=>{if(board()&&Math.round(stage.clientWidth*devicePixelRatio)!==base.width)layout()});return
   }
   syncLeaves();pinNear();pages();flags();controls();layout();reader.follow()
   if(reset){
@@ -722,6 +760,7 @@ async function switchBook(b,stored=false){
   let tab=tabs.find(t=>t.id===b.id);if(!tab)tabs.push(tab={id:b.id})
   touched=new Set();book=b;tab.title=b.title;tab.board=!!b.pages[0].board;doomed=aimed=null;holdPage(false);showTabs()
   glows.forEach(douse);whole=null;for(const l of leaves){l.still?.remove();l.still=l.drawn=null}
+  tape.liftAll(false);tape.lay(paper,{objs:[]})
   const at=tab.board?null:tab.at
   title.value=b.title;history=room?.history||[];future=room?.future||[];historyUI();zoom=at?.zoom||1
   idx=clamp(at?.i??b.index??0,0,b.pages.length-1);view={x:0,y:0};shown=null;clearTimeout(camTimer)
@@ -761,13 +800,13 @@ function place(o,old){
 function editable(){
   record()
   const at=new Map(list().map((o,i)=>[o,i])),old=parts(selected)
-  selected=structuredClone(selected);parts(selected).forEach((o,i)=>{list()[at.get(old[i])]=o;if(born.has(old[i]))born.set(o,born.get(old[i]))})
+  selected=structuredClone(selected);parts(selected).forEach((o,i)=>{list()[at.get(old[i])]=o;if(born.has(old[i]))born.set(o,born.get(old[i]));if(o.kind==='tape')tape.lift(o,tape.lifted(old[i]))})
   return selected
 }
 // Holding the key of a tool borrows it: letting go brings the last tool back. What is selected stays selected,
 // whether it was before or has been chosen meanwhile, until a press beside it.
 // A short press changes the tool for good.
-const toolKeys={b:'pen',f:'fountain',e:'erase',v:'select',h:'pan',l:'line',m:'marker',p:'pencil'},brief=250
+const toolKeys={b:'pen',f:'fountain',e:'erase',v:'select',h:'pan',l:'line',m:'marker',p:'pencil',c:'tape'},brief=250
 let borrowed=null,due=null
 // While the key of the hand is down the page is held: it follows the pointer without any button
 let leash=null,lately=null
@@ -818,10 +857,10 @@ function setMode(m,o=null){
   controls();cursor();draw()
 }
 let gripped=''
-const grips={move:'move',turn:'grab',rotate:'grab',point:'pointer',resize:'nwse-resize'}
+const grips={move:'move',turn:'grab',rotate:'grab',point:'pointer',resize:'nwse-resize',strip:'pointer'}
 function cursor(on=''){
   gripped=on
-  const v=on?grips[on]:mode==='space'?'ns-resize':mode==='pan'?leash?'grabbing':'grab':mode==='select'?'default'
+  const v=on?grips[on]:mode==='space'?'ns-resize':mode==='pan'?leash?'grabbing':'grab':mode==='select'?'default':mode==='tape'?'crosshair'
     :mode==='erase'?rubber==='part'?ring(wipe):pointer(rubber==='trim'?'scissors':'eraser')
     :mode==='marker'?pointer('marker',tone(marker)):mode==='laser'?pointer('laser'):pointer(mode==='fountain'||mode==='pencil'?mode:'pen',tone(tinted()))
   stage.style.setProperty('--cursor',v)
@@ -831,7 +870,7 @@ const float=floatBar($('#float'),dock,$('#writing'),{at:recallFloat(),lifted:clo
   if(!selected)return null
   const b=bounds(selected),r=(board()?stage:paper).getBoundingClientRect(),x=r.left+(b.x-view.x)*scale,y=r.top+(b.y-view.y)*scale;return {left:x,top:y,right:x+b.w*scale,bottom:y+b.h*scale}
 }}),simple=()=>float.at.on||!!pane||halves.on
-const adjustable=m=>inks(m)||m==='erase'
+const adjustable=m=>inks(m)||m==='erase'||m==='tape'
 function floating(){
   if(!simple())return
   const held=writes(mode)?mode:writer,pen=tools.find(t=>t[0]===held),inCase=float.at.look==='case',inks2={[held]:held==='pencil'?leadColor:color,marker,line:color}
@@ -915,7 +954,7 @@ function tuck(v){
   if(v)document.body.classList.add('tuck');else tucked=setTimeout(()=>document.body.classList.remove('tuck'),650)
 }
 function moreMenu(el){
-  popup(el,'<strong>Chèn</strong><div class="tiles">'+[['shapes','shapes','Hình học'],['graph','chart-spline','Đồ thị'],['formula','sigma','Công thức'],['text','type','Chữ'],['img','image-plus','Ảnh'],['laser','mouse-pointer-click','Laser'],...board()?[]:[['space','unfold-vertical','Giãn dòng']]].map(v=>btn(...v,true,mode===v[0])).join('')+'</div><hr>'
+  popup(el,'<strong>Chèn</strong><div class="tiles">'+[['shapes','shapes','Hình học'],['graph','chart-spline','Đồ thị'],['formula','sigma','Công thức'],['text','type','Chữ'],['img','image-plus','Ảnh'],['laser','mouse-pointer-click','Laser'],['tape','eye-off','Băng che'],...board()?[]:[['space','unfold-vertical','Giãn dòng']]].map(v=>btn(...v,true,mode===v[0])).join('')+'</div><hr>'
     +btn('paper','grid-2x2',board()?'Nền giấy':'Kiểu giấy',true)+(board()?btn('overview','scan','Xem toàn bảng',true)+btn('marks','map-pin','Dấu vị trí',true)+btn('home','locate-fixed','Về giữa bảng, 100%',true):btn('add','plus','Thêm trang sau trang này',true)+btn('marks','bookmark','Dấu trang',true))+notesItem()+btn('shelf','library','Giá sách',true)+btn('import','file-up','Mở tệp',true)+btn('export','download','Xuất',true)+btn('theme','palette','Màu giao diện',true)+btn('help','lightbulb','Cách dùng',true)
     +'<hr>'+btn('dress','sliders-horizontal','Tùy chỉnh thanh này',true)+(pane||halves.on?'':btn('plain','panels-top-left','Giao diện đầy đủ',true)))
 }
@@ -1056,6 +1095,8 @@ function controls(){
     html+=sep+row([['copy','copy','Nhân đôi'],['remove','trash-2','Xóa'],['done','check','Xong']])
   }else if(mode==='space'){
     html+='<small>Kéo xuống để chèn, kéo lên để thu</small>'+btn('done','check','Xong',true)
+  }else if(mode==='tape'){
+    html+='<small>Kéo để che, chạm để mở</small>'+sep+row([['bare','eye','Mở hết',true],['shut','eye-off','Che hết',true]])
   }else if(inks(mode)){
     let high=mode==='marker',v=tinted(),wide=high?broad:mode==='fountain'?nibSize:mode==='pencil'?leadSize:size
     for(const k of high?markers:mode==='pencil'?['#3b3f45',...colors.slice(1)]:colors)
@@ -1099,7 +1140,7 @@ function usedColors(){
 }
 // Recolouring handwriting must not turn the highlighter over it into ink
 function paintable(o){
-  const all=parts(o).filter(q=>!q.img),plain=all.filter(q=>!q.marker)
+  const all=parts(o).filter(q=>!q.img),plain=all.filter(q=>!q.marker&&q.kind!=='tape')
   return plain.length?plain:all
 }
 const inked=o=>parts(o).filter(q=>q.kind==='stroke'&&!q.marker||q.kind==='geo'),widthOf=o=>o.kind==='geo'?thickness(o):o.size
@@ -1327,8 +1368,8 @@ async function firstPage(b){
   if(!src){
     const full=b.id===book.id?book:rooms.get(b.id)?.book||await F.read(b.id);if(!full)return null
     await F.initAssets(full);const p=await F.peek(full,full.pages[0]);let c
-    if(p.board){const a=p.objs.length?extent(p):{x:0,y:0,w:900,h:1200};c=await renderArea(p,a,260/a.w)}
-    else{await prepare(p);c=F.canvas(260,260*p.h/p.w);const x=c.getContext('2d');x.scale(260/p.w,260/p.w);sheet(x,p);F.evict()}
+    if(p.board){const a=p.objs.length?extent(p):{x:0,y:0,w:900,h:1200};c=await renderArea(p,a,260/a.w,true)}
+    else{await prepare(p);c=F.canvas(260,260*p.h/p.w);const x=c.getContext('2d');x.scale(260/p.w,260/p.w);sheet(x,p);shut(x,p,true);F.evict()}
     src=c.toDataURL('image/jpeg',.82);if(b.id!==book.id)await F.mark(b.id,{thumb:{src,at:b.at}})
   }
   const im=document.createElement('img');im.src=src;await im.decode();return im
@@ -1669,7 +1710,7 @@ async function command(id,el){
   if(id.startsWith('rub-')){rubber=id.slice(4);doomed=null;savePen();controls();cursor();overlay();return}
   if(id.startsWith('only-')){onlyColor=id.slice(5);controls();return}
   if(id.startsWith('fig-'))return chooseFigure(id.slice(4))
-  if(modes.includes(id)){setMode(id);if(id==='line'&&el&&!simple())figureMenu(el);return}
+  if(modes.includes(id)){setMode(id);if(id==='tape'&&el&&simple()&&!float.at.tools.includes(id))float.set(true);if(id==='line'&&el&&!simple())figureMenu(el);return}
   if(board()&&(id==='next'||id==='prev'))return scrollView(0,(id==='next'?.8:-.8)*stage.clientHeight)
   if(/^p\d+$/.test(id)||id==='next'||id==='prev'){
     if(innerWidth<=820)document.body.classList.add('closed')
@@ -1699,7 +1740,7 @@ async function command(id,el){
     case 'overview':overview();break
     case 'rename':rename();break
     case 'help':
-      modal('Cách dùng',keys('<p><b>Chia đôi màn hình</b> bằng nút cạnh dấu + hoặc Ctrl + \\. Nhấn lại để trở về một khung. Bạn cũng có thể kéo một tab xuống nửa trái hoặc nửa phải của trang. Viết được ở cả hai bên. Nhấn tab khác để xem riêng sổ đó, nhấn lại tab đôi để trở về hai bên. Kéo hai nửa tab rời nhau, hoặc kéo vạch giữa sát mép, để thôi. Kéo một tệp PDF từ máy vào trang để vừa đọc vừa ghi chú: bật Đồng bộ nếu muốn chuyển trang cùng nhau; chọn Cắt vùng, khoanh một phần PDF rồi kéo sang trang viết hoặc nhấn Chèn.</p><p><b>Giãn dòng</b> cho phép kéo xuống giữa hai dòng để chèn chỗ trống, kéo lên để thu lại. Phần không vừa sẽ sang trang tiếp theo. Ctrl + Z để hoàn tác.</p><p>Viết bằng bút hoặc chuột. Bút máy (F) cho nét thanh nét đậm, bút chì (P) có vân giấy và tiếng viết. Dùng một ngón tay để kéo trang, hai ngón để thu phóng. Giữ nét cuối khoảng nửa giây để kẻ thẳng.</p><p>Vẽ từng cạnh bằng Đường và hình, các đầu cạnh tự chụm vào nhau. Sau đó dùng Chọn nhấn vào hình: các cạnh thành một khối kéo đỉnh và xoay được.</p><p>Ở chế độ Chọn, khoanh trọn những nét cần chọn rồi kéo đi, đổi màu, nhân đôi hoặc xóa. Nét nào còn lòi ra ngoài vùng khoanh thì không được chọn. Nhấn vào một đối tượng để chọn riêng.</p><p>Đang viết, nhấn giữ vào hình, ảnh, chữ hoặc nét khoảng nửa giây, thấy hiện khung thì thả ra là chọn được: kéo để di chuyển, kéo mũi tên vòng để xoay. Nhấn ra ngoài là viết tiếp. Nhấn nhanh vẫn là chấm mực. Giữ yên hơn một giây thì vòng màu mở ra quanh bút: đưa bút về phía một màu rồi thả để đổi, về giữa rồi thả để thôi.</p><p>Chọn hình rồi kéo đỉnh, kéo góc dưới để đổi cỡ, kéo mũi tên vòng ở góc trên để xoay. Đổi cỡ không làm đổi độ dày nét. Chọn Xoay để xoay khối trong không gian. Chọn Dựng rồi chạm các điểm theo thứ tự.</p><p>Bảng vô hạn: mở từ nút ☰ ở góc trái. Lăn chuột hoặc kéo để đi mọi hướng, nút khung ngắm cạnh số % để xem toàn bảng.</p><p>Đường và hình (L): chọn đường, mũi tên hoặc hình rồi kéo để vẽ. Giữ Shift để vẽ vuông, tròn đều.</p><p>Giá sách (nút cạnh ☰): xem mọi quyển sổ, gom vào thư mục, chọn kiểu bìa và màu bìa. Sổ để lâu bìa sẽ cũ dần.</p><p>Nút lông vũ ở góc trên bên phải: giao diện đơn giản, chỉ còn một thanh nổi. Kéo thanh tới bốn cạnh để đổi chỗ, nó tự bám vào góc hoặc giữa cạnh. Nhấn lại công cụ đang dùng, hoặc rê vào nút mũi tên cạnh nó, để chọn màu, độ dày, kiểu nét.</p><p>Mỗi sổ mở trong một tab ở trên cùng. Nhấn + để mở thêm sổ hoặc nhiều tệp cùng lúc, nhấn × để đóng tab. Đóng tab không xóa sổ.</p><p>Thanh trang bên trái: kéo một trang lên xuống để xếp lại. Kéo trang ra ngoài thanh, hoặc nhấn vào trang rồi nhấn Delete, để xóa.</p><p>Tẩy (E): xóa cả nét, từng phần, hoặc khúc thừa tới giao điểm gần nhất. Khi viết, gạch qua lại nhiều lần lên nét cũng xóa được.</p><p>B · Bút &nbsp; E · Tẩy &nbsp; V · Chọn &nbsp; H · Kéo trang (giữ H rồi rê chuột, không cần nhấn)<br>Giữ phím công cụ · Dùng tạm, thả ra là về công cụ cũ<br>Ctrl + Z / Y · Hoàn tác / Làm lại<br>Ctrl + B · Đánh dấu trang hoặc vị trí<br>Ctrl + cộng, trừ, 0 · Phóng to, thu nhỏ, về 100%<br>Ctrl + S · Tải bản sao có thể sửa<br>Esc · Bỏ chọn hoặc thoát trình chiếu</p><p>Sổ tự lưu trong trình duyệt trên máy. Tải tệp .sotoan trước khi xóa dữ liệu trình duyệt, chuyển máy hoặc đổi hồ sơ.</p>'),()=>{},'Đã hiểu');break
+      modal('Cách dùng',keys('<p><b>Chia đôi màn hình</b> bằng nút cạnh dấu + hoặc Ctrl + \\. Nhấn lại để trở về một khung. Bạn cũng có thể kéo một tab xuống nửa trái hoặc nửa phải của trang. Viết được ở cả hai bên. Nhấn tab khác để xem riêng sổ đó, nhấn lại tab đôi để trở về hai bên. Kéo hai nửa tab rời nhau, hoặc kéo vạch giữa sát mép, để thôi. Kéo một tệp PDF từ máy vào trang để vừa đọc vừa ghi chú: bật Đồng bộ nếu muốn chuyển trang cùng nhau; chọn Cắt vùng, khoanh một phần PDF rồi kéo sang trang viết hoặc nhấn Chèn.</p><p><b>Giãn dòng</b> cho phép kéo xuống giữa hai dòng để chèn chỗ trống, kéo lên để thu lại. Phần không vừa sẽ sang trang tiếp theo. Ctrl + Z để hoàn tác.</p><p>Viết bằng bút hoặc chuột. Bút máy (F) cho nét thanh nét đậm, bút chì (P) có vân giấy và tiếng viết. Dùng một ngón tay để kéo trang, hai ngón để thu phóng. Giữ nét cuối khoảng nửa giây để kẻ thẳng.</p><p>Vẽ từng cạnh bằng Đường và hình, các đầu cạnh tự chụm vào nhau. Sau đó dùng Chọn nhấn vào hình: các cạnh thành một khối kéo đỉnh và xoay được.</p><p>Ở chế độ Chọn, khoanh trọn những nét cần chọn rồi kéo đi, đổi màu, nhân đôi hoặc xóa. Nét nào còn lòi ra ngoài vùng khoanh thì không được chọn. Nhấn vào một đối tượng để chọn riêng.</p><p>Đang viết, nhấn giữ vào hình, ảnh, chữ hoặc nét khoảng nửa giây, thấy hiện khung thì thả ra là chọn được: kéo để di chuyển, kéo mũi tên vòng để xoay. Nhấn ra ngoài là viết tiếp. Nhấn nhanh vẫn là chấm mực. Giữ yên hơn một giây thì vòng màu mở ra quanh bút: đưa bút về phía một màu rồi thả để đổi, về giữa rồi thả để thôi.</p><p>Chọn hình rồi kéo đỉnh, kéo góc dưới để đổi cỡ, kéo mũi tên vòng ở góc trên để xoay. Đổi cỡ không làm đổi độ dày nét. Chọn Xoay để xoay khối trong không gian. Chọn Dựng rồi chạm các điểm theo thứ tự.</p><p>Bảng vô hạn: mở từ nút ☰ ở góc trái. Lăn chuột hoặc kéo để đi mọi hướng, nút khung ngắm cạnh số % để xem toàn bảng.</p><p>Đường và hình (L): chọn đường, mũi tên hoặc hình rồi kéo để vẽ. Giữ Shift để vẽ vuông, tròn đều.</p><p>Giá sách (nút cạnh ☰): xem mọi quyển sổ, gom vào thư mục, chọn kiểu bìa và màu bìa. Sổ để lâu bìa sẽ cũ dần.</p><p>Nút lông vũ ở góc trên bên phải: giao diện đơn giản, chỉ còn một thanh nổi. Kéo thanh tới bốn cạnh để đổi chỗ, nó tự bám vào góc hoặc giữa cạnh. Nhấn lại công cụ đang dùng, hoặc rê vào nút mũi tên cạnh nó, để chọn màu, độ dày, kiểu nét.</p><p>Mỗi sổ mở trong một tab ở trên cùng. Nhấn + để mở thêm sổ hoặc nhiều tệp cùng lúc, nhấn × để đóng tab. Đóng tab không xóa sổ.</p><p>Thanh trang bên trái: kéo một trang lên xuống để xếp lại. Kéo trang ra ngoài thanh, hoặc nhấn vào trang rồi nhấn Delete, để xóa.</p><p>Tẩy (E): xóa cả nét, từng phần, hoặc khúc thừa tới giao điểm gần nhất. Khi viết, gạch qua lại nhiều lần lên nét cũng xóa được.</p><p>Băng che đáp án (C): kéo qua dòng cần giấu, chạm vào băng để mở, chạm nút tròn ở góc để che lại.</p><p>B · Bút &nbsp; E · Tẩy &nbsp; V · Chọn &nbsp; H · Kéo trang (giữ H rồi rê chuột, không cần nhấn)<br>Giữ phím công cụ · Dùng tạm, thả ra là về công cụ cũ<br>Ctrl + Z / Y · Hoàn tác / Làm lại<br>Ctrl + B · Đánh dấu trang hoặc vị trí<br>Ctrl + cộng, trừ, 0 · Phóng to, thu nhỏ, về 100%<br>Ctrl + S · Tải bản sao có thể sửa<br>Esc · Bỏ chọn hoặc thoát trình chiếu</p><p>Sổ tự lưu trong trình duyệt trên máy. Tải tệp .sotoan trước khi xóa dữ liệu trình duyệt, chuyển máy hoặc đổi hồ sơ.</p>'),()=>{},'Đã hiểu');break
     case 'settings':penMenu(el);break
     case 'steady':steadyMenu();break
     case 'pressure':pressure=!pressure;savePen();toast(pressure?'Đã bật lực nhấn':'Nét đều');break
@@ -1736,6 +1777,7 @@ async function command(id,el){
     case 'undo':case 'redo':historyStep(id==='undo');break
     case 'restore':historyStep(true);break
     case 'done':letGo();break
+    case 'bare':case 'shut':openAll(id==='bare');break
     case 'copy':{const o=structuredClone(selected);const d=board()?22/scale:22;transform(o,selected,d,d);insert(o);break}
     case 'remove':{const gone=new Set(parts(selected));record();pg().objs=list().filter(o=>!gone.has(o));setMode(holding());changed();break}
     case 'rotate':rotate=!rotate;construction='';picks=[];hint(rotate?spinHint:'');controls();overlay();break
@@ -1749,7 +1791,7 @@ async function command(id,el){
     case 'fit':magnify(1);break
     case 'plus':case 'minus':magnify(zoom*(id==='plus'?1.2:1/1.2));break
     case 'import':pick('.pdf,.sotoan',true);break
-    case 'export':popup(el,row([['backup','book-marked','Tệp sổ có thể sửa',true],['pdf','file-text',board()?'PDF cả bảng':'PDF toàn bộ sổ',true],...dark()?[['pdfPrint','file-text','PDF nền trắng để in',true]]:[],['png','image',board()?'Ảnh PNG cả bảng':'Ảnh PNG trang này',true]]));break
+    case 'export':popup(el,row([['backup','book-marked','Tệp sổ có thể sửa',true],['pdf','file-text',board()?'PDF cả bảng':'PDF toàn bộ sổ',true],...dark()?[['pdfPrint','file-text','PDF nền trắng để in',true]]:[],['png','image',board()?'Ảnh PNG cả bảng':'Ảnh PNG trang này',true]])+(strips.length?'<small>Băng đang che cũng che trong PDF và ảnh.</small>':''));break
     case 'backup':job(async()=>{toast('Đang đóng gói…',0);await F.backup(book)});break
     case 'pdf':case 'pdfPrint':case 'png':if(board()){exportBoard(id);break}
       if(id==='pdf')job(()=>F.exportPdf(book,render,(i,n)=>toast(`Đang xuất PDF · ${i}/${n}`,0)))
@@ -1981,7 +2023,7 @@ function beginSpace(g){
   c.loose=true;c.scale(ratio,ratio)
   for(const o of list())if(gap.below.has(o))object(c,o)
   gesture={...g,gap,ink,type:'space',page:pg()}
-  sheet(ctx(base),pg(),{kind:'group',items:[...gap.below]});whole=null
+  sheet(ctx(base),pg(),{kind:'group',items:[...gap.below]});whole=null;tape.lay(seat.el,pg(),[...gap.below])
   previewSpace(gesture,0)
 }
 function previewSpace(g,distance){
@@ -2020,7 +2062,7 @@ function endGesture(cancel=false){
   if(g.heard)hush()
   if(g.type==='ink'){
     retract(g)
-    if(g.laser){if(!cancel)afterglow(g.obj);uncover(1);steadyGlows(false);return}
+    if(g.laser){const on=!cancel&&g.ended&&g.reach<steadyHand&&stripAt(g.x,g.y,12,true);if(on)peel(on);else if(!cancel)afterglow(g.obj);uncover(1);steadyGlows(false);return}
     if(!cancel&&tapped(g,offered))return
     if(!cancel&&!(g.obj.tip&&g.obj.pts.length<2)){
       if(scratch&&writes(mode)&&!g.obj.line){const gone=scratched(g.obj.pts,list(),1/scale);if(gone.length)return strike(gone)}
@@ -2035,6 +2077,11 @@ function endGesture(cancel=false){
   }else if(g.type==='erase'){if(g.mutated){changed();if(mode==='erase'&&only==='color')controls()}else overlay()}
   else if(g.mutated){if(g.type==='turn'){if(g.pic&&g.turn!==undefined)turn(selected,g.original,g.turn,...g.pivot);hint(rotate?spinHint:'')}if((g.type==='point'||g.type==='rotate')&&solid(selected))fit(selected);changed()}
   else if(g.type==='lasso'){if(cancel)overlay();else choose(g)}
+  else if(g.type==='pan'){if(!cancel&&g.ended&&g.tap&&g.reach<steadyHand)peek(g)}
+  else if(g.type==='cover'){
+    if(g.obj&&!cancel){record();list().push(g.obj);stick();overlay();dirty();thumbSoon()}
+    else{overlay();if(!cancel&&!tapped(g,offered)&&g.ended&&g.reach<steadyHand&&g.on)peel(g.on)}
+  }
   else if(g.type==='move'&&!cancel&&!inks(mode)&&(selected.kind==='group'||!hit(selected,g.x,g.y)))choose(g)
 }
 function stretch(g,x,y,even){
@@ -2055,9 +2102,14 @@ function ponder(g){
     g.hint=setTimeout(()=>rests()&&wheel.charge(g.cx,g.cy,tone(tinted()),dialAt-chargeAt),chargeAt)
     g.dial=setTimeout(()=>rests()&&dial(g),dialAt)
   }
+  propose(g)
+}
+// What lies on top is found first, and a strip lies above all else
+const topmost=(x,y)=>strips.findLast(o=>tapHits(o,x,y))||list().findLast(o=>tapHits(o,x,y))
+function propose(g){
   if(!tapping)return
   g.wait=setTimeout(()=>{
-    const o=gesture===g&&g.reach<steadyHand&&list().findLast(o=>tapHits(o,g.x,g.y));if(!o)return
+    const o=gesture===g&&g.reach<steadyHand&&topmost(g.x,g.y);if(!o)return
     const b=bounds(o),el=document.createElement('div'),q={el,x:b.x-4,y:b.y-4,w:b.w+8,h:b.h+8,p:pg()}
     el.className='offer';(board()?paper:seat.el).append(el);seatGlow(q);g.offer=el
     if(!dialing)g.wait=setTimeout(()=>unoffer(g),inkAgain-offerAt)
@@ -2092,7 +2144,7 @@ function tapped(g,offered){
 // A loop selects what it surrounds; a tap selects the object under it
 function choose(g){
   const {x,y,loop}=g,tap=loop.every(([a,b])=>Math.hypot(a-x,b-y)*scale<6)
-  const on=tap?[list().findLast(o=>tapHits(o,x,y))].filter(Boolean):enclosed(list(),loop,scale)
+  const on=tap?[topmost(x,y)].filter(Boolean):enclosed(list(),loop,scale)
   if(!tap&&!on.length&&nearly(list(),loop))toast('Khoanh trọn cả nét hoặc hình thì mới chọn được',3500)
   // Lines that meet and close a shape become one figure, with corners to pull and a depth to turn in
   if(on.length&&on.every(o=>plain(o)&&!o.loose||solid(o))){
@@ -2134,6 +2186,8 @@ function closed(){
   if(told<2&&joined(list().at(-1))){told++;toast('Các cạnh đã khép kín. Dùng Chọn nhấn vào hình để kéo đỉnh hoặc xoay.',4500)}
 }
 function erase(g,x,y){
+  // What is covered cannot be seen, so it is not erased either
+  if(strips.some(o=>!tape.lifted(o)&&inFrame(o,x,y)))return
   if(rubber==='part')return wipeOut(g,[g.x,g.y],[x,y])
   if(rubber==='trim'){
     if(!g.begun){g.begun=true;const s=excess(x,y);if(s)snip(g,s,x,y)}
@@ -2226,7 +2280,7 @@ function grip(x,y){
 }
 stage.onpointerdown=e=>{
   if(e.target.closest('button')||busy||e.button>0&&e.button!==2&&e.button!==5&&!(e.button===1&&board()))return
-  close();glide=0;flight.now=null;if(borrowed)borrowed.used=true
+  const rolling=!!glide;close();glide=0;flight.now=null;if(borrowed)borrowed.used=true
   if(e.pointerType==='pen'){
     lastPen=Date.now()
     if(gesture?.touch)endGesture(true)
@@ -2249,7 +2303,7 @@ stage.onpointerdown=e=>{
   stage.setPointerCapture(e.pointerId)
   const touch=e.pointerType==='touch',leaf=e.target.closest('.leaf')?.leaf,free=board()
   if(mode==='pan'||(touch&&penOnly&&mode!=='space')||!leaf&&!free||e.button===1){
-    gesture={id:e.pointerId,touch,type:'pan',cx:e.clientX,cy:e.clientY,sx:free?view.x:stage.scrollLeft,sy:free?view.y:stage.scrollTop,path:[[e.clientY,e.timeStamp,e.clientX]]};return
+    gesture={id:e.pointerId,touch,type:'pan',cx:e.clientX,cy:e.clientY,reach:0,leaf,tap:e.button===0&&!rolling,sx:free?view.x:stage.scrollLeft,sy:free?view.y:stage.scrollTop,path:[[e.clientY,e.timeStamp,e.clientX]]};return
   }
   const had=!!selected
   if(!free){activate(leaf.i);if(pg().away)return}
@@ -2257,6 +2311,8 @@ stage.onpointerdown=e=>{
   else if(pending)travel()
   const [x,y]=xy(e),g={id:e.pointerId,touch,x,y,cx:e.clientX,cy:e.clientY,at:e.timeStamp,reach:0}
   if(mode==='space'&&!free&&e.button===0)return beginSpace(g)
+  const on=mode!=='select'&&e.button===0&&stripAt(x,y,touch?18:12,mode==='tape')
+  if(mode==='tape'&&e.button===0||on&&mode==='erase')return press(g,on)
   if(mode==='erase'||e.button===2||e.button===5){
     if(selected)setMode(holding())
     gesture={...g,type:'erase',pointer:e.pointerType};doomed=null
@@ -2271,6 +2327,7 @@ stage.onpointerdown=e=>{
     if(type||mode==='select'){gesture={...g,type:type||'lasso',vertex,original:selected,loop:[[x,y]]};return}
   }
   g.fresh=had
+  if(on&&mode!=='laser')return press(g,on)
   const laser=mode==='laser',high=mode==='marker'
   if(mode==='line'&&!(figure in ends)){gesture={...g,type:'figure',obj:null};ponder(gesture);overlay();return}
   if(laser)steadyGlows(true)
@@ -2312,6 +2369,11 @@ stage.onpointermove=e=>{
     }
   }
   const g=gesture
+  if(!g&&!selected&&strips.length&&mode!=='select'&&e.pointerType!=='touch'){
+    const on=stripAt(...xy(e),12,mode==='tape'||mode==='pan'||mode==='laser')
+    if(!on!==(gripped!=='strip'))cursor(on?'strip':'')
+    if(on){cancelAnimationFrame(hovering);if(doomed){doomed=null;overlay()}return}
+  }
   if(!g&&mode==='erase'&&rubber==='trim'&&e.pointerType!=='touch')return hover(e)
   if(!g&&selected&&inks(mode)&&e.pointerType!=='touch'){const {type}=grip(...xy(e));if(type!==gripped)cursor(type);return}
   if(!g||e.pointerId!==g.id)return
@@ -2344,6 +2406,7 @@ stage.onpointermove=e=>{
     return
   }
   if(g.type==='figure')return stretch(g,x,y,e.shiftKey)
+  if(g.type==='cover'){if(g.draws)unroll(g,x,y);return}
   if(g.type==='lasso'){
     const all=e.getCoalescedEvents?.()||[]
     for(const ev of all.length?all:[e]){
@@ -2370,6 +2433,9 @@ stage.onpointermove=e=>{
     else{s.pts[g.vertex]=orig.pts[g.vertex].slice();movePoint(s,g.vertex,dx,dy)}
   }else if(g.type==='rotate'){
     delete s.raw;s.yaw=orig.yaw+dx*.013;s.pitch=clamp(orig.pitch+dy*.012,-1.56,1.56)
+  }else if(g.type==='resize'&&s.kind==='tape'&&!s.angle){
+    // Only the size of a strip matters, not its proportions
+    s.w=Math.max(20/scale,orig.w+dx);s.h=Math.max(12/scale,orig.h+dy);if(!board()){s.w=Math.min(s.w,pg().w-s.x);s.h=Math.min(s.h,pg().h-s.y)}
   }else if(g.type==='resize'){
     const b=bounds(orig),k=clamp(1+(dx*b.w+dy*b.h)/(b.w**2+b.h**2),Math.min(1,32/Math.max(b.w,b.h)),board()?60:Math.min(pg().w/b.w,pg().h/b.h))
     transform(s,orig,0,0,k,b.x,b.y)
@@ -2394,7 +2460,7 @@ function flick(path,now){
     if(glide!==run)return
     const dt=clamp(t-last,0,50);last=t;if(free)scrollView(u*dt,v*dt);else stage.scrollTop=at+=v*dt
     u*=Math.exp(-dt/325);v*=Math.exp(-dt/325)
-    if(Math.hypot(u,v)>.03&&(free||Math.abs(stage.scrollTop-at)<2))requestAnimationFrame(roll)
+    if(Math.hypot(u,v)>.03&&(free||Math.abs(stage.scrollTop-at)<2))requestAnimationFrame(roll);else glide=0
   })
 }
 function up(e){
@@ -2409,6 +2475,7 @@ function up(e){
   if(g.type==='pan'&&g.touch&&e.type==='pointerup')flick(g.path,e.timeStamp)
   if(g.late?.length)write(g,g.late.at(-1),g.late)
   if(g.type==='figure'&&e.type==='pointerup')stretch(g,...xy(e),e.shiftKey)
+  if(g.draws&&e.type==='pointerup')unroll(g,...xy(e))
   if(e.type==='pointerup'){g.ended=e.timeStamp;if(g.type==='dial')wheel.move(e.clientX,e.clientY);else reached(g,e)}
   // Only a real pointerup carries a final pen position. Capture loss and
   // cancellation may contain synthetic (0,0) coordinates. Keep contact pressure.

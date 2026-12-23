@@ -7,6 +7,7 @@ import {points,pack} from './pack.js'
 import {pattern,tips,tipSize,touches} from './figures.js'
 import {covers} from './sketch.js'
 import {graphite,shade} from './pencil.js'
+import {lifted,strip} from './tape.js'
 import {dark,base,tone,paint,surface,onGround,stain} from './ground.js'
 export function textObj(text,x,y,size=26,color='#183750',bold=false){
   const c=canvas(2,2).getContext('2d');c.font=(bold?'600 ':'')+size+'px "Segoe UI",system-ui,sans-serif'
@@ -88,7 +89,13 @@ export function turn(o,from,a,u,v){
     o.angle=Math.atan2(Math.sin((from.angle||0)+a),Math.cos((from.angle||0)+a));if(Math.abs(o.angle)<1e-6)delete o.angle
   }
 }
+export function inFrame(o,x,y,pad=0){
+  if(o.angle)[x,y]=spin([x,y],middle(o),-o.angle)
+  return x>=o.x-pad&&y>=o.y-pad&&x<=o.x+o.w+pad&&y<=o.y+o.h+pad
+}
 export function hit(o,x,y,pad=7){
+  // An open strip is only its edge: what it uncovers can be reached
+  if(o.kind==='tape')return inFrame(o,x,y,pad)&&!(lifted(o)&&inFrame(o,x,y,-pad))
   if(o.angle){[x,y]=spin([x,y],middle(o),-o.angle);o={...o,angle:0}}
   const b=bounds(o)
   if(x<b.x-pad||y<b.y-pad||x>b.x+b.w+pad||y>b.y+b.h+pad)return false
@@ -201,6 +208,7 @@ export function object(c,o,sel=false,picks=[]){
   c.save();stand(c,o)
   if(o.kind==='geo')geometry(c,o,sel,picks)
   if(o.kind==='graph')graph(c,o)
+  if(o.kind==='tape')strip(c,o,!lifted(o))
   if(o.kind==='text'){
     c.fillStyle=paint(c,o.color);c.textBaseline='top';c.font=(o.bold?'600 ':'')+o.size+'px "Segoe UI",system-ui,sans-serif'
     o.text.split('\n').forEach((l,i)=>c.fillText(l,0,i*o.size*1.4))
@@ -208,6 +216,8 @@ export function object(c,o,sel=false,picks=[]){
   if(o.img&&img(o.img))c.drawImage(o.kind==='formula'&&dark()?tinted(img(o.img),tone(o.color)):img(o.img),0,0,o.w,o.h)
   c.restore()
 }
+// The strips of a page lie above everything else. On the screen they are elements, see tape.js
+export function strips(c,p,all=false){for(const o of p.objs)if(o.kind==='tape'&&(all||!lifted(o))){c.save();stand(c,o);strip(c,o,true);c.restore()}}
 // How far an object may draw outside its frame: ink has width and curves bulge, figures carry names
 // (the padding also covers the smallest mark, see region)
 export const spill=o=>o.kind==='stroke'?o.size+Math.min(60,.1*Math.max(o.w||0,o.h||0))+(o.tip?tipSize(o):0):o.kind==='geo'?45+(o.size||0):8
@@ -251,7 +261,7 @@ function part(c,p,a,skip){
   const hidden=new Set(skip?parts(skip):[])
   c.save();if(dark())surface(c,a);else{c.fillStyle='#ffffff';c.fillRect(a.x,a.y,a.w,a.h)}ruling(c,p,a)
   for(const o of p.objs){
-    if(!meets(o,a)||hidden.has(o))continue
+    if(o.kind==='tape'||!meets(o,a)||hidden.has(o))continue
     if(Math.max(o.w,o.h)*a.ratio<2){
       // Too small to see: leave a mark, so the overview still shows where things are
       const m=4.5/a.scale;c.fillStyle=tone(o.color);c.fillRect(o.x+(o.w-m)/2,o.y+(o.h-m)/2,m,m);continue
@@ -277,10 +287,10 @@ export function tiles(p,a,size=1000){
   }
   return out
 }
-export async function renderArea(p,a,scale){
+export async function renderArea(p,a,scale,all=false){
   for(const o of p.objs)if(o.img&&meets(o,a))await load(o.img,o.w*scale)
   const el=canvas(a.w*scale,a.h*scale),c=el.getContext('2d')
-  c.scale(scale,scale);c.translate(-a.x,-a.y);region(c,{...p,paper:'white'},{...a,ratio:scale,scale});evict();return el
+  c.scale(scale,scale);c.translate(-a.x,-a.y);region(c,{...p,paper:'white'},{...a,ratio:scale,scale});strips(c,p,all);evict();return el
 }
 export const sheet=(c,p,skip=null,area=null)=>onGround(null,()=>leaf(c,p,skip,area))
 function leaf(c,p,skip,area){
@@ -297,7 +307,7 @@ function leaf(c,p,skip,area){
     if(paper==='grid')for(let x=step;x<w;x+=step){c.moveTo(x,0);c.lineTo(x,h)}
     c.stroke()
   }
-  for(const o of p.objs)if(!hidden.has(o)&&(!area||meets(framed(o),area)))object(c,o)
+  for(const o of p.objs)if(o.kind!=='tape'&&!hidden.has(o)&&(!area||meets(framed(o),area)))object(c,o)
   c.restore()
 }
 export async function prepare(p){
@@ -306,5 +316,5 @@ export async function prepare(p){
 export async function render(p,scale=Math.min(2,3200/p.h)){
   await prepare(p)
   const el=canvas(p.w*scale,p.h*scale),c=el.getContext('2d')
-  c.scale(scale,scale);sheet(c,p);evict();return el
+  c.scale(scale,scale);sheet(c,p);strips(c,p);evict();return el
 }
