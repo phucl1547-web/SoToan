@@ -11,7 +11,7 @@ const shot=process.argv[2]
     const ready=()=>p.waitForFunction(()=>document.querySelector('#status').innerText.includes('✓'))
     await p.goto(pathToFileURL(resolve('app/index.html')).href);await ready()
     const click=k=>p.locator(`[data-c="${k}"]`).first().click()
-    if(board){await click('library');await click('newBoard');await p.fill('#name','Xoay');await p.click('#ok');await p.waitForFunction(()=>document.body.classList.contains('board'));await ready()}else await click('add')
+    if(board){await click('openTab');await click('newBoard');await p.fill('#name','Xoay');await p.click('#ok');await p.waitForFunction(()=>document.body.classList.contains('board'));await ready()}else await click('add')
     const objs=async()=>{await p.waitForTimeout(430);await ready();return p.evaluate(async()=>{const db=await new Promise(r=>indexedDB.open('SoToanOffline').onsuccess=e=>r(e.target.result)),get=(t,f,k)=>new Promise(r=>db.transaction(t).objectStore(t)[f](k).onsuccess=e=>r(e.target.result)),last=(await get('info','getAll')).sort((a,b)=>b.at-a.at)[0],b=await get('books','get',last.id);db.close();return b.pages[b.index].objs})}
     // Paper units on a page; window pixels on a board, which starts at (0,0) and 100 %
     const at=async([x,y])=>{const b=await p.locator(board?'#stage':'#live').boundingBox(),k=board?1:Math.min(1.07,b.width/1000);return [b.x+x*k,b.y+y*k,k]}
@@ -64,7 +64,7 @@ const shot=process.argv[2]
     await px();await p.setViewportSize({width:1301,height:900});await p.waitForTimeout(100);await p.setViewportSize({width:1300,height:900});await p.waitForTimeout(150);const d=await px();assert(d<20,'traces '+d)
     // Kept in a file and in a picture of the whole board
     const dir=fs.mkdtempSync(join(os.tmpdir(),'sotoan-turn-')),kept=await objs(),save=async k=>{await click('export');const [d]=await Promise.all([p.waitForEvent('download'),click(k)]),f=join(dir,k);await d.saveAs(f);return f}
-    const f1=await save('backup'),f2=await save('png');assert(fs.statSync(f2).size>5000);if(shot)fs.copyFileSync(f2,shot+'-export.png');fs.renameSync(f1,f1+'.sotoan');await click('library');const [fc]=await Promise.all([p.waitForEvent('filechooser'),click('import')]);await fc.setFiles(f1+'.sotoan');await p.waitForTimeout(600);await ready();const again=await objs();assert.deepEqual(again.slice(1),kept.slice(1));fs.rmSync(dir,{recursive:true})
+    const f1=await save('backup'),f2=await save('png');assert(fs.statSync(f2).size>5000);if(shot)fs.copyFileSync(f2,shot+'-export.png');fs.renameSync(f1,f1+'.sotoan');await click('openTab');const [fc]=await Promise.all([p.waitForEvent('filechooser'),click('import')]);await fc.setFiles(f1+'.sotoan');await p.waitForTimeout(600);await ready();const again=await objs();assert.deepEqual(again.slice(1),kept.slice(1));fs.rmSync(dir,{recursive:true})
     await done();console.log('board ok')
   }
   try{const bad=(await Promise.allSettled([group(),width(),board()])).filter(r=>r.reason);for(const r of bad)console.error(r.reason);if(bad.length)throw Error(bad.length+' failed');console.log('Passed turning and widths in Edge')}finally{await browser.close()}

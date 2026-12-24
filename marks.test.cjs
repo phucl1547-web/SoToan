@@ -8,7 +8,7 @@ const shot=process.argv[2]
     const ready=()=>p.waitForFunction(()=>document.querySelector('#status').innerText.includes('✓')),wait=ms=>p.waitForTimeout(ms),click=k=>p.locator(`[data-c="${k}"]`).first().click(),esc=()=>p.keyboard.press('Escape'),box=q=>p.locator(q).first().boundingBox()
     await p.goto(pathToFileURL(resolve('app/index.html')).href);await ready()
     const pages=async()=>{await wait(450);await ready();return p.evaluate(async()=>{const db=await new Promise(r=>indexedDB.open('SoToanOffline').onsuccess=e=>r(e.target.result)),b=await new Promise(r=>db.transaction('books').objectStore('books').get(document.querySelector('.tab.on').dataset.id).onsuccess=e=>r(e.target.result));db.close();return b.pages})}
-    const board=async()=>{await click('library');await click('newBoard');await p.click('#ok');await p.waitForFunction(()=>document.body.classList.contains('board')&&!document.querySelector('dialog').open);await ready()}
+    const board=async()=>{await click('openTab');await click('newBoard');await p.click('#ok');await p.waitForFunction(()=>document.body.classList.contains('board')&&!document.querySelector('dialog').open);await ready()}
     return {p,click,esc,box,pages,board,ready,wait,snap:n=>shot&&p.screenshot({path:shot+n+'.png'}),done:async()=>{assert.deepEqual(errors,[]);await c.close()}}
   }
   const near=(a,b,m,d=2)=>assert(Math.abs(a-b)<=d,`${m}: ${a} ≠ ${b}`)

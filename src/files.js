@@ -215,6 +215,21 @@ async function decode(id,px){
   thumbs.get(id)?.close();thumbs.set(id,im)
   return im
 }
+// What was selected, as text for the clipboard, and back. A picture stays where it is stored and is named only; another
+// book gets a copy of its own when it is put there
+export const toText=os=>JSON.stringify(os.map(unpack))
+export async function fromText(text,b){
+  const os=JSON.parse(text);if(!Array.isArray(os)||!os.length)throw Error('Không dán được')
+  const mine=new Set(refs(b)),own=new Map()
+  for(const o of os){
+    if(!o||typeof o!=='object')throw Error('Không dán được')
+    checked(o,true);if(o.kind!=='image'){delete o.img;continue}
+    if(!/^[a-f0-9-]{36}$/.test(o.img))throw Error('Không dán được')
+    if(!mine.has(o.img)&&!own.has(o.img))own.set(o.img,add(await blob(o.img)))
+    o.img=own.get(o.img)||o.img
+  }
+  return os
+}
 export async function backup(b){
   const {cover,made,pdf}=await about(b.id)||{}
   const pages=[];for(const q of b.pages){const {key,pics,away,...p}=await peek(b,q);pages.push(p.board?{...p,objs:p.objs.map(unpack)}:p)}
@@ -232,6 +247,15 @@ const sound=o=>{
     &&(o.wires||[]).length<=500&&(o.wires||[]).every(w=>ids(w.slice(0,2))&&w.length===3&&['','dash','dot','dashdot'].includes(w[2]))&&Object.values(o.tint||{}).every(hex)
 }
 const valid=n=>Number.isFinite(n)&&n>0&&n<=20000
+// What comes from a file or the clipboard has to be something this app can draw
+function checked(o,board){
+  if(!['stroke','geo','graph','text','formula','image'].includes(o.kind)||!/^#[a-f0-9]{6}$/i.test(o.color))throw Error('Đối tượng không hợp lệ')
+  if(o.kind==='graph')curves(o.expr)
+  if(board&&(o.kind==='stroke'?!Array.isArray(o.pts)||!o.pts.length||!o.pts.every(q=>q.length===3&&q.every(Number.isFinite)):![o.x,o.y,o.w,o.h].every(Number.isFinite)))throw Error('Đối tượng không hợp lệ')
+  if(o.kind==='geo'&&(!(Object.hasOwn(shapes,o.type)||o.size>0&&['poly','pill'].includes(o.type)||o.type==='sketch')||o.pts.length>150||o.aux.length>250||!sound(o)))throw Error('Hình không hợp lệ')
+  if(o.angle!==undefined&&!Number.isFinite(o.angle)||o.pen!==undefined&&!valid(o.pen))throw Error('Đối tượng không hợp lệ')
+  if(o.lead!==undefined&&!(o.lead>=0&&o.lead<=1))throw Error('Đối tượng không hợp lệ')
+}
 export async function restore(file){
   let total=0
   const data=unzipSync(new Uint8Array(await file.arrayBuffer()),{filter:f=>{
@@ -261,14 +285,7 @@ export async function restore(file){
     if(p.mark!==undefined&&(p.board||!sane(p.mark)))delete p.mark
     if(p.marks!==undefined)p.marks=p.board&&Array.isArray(p.marks)?p.marks.filter(m=>sane(m)&&[m.x,m.y,m.z].every(Number.isFinite)&&m.z>0).slice(0,500):undefined
     if(p.ground!==undefined&&!(p.board&&Object.hasOwn(grounds,p.ground)))delete p.ground
-    for(let o of p.objs){
-      if(!['stroke','geo','graph','text','formula','image'].includes(o.kind)||!/^#[a-f0-9]{6}$/i.test(o.color))throw Error('Đối tượng không hợp lệ')
-      if(o.kind==='graph')curves(o.expr)
-      if(p.board&&(o.kind==='stroke'?!Array.isArray(o.pts)||!o.pts.length||!o.pts.every(q=>q.length===3&&q.every(Number.isFinite)):![o.x,o.y,o.w,o.h].every(Number.isFinite)))throw Error('Đối tượng không hợp lệ')
-      if(o.kind==='geo'&&(!(Object.hasOwn(shapes,o.type)||o.size>0&&['poly','pill'].includes(o.type)||o.type==='sketch')||o.pts.length>150||o.aux.length>250||!sound(o)))throw Error('Hình không hợp lệ')
-      if(o.angle!==undefined&&!Number.isFinite(o.angle)||o.pen!==undefined&&!valid(o.pen))throw Error('Đối tượng không hợp lệ')
-      if(o.lead!==undefined&&!(o.lead>=0&&o.lead<=1))throw Error('Đối tượng không hợp lệ')
-    }
+    for(const o of p.objs)checked(o,p.board)
   }
   const map=new Map()
   for(let id of refs(b)){

@@ -31,7 +31,7 @@ assert.deepEqual(modes[root+'MacOS/SoToan'],[3,0o100755]);assert.deepEqual(modes
     const zoom=()=>p.locator('#zoom [data-c="fit"]').textContent()
     await p.evaluate(()=>document.querySelector('#stage').dispatchEvent(new WheelEvent('wheel',{ctrlKey:true,deltaY:-20,bubbles:true,cancelable:true,clientX:600,clientY:400})))
     assert.equal(await zoom(),M==='Meta'?'122%':'104%')
-    await p.keyboard.press('b');await cl('settings');await p.locator('#pop [data-c="help"]').click()
+    await p.keyboard.press('b');await cl('settings');await p.click('[data-c=cat-keys]');await p.locator('#setup [data-c="help"]').click()
     const help=await p.locator('#body').innerText();assert.equal(help.includes('⌘ S'),M==='Meta');assert.equal(help.includes('Ctrl'),M!=='Meta')
     assert.deepEqual(errors,[]);await c.close();console.log('Passed',platform)
   }

@@ -15,7 +15,7 @@ const shot=process.argv[2]
       wheel:async(dx,dy)=>{await p.mouse.move(650,450);/* emulated screens divide wheel steps by their pixel ratio */await p.mouse.wheel(dx*dpr,dy*dpr);await p.waitForTimeout(60)},
       pixels:()=>p.evaluate(()=>{const c=document.querySelector('#sheet');window.kept=window.last;window.last=c.getContext('2d').getImageData(0,0,c.width,c.height).data;if(!window.kept)return null;let n=0,most=0;for(let i=0;i<last.length;i++){const d=Math.abs(last[i]-kept[i]);if(d>3)n++;most=Math.max(most,d)}return {n,most,same:last.length===kept.length}}),
       redraw:async()=>{await p.setViewportSize({width:1301,height:850});await p.waitForTimeout(80);await p.setViewportSize({width:1300,height:850});await p.waitForTimeout(120)},
-      board:async()=>{await t.click('library');await t.click('newBoard');await p.fill('#name','Bảng thử');await p.click('#ok');await p.waitForFunction(()=>document.body.classList.contains('board'));await ready()},
+      board:async()=>{await t.click('openTab');await t.click('newBoard');await p.fill('#name','Bảng thử');await p.click('#ok');await p.waitForFunction(()=>document.body.classList.contains('board'));await ready()},
       done:async()=>{assert.deepEqual(errors,[]);await c.close()}}
     return t
   }
@@ -71,9 +71,9 @@ const shot=process.argv[2]
     const n=await p.evaluate(async()=>{const db=await new Promise(r=>indexedDB.open('SoToanOffline').onsuccess=e=>r(e.target.result));const all=await new Promise(r=>db.transaction('books').objectStore('books').getAll().onsuccess=e=>r(e.target.result));db.close();return all.filter(b=>b.pages[0].board).map(b=>b.pages[0].objs.map(o=>[o.kind,o.q?.length,Math.round(o.x),Math.round(o.w)]))})
     assert.equal(n.length,2);assert.deepEqual(n[0],n[1]);assert.equal(n[0].length,full.length)
     // Back to an ordinary notebook and to the board again
-    await click('library');await p.locator('#pop .book',{hasText:'Sổ tay Toán học'}).click();await ready();await p.waitForTimeout(300);assert(await p.locator('aside').isVisible());assert.equal(await p.locator('.leaf').count(),2)
+    await click('openTab');await p.locator('#pop .book',{hasText:'Sổ tay Toán học'}).click();await ready();await p.waitForTimeout(300);assert(await p.locator('aside').isVisible());assert.equal(await p.locator('.leaf').count(),2)
     await click('pen');await path([[500,400],[600,450]]);assert.equal(await p.locator('.leaf #live').count(),1);if(shot)await p.screenshot({path:shot+'-back.png'})
-    await click('library');await p.locator('#pop .book',{hasText:'Bảng thử'}).first().click();await p.waitForFunction(()=>document.body.classList.contains('board')&&!document.querySelector('.leaf'));await ready()
+    await click('openTab');await p.locator('#pop .book',{hasText:'Bảng thử'}).first().click();await p.waitForFunction(()=>document.body.classList.contains('board')&&!document.querySelector('.leaf'));await ready()
     fs.rmSync(dir,{recursive:true});await t.done();console.log('content ok')
   }
   const pens=async()=>{
@@ -87,7 +87,7 @@ const shot=process.argv[2]
       await new Promise(f=>setTimeout(f,110));const wet=px(live);ev('pointerup',x,y,.4);const after=px(base);let inked=0,jump=0
       for(let i=0;i<wet.length;i+=4){if(!wet[i+3]&&after[i]===before[i])continue;inked++;const a=wet[i+3]/255;if(Math.abs(before[i]*(1-a)+wet[i]*a-after[i])>70)jump++}
       return {inked,jump}})
-    for(const k of ['minus','plus','fast']){if(k==='fast')await click('settings');await click(k);await p.waitForTimeout(250);const r=await write();assert(r.inked>1500&&r.jump<=r.inked*.02,k+JSON.stringify(r));await click('undo');await p.waitForTimeout(80)}
+    for(const k of ['minus','plus','fast']){if(k==='fast')await click('settings');await click(k);if(k==='fast')await p.keyboard.press('Escape');await p.waitForTimeout(250);const r=await write();assert(r.inked>1500&&r.jump<=r.inked*.02,k+JSON.stringify(r));await click('undo');await p.waitForTimeout(80)}
     // Fingers: one moves the paper, two zoom about the point between them, and neither writes
     const n=(await book()).objs.length;await click('fit');const a=(await book()).cam
     const touch=(type,id,x,y)=>p.evaluate(([type,id,x,y])=>document.querySelector('#live').dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:id,pointerType:'touch',isPrimary:id===11,button:type==='pointermove'?-1:0,buttons:1,clientX:x,clientY:y})),[type,id,x,y])

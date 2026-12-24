@@ -2,6 +2,7 @@
 // else is there anything to read with, and nothing is offered there. Nothing of this runs before it is asked for.
 import {parts,bounds,renderArea,textObj} from './render.js'
 import {canvas} from './files.js'
+import {pack,points} from './pack.js'
 export const reads=()=>!!globalThis.sotoanMac?.readText
 const written=q=>q.kind==='stroke'&&!q.marker
 export const readable=o=>parts(o).some(q=>written(q)||q.img)
@@ -34,8 +35,9 @@ export async function readWriting(o){
   const tall=ink.length?middle(ink.map(q=>bounds(q).h).filter(h=>h>a.h*.02)):0,pad=Math.max(tall*.6,Math.max(a.w,a.h)*.03)
   // Letters some 70 pixels high are read best. More only takes longer
   const area={x:a.x-pad,y:a.y-pad,w:a.w+2*pad,h:a.h+2*pad},scale=Math.min(2800/Math.max(area.w,area.h),tall?70/tall:Infinity)
-  // Black on white, whatever the colour and the paper
-  const picture=await renderArea({objs:items.map(q=>q.img?q:{...structuredClone(q),color:'#000000'})},area,scale)
+  // Black on white, whatever the colour and the paper. Ink on a page has no frame of its own as that on a board has, and
+  // without one it would be taken for being out of sight
+  const picture=await renderArea({objs:items.map(q=>q.img?q:pack({...q,q:undefined,pts:points(q),color:'#000000'}))},area,scale)
   const {lines,text}=await lookAt(picture);if(!text.trim())return null
   const size=sizeOf(text,lines,scale)
   return {text,size,picture,ink,x:a.x,y:ink.length?a.y:a.y+a.h+size*.4,color:ink[0]?.color}

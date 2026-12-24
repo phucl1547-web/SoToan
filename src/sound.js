@@ -10,7 +10,9 @@ const tips={
   marker:{at:420,rise:430,ring:1.1,bright:2100,loud:.8},
   line:{at:900,rise:620,ring:.6,bright:3000,loud:.4},
   // Chalk smears over the board with a dry hiss, in which crumbs break off
-  chalk:{at:1900,rise:520,ring:.42,bright:5600,loud:.72,grit:1}
+  chalk:{at:1900,rise:520,ring:.42,bright:5600,loud:.72,grit:1},
+  // The felt of a board eraser: a broad soft brushing, with a little of the dust in it
+  felt:{at:430,rise:330,ring:.32,bright:1900,loud:1.15,grit:.16}
 }
 function strips(rate){
   const n=rate*3,over=4000,buffer=new AudioBuffer({length:n,sampleRate:rate}),d=buffer.getChannelData(0)
@@ -73,6 +75,19 @@ export function knock(force,volume){
     }
     const hit=ctx.createBufferSource(),g=ctx.createGain(),band=ctx.createBiquadFilter();hit.buffer=src.buffer;band.type='bandpass';band.frequency.value=3100*vary;band.Q.value=.8
     g.gain.setValueAtTime(3.2,t);g.gain.setTargetAtTime(0,t+.001,.0028);hit.connect(band).connect(g).connect(to);hit.start(t,Math.random()*2,.05);sleepSoon()
+  }catch(e){console.warn(e)}
+}
+// A felt eraser put on the board: soft and low, a breath more than a knock
+export function pat(volume){
+  if(!volume)return
+  try{
+    const t=wake(),vary=.93+Math.random()*.14,to=ctx.createGain();to.gain.value=volume**1.5*.75;to.connect(ctx.destination)
+    for(const [f,a,long] of [[128,.55,.05],[236,.24,.028]]){
+      const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(f*vary*1.25,t);o.frequency.exponentialRampToValueAtTime(f*vary,t+.03)
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.004);g.gain.setTargetAtTime(0,t+.005,long/2);o.connect(g).connect(to);o.start(t);o.stop(t+.3)
+    }
+    const puff=ctx.createBufferSource(),g=ctx.createGain(),soft=ctx.createBiquadFilter();puff.buffer=src.buffer;soft.type='lowpass';soft.frequency.value=1150*vary;soft.Q.value=.3
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1.5,t+.005);g.gain.setTargetAtTime(0,t+.007,.024);puff.connect(soft).connect(g).connect(to);puff.start(t,Math.random()*2,.22);sleepSoon()
   }catch(e){console.warn(e)}
 }
 export function hush(){

@@ -34,7 +34,7 @@ const shot=process.argv[2]
     await click('erase');await click('rub-part');const box=await p.locator('#live').boundingBox(),k=box.width/1000;await p.mouse.move(box.x+450*k,box.y+170*k);await p.mouse.down();await p.mouse.move(box.x+450*k,box.y+230*k,{steps:6});await p.mouse.up();let now=await objs();assert.equal(now.length,6);assert(now.every(o=>o.lead!==undefined))
     await click('pencil');await p.reload();await ready();assert.equal(await p.locator('nav .on').getAttribute('data-c'),'pencil','the last pen comes back');assert.equal(await p.locator('#leadName').innerText(),'6B');await click('pen');await stroke(560,.5);assert.equal((await objs()).at(-1).lead,undefined)
     // On a board, packed, and from afar
-    await click('library');await click('newBoard');await p.click('#ok');await p.waitForFunction(()=>document.body.classList.contains('board'));await ready();await click('pencil');await p.mouse.move(500,300);await p.mouse.down();await p.mouse.move(800,400,{steps:20});await p.mouse.up();for(let i=0;i<9;i++)await click('minus');await wait(200);await done();console.log('grain ok',JSON.stringify([a,b]))
+    await click('openTab');await click('newBoard');await p.click('#ok');await p.waitForFunction(()=>document.body.classList.contains('board'));await ready();await click('pencil');await p.mouse.move(500,300);await p.mouse.down();await p.mouse.move(800,400,{steps:20});await p.mouse.up();for(let i=0;i<9;i++)await click('minus');await wait(200);await done();console.log('grain ok',JSON.stringify([a,b]))
   }
   const sound=async()=>{
     const {p,click,objs,stroke,slide,done}=await open();const quiet=await stroke(100,.8);assert(quiet.loud>0,'the pen is heard too');await click('pencil')

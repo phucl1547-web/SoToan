@@ -1,4 +1,5 @@
 // npm test: every test file, a few at a time, in at most five minutes. `node run-tests.cjs split tabs` runs only those.
+// One by itself is run the same way: its start is prepared by tests-start.cjs.
 // A browser test that fails while others keep the machine busy gets one more try by itself. If it passes then, that is
 // said at the end, not hidden.
 const {spawn}=require('child_process'),fs=require('fs'),limit=300000,began=Date.now(),pick=process.argv.slice(2)
@@ -9,7 +10,7 @@ const name=f=>f.replace(/\.(test\.)?[cm]js$/,''),rank=f=>{const i=long.indexOf(n
 let jobs=files.filter(f=>!pick.length||pick.includes(name(f))).sort((a,b)=>rank(a)-rank(b));if(!jobs.length)throw Error('No such test')
 const args=f=>f==='panes.test.cjs'?[f,'short']:[f],running=new Set(),again=[],bad=[],shaky=[]
 const run=f=>new Promise(done=>{
-  const t=Date.now(),p=spawn(process.execPath,args(f),{cwd:__dirname});let out='';running.add(p);for(const s of [p.stdout,p.stderr])s.on('data',d=>out+=d)
+  const t=Date.now(),p=spawn(process.execPath,['-r','./tests-start.cjs',...args(f)],{cwd:__dirname,env:{...process.env,...f==='home.test.cjs'&&{SOTOAN_FRESH:'1'}}});let out='';running.add(p);for(const s of [p.stdout,p.stderr])s.on('data',d=>out+=d)
   p.on('close',code=>{running.delete(p);done({f,ok:code===0,out,s:Math.round((Date.now()-t)/1000)})})
 })
 const stop=setTimeout(()=>{for(const p of running)p.kill();console.log('\nSTOPPED after five minutes. Not finished: '+[...jobs,...again].join(' '));process.exit(1)},limit)

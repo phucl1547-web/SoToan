@@ -15,6 +15,6 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pat
   await run('pan');await M.move(500,400);await M.down();await wave();await M.up();await is('pan','pressed');await K.down('Shift');await wave();await K.up('Shift');await is('pan','key held')
   await run('pen');await K.down('h');await wait(20);await wave();await is('pan','H is held');await K.up('h');await is('pen')
   // Off, and still off the next time
-  await run('settings');await p.locator('#pop [data-c=waveBack]').click();await K.press('Escape');await run('select');await wave();await is('select','off');await wait(300);await p.reload();await ready();await run('select');await wave();await is('select','off after opening again')
+  await run('cat-touch');await p.locator('#setup [data-c=waveBack]').click();await K.press('Escape');await run('select');await wave();await is('select','off');await wait(300);await p.reload();await ready();await run('select');await wave();await is('select','off after opening again')
   assert.deepEqual(errors,[]);await browser.close();console.log('wave ok')
 })().catch(e=>{console.error(e);process.exit(1)})

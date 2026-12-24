@@ -7,8 +7,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pat
     p.setDefaultTimeout(8000);p.on('pageerror',e=>errors.push(e.message))
     const ready=()=>p.waitForFunction(()=>document.querySelector('#status').innerText.includes('✓'))
     await p.goto(pathToFileURL(resolve('app/index.html')).href);await ready()
-    return {c,p,errors,ready,click:k=>p.locator(`#dock [data-c="${k}"], #pop [data-c="${k}"], aside [data-c="${k}"]`).first().click(),
-      menu:async()=>{await p.locator('#dock [data-c=settings]').click();await p.locator('#pop [data-c=steady]').click()}}
+    return {c,p,errors,ready,click:k=>p.locator(`#dock [data-c="${k}"], #setup [data-c="${k}"], #pop [data-c="${k}"], aside [data-c="${k}"]`).first().click(),
+      menu:async()=>{await p.locator('#dock [data-c=settings]').click();await p.locator('#setup [data-c=steady]').click()}}
   }
   // Write with a simulated pen, compare what is shown while writing with the page after lifting it
   const write=(p,y0)=>p.evaluate(async y0=>{
@@ -51,7 +51,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pat
     assert.deepEqual([await val('avg'),await val('pre'),await val('window'),await val('radius'),await p.isChecked('#corners')],['mean','deadzone','150','9',false])
     await p.click('#best');assert.equal(await trial(),first);assert.equal(await val('mass'),'5')
     // Turning smoothing off keeps every point as written
-    await p.mouse.click(5,840);await click('settings');await click('smooth');await click('add');await write(p,200);const o=await last(p)
+    await p.mouse.click(5,840);await click('settings');await click('smooth');await p.keyboard.press('Escape');await click('add');await write(p,200);const o=await last(p)
     assert.equal(o.smooth,false);assert.deepEqual(errors,[]);await c.close();console.log('settings ok')
   }
   try{await Promise.all([combos('none',1),combos('mean',1.5),combos('gauss',2),settings()]);console.log('Passed stabilisation while writing')}finally{await browser.close()}

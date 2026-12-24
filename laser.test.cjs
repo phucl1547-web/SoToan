@@ -9,7 +9,7 @@ const shot=process.argv[2]
     const ready=()=>p.waitForFunction(()=>document.querySelector('#status').innerText.includes('✓')),click=k=>p.locator(`[data-c="${k}"]`).first().click()
     if(fast)await p.addInitScript(()=>localStorage.setItem('so-toan:pen:v1',JSON.stringify({fast:true})))
     await p.goto(pathToFileURL(resolve('app/index.html')).href);await ready()
-    if(board){await click('library');await click('newBoard');await p.fill('#name','Laser');await p.click('#ok');await p.waitForFunction(()=>document.body.classList.contains('board'));await ready()}else await click('add')
+    if(board){await click('openTab');await click('newBoard');await p.fill('#name','Laser');await p.click('#ok');await p.waitForFunction(()=>document.body.classList.contains('board'));await ready()}else await click('add')
     await ready();await click('laser')
     const o=await p.locator('#live').boundingBox(),path=async(pts,up=true)=>{await p.mouse.move(o.x+pts[0][0],o.y+pts[0][1]);await p.mouse.down();for(const [x,y] of pts.slice(1))await p.mouse.move(o.x+x,o.y+y,{steps:8});if(up)await p.mouse.up()}
     // Freeze the fades at a moment, so that checks do not depend on how busy the computer is
@@ -42,7 +42,7 @@ const shot=process.argv[2]
     await p.mouse.move(700,500);await p.mouse.wheel(60,140);await p.waitForTimeout(120);let [b]=await glows();assert(Math.abs(b.x-a.x+60)<2&&Math.abs(b.y-a.y+140)<2,'follows the camera')
     await p.keyboard.down('Control');await p.mouse.wheel(0,-200);await p.keyboard.up('Control');await p.waitForTimeout(200);const [c]=await glows(),k=c.w/b.w;assert(k>1.3);assert(Math.abs((c.x-700)-(b.x-700)*k)<3&&Math.abs((c.y-500)-(b.y-500)*k)<3,'zooms with it')
     // Another book takes it away
-    await click('library');await click('newBoard');await p.fill('#name','Khác');await p.click('#ok');await p.waitForFunction(()=>!document.querySelector('.glow'));await done();console.log('board ok')
+    await click('openTab');await click('newBoard');await p.fill('#name','Khác');await p.click('#ok');await p.waitForFunction(()=>!document.querySelector('.glow'));await done();console.log('board ok')
   }
   try{const bad=(await Promise.allSettled([page(false),page(true),board()])).filter(r=>r.reason);for(const r of bad)console.error(r.reason);if(bad.length)throw Error(bad.length+' failed');console.log('Passed the fading laser')}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

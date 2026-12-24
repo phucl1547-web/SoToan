@@ -54,7 +54,7 @@ const {chromium}=require('playwright'),path=require('path'),fs=require('fs'),ass
     console.log('PDF status',await p.textContent('#toast'));assert.equal((await n()).length,2)
     await drag(300,200,470,330);await delay(550);await save('png','test.png')
     await send('test.sotoan');await delay(650);assert.equal((await n()).length,3)
-    await cl('library');await cl('new');await p.fill('#name','Bài tập hình học');await p.click('#ok')
+    await cl('openTab');await cl('new');await p.fill('#name','Bài tập hình học');await p.click('#ok')
     await delay(600);await cl('shapes');await cl('two');await cl('shape-tri');await cl('done')
     await p.setViewportSize({width:375,height:740});await delay(500);await snap('mobile')
     await cl('sidebar');await cl('add');await delay(600)

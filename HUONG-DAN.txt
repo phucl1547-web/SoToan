@@ -33,7 +33,7 @@ CHIA ĐÔI VÀ GIÃN DÒNG
 • Cả hai công cụ dùng trong sổ có trang. Bảng vô hạn có bộ công cụ riêng.
 
 BẮT ĐẦU
-• Lần đầu có sẵn hai trang bài mẫu. Nhấn nút ☰ ở góc trái để tạo sổ mới, mở sổ
+• Lần đầu có sẵn hai trang bài mẫu. Nhấn nút + cạnh các tab để tạo sổ mới, mở sổ
   đã lưu hoặc đổi tên sổ. Nhấn đúp vào tab cũng đổi tên được.
 • Rê chuột lên biểu tượng trên thanh công cụ để xem tên và chức năng.
 • Mỗi sổ mở trong một tab ở hàng trên cùng, như trình duyệt. Nhấn tab để sang sổ
@@ -68,6 +68,15 @@ BẮT ĐẦU
   được giữ nguyên. Chọn Ảnh hoặc dán ảnh bằng Ctrl + V để chèn vào bài.
 • Nhấn biểu tượng hai mũi tên ở góc trên để ẩn thanh công cụ. Esc để trở lại.
 
+MỞ ỨNG DỤNG VÀ CÀI ĐẶT
+• Ứng dụng mở ra ở Giá sách. Nhấn Tiếp tục (hoặc Esc) để trở lại các tab, hai nửa màn hình và
+  chỗ đang viết. Muốn vào thẳng việc đang dở: Cài đặt → Chung → Khi mở ứng dụng.
+• Góc trên bên phải có Giá sách, Cài đặt (bánh răng, hoặc Ctrl + ,) và nút đổi giao diện.
+  Trang Cài đặt gồm màu giao diện, nút hiện trên thanh công cụ, bút, ổn định nét, lực nhấn, cử chỉ, phím tắt.
+  Nút không hiện trên thanh thì nằm trong dấu ba chấm.
+• Trên máy Mac, kéo chỗ trống cạnh ba nút của cửa sổ hoặc chỗ trống ở góc trên bên phải để dời cửa sổ.
+• Viết tới sát thanh công cụ thì thanh tan đi để viết tiếp bên dưới, dừng bút một lúc thì hiện lại.
+
 GIAO DIỆN ĐƠN GIẢN
 • Nút lông vũ ở góc trên bên phải ẩn các thanh công cụ, chỉ còn một thanh nổi bo tròn:
   bàn tay, chọn, bút, tô sáng, tẩy, đường và hình, hoàn tác, làm lại. Nhấn lại nút đó
@@ -84,7 +93,7 @@ GIAO DIỆN ĐƠN GIẢN
 • Nút … chứa phần còn lại: hình học, đồ thị, công thức, chữ, ảnh, laser, nền giấy, giá
   sách, xuất tệp. Phím tắt vẫn dùng như cũ, Ctrl và +, − để thu phóng.
 
-• Nút … → Tùy chỉnh thanh này: chọn kiểu Kính lỏng (trong suốt như kính dày bo tròn:
+• Cài đặt → Thanh công cụ: chọn kiểu Kính lỏng (trong suốt như kính dày bo tròn:
   càng ra mép càng bẻ cong mạnh và nét, ở giữa mờ nhẹ cho dễ nhìn nút; chỉnh được độ trong), Đặc, hoặc Hộp bút. Hộp bút có vải bố, denim, da, hộp thiếc
   và màu tùy chọn; bút trong hộp mang đúng màu mực, cây đang dùng được rút ra. Cũng ở đây
   chọn cỡ nút và những công cụ nằm trên thanh.
@@ -98,7 +107,7 @@ DẤU TRANG VÀ DẤU VỊ TRÍ
   in ra PDF hay ảnh.
 
 GIÁ SÁCH
-• Nút hình các quyển sách cạnh ☰. Nhấn vào một quyển để mở, Esc để đóng giá sách.
+• Nút hình các quyển sách ở góc trên bên phải. Nhấn vào một quyển để mở, Esc để đóng giá sách.
 • Sổ mới: đặt tên, chọn giấy, cỡ kẻ, kiểu bìa, màu bìa và gáy. Đổi bìa sau bằng nút …
   trên quyển sổ → Trang trí bìa. Kiểu Trang đầu lấy trang 1 làm bìa, PDF dùng sẵn kiểu này.
 • Bảng vô hạn hiện trên giá là một tấm bảng treo trong khung, không phải quyển sách. Chọn
@@ -113,7 +122,7 @@ GIÁ SÁCH
 • Xóa sổ trong nút … là xóa hẳn khỏi máy, không hoàn tác được.
 
 GIAO DIỆN
-• ☰ → Giao diện, hoặc nút bảng màu ở giá sách. Có tám bộ màu, gồm ba bộ tối. Chọn thêm
+• Cài đặt → Màu giao diện. Có tám bộ màu, gồm ba bộ tối. Chọn thêm
   màu nhấn, hoặc tự đặt màu thanh công cụ, mặt bàn và chữ. Chữ khó đọc trên nền đã chọn
   sẽ tự đậm hoặc sáng lên. Giấy luôn trắng để bài viết, bản in và máy khác giống nhau.
 
@@ -130,9 +139,9 @@ VIẾT
   thì nhạt, nhấn mạnh thì đậm dần. Thanh Độ đậm chỉnh ruột chì từ 4H tới 6B. Mỗi
   loại bút có tiếng ma sát riêng: viết nhanh thì tiếng cao hơn, nhấn mạnh thì to hơn. Trên
   bảng phấn xanh hoặc đen là tiếng phấn: chạm bảng kêu cạch, kéo đi thì xoẹt. Tắt bằng nút
-  loa, chỉnh âm lượng trong Cài đặt bút. Chuột không có lực nhấn nên tiếng chỉ đổi theo tốc độ. Bản Sổ Toán cũ mở sổ có
+  loa, chỉnh âm lượng trong Cài đặt → Bút. Chuột không có lực nhấn nên tiếng chỉ đổi theo tốc độ. Bản Sổ Toán cũ mở sổ có
   nét chì sẽ hiện thành nét bút thường.
-• Bảng vẽ: Cài đặt bút → Lực nhấn cho bảng vẽ. Khuếch đại làm nét nhẹ mảnh hơn và nét
+• Bảng vẽ: Cài đặt → Lực nhấn. Khuếch đại làm nét nhẹ mảnh hơn và nét
   mạnh đậm hơn. Lực tay chỉnh cho người nhấn nhẹ hoặc nhấn mạnh. Có ô viết thử, hiện
   lực bút đang báo về.
 • Con trỏ có hình công cụ đang cầm: cây bút mang màu mực đang chọn, bút tô sáng, cục
@@ -147,14 +156,14 @@ VIẾT
 • Dự đoán nét (bật sẵn, trong cài đặt bút) vẽ trước một đoạn ngắn theo hướng
   bút đang đi để mực bám sát đầu bút. Đoạn này chỉ hiện tạm và được thay bằng
   nét thật, không lưu vào bài.
-• Vào Bút → Cài đặt bút → Độ mượt. Mặc định 60%. Kéo về 0% để giữ nét gốc.
+• Vào Cài đặt → Bút → Độ mượt. Mặc định 60%. Kéo về 0% để giữ nét gốc.
   Bật lại Làm mượt khi viết để trở về mức gần nhất. Bộ lọc thích ứng với tốc độ
   viết và giữ góc gấp. Khi viết ký hiệu nhỏ, thử 30–45%. Nếu tay rung nhiều,
   thử 70–85%. Thanh này chỉ áp dụng cho nét mới.
 • Độ trễ thấp (tắt sẵn, trong cài đặt bút) vẽ mực ngay khi nhận điểm bút, không
   chờ khung hình. Nếu máy hỗ trợ, hệ thống vẽ thêm phần mực sát đầu bút. Hiệu quả
   tùy máy, màn hình và bút. Tắt nếu thấy nét nhấp nháy hoặc có vệt lạ.
-• Cài đặt bút → Ổn định nét (nâng cao) chỉnh hai bước lọc, có nét mẫu để xem
+• Cài đặt → Ổn định nét chỉnh hai bước lọc, có nét mẫu để xem
   trước. Mặc định là mức khuyên dùng, nhấn Dùng mức khuyên dùng để trở về.
   - Tiền xử lý: Quán tính cho nét lượn đều, Khối lượng lớn thì êm hơn, Lực cản
     lớn thì ít lượn quá đà. Vùng chết bỏ qua rung nhỏ hơn Bán kính.
@@ -184,13 +193,13 @@ VIẾT
   - Hình rỗng thì nhấn giữ vào đường viền, bên trong vẫn viết được.
   - Nhấn nhanh là chấm mực như thường, kể cả đè lên hình hay nét. Đang giữ mà đưa bút đi
     là viết. Giữ lâu hơn một giây thì mở vòng màu (xem dưới).
-  - Tắt được ở Cài đặt bút → Nhấn giữ để chọn.
-• Chọn xong về bút: bật ở Cài đặt bút, hoặc ở thanh dưới khi đang cầm công cụ Chọn. Khoanh
+  - Tắt được ở Cài đặt → Cử chỉ → Nhấn giữ để chọn.
+• Chọn xong về bút: bật ở Cài đặt → Cử chỉ, hoặc ở thanh dưới khi đang cầm công cụ Chọn. Khoanh
   hay nhấn chọn được rồi thì tự cầm lại bút; phần đã chọn vẫn kéo, xoay được.
 • Vẫy để cầm lại bút: đang cầm công cụ khác, không nhấn gì, vẫy nhanh bút hoặc chuột qua lại
-  vài lần trên không là cầm lại cây bút vừa dùng. Tắt được ở Cài đặt bút → Vẫy bút để cầm lại bút.
+  vài lần trên không là cầm lại cây bút vừa dùng. Tắt được ở Cài đặt → Cử chỉ → Vẫy bút để cầm lại bút.
 • Vòng màu: giữ yên bút, một vòng tròn quanh đầu bút vơi dần. Vơi hết (hơn một giây) thì
-  các màu mở ra. Đưa bút về phía một màu rồi thả để đổi, đưa về giữa rồi thả để thôi. Tắt ở Cài đặt bút → Giữ lâu để đổi
+  các màu mở ra. Đưa bút về phía một màu rồi thả để đổi, đưa về giữa rồi thả để thôi. Tắt ở Cài đặt → Cử chỉ → Giữ lâu để đổi
   màu; khi đó giữ quá 2 giây là một chấm mực.
 • Bút tô sáng: Gộp chỗ chồng nhau (bật sẵn) giữ một màu đều khi tô đè lên nhau. Tắt đi
   thì tô đè sẽ đậm dần. Nét đã tô trước đó giữ nguyên.
@@ -215,6 +224,7 @@ VIẾT
   thùng rác.
 • Gạch bỏ để xóa: đang cầm Bút hoặc Bút máy, gạch qua lại từ năm lượt trở lên, trùm lên chữ hoặc
   nét cần bỏ. Ctrl + Z để lấy lại, tắt được trong cài đặt bút.
+• Trên bảng xanh và bảng đen, tẩy là bông lau bảng, có tiếng lau khi bật âm thanh bút.
 • Laser có viền sáng, thấy rõ trên cả giấy trắng lẫn bảng đen. Nét hiện trong chốc lát rồi mờ dần, không lưu vào bài. Viết liền nhiều nét
   thì các nét chờ nhau và cùng mờ đi.
 
@@ -223,7 +233,7 @@ BẢNG VÔ HẠN
   bất cứ lúc nào ở nút Nền giấy trên thanh công cụ. Trên bảng phấn, mực đậm hiện thành
   phấn trắng, màu khác thành phấn màu. Màu gốc không mất: đổi về giấy trắng là như cũ.
   Xuất ảnh và PDF giữ nền xanh, có thêm PDF nền trắng để in.
-• Nút ☰ ở góc trái → Tạo bảng vô hạn. Bảng là một tờ giấy không có mép, viết
+• Nút + cạnh các tab → Tạo bảng vô hạn. Bảng là một tờ giấy không có mép, viết
   được về mọi phía. Bút, lasso, hình học, đồ thị, ảnh dùng như trong sổ.
 • Lăn chuột để đi lên xuống, Shift + lăn để đi ngang, Ctrl + lăn để thu phóng.
   Cũng có thể kéo bằng bàn tay, ngón tay hoặc giữ nút giữa chuột. Page Up / Down
@@ -299,6 +309,7 @@ LƯU VÀ CHUYỂN MÁY
 PHÍM TẮT
 B  Bút           F  Bút máy      M  Tô sáng      L  Đường và hình
 E  Tẩy           V  Chọn         H  Kéo trang    Delete  Xóa đối tượng hoặc trang đã chọn
+Ctrl + C / X / V  Sao chép, cắt, dán phần đã chọn. Dán vào chỗ con trỏ, dán được sang sổ khác
 Ctrl + D  Nhân đôi đối tượng     Ctrl + O  Mở tệp     Ctrl + S  Sao lưu
 Ctrl + Tab  Sang tab kế tiếp     Ctrl + W  Đóng tab đang mở
 Ctrl + Z / Ctrl + Y  Hoàn tác / Làm lại          Page Up / Down  Đổi trang
@@ -315,7 +326,7 @@ Vòng thu phóng: giữ H, hoặc cầm Bàn tay rồi nhấn giữ chuột hay 
     luôn ở yên.
   - Thả ở chỗ khác, hoặc nhấn Esc, là đóng. Dùng được cho bảng, trang, PDF bên cạnh và cả hai
     nửa khi chia đôi. Sổ nhiều trang quá thì Rộng chỉ hiện được chừng năm trang một lúc.
-  - Tắt được ở Cài đặt bút → Giữ bàn tay để thu phóng.
+  - Tắt được ở Cài đặt → Cử chỉ → Giữ bàn tay để thu phóng.
 Nhìn xuyên (chỉ có ở ứng dụng Sổ Toán trên Mac): giữ X là cả cửa sổ biến mất để xem thứ ở phía sau,
   ví dụ trình duyệt, và cuộn được trang đó. Thả X là sổ hiện lại ngay. Nhấn sang cửa sổ khác thì sổ
   cũng tự hiện lại. Không dùng được khi đang toàn màn hình, đang viết hoặc đang gõ chữ.

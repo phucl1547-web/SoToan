@@ -19,7 +19,7 @@ const shot=process.argv[2]
         window.up=()=>send('pointerup',q,0);if(stop)await new Promise(r=>setTimeout(r,stop));if(!keep)up()
       }
     })
-    if(board){await click('library');await click('newBoard');await p.fill('#name','Bút');await p.click('#ok');await p.waitForFunction(()=>document.body.classList.contains('board'));await ready()}else{await click('add');await wait(250)}
+    if(board){await click('openTab');await click('newBoard');await p.fill('#name','Bút');await p.click('#ok');await p.waitForFunction(()=>document.body.classList.contains('board'));await ready()}else{await click('add');await wait(250)}
     const objs=async()=>{await wait(420);await ready();return p.evaluate(async()=>{const db=await new Promise(r=>indexedDB.open('SoToanOffline').onsuccess=e=>r(e.target.result)),b=await new Promise(r=>db.transaction('books').objectStore('books').getAll().onsuccess=e=>r(e.target.result));db.close();const o=b.sort((x,y)=>y.at-x.at||0).flatMap(b=>b.pages).flatMap(g=>g.objs).filter(o=>o.nib||o.kind==='stroke');return o.map(o=>({...o,q:o.q&&[...o.q],w3:o.q?[...o.q].filter((v,i)=>i%3===2).map(v=>v/65535*2):o.pts.map(p=>p[2])}))})}
     // How wide the ink is along a row or a column of the page, in screen pixels
     const thick=(x,y,across='x')=>p.evaluate(([x,y,across])=>{const c=document.querySelector('#sheet'),r=c.getBoundingClientRect(),k=c.width/r.width,g=c.getContext('2d'),d=(across==='x'?g.getImageData(Math.round((x-25-r.left)*k),Math.round((y-r.top)*k),50*k,1):g.getImageData(Math.round((x-r.left)*k),Math.round((y-25-r.top)*k),1,50*k)).data;let s=0;for(let i=0;i<d.length;i+=4)s+=Math.max(0,255-d[i]-20)/(235-24);return s/k},[x,y,across])

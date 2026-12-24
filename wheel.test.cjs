@@ -48,7 +48,7 @@ const shot=process.argv[2]
     await done()
   }
   const off=async()=>{
-    const {p,objs,petals,press,done}=await open('reduce',false),n=(await objs()).length;await p.locator('[data-c=settings]').first().click();await p.locator('[data-c=dialing]').click();await p.keyboard.press('Escape')
+    const {p,objs,petals,press,done}=await open('reduce',false),n=(await objs()).length;await p.locator('[data-c=settings]').first().click();await p.click('[data-c=cat-touch]');await p.locator('[data-c=dialing]').click();await p.keyboard.press('Escape')
     await press(700,560);assert.equal((await petals()).length,0);await p.mouse.up();assert.equal((await objs()).length,n+1,'ink as before');await p.reload();await p.waitForTimeout(700);await press(760,600);assert.equal((await petals()).length,0,'remembered');await p.mouse.up();await done()
   }
   const sound=async()=>{

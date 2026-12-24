@@ -31,6 +31,11 @@ const shapes={
     const all='<path d="M2-5.4H25a2.6 2.6 0 0 1 2.6 2.6v5.6A2.6 2.6 0 0 1 25 5.4H2A2.6 2.6 0 0 1-.6 2.8v-5.6A2.6 2.6 0 0 1 2-5.4z"/>'
     return draw([6,25],held(6,25.5,rim(all)+`<g stroke="${dark}" stroke-width="1.4"><g fill="#4f8fe0">${all}</g><path fill="#ff9fa8" d="M10.5-5.4H2A2.6 2.6 0 0 0-.6-2.8v5.6A2.6 2.6 0 0 0 2 5.4h8.5z"/></g>`))
   },
+  // For the chalkboard: a block of wood with grey felt below, white with chalk where it wipes
+  felt(){
+    const all='<path d="M1.5-7H27a2.4 2.4 0 0 1 2.4 2.400V4.600A2.4 2.4 0 0 1 27 7H1.500A2.4 2.4 0 0 1-.9 4.600V-4.600A2.400 2.400 0 0 1 1.500-7z"/>'
+    return draw([6,25],held(6,25.5,rim(all)+`<g stroke="${dark}" stroke-width="1.4"><g fill="#c98d4f">${all}</g><path fill="#6b7479" d="M9.500-7H1.500A2.400 2.400 0 0 0-.9-4.600V4.600A2.400 2.400 0 0 0 1.500 7h8z"/><path fill="none" stroke="#eef0ea" stroke-width="1.5" stroke-linecap="round" d="M.7-4.400V4.400"/><path fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.100" d="M12.500-4.600H26"/></g>`))
+  },
   scissors(){
     const all='<circle cx="7.5" cy="8" r="3.6"/><circle cx="7.5" cy="24" r="3.6"/><path d="M10.2 10.6 26.5 25.5M10.2 21.4 26.5 6.5"/>'
     return draw([16,16],rim(all,2.2)+`<g fill="none" stroke="${dark}" stroke-width="2.2" stroke-linecap="round">${all}</g><circle cx="16" cy="16" r="1.5" fill="#e5484d"/>`)
@@ -40,6 +45,12 @@ const shapes={
 // The part of a stroke that goes is as large as this circle
 export const ring=r=>{
   const c=r+1.5,svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${2*c}" height="${2*c}"><circle cx="${c}" cy="${c}" r="${r}" fill="#ffffff80" stroke="#0c8e7e" stroke-width="1.5"/></svg>`
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}") ${Math.round(c)} ${Math.round(c)},crosshair`
+}
+// The same on a chalkboard: a felt eraser within the circle that it wipes clean
+export const feltRing=r=>{
+  const c=r+1.5,w=r*1.62,h=r*1.02,x=c-w/2,y=c-h/2,e=Math.min(3.5,r*.22)
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${2*c}" height="${2*c}"><circle cx="${c}" cy="${c}" r="${r}" fill="#ffffff1c" stroke="#f1f4ec" stroke-opacity=".75" stroke-width="1.2"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${e}" fill="#6b7479" stroke="${dark}"/><rect x="${x}" y="${y}" width="${w}" height="${h*.62}" rx="${e}" fill="#c98d4f" stroke="${dark}"/><path d="M${x+e} ${y+h*.16}H${x+w-e}" stroke="#fff" stroke-opacity=".5"/></svg>`
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}") ${Math.round(c)} ${Math.round(c)},crosshair`
 }
 export const pointer=(tool,color)=>shapes[tool](color)

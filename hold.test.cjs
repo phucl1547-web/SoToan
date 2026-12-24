@@ -78,7 +78,7 @@ const shot=process.argv[2]
     const f=await p.locator('.offer').boundingBox(),[fx,fy]=await at([100,100]),[gx]=await at([300,100]);assert(f.x<fx&&f.x>fx-12&&f.x+f.width>gx&&f.x+f.width<gx+12&&f.y<fy&&f.y+f.height>fy,'frame round the stroke '+JSON.stringify(f))
     await p.mouse.up();await is('pen',1,'selected, and the pen stays');assert.equal(await offered(),0);assert.equal(await cur(),'move');assert.deepEqual(await objs(),first);await K.press('Escape')
     // (with the colour wheel off, which otherwise opens there, see wheel.test.cjs)
-    await click('settings');await click('dialing');await K.press('Escape');await tap(200,100,2300);await is('pen',0);assert.equal((await objs()).length,3,'held on: ink');await K.press('Control+z')
+    await click('settings');await click('cat-touch');await click('dialing');await K.press('Escape');await tap(200,100,2300);await is('pen',0);assert.equal((await objs()).length,3,'held on: ink');await K.press('Control+z')
     // Moving off writes, also after the frame has shown, and also after two seconds
     for(const ms of [550,2300]){await p.mouse.move(...await at([200,100]));await p.mouse.down();await wait(ms);await p.mouse.move(...await at([260,220]),{steps:8});assert.equal(await offered(),0);await p.mouse.up();await is('pen',0);const l=await objs();assert.equal(l.length,3,'writes '+ms);assert(l[2].pts.length>4);near(l[2].pts[0][0],200,'from where it began');await K.press('Control+z')}
     assert.deepEqual(await objs(),first)
@@ -101,7 +101,7 @@ const shot=process.argv[2]
     await pick(200,160);await K.press('Escape');await is('pen',0);await pick(200,160);await click('done');await is('pen',0)
     for(const m of ['marker','fountain','line']){await click(m);if(m==='line')await K.press('Escape'),await K.press('l');await wait(30);await pick(200,160);await is(m,1);await K.press('Escape');await is(m,0)}
     // The other tools are as they were, and it can be turned off
-    await click('laser');await pick(200,160);await is('laser',0);await click('pen');await click('settings');await snap('-menu');await click('tapping');const m=(await objs()).length;await pick(200,160);await is('pen',0);assert.equal((await objs()).length,m+1)
+    await click('laser');await pick(200,160);await is('laser',0);await click('pen');await click('settings');await click('cat-touch');await snap('-menu');await click('tapping');await K.press('Escape');const m=(await objs()).length;await pick(200,160);await is('pen',0);assert.equal((await objs()).length,m+1)
     await p.reload();await p.waitForTimeout(600);await pick(250,160);await is('pen',0,'remembered');await done();console.log('taps ok')
   }
   // If wanted, the selection tool gives the pen back as soon as something is chosen
@@ -153,7 +153,7 @@ const shot=process.argv[2]
   }
   const board=async()=>{
     const {p,click,objs,path,tap,pick,offered,is,wait,ready,at,done}=await open(),K=p.keyboard
-    await click('library');await click('newBoard');await p.click('#ok');await wait(500);await ready()
+    await click('openTab');await click('newBoard');await p.click('#ok');await wait(500);await ready()
     await path([[300,300],[500,300]]);await pick(400,300);await is('pen',1);const a=await objs();assert.equal(a.length,1);await path([[400,300],[400,420]]);const b=await objs();assert.equal(b.length,1);assert.notDeepEqual(b,a);await tap(700,600);await is('pen',0);assert.equal((await objs()).length,1)
     await p.mouse.move(...await at([400,500]));await K.down('h');await path([[400,500],[500,600]]);await K.up('h');await is('pen',0);await pick(500,520);await is('pen',1,'after moving the view');await done();console.log('board ok')
   }

@@ -60,7 +60,7 @@ const S=[300,90],A=[205,330],B=[110,450],C=[420,450],D=[515,330],O=[312,390],mid
     await click('select');await tap(w);await click('#2060cf').catch(()=>{});await click('copy');assert.equal((await objs()).length,2);await p.keyboard.press('Delete');await tap(w);await click('split');o=await objs();assert.equal(o.length,12);assert.match(await p.locator('#dock').innerText(),/Đã chọn 12/)
     await path([[900,900]]);await tap(w);assert.equal(await has('rotate'),0,'stays apart');assert.equal((await objs()).length,12);await click('join');o=await objs();assert.equal(o.length,1);assert.equal(o[0].faces.length,6)
     // Kept in a file
-    const dir=fs.mkdtempSync(join(os.tmpdir(),'sotoan-sketch-')),before=await objs();await click('export');const [d]=await Promise.all([p.waitForEvent('download'),click('backup')]),f=join(dir,'a.sotoan');await d.saveAs(f);await click('library');const [fc]=await Promise.all([p.waitForEvent('filechooser'),click('import')]);await fc.setFiles(f);await p.waitForTimeout(500);await ready();await click('p1');assert.deepEqual(await objs(),before);fs.rmSync(dir,{recursive:true})
+    const dir=fs.mkdtempSync(join(os.tmpdir(),'sotoan-sketch-')),before=await objs();await click('export');const [d]=await Promise.all([p.waitForEvent('download'),click('backup')]),f=join(dir,'a.sotoan');await d.saveAs(f);await click('openTab');const [fc]=await Promise.all([p.waitForEvent('filechooser'),click('import')]);await fc.setFiles(f);await p.waitForTimeout(500);await ready();await click('p1');assert.deepEqual(await objs(),before);fs.rmSync(dir,{recursive:true})
     await done();console.log('changes ok')
   }
   const loose=async()=>{
@@ -77,11 +77,11 @@ const S=[300,90],A=[205,330],B=[110,450],C=[420,450],D=[515,330],O=[312,390],mid
     await done()
     const q=await open();await q.click('add');await q.click('shapes');await q.click('three');await q.click('shape-pyr4');let g=(await q.objs())[0],v=spots(g);await q.tool();await q.line(v[4],mid(v[1],v[2]));await q.click('select');await q.tap(mid(v[4],v[1]));let r=await q.objs();assert.equal(r.length,1);assert.equal(r[0].type,'pyr4');assert.equal(r[0].wires.length,1);assert.equal(r[0].aux[0].t,.5);await q.see('preset')
     // Switched off, ends stay where the pen was
-    await q.click('pen');await q.click('settings');await q.click('catch');await q.tool();await q.line([650,60],[750,60]);await q.line([754,63],[850,90]);r=await q.objs();assert(Math.abs(r.at(-1).pts[0][0]-754)<1)
+    await q.click('pen');await q.click('settings');await q.click('cat-touch');await q.click('catch');await q.p.keyboard.press('Escape');await q.tool();await q.line([650,60],[750,60]);await q.line([754,63],[850,90]);r=await q.objs();assert(Math.abs(r.at(-1).pts[0][0]-754)<1)
     await q.done();console.log('by hand ok')
   }
   const board=async()=>{
-    const {p,click,objs,ready,has,tool,see,done}=await open();await click('library');await click('newBoard');await p.fill('#name','Khối');await p.click('#ok');await p.waitForFunction(()=>document.body.classList.contains('board'));await ready()
+    const {p,click,objs,ready,has,tool,see,done}=await open();await click('openTab');await click('newBoard');await p.fill('#name','Khối');await p.click('#ok');await p.waitForFunction(()=>document.body.classList.contains('board'));await ready()
     const drag=async(a,b)=>{await p.mouse.move(...a);await p.mouse.down();if(b)await p.mouse.move(...b,{steps:6});await p.mouse.up()}
     await p.mouse.move(700,500);await p.mouse.wheel(400,300);await p.waitForTimeout(80);await tool()
     const s=[600,200],q=[[430,560],[760,600],[860,480]];for(const [a,b] of [[s,q[0]],[s,q[1]],[s,q[2]],[q[0],q[1]],[q[1],q[2]],[q[2],q[0]]])await drag(off(a,2,3),off(b,-4,2))

@@ -80,7 +80,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{PDF
   const off=async()=>{
     const o=await open('reduce'),{M,K,wait,isOpen,z,at}=o;await board(o)
     await M.move(600,420);await K.down('h');await wait(550);assert(await isOpen());await M.move(...await at('near'));await K.up('h');await wait(80);assert.equal(await z(),200,'at once')
-    await o.run('settings');await o.p.locator('#pop [data-c=zoomDial]').click();await K.press('Escape');for(const again of [0,1]){if(again){await o.p.reload();await o.ready();await wait(400)}await M.move(600,425);await K.down('h');await wait(950);assert(!await isOpen());await K.up('h');await wait(100)}
+    await o.run('cat-touch');await o.p.locator('#setup [data-c=zoomDial]').click();await K.press('Escape');for(const again of [0,1]){if(again){await o.p.reload();await o.ready();await wait(400)}await M.move(600,425);await K.down('h');await wait(950);assert(!await isOpen());await K.up('h');await wait(100)}
     await o.done();console.log('setting ok')
   }
   const bad=(await Promise.allSettled([onBoard(),onPages(),halves(),off()])).filter(r=>r.reason);for(const r of bad)console.error(r.reason);await browser.close();process.exit(bad.length?1:0)

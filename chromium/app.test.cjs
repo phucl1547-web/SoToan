@@ -5,7 +5,7 @@ const exe=join(__dirname,'Sổ Toán.app/Contents/MacOS/Electron'),tmp=fs.mkdtem
 const ready=p=>p.waitForFunction(()=>document.querySelector('#status')?.innerText.includes('✓'))
 const strokes=p=>p.evaluate(async()=>{const db=await new Promise(r=>indexedDB.open('SoToanOffline').onsuccess=e=>r(e.target.result)),b=await new Promise(r=>db.transaction('books').objectStore('books').getAll().onsuccess=e=>r(e.target.result));db.close();return Object.fromEntries(b.filter(b=>b.pages).map(b=>[b.title,b.pages.reduce((n,g)=>n+g.objs.length,0)]))})
 const line=async(p,y)=>{await p.mouse.move(500,y);await p.mouse.down();await p.mouse.move(760,y+25,{steps:6});await p.mouse.up()}
-const start=async(name,older)=>{const a=await _electron.launch({executablePath:exe,env:env(name,older)}),p=await a.firstWindow();p.setDefaultTimeout(8000);await ready(p);return [a,p]}
+const start=async(name,older)=>{const a=await _electron.launch({executablePath:exe,env:env(name,older)}),p=await a.firstWindow();p.setDefaultTimeout(8000);await ready(p);await p.waitForSelector('#shelf .item');await p.click('#shelf .resume');await p.waitForSelector('#shelf',{state:'hidden'});await p.waitForTimeout(150);return [a,p]}
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0)
 // Where the ink around a point lies, and how much there is of it, from a copy of the paper
 const inkAt=(p,x,y,a,b)=>p.evaluate(([x,y,a,b])=>{const s=document.querySelector('#sheet'),r=s.getBoundingClientRect(),k=s.width/r.width,w=Math.round(a*2*k),h=Math.round(b*2*k),t=document.createElement('canvas');t.width=w;t.height=h;const c=t.getContext('2d');c.drawImage(s,(x-a-r.left)*k,(y-b-r.top)*k,w,h,0,0,w,h);const d=c.getImageData(0,0,w,h).data;let n=0,X=0,Y=0;for(let i=0;i<d.length;i+=4){const v=255-d[i];if(v<110||d[i+3]<200)continue;const j=i/4;n+=v;X+=v*(j%w+.5);Y+=v*((j/w|0)+.5)}return n?{n:n/k/k,off:Math.hypot(X/n/k-a,Y/n/k-b)}:null},[x,y,a,b])
@@ -56,17 +56,17 @@ const press=async(p,x,y)=>{fs.rmSync(join(tmp,'pressed'),{force:true});fs.writeF
         // The three buttons are where macOS draws them: on the glass in the simple view, also after they stepped aside
         const seated=async t=>{const s=await spot();assert.deepEqual(s,simple?{x:24,y:9,shown:1}:{x:13,y:12,shown:1},t+about)};await seated('buttons, ')
         if(simple){await p.evaluate(()=>document.body.classList.add('tuck'));await wait(250);assert.equal((await spot()).shown,0,'out of the way of the pen');await p.evaluate(()=>document.body.classList.remove('tuck'));await wait(700);await seated('buttons back, ')}
-        const st=await box('#strip'),sp=await box('#splitView'),pl=await box('#plain'),ti=await box('#title');assert(x>=at.x+58&&x<at.x+90,'room for the buttons '+about);assert(ti.x-sp.x-sp.width>=120,'always an empty place '+about)
+        const st=await box('#strip'),sp=await box('#splitView'),pl=await box('#plain'),ti=await box('#title');const more=await box('#spare');assert(x>=at.x+58&&x<at.x+90,'room for the buttons '+about+' '+(x-at.x));assert(more.width>=24&&more.width<=30&&(!simple||x-at.x-54<=35)&&(simple||ti.x-sp.x-sp.width>=120),'always an empty place '+about)
         const w=await p.locator('.tab').evaluateAll(l=>l.map(e=>e.offsetWidth));assert(Math.max(...w)<=210&&Math.min(...w)>=76,w.join());if(want===20)assert(await p.locator('#strip').evaluate(e=>e.scrollWidth>e.clientWidth+100),'the tabs scroll')
         await p.evaluate(()=>{deaf=true})
-        for(const e of await p.locator('#strip .tab .name,#strip .tab .shut,#openTab,#splitView,#plain').all()){
-          const q=await e.boundingBox(),id=await e.getAttribute('data-c'),inTabs=!/^(openTab|splitView|plain)$/.test(id);if(inTabs&&(q.x<st.x||q.x+q.width>st.x+st.width+1))continue
+        for(const e of await p.locator('#strip .tab .name,#strip .tab .shut,#openTab,#splitView,#shelves,#gear,#plain').all()){
+          const q=await e.boundingBox(),id=await e.getAttribute('data-c'),inTabs=!/^(openTab|splitView|shelf|setup|plain)$/.test(id);if(inTabs&&(q.x<st.x||q.x+q.width>st.x+st.width+1))continue
           for(const [u,v] of want===20?[[.5,.5]]:[[.5,.5],[.15,.4],[.82,.7]]){await p.evaluate(()=>{got=''});const to=await press(p,q.x+q.width*u,Math.max(6,q.y+q.height*v));await wait(30);assert.deepEqual([to,await p.evaluate(()=>got)],['page',id],`${id} ${u} ${about}`)}
         }
-        const s=sp.x+sp.width,row=simple?[6,18,31]:[6,18,33];for(const y of row)for(const x of [at.x+58,s+10,s+60,(s+ti.x)/2,ti.x-8,ti.x+ti.width/2])assert.equal(await press(p,x,y),'window',`moves the window: ${x} ${y} ${about}`)
+        const s=sp.x+sp.width,row=simple?[6,18,31]:[6,18,33];for(const y of row)for(const u of simple?[at.x+58,x-20,x-8,ti.x+ti.width/2,more.x+12,more.x+more.width-12]:[at.x+58,s+10,s+60,(s+ti.x)/2,ti.x-8,ti.x+ti.width/2,more.x+more.width/2])assert.equal(await press(p,u,y),'window',`moves the window: ${u} ${y} ${about}`);if(simple&&want<20)for(const y of [14,30])assert.equal(await press(p,(s+ti.x)/2,y),'page','between the two plates one can write '+about)
         assert.equal(await press(p,(s+ti.x)/2,simple?42:120),'page','what is below '+about);await wait(60);await p.evaluate(()=>{deaf=false})
         if(process.argv[2])await p.screenshot({path:process.argv[2].replace('.png',`-${want}-${simple?'simple':'full'}.png`)})
-        await full(true);await wait(250);assert(await left()<x-55,'the tabs move back');await full(false);await wait(250);assert.equal(await left(),x)
+        await full(true);await wait(250);assert(await left()<x-(simple?70:55),'the tabs move back');await full(false);await wait(250);assert.equal(await left(),x)
       }
     }
     // A real click on the cross closes, one on a tab opens it, and two on the empty place zoom the window

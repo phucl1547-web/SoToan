@@ -51,7 +51,7 @@ const shot=process.argv[2]
   }
   const board=async()=>{
     const {p,click,pick,objs,path,dark,ready,done}=await open(1024),dir=fs.mkdtempSync(join(os.tmpdir(),'sotoan-fig-'))
-    await click('library');await click('newBoard');await p.fill('#name','Hình');await p.click('#ok');await p.waitForFunction(()=>document.body.classList.contains('board'));await ready()
+    await click('openTab');await click('newBoard');await p.fill('#name','Hình');await p.click('#ok');await p.waitForFunction(()=>document.body.classList.contains('board'));await ready()
     await pick('arrows');await path([[100,150],[300,150]]);assert(await p.evaluate(()=>{const d=document.querySelector('#dock');return d.scrollWidth-d.clientWidth})<=0,'toolbar fits')
     await pick('star-fill');await path([[400,100],[600,300]]);await pick('pill');await click('style-dot');await path([[650,100],[850,200]]);let o=await objs();assert.equal(o.length,3);assert.equal(o[0].tip,'both');assert.equal(o[2].dash,'dot')
     // Scrolling repaints arrowheads and shapes exactly

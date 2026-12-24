@@ -8,7 +8,7 @@ const shot=process.argv[2]
     p.setDefaultTimeout(6000);p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>m.type()==='error'&&errors.push(m.text()))
     const ready=()=>p.waitForFunction(()=>document.querySelector('#status').innerText.includes('✓')),click=k=>p.locator(`[data-c="${k}"]`).first().click()
     await p.goto(pathToFileURL(resolve('app/index.html')).href);await ready()
-    if(board){await click('library');await click('newBoard');await p.fill('#name','Tẩy');await p.click('#ok');await p.waitForFunction(()=>document.body.classList.contains('board'))}else await click('add')
+    if(board){await click('openTab');await click('newBoard');await p.fill('#name','Tẩy');await p.click('#ok');await p.waitForFunction(()=>document.body.classList.contains('board'))}else await click('add')
     await ready()
     const objs=async()=>{await p.waitForTimeout(430);await ready();return p.evaluate(async()=>{const db=await new Promise(r=>indexedDB.open('SoToanOffline').onsuccess=e=>r(e.target.result)),get=(t,f,k)=>new Promise(r=>db.transaction(t).objectStore(t)[f](k).onsuccess=e=>r(e.target.result)),last=(await get('info','getAll')).sort((a,b)=>b.at-a.at)[0],b=await get('books','get',last.id);db.close();return b.pages[b.index].objs})}
     const at=async([x,y])=>{const b=await p.locator('#live').boundingBox(),k=board?1:Math.min(1.07,b.width/1000);return [b.x+x*k,b.y+y*k]}
@@ -81,7 +81,7 @@ const shot=process.argv[2]
     const mac=await p.evaluate(()=>navigator.platform.includes('Mac'))
     assert.match(await p.locator('#toast').innerText(),mac?/⌘ Z/:/Ctrl \+ Z/)
     await click('undo');assert.deepEqual(await objs(),o);await path(zig(300,300,90,40,8));assert.equal((await objs()).length,5,'on empty paper it is a drawing');await click('undo')
-    await click('settings');await click('scratch');await path(zig(92,95,92,40,8));assert.equal((await objs()).length,5,'switched off');await done();console.log('scratch ok')
+    await click('settings');await click('cat-touch');await click('scratch');await p.keyboard.press('Escape');await path(zig(92,95,92,40,8));assert.equal((await objs()).length,5,'switched off');await done();console.log('scratch ok')
   }
   const narrow=async()=>{const {p,click,done}=await open({board:true,width:1024});await click('erase');await click('rub-part');const d=await p.evaluate(()=>{const d=document.querySelector('#dock');return d.scrollWidth-d.clientWidth});assert(d<=0,'toolbar fits '+d);await done();console.log('narrow ok')}
   try{const bad=(await Promise.allSettled([part(false),part(true),trim(),solid(),limits(),scratch().then(narrow)])).filter(r=>r.reason);for(const r of bad)console.error(r.reason);if(bad.length)throw Error(bad.length+' failed');console.log('Passed the eraser')}finally{await browser.close()}

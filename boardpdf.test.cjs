@@ -11,7 +11,7 @@ const {resolve}=require('node:path'),{pathToFileURL}=require('node:url'),fs=requ
     p.setDefaultTimeout(9000);p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>m.type()==='error'&&errors.push(m.text()))
     const ready=async()=>{await p.waitForTimeout(500);await p.waitForFunction(()=>document.querySelector('#status').textContent.includes('✓'))}
     const t={c,p,errors,ready,click:k=>p.locator(`[data-c="${k}"]`).first().click(),
-      board:async()=>{await t.click('library');await t.click('newBoard');await p.fill('#name','Bảng');await p.click('#ok');await p.waitForFunction(()=>document.body.classList.contains('board'));await ready()},
+      board:async()=>{await t.click('openTab');await t.click('newBoard');await p.fill('#name','Bảng');await p.click('#ok');await p.waitForFunction(()=>document.body.classList.contains('board'));await ready()},
       books:async()=>{await p.waitForTimeout(1000);await ready();return p.evaluate(async()=>{const get=r=>new Promise(ok=>r.onsuccess=()=>ok(r.result)),db=await get(indexedDB.open('SoToanOffline')),all=await get(db.transaction('books').objectStore('books').getAll());db.close();return all.filter(b=>b.pages[0].board).map(b=>({slides:b.slides?.length,open:b.reader?.open,pages:b.pages.length,slide:b.pages[0].slide,cam:b.pages[0].cam,objs:b.pages[0].objs.map(o=>({kind:o.kind,x:o.x,y:o.y,w:o.w,h:o.h}))}))})},
       pick:async go=>{const [f]=await Promise.all([p.waitForEvent('filechooser'),go()]);await f.setFiles(file);await p.waitForSelector('.slide.active');await ready()},
       stroke:async(x,y)=>{const r=await p.locator('#stage').boundingBox();await p.mouse.move(r.x+x,r.y+y);await p.mouse.down();await p.mouse.move(r.x+x+120,r.y+y+40,{steps:8});await p.mouse.up();await p.waitForTimeout(150)}}

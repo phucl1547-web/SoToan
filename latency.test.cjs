@@ -16,10 +16,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pat
         D.updateInkTrailStartPoint=function(...a){try{u.apply(this,a);m.trail++}catch(e){m.failed.push(e.message);throw e}}}
     },windows)
     const ready=()=>p.waitForFunction(()=>document.querySelector('#status').innerText.includes('✓'))
-    const click=k=>p.locator(`#dock [data-c="${k}"], #pop [data-c="${k}"], aside [data-c="${k}"], #bar [data-c="${k}"], #actions [data-c="${k}"]`).first().click()
+    const click=k=>p.locator(`#dock [data-c="${k}"], #setup [data-c="${k}"], #pop [data-c="${k}"], aside [data-c="${k}"], #bar [data-c="${k}"], #actions [data-c="${k}"]`).first().click()
     await p.goto(pathToFileURL(resolve('app/index.html')).href);await ready()
     if(fast){await click('settings');await click('fast');await p.reload();await ready()}
-    await click('add');await click('settings');assert.equal(await p.getAttribute('#pop [data-c=fast]','aria-checked'),String(fast));await p.mouse.click(5,845)
+    await click('add');await click('settings');assert.equal(await p.getAttribute('#setup [data-c=fast]','aria-checked'),String(fast));await p.mouse.click(5,845)
     const b=await p.locator('#live').boundingBox(),s=await c.newCDPSession(p)
     const ev=(type,x,y)=>s.send('Input.dispatchMouseEvent',{type,x:b.x+x,y:b.y+y,button:'left',buttons:type==='mouseReleased'?0:1,pointerType:'pen',force:type==='mouseReleased'?0:.5,clickCount:type==='mouseMoved'?0:1})
     const draw=async(y,amp,hold=0)=>{await ev('mousePressed',100,y);const sent=[];for(let i=1;i<=110;i++){sent.push(ev('mouseMoved',100+i*3,y+amp*Math.sin(i/9)));if(i%2)await p.waitForTimeout(3)}
