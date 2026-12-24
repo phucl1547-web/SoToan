@@ -1228,6 +1228,8 @@ function hang(){
   all('#tabs .lid').forEach((l,i)=>{const w=l.offsetWidth,h=l.offsetHeight;if(w)grind('lid'+i,w,h,{radius:Math.min(20,h/2),rim:18,bend:22,frost:(1-clear/100)*8+1.2})})
 }
 {const o=new ResizeObserver(()=>hang());for(const e of all('#strip,#tabs .lid'))o.observe(e)}
+// The open tab stays in sight when the bar gets narrower
+new ResizeObserver(()=>{if(!$('.tab.moving'))$('.tab.on')?.scrollIntoView({block:'nearest',inline:'nearest'})}).observe($('#strip'))
 // The pages of the simple view: a glass drawer that slides in from the left over the half in use. The toolbar steps
 // aside with it.
 const leafing=()=>document.body.classList.contains('leafing')

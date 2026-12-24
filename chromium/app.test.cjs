@@ -1,7 +1,7 @@
 // The finished Mac app with its own Chromium: saving when it quits, one window only, and notebooks copied from the version
 // that ran in Chrome. Everything happens in temporary folders. node chromium/app.test.cjs
 const {_electron,chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs'),os=require('os'),{join}=require('path'),{pathToFileURL}=require('url'),{spawnSync}=require('child_process')
-const exe=join(__dirname,'Sổ Toán.app/Contents/MacOS/Electron'),tmp=fs.mkdtempSync(join(os.tmpdir(),'sotoan-chromium-')),env=(name,older='none')=>({...process.env,SOTOAN_DATA:join(tmp,name),SOTOAN_OLDER:join(tmp,older)})
+const exe=join(__dirname,'Sổ Toán.app/Contents/MacOS/Electron'),tmp=fs.mkdtempSync(join(os.tmpdir(),'sotoan-chromium-')),env=(name,older='none')=>({...process.env,SOTOAN_CLICKS:tmp,DYLD_INSERT_LIBRARIES:join(tmp,'clicks.dylib'),SOTOAN_DATA:join(tmp,name),SOTOAN_OLDER:join(tmp,older)})
 const ready=p=>p.waitForFunction(()=>document.querySelector('#status')?.innerText.includes('✓'))
 const strokes=p=>p.evaluate(async()=>{const db=await new Promise(r=>indexedDB.open('SoToanOffline').onsuccess=e=>r(e.target.result)),b=await new Promise(r=>db.transaction('books').objectStore('books').getAll().onsuccess=e=>r(e.target.result));db.close();return Object.fromEntries(b.filter(b=>b.pages).map(b=>[b.title,b.pages.reduce((n,g)=>n+g.objs.length,0)]))})
 const line=async(p,y)=>{await p.mouse.move(500,y);await p.mouse.down();await p.mouse.move(760,y+25,{steps:6});await p.mouse.up()}
@@ -14,6 +14,9 @@ const tablet=async p=>{const c=await p.context().newCDPSession(p),send=(type,x,y
   return async(x,y,to,force)=>{await send('mouseMoved',x,y,0);await send('mousePressed',x,y,force);for(let i=1;to&&i<=12;i++)await send('mouseMoved',x+to*i/12,y,force);await send('mouseReleased',x+to,y,0)}}
 // Some versions of Playwright answer the question whether to leave after it has gone. That is not about the app
 process.on('unhandledRejection',e=>{if(/No dialog is showing/.test(e?.message))return;console.error(e);process.exit(1)})
+// Real presses of the mouse, see clicks.m
+const lib=join(tmp,'clicks.dylib');spawnSync('xcrun',['clang','-fobjc-arc','-dynamiclib','-framework','Cocoa',join(__dirname,'clicks.m'),'-o',lib],{stdio:'inherit'})
+const press=async(p,x,y)=>{fs.rmSync(join(tmp,'pressed'),{force:true});fs.writeFileSync(join(tmp,'press.new'),x+' '+y);fs.renameSync(join(tmp,'press.new'),join(tmp,'press'));for(let i=0;i<100;i++){await p.waitForTimeout(20);if(fs.existsSync(join(tmp,'pressed')))return fs.readFileSync(join(tmp,'pressed'),'utf8')}throw Error('no answer to a press')}
 ;(async()=>{try{
   let [a,p]=await start('own')
   assert.equal(await p.evaluate(()=>typeof require+typeof process+typeof module),'undefinedundefinedundefined','the page is an ordinary page')
@@ -35,27 +38,50 @@ process.on('unhandledRejection',e=>{if(/No dialog is showing/.test(e?.message))r
   // Another start ends by itself and leaves the one window there is
   const t=Date.now(),r=spawnSync(exe,[],{env:env('own'),timeout:15000});assert.equal(r.status,0,'second start '+r.stderr);assert(Date.now()-t<14000);await p.waitForTimeout(200)
   assert.equal(await a.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().length),1,'one window')
-  // No title bar: room for the three buttons beside the tabs, none in full screen, and only what is empty moves the window
+  await a.close()
+  // No title bar, and tabs as in Chrome: with few and with many of them every tab and button gets its clicks, while all the
+  // rest of the row moves the window. There is room for the three buttons of the window, and none in full screen
+  ;[a,p]=await start('tabs')
   {
     const wait=t=>p.waitForTimeout(t),run=k=>p.evaluate(k=>{const b=document.createElement('button');b.dataset.c=k;document.body.append(b);b.click();b.remove()},k),full=v=>a.evaluate(({BrowserWindow},v)=>BrowserWindow.getAllWindows()[0].webContents.send('full',v),v)
-    const spot=()=>a.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].getWindowButtonPosition()),left=()=>p.evaluate(()=>[...document.querySelectorAll('#leaves,.tab')].filter(e=>e.getClientRects().length).reduce((n,e)=>Math.min(n,e.getBoundingClientRect().left),1e4))
-    const grips=()=>p.evaluate(()=>{const at=e=>getComputedStyle(e).webkitAppRegion,no=[];for(const q of ['.tab','#openTab','#splitView','#plain'])for(const e of document.querySelectorAll(q))if(e.getClientRects().length&&at(e)!=='no-drag')no.push(q);return no})
+    const spot=()=>a.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].getWindowButtonPosition()),box=q=>p.locator(q).first().boundingBox(),left=async()=>(await box(await p.locator('#leaves').isVisible()?'#leaves':'#strip')).x
     assert.deepEqual(await a.evaluate(({BrowserWindow})=>{const w=BrowserWindow.getAllWindows()[0],b=w.getBounds(),c=w.getContentBounds();return [c.y-b.y,c.height-b.height]}),[0,0],'the page reaches to the top')
-    const was=await p.evaluate(()=>document.body.classList.contains('simple'))
-    for(const simple of [was,!was]){
-      if(simple!==was)await run('plain');await wait(700);const at=await spot(),x=await left();assert(x>=at.x+58&&x<at.x+90,`room for the buttons: ${x} ${JSON.stringify(at)}`);assert.deepEqual(await grips(),[])
-      if(process.argv[2])await p.screenshot({path:process.argv[2].replace('.png',simple?'-simple.png':'-full.png')})
-      await full(true);await wait(300);assert(await left()<x-55,'the tabs move back');await full(false);await wait(300);assert.equal(await left(),x)
-      const b=await p.locator('#splitView').boundingBox();assert(b.y>=0&&b.y<14&&b.height>=27)
+    await p.evaluate(()=>{window.got='';addEventListener('pointerdown',e=>{got=e.target.closest('[data-c]')?.dataset.c||''},true);addEventListener('click',e=>{if(window.deaf)e.stopImmediatePropagation()},true)})
+    let count=1;for(const want of [1,5,20]){
+      while(count<want){await run('newBoard');await wait(100);await p.click('#ok');await p.waitForFunction(n=>document.querySelectorAll('.tab').length===n,++count);await wait(120)}
+      await run('pan')
+      for(let view=0;view<2;view++){
+        await run('plain');await wait(750);const simple=await p.evaluate(()=>document.body.classList.contains('simple')),about=`${want} tabs, simple ${simple}`
+        const at=await spot(),x=await left(),st=await box('#strip'),sp=await box('#splitView'),pl=await box('#plain'),ti=await box('#title');assert(x>=at.x+58&&x<at.x+90,'room for the buttons '+about);assert(ti.x-sp.x-sp.width>=120,'always an empty place '+about)
+        const w=await p.locator('.tab').evaluateAll(l=>l.map(e=>e.offsetWidth));assert(Math.max(...w)<=210&&Math.min(...w)>=76,w.join());if(want===20)assert(await p.locator('#strip').evaluate(e=>e.scrollWidth>e.clientWidth+100),'the tabs scroll')
+        await p.evaluate(()=>{deaf=true})
+        for(const e of await p.locator('#strip .tab .name,#strip .tab .shut,#openTab,#splitView,#plain').all()){
+          const q=await e.boundingBox(),id=await e.getAttribute('data-c'),inTabs=!/^(openTab|splitView|plain)$/.test(id);if(inTabs&&(q.x<st.x||q.x+q.width>st.x+st.width+1))continue
+          for(const [u,v] of want===20?[[.5,.5]]:[[.5,.5],[.15,.4],[.82,.7]]){await p.evaluate(()=>{got=''});const to=await press(p,q.x+q.width*u,Math.max(6,q.y+q.height*v));await wait(30);assert.deepEqual([to,await p.evaluate(()=>got)],['page',id],`${id} ${u} ${about}`)}
+        }
+        const s=sp.x+sp.width,row=simple?[6,18,31]:[6,18,33];for(const y of row)for(const x of [at.x+58,s+10,s+60,(s+ti.x)/2,ti.x-8,ti.x+ti.width/2])assert.equal(await press(p,x,y),'window',`moves the window: ${x} ${y} ${about}`)
+        assert.equal(await press(p,(s+ti.x)/2,simple?42:120),'page','what is below '+about);await wait(60);await p.evaluate(()=>{deaf=false})
+        if(process.argv[2])await p.screenshot({path:process.argv[2].replace('.png',`-${want}-${simple?'simple':'full'}.png`)})
+        await full(true);await wait(250);assert(await left()<x-55,'the tabs move back');await full(false);await wait(250);assert.equal(await left(),x)
+      }
     }
-    await run('plain');await wait(700);console.log('window without a title bar ok')
+    // A real click on the cross closes, one on a tab opens it, and two on the empty place zoom the window
+    const hit=async q=>{const b=await box(q);await press(p,b.x+b.width/2,b.y+b.height/2);await wait(600)};await hit('.tab.on .shut');assert.equal(await p.locator('.tab').count(),19)
+    const id=await p.evaluate(()=>{const s=document.querySelector('#strip').getBoundingClientRect();return [...document.querySelectorAll('.tab:not(.on)')].find(e=>{const r=e.getBoundingClientRect();return r.left>=s.left&&r.right<=s.right}).dataset.id});await hit(`.tab[data-id="${id}"] .name`);assert.equal(await p.locator('.tab.on').getAttribute('data-id'),id)
+    const size=()=>a.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].getBounds().width),was=await size(),g=await box('#tabGap');fs.writeFileSync(join(tmp,'twice'),'');await press(p,g.x+g.width/2,18);await wait(900);assert.notEqual(await size(),was,'zoomed');// A dialog that reaches over the bar gets its clicks
+    {const b=await p.locator('#tabGap').boundingBox(),x=b.x+b.width/2,y=b.y+b.height/2;assert.equal(await press(p,x,y),'window','the empty part of the bar')
+    await p.evaluate(()=>{const d=document.createElement('dialog');d.id='tall';d.style.cssText='position:fixed;inset:0;width:100%;height:90%;max-width:none;margin:0';document.body.append(d);d.showModal()});await p.waitForTimeout(300)
+    assert.equal(await press(p,x,y),'page','a dialog over the bar');await p.evaluate(()=>document.querySelector('#tall').remove());await p.waitForTimeout(200)}
+    console.log('tabs in place of the title bar ok')
   }
+  await a.close();[a,p]=await start('own')
   // Held down, X hides the window; letting go, another key or losing the focus brings it back at once
   {
     const seen=()=>a.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].getOpacity()),
       // Keys as the window gets them from the Mac: those of Playwright go straight to the page
       key=(type,keyCode='x',modifiers=[])=>a.evaluate(({BrowserWindow},e)=>BrowserWindow.getAllWindows()[0].webContents.sendInputEvent(e),{type,keyCode,modifiers}),K={down:(k,again)=>key('keyDown',k,again?['isAutoRepeat']:[]),up:k=>key('keyUp',k),press:async k=>{await key('keyDown',k);await key('keyUp',k)}},wait=t=>p.waitForTimeout(t),blur=()=>a.evaluate(({BrowserWindow})=>{BrowserWindow.getAllWindows()[0].emit('blur')})
-    const hold=async()=>{await K.down('x');await wait(120);assert.equal(await seen(),0,'invisible while held')}
+    let slowest=0
+    const hold=async()=>{const t=Date.now();await K.down('x');while(await seen()&&Date.now()-t<1500)await wait(15);assert.equal(await seen(),0,'invisible while held');slowest=Math.max(slowest,Date.now()-t)}
     assert.equal(await seen(),1);for(let i=0;i<3;i++){await hold();await K.down('x',true);await wait(60);assert.equal(await seen(),0,'also while the key repeats');await K.up('x');await wait(60);assert.equal(await seen(),1,'back')}
     await hold();await blur();assert.equal(await seen(),1,'another window in front');await K.down('x',true);await wait(120);assert.equal(await seen(),1,'and it stays');await K.up('x')
     await hold();await K.press('Shift');await wait(60);assert.equal(await seen(),1,'any other key');await K.up('x')
@@ -64,7 +90,7 @@ process.on('unhandledRejection',e=>{if(/No dialog is showing/.test(e?.message))r
     // A quick tap leaves it in sight, and neither typing nor drawing hides it
     for(let i=0;i<5;i++)await K.press('x');await wait(100);assert.equal(await seen(),1,'after quick taps')
     await p.mouse.move(500,300);await p.mouse.down();await p.mouse.move(560,320,{steps:4});await K.down('x');await wait(100);assert.equal(await seen(),1,'not while drawing');await K.up('x');await p.mouse.move(700,310,{steps:4});await p.mouse.up();await wait(900);assert.equal(sum(await strokes(p)),n0+1,'the stroke is kept');await p.keyboard.press('Meta+z');await wait(900);assert.equal(sum(await strokes(p)),n0)
-    await p.evaluate(()=>{const i=document.createElement('input');i.id='typed';document.body.append(i);i.focus()});await K.down('x');await wait(100);assert.equal(await seen(),1,'not while typing');await K.up('x');await p.evaluate(()=>document.querySelector('#typed').remove());console.log('looking through ok')
+    await p.evaluate(()=>{const i=document.createElement('input');i.id='typed';document.body.append(i);i.focus()});await K.down('x');await wait(100);assert.equal(await seen(),1,'not while typing');await K.up('x');await p.evaluate(()=>document.querySelector('#typed').remove());console.log('looking through ok, at most',slowest,'ms')
   }
   // Quit in the middle of saving, three times
   for(let i=0;i<3;i++){

@@ -41,6 +41,8 @@ BẮT ĐẦU
   mới hoặc mở tệp; trong hộp chọn tệp có thể chọn nhiều PDF, .sotoan cùng lúc.
   - Nhấn × hoặc nút giữa chuột để đóng tab. Sổ không bị xóa, mở lại từ nút +.
   - Kéo tab sang ngang bằng chuột hoặc bút để đổi thứ tự. Nhấn đúp để đổi tên sổ.
+  - Mở nhiều tab thì các tab hẹp dần, sau đó hàng tab cuộn ngang được.
+  - App trên Mac: kéo chỗ trống của hàng tab để dời cửa sổ, nhấn đúp để phóng to.
   - Lần mở app sau, các tab vẫn còn. Bốn sổ dùng gần nhất giữ được Hoàn tác; các
     tab khác được cất khỏi bộ nhớ cho nhẹ máy nên khi quay lại không hoàn tác được
     các bước cũ, bài viết vẫn đủ.
