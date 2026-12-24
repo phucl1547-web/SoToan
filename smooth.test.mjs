@@ -51,6 +51,9 @@ for(const level of [1,30,60,100]){
   let tail=[],prefix=0
   for(let n=1;n<=raw.length;n++){
     const batch=smooth(raw.slice(0,n),settings,prefix)
+    const preview=smooth(raw.slice(0,n+12),settings,prefix,n)
+    assert.equal(preview.done,batch.done,'temporary points must not settle any part of the stroke')
+    assert.deepEqual(preview.pts.slice(0,batch.done-prefix),batch.pts.slice(0,batch.done-prefix))
     tail.splice(prefix,Infinity,...batch.pts);prefix=batch.done
     close(tail.at(-1),raw[n-1],0)
     assert(tail.at(-1).every(Number.isFinite))

@@ -106,7 +106,7 @@ export function pin(ps){pinned=new Set(ps.flatMap(p=>[p.bg,...p.objs.map(o=>o.im
 export function evict(keep=12){
   for(const [id,im] of thumbs){
     if(thumbs.size<=keep)break
-    if(!pinned.has(id)){im.close();thumbs.delete(id)}
+    if(!pinned.has(id)){im.close();thumbs.delete(id);natural.delete(id)}
   }
 }
 export const refs=b=>[...new Set([...b.pages.flatMap(p=>[p.bg,p.pdf,...imgs(p)]),...(b.slides||[]).flatMap(s=>[s.bg,s.pdf])].filter(Boolean))]
@@ -162,14 +162,31 @@ export async function blob(id){const b=assets.get(id)||await query('img','get',i
 // Is the decoded picture good enough to show px pixels wide?
 export const sharp=(id,px)=>thumbs.has(id)&&thumbs.get(id).width>=Math.min(px,natural.get(id))
 // A photo seen from far away is decoded small: the full one can take 50 MB
+const decoding=new Map()
+function cacheImage(id,im,width){
+  const old=img(id)
+  // A late preview must never replace a sharper image.
+  if(old&&old.width>=im.width){im.close();return false}
+  old?.close();thumbs.set(id,im);natural.set(id,width)
+  return true
+}
+async function decode(id,px){
+  const full=await createImageBitmap(await blob(id)),width=full.width
+  if(px>=width*.75)return cacheImage(id,full,width)
+  try{
+    const small=await createImageBitmap(full,{resizeWidth:Math.max(1,Math.ceil(px)),resizeHeight:Math.max(1,Math.ceil(px*full.height/width)),resizeQuality:'medium'})
+    cacheImage(id,small,width)
+  }finally{full.close()}
+}
 export async function load(id,px=Infinity){
-  if(!sharp(id,px)){
-    let im=await createImageBitmap(await blob(id));natural.set(id,im.width)
-    if(px<im.width*.75){
-      const small=await createImageBitmap(im,{resizeWidth:Math.max(1,Math.ceil(px)),resizeHeight:Math.max(1,Math.ceil(px*im.height/im.width)),resizeQuality:'medium'})
-      im.close();im=small
+  // The sidebar and the editing canvas can request the same image together.
+  while(!sharp(id,px)){
+    let task=decoding.get(id)
+    if(!task){
+      task=decode(id,px).finally(()=>decoding.delete(id))
+      decoding.set(id,task)
     }
-    thumbs.get(id)?.close();thumbs.set(id,im)
+    await task
   }
   return img(id)
 }
@@ -263,9 +280,8 @@ export async function restore(file){
   b.id=uid();b.index=0;b.shelf={...cover&&{cover:clean(cover,b.id)},...made>0&&made<=Date.now()&&{made},...pdf&&{pdf:true}};return b
 }
 // In-memory cache of open PDF documents and extracted page text for crisp zoom, sharp clips and search
-const pdfDocs=new Map(),pdfTexts=new Map()
+const pdfDocs=new Map(),pdfTexts=new WeakMap()
 function dropPdf(id){
-  pdfTexts.delete(id)
   const p=pdfDocs.get(id)
   if(p){pdfDocs.delete(id);p.then(d=>d.destroy()).catch(()=>{})}
 }
@@ -276,7 +292,7 @@ function openPdfDoc(id){
     const raw=new Uint8Array(await (await blob(id)).arrayBuffer())
     return pdf.getDocument({data:raw,useWasm:false,isEvalSupported:false,useSystemFonts:true}).promise
   })()
-  p.catch(()=>pdfDocs.delete(id))
+  p.catch(()=>{if(pdfDocs.get(id)===p)pdfDocs.delete(id)})
   pdfDocs.set(id,p)
   return p
 }
@@ -302,34 +318,40 @@ export async function loadPdfSharp(p,px){
   if(thumbs.has(p.bg)&&thumbs.get(p.bg).width>=target*.92)return false
   const b=await renderPdfPage(p.pdf,p.num,target,'image/jpeg',.92)
   const im=await createImageBitmap(b)
-  thumbs.get(p.bg)?.close();thumbs.set(p.bg,im);natural.set(p.bg,im.width)
-  return true
+  return cacheImage(p.bg,im,im.width)
 }
 export const foldText=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase()
-export async function searchPdf(id,query,pages=null){
+export async function searchPdf(id,query,pages=null,stale=()=>false){
   const q=foldText(query).trim();if(!q)return []
-  let list=pdfTexts.get(id)
-  if(!list){
-    const doc=await openPdfDoc(id),n=doc.numPages
-    list=[]
-    for(let i=1;i<=n;i++){
-      const page=await doc.getPage(i),tc=await page.getTextContent()
-      const raw=tc.items.map(it=>it.str||'').join(' ').replace(/\s+/g,' ').trim()
-      list.push({raw,fold:foldText(raw)});page.cleanup()
+  const doc=await openPdfDoc(id)
+  let texts=pdfTexts.get(doc)
+  if(!texts){texts=new Map();pdfTexts.set(doc,texts)}
+  const out=[],order=pages??Array.from({length:doc.numPages},(_,i)=>i+1)
+  for(const [idx,num] of order.entries()){
+    if(stale())return []
+    if(!Number.isInteger(num)||num<1||num>doc.numPages)continue
+    // Share pending work between queries, but allow retry after a read error.
+    if(!texts.has(num)){
+      const task=pageText(doc,num)
+      texts.set(num,task)
+      task.catch(()=>texts.delete(num))
     }
-    pdfTexts.set(id,list)
-  }
-  const out=[]
-  const order=pages||list.map((_,i)=>i+1)
-  order.forEach((num,idx)=>{
-    const item=list[num-1];if(!item)return
+    const item=await texts.get(num)
     const at=item.fold.indexOf(q)
     if(at>=0){
       const start=Math.max(0,at-24),end=Math.min(item.raw.length,at+q.length+36)
       out.push({index:idx,snippet:(start>0?'…':'')+item.raw.slice(start,end)+(end<item.raw.length?'…':'')})
     }
-  })
+  }
   return out
+}
+async function pageText(doc,num){
+  const page=await doc.getPage(num)
+  try{
+    const tc=await page.getTextContent()
+    const raw=tc.items.map(it=>it.str||'').join(' ').replace(/\s+/g,' ').trim()
+    return {raw,fold:foldText(raw)}
+  }finally{page.cleanup()}
 }
 export function parsePageRanges(spec,total){
   const s=String(spec||'').trim()

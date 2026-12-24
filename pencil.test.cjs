@@ -15,7 +15,9 @@ const shot=process.argv[2]
       const s=document.querySelector('#stage'),l=document.querySelector('#live'),b=document.querySelector('#sheet'),r=l.getBoundingClientRect(),k=r.width/1000;s.setPointerCapture=()=>{}
       const ev=(t,x,v,f)=>l.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:7,pointerType:'pen',pressure:f,button:t==='pointermove'?-1:0,buttons:1,clientX:r.left+x*k,clientY:r.top+v*k}))
       const px=c=>{const q=c.width/1000;return c.getContext('2d').getImageData(80*q,(y-30)*q,(to-60)*q,60*q).data},before=px(b);let x=100,v=y;heard.length=0;ev('pointerdown',x,v,force)
-      for(let i=1;i<=n;i++){x=100+(to-100)*i/n;v=y+12*Math.sin(i/6);ev('pointermove',x,v,force);await new Promise(f=>setTimeout(f,ms))}
+      // The first move also takes one sample interval. Sending it at pointerdown
+      // made even the slowest simulated stroke start with a high speed spike.
+      for(let i=1;i<=n;i++){await new Promise(f=>setTimeout(f,ms));x=100+(to-100)*i/n;v=y+12*Math.sin(i/6);ev('pointermove',x,v,force)}
       await new Promise(f=>setTimeout(f,110));const wet=px(l);ev('pointerup',x,v,0);const after=px(b);let inked=0,jump=0,dark=0;for(let i=0;i<wet.length;i+=4){dark+=255-after[i];if(!wet[i+3]&&after[i]===before[i])continue;inked++;const a=wet[i+3]/255;if(Math.abs(before[i]*(1-a)+wet[i]*a-after[i])>50)jump++}
       return {inked,jump,dark:dark/255,loud:Math.max(0,...heard)}},[y,force,to,ms,n])
     const slide=(q,v)=>p.locator(q).evaluate((e,v)=>{e.value=v;for(const t of ['input','change'])e.dispatchEvent(new Event(t))},v)

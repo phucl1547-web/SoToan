@@ -7,7 +7,7 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allo
   const searchBar=$('#searchBar'),grip=$('#divider'),clipBar=$('#clipBar'),body=document.body
   const stacked=matchMedia('(max-width:740px)')
   let book,state,items=[],target=0,selecting=false,clip=null,drag=null,resizing=null
-  let gen=0,sharpTimer=0,hits=[],hitAt=-1,searchTimer=0
+  let gen=0,sharpTimer=0,hits=[],hitAt=-1,searchTimer=0,searchRevision=0
   const limit=(v,a,b)=>Math.max(a,Math.min(b,v))
   const button=k=>bar.querySelector('[data-c="'+k+'"]')
   const index=()=>book.pages[book.index]?.slide
@@ -156,25 +156,26 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allo
   // ---- Built-in text search over the original PDF
   function closeSearch(){
     const was=!searchBar.hidden
-    clearTimeout(searchTimer);searchBar.hidden=true;searchBar.replaceChildren();hits=[];hitAt=-1
+    searchRevision++;clearTimeout(searchTimer);searchBar.hidden=true;searchBar.replaceChildren();hits=[];hitAt=-1
     // Also called while the pane is being set up, when there is no bar to paint yet
     if(was&&active()&&items.length)paint()
   }
-  function updateHits(){
+  function updateHits(pending=false){
     const el=$('#pdfHits');if(!el)return
-    if(!$('#pdfQuery')?.value.trim()){el.textContent='';el.title='';return}
-    el.textContent=hits.length?`${hitAt+1} / ${hits.length}`:'Không thấy'
+    el.textContent=pending?'Đang tìm…':!$('#pdfQuery')?.value.trim()?'':hits.length?`${hitAt+1} / ${hits.length}`:'Không thấy'
     el.title=hits[hitAt]?.snippet||''
     const prev=searchBar.querySelector('[data-c=refHitPrev]'),next=searchBar.querySelector('[data-c=refHitNext]')
     if(prev)prev.disabled=hits.length<2;if(next)next.disabled=hits.length<2
   }
   async function runSearch(){
-    const q=$('#pdfQuery')?.value.trim()||'',seq=gen
+    clearTimeout(searchTimer)
+    const q=$('#pdfQuery')?.value.trim()||'',seq=++searchRevision
+    const stale=()=>seq!==searchRevision||searchBar.hidden
     if(!q){hits=[];hitAt=-1;updateHits();return}
     const first=book.slides.find(s=>s.pdf)
     if(!first)return
-    const found=await searchPdf(first.pdf,q,book.slides.map(s=>s.num)).catch(()=>[])
-    if(seq!==gen||searchBar.hidden)return
+    const found=await searchPdf(first.pdf,q,book.slides.map(s=>s.num),stale).catch(()=>[])
+    if(stale())return
     hits=found;hitAt=found.length?0:-1
     updateHits()
     if(hitAt>=0)choose(hits[hitAt].index)
@@ -192,7 +193,11 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allo
       +btn('refHitPrev','chevron-left','Kết quả trước')+btn('refHitNext','chevron-right','Kết quả sau')+btn('refSearchClose','x','Đóng tìm kiếm')
     update();paint()
     const input=$('#pdfQuery')
-    input.oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(runSearch,180)}
+    input.oninput=()=>{
+      searchRevision++;clearTimeout(searchTimer);hits=[];hitAt=-1
+      updateHits(!!input.value.trim())
+      if(input.value.trim())searchTimer=setTimeout(runSearch,180)
+    }
     input.onkeydown=e=>{
       if(e.key==='Enter'){e.preventDefault();hits.length?stepHit(e.shiftKey?-1:1):runSearch()}
       else if(e.key==='Escape'){e.preventDefault();closeSearch()}

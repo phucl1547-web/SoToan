@@ -184,7 +184,18 @@ function historyStep(back){
   const s=stage.getBoundingClientRect(),r=leaves[prev.idx]?.el.getBoundingClientRect()
   show(prev.idx,!r||r.bottom<s.top+90||r.top>s.bottom-90);historyUI();dirty()
 }
-function thumbSoon(){clearTimeout(thumbTimer);const i=idx;thumbTimer=setTimeout(()=>{thumbTimer=0;thumb(i)},180)}
+function thumbSoon(){
+  clearTimeout(thumbTimer);thumbTimer=0
+  if(board())return
+  const i=idx,p=pg()
+  function update(){
+    thumbTimer=0
+    if(book.pages[i]!==p)return
+    if(gesture&&gesture.type!=='pan'){thumbTimer=setTimeout(update,150);return}
+    thumb(i)
+  }
+  thumbTimer=setTimeout(update,180)
+}
 function changed(){if(!board())pinNear();draw();dirty();thumbSoon()}
 // The browser may show a desynchronized canvas without waiting for the rest of the page
 function ctx(el){let c=el.getContext('2d',{desynchronized:fast&&el===live});aim(c);return c}
@@ -244,7 +255,17 @@ function handlesOf(b){
 }
 // Frames and handles, light on the chalk background
 const mark=()=>dark()?'#8df0db':'#0c8e7e'
+let uncoverFrame=0,uncoverTimer=0
 function overlay(){
+  // A new stroke or page owns this surface now.
+  if(uncoverFrame){
+    cancelAnimationFrame(uncoverFrame);clearTimeout(uncoverTimer)
+    uncoverFrame=uncoverTimer=0
+  }
+  // An idle desynchronized surface can be composited as black when reparented
+  // during scrolling. Keep its hit area, but only show it when it has content.
+  const idle=!selected&&!doomed&&(!gesture||gesture.type==='pan'||gesture.type==='dial')
+  live.style.opacity=fast&&idle?'0':''
   const c=ctx(live);c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,live.width,live.height);aim(c)
   // While a merging highlight is drawn the browser lays this canvas over the page in the same way
   const blend=gesture?.type==='ink'&&gesture.obj.merge?dark()?'lighten':'darken':'';c.loose=!blend;if(live.style.mixBlendMode!==blend)live.style.mixBlendMode=blend
@@ -464,7 +485,13 @@ function layout(){
   }else room.removeProperty('--span')
   // Strips that hide answers were laid on this page before, and they stay on top of the paper
   if(seat!==l){l.el.insertBefore(paper,l.el.querySelector('.tapes'));seat=l}
-  for(const c of [base,live]){c.width=Math.ceil(p.w*ratio);c.height=Math.ceil(p.h*ratio);c.style.width=c.style.height=''}
+  // Assigning even the same size resets the canvas and discards its backing store.
+  const width=Math.ceil(p.w*ratio),height=Math.ceil(p.h*ratio)
+  for(const c of [base,live]){
+    if(c.width!==width)c.width=width
+    if(c.height!==height)c.height=height
+    c.style.width=c.style.height=''
+  }
   $('[data-c=fit]').textContent=Math.round(zoom*100)+'%'
   if(!selected&&l.drawn===p&&l.still.width===base.width&&l.still.height===base.height){
     const c=ctx(base);c.setTransform(1,0,0,1,0,0);c.drawImage(l.still,0,0);whole=p;stick();overlay()
@@ -540,6 +567,7 @@ function extendAtEnd(motion){
 // A trackpad may send many wheel events, including momentum, for one swipe.
 let wheelScroll=null
 stage.onscroll=()=>{
+  if(uncoverFrame)overlay()
   // What is being dragged stays under the pointer
   if(gesture?.grab&&!board()){carry(gesture);overlay()}
   looking||=requestAnimationFrame(look)
@@ -548,7 +576,13 @@ stage.onscroll=()=>{
 function thumb(i){
   let t=$('#pg'+i),p=book.pages[i];if(!t||!p)return
   const paint=(q=p)=>{if(book.pages[i]!==p||!t.isConnected)return;t.width=260;t.height=260*p.h/p.w
-    const c=t.getContext('2d');c.scale(260/p.w,260/p.w);sheet(c,q);shut(c,q,true);F.evict()}
+    const c=t.getContext('2d');c.scale(260/p.w,260/p.w)
+    // The current page already includes the finished ink. Never copy a partial
+    // page or the live layer (prediction, selection handles, laser).
+    if(q===whole&&q===pg()&&!selected){
+      c.imageSmoothingQuality='high';c.drawImage(base,0,0,p.w,p.h)
+    }else sheet(c,q)
+    shut(c,q,true);F.evict()}
   if(p.away)F.peek(book,p).then(q=>prepare(q).then(()=>paint(q))).catch(console.error)
   else if(p.bg&&!F.img(p.bg)||p.objs.some(o=>o.img&&!F.img(o.img)))prepare(p).then(paint)
   else paint()
@@ -2013,26 +2047,34 @@ function searchBookPdf(){
   if(!pdfPages.length)return toast('Tệp PDF cũ chưa lưu lớp văn bản để tìm kiếm')
   modal('Tìm chữ trong PDF',`<label for="bookQuery">Nhập từ khóa (không cần gõ dấu)</label><input id="bookQuery" type="search" placeholder="Ví dụ: phuong trinh, bai 2…"><div class="hits" id="bookHits"></div>`,()=>{},'Đóng')
   dialog.className='wide'
-  let t=0,lastFound=[]
+  let t=0,lastFound=[],revision=0
+  const input=$('#bookQuery')
   const run=async()=>{
-    const q=$('#bookQuery')?.value.trim()||'',box=$('#bookHits');if(!box)return
+    clearTimeout(t)
+    const seq=++revision,q=input.value.trim(),box=$('#bookHits')
+    const stale=()=>seq!==revision||!input.isConnected||!dialog.open
+    if(stale()||!box)return
     if(!q){lastFound=[];box.innerHTML='';return}
     const byPdf=new Map()
     for(const item of pdfPages){if(!byPdf.has(item.pdf))byPdf.set(item.pdf,[]);byPdf.get(item.pdf).push(item)}
     const found=[]
     for(const [pdfId,items] of byPdf){
-      const res=await F.searchPdf(pdfId,q,items.map(x=>x.num)).catch(()=>[])
+      const res=await F.searchPdf(pdfId,q,items.map(x=>x.num),stale).catch(()=>[])
+      if(stale())return
       for(const r of res)found.push({page:items[r.index].i,snippet:r.snippet})
     }
     found.sort((a,b)=>a.page-b.page);lastFound=found
-    if(!$('#bookHits'))return
     box.innerHTML=found.length
       ?found.slice(0,40).map(r=>`<button type="button" data-go="${r.page}"><b>Trang ${r.page+1}</b><span>${escape(r.snippet)}</span></button>`).join('')
       :'<small class="none">Không tìm thấy từ khóa này trong PDF.</small>'
     for(const b of all('#bookHits [data-go]'))b.onclick=()=>{dialog.close();show(+b.dataset.go)}
   }
-  $('#bookQuery').oninput=()=>{clearTimeout(t);t=setTimeout(run,180)}
-  $('#bookQuery').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(lastFound.length){dialog.close();show(lastFound[0].page)}else run()}}
+  input.oninput=()=>{
+    revision++;lastFound=[];clearTimeout(t)
+    $('#bookHits').textContent=input.value.trim()?'Đang tìm…':''
+    if(input.value.trim())t=setTimeout(run,180)
+  }
+  input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(lastFound.length){dialog.close();show(lastFound[0].page)}else run()}}
 }
 function exportBoard(id){
   job(async()=>{
@@ -2156,7 +2198,8 @@ function pickVertex(i){
 
 const touches=new Map()
 let pinch=null,lastPen=0,hold
-function xy(e){const r=(board()?stage:paper).getBoundingClientRect();return [(e.clientX-r.left)/scale+view.x,(e.clientY-r.top)/scale+view.y]}
+const writingRect=()=>(board()?stage:paper).getBoundingClientRect()
+function xy(e,r=writingRect()){return [(e.clientX-r.left)/scale+view.x,(e.clientY-r.top)/scale+view.y]}
 // From the force a pen reports to the weight of the line. Amplifying it moves light and heavy further apart
 const force=f=>hand?f**(2**(hand/100)):f
 function weigh(f){const w=.28+force(f)*1.35;return amp>100?clamp(1+(w-1)*amp/100,.1,2):clamp(w,.32,1.65)}
@@ -2172,7 +2215,7 @@ function hear(g,e){
   scrape(Math.hypot(x-t[j][0],y-t[j][1])*scale/Math.max(6,at-t[j][2]),firmness(e),volume/100,voice())
 }
 // The end of a stroke in progress is wet: the last few points may still be smoothed, and a predicted
-// tail may run ahead of them. It is repainted on every sample; the tail never enters o.pts.
+// tail may run ahead of them. It is repainted on every sample and never saved.
 function area(p,from,to,size){
   let l=Infinity,t=Infinity,r=-Infinity,b=-Infinity,long=0
   for(let i=from;i<=to;i++){
@@ -2195,20 +2238,36 @@ function retract(g){
   c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(x,y,w,h)
   c.beginPath();c.rect(x,y,w,h);c.clip();aim(c)
   if(o.pts.length===1)ink(c,o)
-  for(let i=1;i<dry(g);i++){
-    const b=area(o.pts,i-1,i,o.size)
-    if(b[2]>r[0]&&b[0]<r[2]&&b[3]>r[1]&&b[1]<r[3])ink(c,o,i,i+1,run)
+  // Only settled segments can be indexed. Keep their order at crossings,
+  // but skip entire runs outside the small rectangle under the pen.
+  const overlaps=b=>b[2]>r[0]&&b[0]<r[2]&&b[3]>r[1]&&b[1]<r[3]
+  const blocks=g.blocks??=[],n=dry(g),step=32
+  for(let i=1,k=0;i<n;i+=step,k++){
+    const stop=Math.min(i+step,n)
+    if(stop===i+step&&!overlaps(blocks[k]??=area(o.pts,i-1,stop-1,o.size)))continue
+    for(let j=i;j<stop;){
+      if(!overlaps(area(o.pts,j-1,j,o.size))){j++;continue}
+      const start=j++
+      // Keep graphite pieces separate: each has its own translucent edge.
+      if(o.lead===undefined)while(j<stop&&overlaps(area(o.pts,j-1,j,o.size)))j++
+      ink(c,o,start,j,run)
+    }
   }
   c.restore()
 }
 function extend(g,ahead=true){
   const o=g.obj,c=ctx(live),end=o.pts.at(-1)
   const next=ahead&&foresee&&!o.line?predict(g.trace,30/scale,.03/scale):[]
-  const pts=[...o.pts,...next.map(([x,y])=>[x,y,end[2]])],from=dry(g)
-  if(o.marker||o.line){overlay();ink(c,{...o,pts})}
-  else if(from<pts.length)ink(c,{...o,pts},from,Infinity,o.dash&&measure(o,g.run,from))
-  else return
-  g.wet=area(pts,Math.min(from,pts.length)-1,pts.length-1,o.size)
+  const pts=o.pts,n=pts.length,from=dry(g)
+  // Append the short preview for this synchronous paint only, without
+  // copying all the previous points for each sample.
+  try{
+    for(const [x,y] of next)pts.push([x,y,end[2]])
+    if(o.marker||o.line){overlay();ink(c,o)}
+    else if(from<pts.length)ink(c,o,from,Infinity,o.dash&&measure(o,g.run,from))
+    else return
+    g.wet=area(pts,Math.min(from,pts.length)-1,pts.length-1,o.size)
+  }finally{pts.length=n}
   // No new sample means the pen has stopped: pull the tail back to it
   if(next.length)g.settle=setTimeout(()=>{if(gesture===g){retract(g);extend(g,false)}},45)
 }
@@ -2224,13 +2283,12 @@ function soften(g){
     if(!o.nib){o.pts=g.raw;return}
     o.pts.splice(from,Infinity,...g.raw.slice(from).map(p=>p.slice()));g.done=o.pts.length;return shape(g,from,g.filter.times)
   }
-  const {pts,done}=smooth(g.raw,g.filter,g.done)
-  if(!g.stab){o.pts.splice(g.done,Infinity,...pts);g.done=done;return shape(g,from,g.filter.times)}
-  // The stabilised points trail behind: join them to the pen, but settle nothing on that provisional part
-  const tail=g.stab.tail(),filter={...g.filter,times:[...g.filter.times,...tail.map(q=>q[3])]}
-  g.whole=[...g.raw,...tail.map(q=>q.slice(0,3))]
-  o.pts.splice(g.done,Infinity,...pts.slice(0,done-g.done));g.done=done
-  o.pts.push(...smooth(g.whole,filter,done).pts);shape(g,from,filter.times)
+  if(g.stab){
+    g.provisional=g.raw.length
+    for(const q of g.stab.tail()){g.raw.push(q.slice(0,3));g.filter.times.push(q[3])}
+  }
+  const {pts,done}=smooth(g.raw,g.filter,from,g.provisional)
+  o.pts.splice(from,Infinity,...pts);g.done=done;shape(g,from,g.filter.times)
 }
 // The fountain pen turns pressure into width, from the first point that is not final yet
 function shape(g,from,times){
@@ -2238,6 +2296,11 @@ function shape(g,from,times){
   g.times=times;widths(g.obj.pts,times,from,{scale:g.filter.scale,size:g.obj.size,flair})
 }
 function follow(g,x,y,w,t){
+  // Replace just the provisional tail when the next real batch arrives.
+  if(g.provisional!=null){
+    g.raw.length=g.filter.times.length=g.provisional
+    g.provisional=null
+  }
   for(const q of g.stab.push(x,y,w,t)){g.raw.push(q.slice(0,3));g.filter.times.push(q[3])}
 }
 // Take everything off the page or the board, after asking once more. The paper, or the PDF page below, stays.
@@ -2267,8 +2330,14 @@ function smoothPage(){
 // A low-latency canvas can be cleared on screen before the page shows the finished stroke below it.
 // Keep the wet stroke up for a frame or two so the ink never blinks.
 function uncover(frames){
-  if(!fast||!frames){if(gesture?.type!=='ink')overlay();return}
-  requestAnimationFrame(()=>uncover(frames-1))
+  if(!fast)return overlay()
+  function next(){
+    if(--frames>0)uncoverFrame=requestAnimationFrame(next)
+    else overlay()
+  }
+  uncoverFrame=requestAnimationFrame(next)
+  // A busy window can go much longer than two frames without an animation tick.
+  uncoverTimer=setTimeout(overlay,40)
 }
 let presenter=null
 function lowLatency(){
@@ -2281,14 +2350,14 @@ function lowLatency(){
   if(fast&&!pane)navigator.ink?.requestPresenter({presentationArea:next}).then(p=>{if(live===next)presenter=p}).catch(()=>{})
   if(book)resize()
 }
-// Pen samples as soon as they arrive instead of once per frame. Fast mice report 1000 times a
-// second, so samples are gathered and painted at most every 4 ms.
+// Paint a 240 Hz pen sample even if the previous one took a couple of ms.
+// Batch bursts from high polling rate mice and keep every point.
 function early(e){
   const g=gesture
   if(g?.type!=='ink'||e.pointerId!==g.id)return
   const all=e.getCoalescedEvents?.()||[]
   g.early=true;g.late.push(...(all.length?all:[e]))
-  if(performance.now()-g.painted>=4)write(g,e,g.late)
+  if(performance.now()-g.painted>=(e.pointerType==='pen'?2:4))write(g,e,g.late)
 }
 // Ends of lines catch hold of corners and lines nearby, so that edges really meet
 function land(g,x,y,from=g.obj.pts[0]){
@@ -2302,14 +2371,14 @@ function lay(g){
   c.save();c.beginPath();c.arc(g.caught[0],g.caught[1],7/scale,0,7);c.lineWidth=2/scale;c.strokeStyle=mark();c.fillStyle='#ffffffb0';c.fill();c.stroke();c.restore()
 }
 function write(g,e,batch){
-  const [x,y]=xy(e),dx=x-g.x,dy=y-g.y,o=g.obj,was=dry(g);let moved=false
+  const rect=writingRect(),[x,y]=xy(e,rect),dx=x-g.x,dy=y-g.y,o=g.obj,was=dry(g);let moved=false
   g.late=[]
   if(o.line){o.pts[1]=[...land(g,x,y),1];lay(g)}
   else{
     retract(g)
     const times=spread(g.trace.at(-1)[2],batch.map(ev=>ev.timeStamp))
     batch.forEach((ev,i)=>{
-      const [a,b]=xy(ev),[u,v,w]=g.pen
+      const [a,b]=xy(ev,rect),[u,v,w]=g.pen
       if(Math.hypot(a-u,b-v)>.55/scale){
         moved=true;g.pen=[a,b,w*.45+pressureVal(ev)*.55]
         if(!g.stab){g.raw.push(g.pen);g.filter.times.push(ev.timeStamp)}
@@ -2320,7 +2389,7 @@ function write(g,e,batch){
     if(g.trace.length>64)g.trace.splice(0,g.trace.length-64)
     if(straight&&!g.laser&&Math.hypot(dx,dy)>48&&moved){
       clearTimeout(hold)
-      hold=setTimeout(()=>{const p=g.whole||g.raw;if(gesture===g&&nearlyStraight(p)){
+      hold=setTimeout(()=>{const p=g.raw;if(gesture===g&&nearlyStraight(p)){
         retract(g);o.line=true;delete o.nib;o.pts=[[...land(g,p[0][0],p[0][1],null),1]];o.pts[1]=[...land(g,p.at(-1)[0],p.at(-1)[1]),1];lay(g)
       }},580)
     }
@@ -2366,6 +2435,7 @@ function beginSpace(g){
   c.loose=true;c.scale(ratio,ratio)
   for(const o of list())if(gap.below.has(o))object(c,o)
   gesture={...g,gap,ink,type:'space',page:pg()}
+  overlay()
   sheet(ctx(base),pg(),{kind:'group',items:[...gap.below]});whole=null;tape.lay(seat.el,pg(),[...gap.below])
   previewSpace(gesture,0)
 }
@@ -2723,6 +2793,14 @@ stage.onpointermove=e=>{
   if(!g||e.pointerId!==g.id)return
   if(g.type==='dial')return wheel.move(e.clientX,e.clientY)
   reached(g,e)
+  if(g.type==='ink'){
+    // Samples received via pointerrawupdate must not be drawn twice.
+    if(!g.early){
+      const all=e.getCoalescedEvents?.()||[]
+      write(g,e,all.length?all:[e])
+    }else if(g.late.length)write(g,e,g.late)
+    return
+  }
   let [x,y]=xy(e),dx=x-g.x,dy=y-g.y
   if(g.type==='space')return previewSpace(g,dy)
   if(g.type==='pan'){
@@ -2743,13 +2821,6 @@ stage.onpointermove=e=>{
     const all=e.getCoalescedEvents?.()||[]
     for(const ev of all.length?all:[e]){const [u,v]=xy(ev);erase(g,u,v);g.x=u;g.y=v}
     if(g.pointer!=='mouse')overlay()
-    return
-  }
-  if(g.type==='ink'){
-    const all=e.getCoalescedEvents?.()||[]
-    // Samples that already came in early arrive here again: only finish what is still waiting
-    if(!g.early)write(g,e,all.length?all:[e])
-    else if(g.late.length)write(g,e,g.late)
     return
   }
   if(g.type==='figure')return stretch(g,x,y,e.shiftKey)

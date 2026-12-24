@@ -7,6 +7,25 @@ const pdfjs=await import('pdfjs-dist/build/pdf.mjs')
 await import('pdfjs-dist/build/pdf.worker.mjs')
 const {add,refs,foldText,searchPdf,parsePageRanges,exportPdf}=await import('./src/files.js')
 
+// Concurrent thumbnail and page loads must share one bitmap and retry failed decodes.
+const {load,evict}=await import('./src/files.js')
+const prior=globalThis.createImageBitmap
+let calls=0
+globalThis.createImageBitmap=async(src,opts)=>{
+  if(++calls===1)throw Error('decode')
+  return {width:opts?.resizeWidth??1200,height:800,close(){this.width=0}}
+}
+try{
+  const id=add(new Blob(['image']))
+  await assert.rejects(load(id),/decode/)
+  const images=await Promise.all([load(id),load(id),load(id,260)])
+  assert.equal(calls,2)
+  assert(images.every(im=>im===images[0]&&im.width===1200))
+  evict(0)
+  assert.equal((await load(id,260)).width,260)
+  assert.equal((await load(id)).width,1200)
+}finally{evict(0);globalThis.createImageBitmap=prior}
+
 // 1. Page range parsing
 assert.deepEqual(parsePageRanges('1-3, 5',6),[0,1,2,4])
 assert.deepEqual(parsePageRanges('4; 2-3; 2',5),[1,2,3])
@@ -31,6 +50,20 @@ const rawPdf=await src.save()
 const pdfId=add(new Blob([rawPdf],{type:'application/pdf'}))
 
 // 4. Text search over original PDF (with accent-insensitive matching & custom page mapping)
+// Count actual PDF.js page reads for simultaneous searches of a subset.
+const probe=await pdfjs.getDocument({data:rawPdf.slice(),useWasm:false}).promise
+const proto=Object.getPrototypeOf(await probe.getPage(1)),getText=proto.getTextContent
+await probe.destroy()
+const reads=[]
+proto.getTextContent=function(...args){reads.push(this.pageNumber);return getText.apply(this,args)}
+try{
+  const [one,two]=await Promise.all([searchPdf(pdfId,'chop',[2,2]),searchPdf(pdfId,'vuong',[2])])
+  assert.deepEqual(one.map(r=>r.index),[0,1])
+  assert.equal(two.length,1)
+  assert.deepEqual(reads,[2])
+  await searchPdf(pdfId,'bai',null,()=>true)
+  assert.deepEqual(reads,[2])
+}finally{proto.getTextContent=getText}
 const h1=await searchPdf(pdfId,'Phương trình')
 assert.deepEqual(h1.map(x=>x.index),[0,2],'accent-insensitive search matches pages 1 and 3')
 const h2=await searchPdf(pdfId,'Hinh chop')
