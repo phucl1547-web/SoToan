@@ -583,7 +583,12 @@ const mini=miniMap($('#mini'),{
     const k=l.width/p.w,x=Math.max(0,s.left-l.left)/k,y=Math.max(0,s.top-l.top)/k
     return {x,y,w:Math.max(0,Math.min(p.w,(s.left+stage.clientWidth-l.left)/k)-x),h:Math.max(0,Math.min(p.h,(s.top+stage.clientHeight-l.top)/k)-y)}
   },
-  paint(c,p,a,k){if(p.board)region(c,{...p,paper:'white'},{...a,ratio:k,scale:k});else sheet(c,p);shut(c,p,true)},
+  // So small, ink in its own width would fade away: what counts here is where the lines run and where they end
+  paint(c,p,a,k){
+    const far={...a,ratio:k*.6,scale:3*k}
+    if(p.board)region(c,{...p,paper:'white'},far);else{sheet(c,{...p,objs:[]});several(c,p.objs.filter(o=>o.kind!=='tape'),far)}
+    shut(c,p,true)
+  },
   go(p,x,y){
     if(gesture||busy)return
     glide=0;flight.now=null

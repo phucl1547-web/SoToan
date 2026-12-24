@@ -4,7 +4,7 @@
 // the board, blurred.
 const around=5
 export function miniMap(el,{page,visible,paint,extent,calm,go,wheel}){
-  const face=el.firstElementChild,pic=()=>({c:document.createElement('canvas'),box:null,k:0}),all=pic(),near=pic(),ground=pic(),most=172
+  const face=el.firstElementChild,pic=()=>({c:document.createElement('canvas'),box:null,k:0}),all=pic(),near=pic(),ground=pic(),most=122,tall=104
   let on=false,frame=0,timer=0,closer=0,p=null,box=null,took=0,held=null,at=null,size=[0,0]
   const dpr=()=>Math.min(2,devicePixelRatio)
   // What there is to see, with some empty room round it
@@ -14,7 +14,7 @@ export function miniMap(el,{page,visible,paint,extent,calm,go,wheel}){
     const a=extent(p),m=Math.max(a.w,a.h)*.1+40;return {x:a.x-m,y:a.y-m,w:a.w+2*m,h:a.h+2*m}
   }
   function fit(){
-    const [w,h]=p.board?[most,116]:p.w>p.h?[most,most*p.h/p.w]:[150*p.w/p.h,150],now=[Math.round(w),Math.round(h)]
+    const [w,h]=p.board?[most,82]:p.w>p.h?[most,most*p.h/p.w]:[tall*p.w/p.h,tall],now=[Math.round(w),Math.round(h)]
     if(now+''!==size+''){size=now;el.style.width=now[0]+'px';el.style.height=now[1]+'px';face.width=now[0]*dpr();face.height=now[1]*dpr();ground.key=''}
   }
   function draw(to,q,a,k){
