@@ -114,13 +114,23 @@ export function melt(g,e){
   for(const [el,r] of g.bars)if(x>r.left-m&&x<r.right+m&&y>r.top-m&&y<r.bottom+m){g.near=true;el.classList.add('melted')}
 }
 export function freeze(){if(gesture?.near)put.cold=setTimeout(freeze,400);else for(const el of all('.melted'))el.classList.remove('melted')}
+// The … menu, in named groups. What has a button in the bar in use is not said twice, and what wipes a page stands last in
+// its group, away from the tools that are pressed often
 export function moreMenu(el){
-  const small=simple(),shown=small?extra:[...tools.filter(t=>!extra.some(q=>q[0]===t[0])),...extra].filter(t=>!app.bar.includes(t[0])),tiles=shown.filter(t=>t[0]!=='space'||!board())
-  popup(el,'<div class="wide">'+(tiles.length?`<strong>${small?'Chèn':'Công cụ khác'}</strong><div class="tiles">`+tiles.map(v=>btn(...v,true,mode===v[0])).join('')+'</div>':'')
-    +(small?'<div class="line"><span>Cỡ trang</span>'+row([['minus','minus','Thu nhỏ'],['fit','','100%',true],['plus','plus','Phóng to']])+'</div>':'')+'<div class="cells">'
-    +(small?btn('upright','move-vertical','Khóa cuộn ngang',true,upright())+btn('mini','map-icon','Bản đồ nhỏ',true,app.mini):'')
-    +(small?btn('paper','grid-2x2',board()?'Nền giấy':'Kiểu giấy',true)+(board()?btn('overview','scan','Xem toàn bảng',true)+btn('marks','map-pin','Dấu vị trí',true)+btn('home','locate-fixed','Về giữa bảng, 100%',true):btn('marks','bookmark','Dấu trang',true)+btn('add','plus','Thêm trang',true))+notesItem():'')+(small&&!board()&&book.pages.some(p=>p.pdf)?btn('findPdf','search','Tìm chữ trong PDF',true):'')
-    +btn('smoothPage','pen-line','Làm mượt nét cũ',true)+(small||!app.bar.includes('import')?btn('import','file-up','Mở tệp',true):'')+(small||!app.bar.includes('export')?btn('export','download','Xuất',true):'')+(small||app.bar.includes('focus')?'':btn('focus','maximize-2','Trình chiếu',true))+btn('dress','sliders-horizontal','Chọn công cụ hiện ra',true)+'</div></div>')
+  const small=simple(),here=k=>(small?float.at.tools:app.bar).includes(k),sheet=!board(),named=k=>[...tools,...extra].find(t=>t[0]===k)
+  const item=(k,ic,n,on)=>btn(k,ic,n,true,on),pick=(...v)=>v.filter(Boolean),tool=k=>item(...named(k),mode===k)
+  const insert=['shapes','graph','formula','text','img'].filter(k=>!here(k)),many=insert.length>2
+  const use=[...tools.map(t=>t[0]).filter(k=>!extra.some(q=>q[0]===k)&&!small),'laser','tape',sheet&&'space'].filter(k=>k&&!here(k))
+  const look=small?pick(!here('upright')&&item('upright','move-vertical','Khóa cuộn ngang',upright()),item('mini','map-icon','Bản đồ nhỏ',app.mini),
+    !sheet&&item('overview','scan','Xem toàn bảng'),!sheet&&!here('marks')&&item('home','locate-fixed','Về giữa bảng')):pick(!here('focus')&&item('focus','maximize-2','Trình chiếu'))
+  const page=pick(small&&item('paper','grid-2x2',sheet?'Kiểu giấy':'Nền giấy'),small&&sheet&&item('add','plus','Thêm trang'),small&&!here('marks')&&item('marks',sheet?'bookmark':'map-pin',sheet?'Dấu trang':'Dấu vị trí'),
+    small&&sheet&&book.pages.some(p=>p.pdf)&&item('findPdf','search','Tìm trong PDF'),item('smoothPage','pen-line','Làm mượt nét cũ'),!here('clearPage')&&item(...wipeAll()))
+  const file=pick(small&&notesItem(),(small||!here('import'))&&item('import','file-up','Mở tệp'),(small||!here('export'))&&item('export','download','Xuất'))
+  const group=(name,list,top='')=>list.length||top?`<section><strong>${name}</strong>${top}<div class="cells">${list.join('')}</div></section>`:''
+  const size=small?'<div class="line" role="group" aria-label="Cỡ trang">'+row([['minus','minus','Thu nhỏ'],['fit','','100%',true],['plus','plus','Phóng to']])+'</div>':''
+  popup(el,'<div class="groupMenu">'+(many?`<strong>Chèn</strong><div class="tiles">${insert.map(tool).join('')}</div>`:'')
+    +'<div class="halves"><div>'+(many?'':group('Chèn',insert.map(tool)))+group('Công cụ',use.map(tool))+group('Xem',look,size)+'</div><div>'+group(sheet?'Trang':'Bảng',page)+group('Tệp',file)+'</div></div>'
+    +'<hr><div class="cells">'+item('dress','sliders-horizontal','Chỉnh thanh công cụ')+'</div></div>')
 }
 
 // What this module waits for
