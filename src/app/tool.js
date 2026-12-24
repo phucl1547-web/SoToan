@@ -1,7 +1,7 @@
 // The tool in the hand: choosing, lending and giving back, and its pointer
 import {feltRing,pointer,ring} from '../cursors.js'
 import {dark,base as slate,paint as stick,tone} from '../ground.js'
-import {sharpen} from '../pencil.js'
+import {sharpen,soak} from '../pencil.js'
 import {parts} from '../render.js'
 import {ready as readySound} from '../sound.js'
 import {amp,base,board,book,borrowed,broad,catching,color,covered,dialing,due,fast,figure,flair,foresee,gesture,hand,hauling,holding,inks,lead,
@@ -100,7 +100,8 @@ export function prime(){
     if(sound&&!heard){readySound();heard=more=true}
     else if(mode==='pencil')more=sharpen(base.getContext('2d'),lead/100,tone(leadColor),slate())
     else if(dark()&&inks(mode))stick(base.getContext('2d'),tinted())
-    if(more)atLeisure(next)
+    // The covers on the shelf need the grain too
+    if(more||soak())atLeisure(next)
   })
 }
 export let gripped=''

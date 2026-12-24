@@ -13,12 +13,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pat
   // Write with a simulated pen, compare what is shown while writing with the page after lifting it
   const write=(p,y0)=>p.evaluate(async y0=>{
     const live=document.querySelector('#live'),base=document.querySelector('#sheet'),stage=document.querySelector('#stage');stage.setPointerCapture=()=>{}
-    const r=live.getBoundingClientRect(),px=c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data
+    const r=live.getBoundingClientRect(),copy=Object.assign(document.createElement('canvas'),{width:base.width,height:base.height}).getContext('2d',{willReadFrequently:true})
+    // Read from a copy: canvases that are read again and again change the way they draw, in the middle of the comparison
+    copy.globalCompositeOperation='copy';const px=c=>{copy.drawImage(c,0,0);return copy.getImageData(0,0,c.width,c.height).data}
     const ev=(t,x,y)=>live.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:5,pointerType:'pen',pressure:.5,button:t==='pointerdown'?0:-1,buttons:1,clientX:r.left+x,clientY:r.top+y}))
     const wait=ms=>new Promise(f=>setTimeout(f,ms)),before=px(base),t0=performance.now();let x=90,y=y0,slowest=[]
     ev('pointerdown',x,y)
     for(let t=0;t<600;){await wait(4);t=performance.now()-t0;x=90+t*.3+.7*Math.sin(t/16);y=y0+22*Math.sin(t/70);const a=performance.now();ev('pointermove',x,y);slowest.push(performance.now()-a)}
-    await wait(110);const wet=px(live);ev('pointerup',x,y);const after=px(base),left=px(live).some(v=>v)
+    await wait(110);const wet=px(upper());ev('pointerup',x,y);const after=px(base),left=px(upper()).some(v=>v)
     let inked=0,jump=0
     for(let i=0;i<wet.length;i+=4){if(!wet[i+3]&&after[i]===before[i])continue
       inked++;const a=wet[i+3]/255;if(Math.abs(before[i]*(1-a)+wet[i]*a-after[i])>60)jump++}

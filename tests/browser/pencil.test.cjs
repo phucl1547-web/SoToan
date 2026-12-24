@@ -18,7 +18,7 @@ const shot=process.argv[2]
       // The first move also takes one sample interval. Sending it at pointerdown
       // made even the slowest simulated stroke start with a high speed spike.
       for(let i=1;i<=n;i++){await new Promise(f=>setTimeout(f,ms));x=100+(to-100)*i/n;v=y+12*Math.sin(i/6);ev('pointermove',x,v,force)}
-      await new Promise(f=>setTimeout(f,110));const wet=px(l);ev('pointerup',x,v,0);const after=px(b);let inked=0,jump=0,dark=0;for(let i=0;i<wet.length;i+=4){dark+=255-after[i];if(!wet[i+3]&&after[i]===before[i])continue;inked++;const a=wet[i+3]/255;if(Math.abs(before[i]*(1-a)+wet[i]*a-after[i])>50)jump++}
+      await new Promise(f=>setTimeout(f,110));const wet=px(upper());ev('pointerup',x,v,0);const after=px(b);let inked=0,jump=0,dark=0;for(let i=0;i<wet.length;i+=4){dark+=255-after[i];if(!wet[i+3]&&after[i]===before[i])continue;inked++;const a=wet[i+3]/255;if(Math.abs(before[i]*(1-a)+wet[i]*a-after[i])>50)jump++}
       return {inked,jump,dark:dark/255,loud:Math.max(0,...heard)}},[y,force,to,ms,n])
     const slide=(q,v)=>p.locator(q).evaluate((e,v)=>{e.value=v;for(const t of ['input','change'])e.dispatchEvent(new Event(t))},v)
     return {p,click,objs,stroke,slide,wait,ready,snap:n=>shot&&p.screenshot({path:shot+n+'.png'}),done:async()=>{assert.deepEqual(errors,[]);await c.close()}}

@@ -29,18 +29,20 @@ const plain=/AppleWebKit/.test(navigator.userAgent)&&!/Chrom|Edg|Android/.test(n
 if(plain)document.documentElement.classList.add('nolens')
 // The map says for every pixel where it looks: red to the side, green up or down, and blue how much
 // it belongs to the rim, which stays sharp while the middle is a little frosted. It has two spots for each pixel of the
-// page, or the bend looks soft on a fine screen; one is enough for a very large pane.
+// page, or the bend looks soft on a fine screen.
+// Chromium hands the pictures of a filter over again with every frame, half a megabyte for a long bar. But along its straight
+// sides a map is the same all the way: so it is made of both ends and a thin slice between them, which is stretched.
 const maps=new Map()
-function lens(w,h,r,rim){
-  const key=[w,h,r,rim].join();if(maps.has(key))return maps.get(key)
-  const n=w*h>9e4?1:2,W=w*n,H=h*n,el=Object.assign(document.createElement('canvas'),{width:W,height:H}),c=el.getContext('2d'),im=c.createImageData(W,H)
+function lens(w,h,r,rim,X0,Y0,pw,ph){
+  const key=[w,h,r,rim,X0,Y0,pw,ph].join();if(maps.has(key))return maps.get(key)
+  const n=2,W=pw*n,H=ph*n,el=Object.assign(document.createElement('canvas'),{width:W,height:H}),c=el.getContext('2d'),im=c.createImageData(W,H)
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-    const X=(x+.5)/n-w/2,Y=(y+.5)/n-h/2,a=Math.abs(X)-w/2+r,b=Math.abs(Y)-h/2+r,far=Math.hypot(Math.max(a,0),Math.max(b,0)),d=r-far-Math.min(Math.max(a,b),0)
+    const X=(x+.5)/n+X0-w/2,Y=(y+.5)/n+Y0-h/2,a=Math.abs(X)-w/2+r,b=Math.abs(Y)-h/2+r,far=Math.hypot(Math.max(a,0),Math.max(b,0)),d=r-far-Math.min(Math.max(a,b),0)
     let u=0,v=0;if(a>0&&b>0){u=a/far;v=b/far}else if(a>b)u=1;else v=1
     const t=Math.min(1,Math.max(0,d)/rim),k=t<1?bent[t*256|0]:0,i=(y*W+x)*4,s=Math.min(1,(1-t)*1.8)
     im.data[i]=128-127*k*u*Math.sign(X);im.data[i+1]=128-127*k*v*Math.sign(Y);im.data[i+2]=255*s*s*(3-2*s);im.data[i+3]=255
   }
-  c.putImageData(im,0,0);const url=el.toDataURL();maps.set(key,url);if(maps.size>24)maps.delete(maps.keys().next().value)
+  c.putImageData(im,0,0);const url=el.toDataURL();maps.set(key,url);if(maps.size>72)maps.delete(maps.keys().next().value)
   return url
 }
 // The filter that looks through the map
@@ -49,15 +51,21 @@ export function grind(id,w,h,{radius,rim,bend,frost}){
   let f=document.getElementById(id)
   if(!f){
     // One look through the map, one blur, and the two joined
-    document.querySelector('#optics').insertAdjacentHTML('beforeend',`<filter id="${id}" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB" x="0" y="0"><feImage result="map" x="0" y="0" preserveAspectRatio="none"/>
+    document.querySelector('#optics').insertAdjacentHTML('beforeend',`<filter id="${id}" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB" x="0" y="0">${'<feImage preserveAspectRatio="none"/>'.repeat(3)}<feMerge result="map"><feMergeNode/><feMergeNode/><feMergeNode/></feMerge>
       <feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G" result="sharp"/>
       <feGaussianBlur in="SourceGraphic" result="soft"/><feColorMatrix in="map" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 1 0 0" result="edge"/><feComposite in="sharp" in2="edge" operator="in" result="ring"/><feMerge><feMergeNode in="soft"/><feMergeNode in="ring"/></feMerge></filter>`)
     f=document.getElementById(id)
   }
   const key=[w,h,radius,rim,bend,frost].join()
   if(f.dataset.lens===key)return
-  const m=f.querySelector('feImage');for(const el of [f,m]){el.setAttribute('width',w);el.setAttribute('height',h)}
-  m.setAttribute('href',lens(w,h,radius,rim))
+  const put=(el,o)=>{for(const k in o)el.setAttribute(k,o[k])},lying=w>=h,long=lying?w:h,end=Math.min(Math.ceil(Math.max(radius,rim))+2,long>>1)
+  put(f,{width:w,height:h})
+  // The ends look the same however long the pane is, so a bar that only gets longer needs no new map
+  const short=long>2*end?2*end+1:long,nodes=f.querySelectorAll('feMerge:first-of-type feMergeNode')
+  f.querySelectorAll('feImage').forEach((m,i)=>{
+    const at=[0,end,long-end][i],much=i===1?Math.max(1,long-2*end):end,cut=i===1?1:end,from=[0,end,short-end][i]
+    put(m,{result:'m'+i,...lying?{x:at,y:0,width:much,height:h}:{x:0,y:at,width:w,height:much},href:lying?lens(short,h,radius,rim,from,0,cut,h):lens(w,short,radius,rim,0,from,w,cut)});nodes[i].setAttribute('in','m'+i)
+  })
   f.querySelector('feDisplacementMap').setAttribute('scale',bend*2)
   f.querySelector('feGaussianBlur').setAttribute('stdDeviation',frost)
   f.dataset.lens=key

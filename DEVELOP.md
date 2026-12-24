@@ -42,11 +42,13 @@ tools/           lint, the dev build, helpers for the console
 | How the page being edited is drawn | `canvas.js` |
 | The infinite board, the small map | `camera.js` |
 | Pages of a notebook, the list at the side | `leaves.js` |
+| The stroke that is being written, on small tiles over the page | `wet.js` |
 | Pen, mouse and touch on the paper | `pointer.js`, then `writing.js` (ink), `erasing.js`, `selecting.js`, `spacing-gesture.js` |
 | Holding H, the wheel of sizes, gliding | `hand.js` |
 | Switching tools | `tool.js` |
 | Tabs, the split window | `books.js`, `pair.js` |
 | PDFs | `reading.js`, `opening.js`, and `src/reader.js` |
+| PDFs are parsed and drawn in a thread of their own | `src/pdfserve.js` (the thread), `src/pdfremote.js` (what the app calls) |
 | Bars, menus and dialogs | `controls.js`, `simple.js`, `panels.js` |
 | Settings, shelf, bookmarks, export | `settings.js`, `library.js`, `marks.js`, `exporting.js` |
 | Figures and constructions, dialogs that insert | `constructing.js`, `inserts.js` |

@@ -3,6 +3,16 @@
 import {draw,wearOf,clean} from './covers.js'
 const ago=at=>{const d=Math.floor((Date.now()-at)/864e5);return d<1?'Hôm nay':d<2?'Hôm qua':d<30?d+' ngày trước':d<365?Math.floor(d/30)+' tháng trước':Math.floor(d/365)+' năm trước'}
 export const look=(b,thumb)=>{const cover=clean(b.cover,b.id,b.pdf?'pdf':'');return {...cover,id:b.id,title:b.title,board:b.board,wear:wearOf(cover,b.made||b.at),thumb}}
+// Covers with chalk or leather take a while to draw. Each is kept, so the shelf is there at once the next time
+const drawn=new Map()
+function cover(el,w,h,{thumb,...o}){
+  const key=JSON.stringify([w,h,globalThis.devicePixelRatio,o,Math.round(o.wear*50)],(k,v)=>k==='wear'?undefined:v),had=drawn.get(key)
+  if(had&&had.thumb===thumb){
+    drawn.delete(key);drawn.set(key,had);el.width=had.el.width;el.height=had.el.height;el.style.width=w+'px';el.style.height=h+'px';el.getContext('2d').drawImage(had.el,0,0);return
+  }
+  draw(el,w,h,{thumb,...o});const copy=document.createElement('canvas');copy.width=el.width;copy.height=el.height;copy.getContext('2d').drawImage(el,0,0)
+  drawn.delete(key);drawn.set(key,{el:copy,thumb});if(drawn.size>90)drawn.delete(drawn.keys().next().value)
+}
 export function shelfView(root,{icon,escape,update,ready,picture,open,move,go,resume=()=>''}){
   let books=[],folders=[],inside=null,d=null,last=-1e9
   const pictures=new Map()
@@ -14,24 +24,27 @@ export function shelfView(root,{icon,escape,update,ready,picture,open,move,go,re
   function fetchNext(){
     while(busy<2&&waiting.length){
       const [el,b,w,h]=waiting.shift();if(!el.isConnected)continue
-      if(pictures.has(b.id)){draw(el,w,h,look(b,pictures.get(b.id)));continue}
+      if(pictures.has(b.id)){cover(el,w,h,look(b,pictures.get(b.id)));continue}
       busy++;picture(b).catch(e=>{console.warn(e);return null}).then(im=>{
         busy--;if(im)pictures.set(b.id,im)
-        if(im&&el.isConnected)draw(el,w,h,look(b,im));fetchNext()
+        if(im&&el.isConnected)cover(el,w,h,look(b,im));fetchNext()
       })
     }
   }
   function paint(el,b,w,h){
-    draw(el,w,h,look(b,pictures.get(b.id)))
+    cover(el,w,h,look(b,pictures.get(b.id)))
     if(!b.board&&look(b).style==='page'&&!pictures.has(b.id)){waiting.push([el,b,w,h]);fetchNext()}
   }
   // Covers out of sight are painted when they come near
-  let watch=null
+  let watch=null,round=0
   function paintAll(all){
     watch?.disconnect();waiting.length=0;const jobs=new Map(all.map(([el,...rest])=>[el,rest])),low=root.getBoundingClientRect().bottom+200
     watch=new IntersectionObserver(seen=>{for(const e of seen)if(e.isIntersecting){watch.unobserve(e.target);paint(e.target,...jobs.get(e.target))}},{root:root.querySelector('.boards'),rootMargin:'500px 0px'})
     const near=all.map(([el])=>{const r=el.getBoundingClientRect();return r.bottom>-200&&r.top<low})
-    all.forEach(([el,...rest],i)=>near[i]?paint(el,...rest):watch.observe(el))
+    // A few at a time, so that the shelf slides in without a stop
+    const first=all.filter(([el],i)=>near[i]||void watch.observe(el)),mine=++round
+    const go=()=>{const t=performance.now();while(first.length&&performance.now()-t<5){const [el,...rest]=first.shift();if(el.isConnected)paint(el,...rest)}if(first.length)requestAnimationFrame(()=>{if(mine===round)go()})}
+    go()
   }
   function show(all,some){
     if(all){books=all;folders=some}

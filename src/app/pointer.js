@@ -2,17 +2,17 @@
 import {ends} from '../figures.js'
 import * as F from '../files.js'
 import {mesh,movePoint} from '../geo.js'
-import {bounds,ink,object,parts,several,spill,transform,turn} from '../render.js'
+import {bounds,object,parts,several,spill,transform,turn} from '../render.js'
 import {slide,slider} from '../sketch.js'
 import {knock,pat} from '../sound.js'
 import {pane} from '../split.js'
 import {active,stabilizer} from '../stabilizer.js'
 import {blurry,board,book,borrowed,broad,busy,clamp,construction,doomed,figure,gesture,glide,holding,hovering,idx,inks,lastPen,lead,leadSize,leaves,
-  lineStyle,list,live,merging,mode,nibSize,paper,penOnly,pending,pg,pinch,put,ratio,rotate,rubber,scale,seat,selected,silky,size,sound,stage,steady,
+  lineStyle,list,merging,mode,nibSize,paper,penOnly,pending,pg,pinch,put,ratio,rotate,rubber,scale,seat,selected,silky,size,sound,stage,steady,
   strength,style,tinted,view,volume,zoom} from './state.js'
 import {close,hint,toast} from './panels.js'
 import {changed,dirty} from './history.js'
-import {ctx,draw,handlesOf,mark,overlay,press,roomy,stripAt,strips,unroll} from './canvas.js'
+import {draw,handlesOf,mark,overlay,press,roomy,stripAt,strips,unroll} from './canvas.js'
 import {arrive,haulTo,scrollView,travel} from './camera.js'
 import {activate,bring,extendAtEnd,leafAt,magnify,pageWidth,resize,thumb} from './leaves.js'
 import {halves} from './pair.js'
@@ -20,7 +20,8 @@ import {editable} from './books.js'
 import {cursor,gripped,setMode} from './tool.js'
 import {flight} from './marks.js'
 import {pickVertex} from './constructing.js'
-import {brush,felt,firmness,land,lay,pressureVal,seatGlow,steadyGlows,touches,voice,write,xy} from './writing.js'
+import {brush,felt,firmness,land,lay,pressureVal,seatGlow,steadyGlows,touches,voice,write,xy,moisten} from './writing.js'
+import {wetStart} from './wet.js'
 import {beginSpace,previewSpace} from './spacing-gesture.js'
 import {endGesture,ponder,reached,stretch,wheel} from './selecting.js'
 import {allowed,along,erase,hover,repair,under} from './erasing.js'
@@ -188,7 +189,7 @@ export function listen(){
       filter:{scale,level:strength,times:[e.timeStamp]}}
     if(!laser){ponder(gesture);if(sound&&voice()==='chalk')knock(firmness(e),volume/100)}
     if(obj.line){obj.pts[0]=[...land(gesture,x,y,null),1];lay(gesture)}
-    else{overlay();ink(ctx(live),obj)}
+    else{overlay();wetStart();moisten(obj)}
   }
   stage.oncontextmenu=e=>e.preventDefault()
   stage.onpointermove=e=>{

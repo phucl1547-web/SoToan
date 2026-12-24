@@ -8,10 +8,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pat
       const m=window.probe={wait:[],trail:0,failed:[],low:0,raw:0,asked:0}
       if(windows)Object.defineProperty(navigator,'platform',{get:()=>'Win32'})
       const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,o){if(o?.desynchronized)m.asked++;return get.call(this,t,o)}
-      // Time from the pen sample to the moment its ink is on the live canvas
+      // Time from the pen sample to the moment its ink is on the live canvas or one of its tiles
       let sample=0;for(const t of ['pointerrawupdate','pointermove'])addEventListener(t,e=>{sample=e.timeStamp;if(t==='pointerrawupdate')m.raw++},true)
       const stroke=CanvasRenderingContext2D.prototype.stroke
-      CanvasRenderingContext2D.prototype.stroke=function(){if(this.canvas.id==='live'){m.low=this.getContextAttributes().desynchronized;if(sample){m.wait.push(performance.now()-sample);sample=0}}return stroke.apply(this,arguments)}
+      CanvasRenderingContext2D.prototype.stroke=function(){if(this.canvas.id==='live'||this.canvas.className==='wet'){m.low=this.getContextAttributes().desynchronized;if(sample){m.wait.push(performance.now()-sample);sample=0}}return stroke.apply(this,arguments)}
       if(window.DelegatedInkTrailPresenter){const D=DelegatedInkTrailPresenter.prototype,u=D.updateInkTrailStartPoint
         D.updateInkTrailStartPoint=function(...a){try{u.apply(this,a);m.trail++}catch(e){m.failed.push(e.message);throw e}}}
     },windows)
@@ -25,7 +25,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pat
     const draw=async(y,amp,hold=0)=>{await ev('mousePressed',100,y);const sent=[];for(let i=1;i<=110;i++){sent.push(ev('mouseMoved',100+i*3,y+amp*Math.sin(i/9)));if(i%2)await p.waitForTimeout(3)}
       await Promise.all(sent);await p.waitForTimeout(hold);await ev('mouseReleased',430,y+amp*Math.sin(110/9))}
     const objs=async()=>{await ready();return p.evaluate(async()=>{const db=await new Promise(r=>indexedDB.open('SoToanOffline').onsuccess=e=>r(e.target.result));const k=await new Promise(r=>db.transaction('books').objectStore('books').getAll().onsuccess=e=>r(e.target.result[0]));db.close();return k.pages[k.index].objs})}
-    const clear=()=>p.evaluate(()=>{const c=document.querySelector('#live');return !c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(v=>v)})
+    const clear=()=>p.evaluate(()=>{return ![document.querySelector('#live'),...document.querySelectorAll('.wet')].some(c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(v=>v))})
     await draw(100,30);await draw(200,1,700);await click('marker');await draw(300,30)
     const all=await objs();assert.equal(all.length,3);assert(await clear(),'live canvas must end up empty')
     const [wave,line,mark]=all;assert(line.line&&line.pts.length===2);assert(mark.marker)

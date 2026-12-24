@@ -84,7 +84,7 @@ const shot=process.argv[2]
       const px=c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data,ev=(t,x,y,f)=>live.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:5,pointerType:'pen',pressure:f,button:t==='pointerdown'?0:-1,buttons:1,clientX:x,clientY:y}))
       const before=px(base),t0=performance.now();let x=200,y=400;ev('pointerdown',x,y,.4)
       for(let t=0;t<600;){await new Promise(f=>setTimeout(f,4));t=performance.now()-t0;x=200+t;y=400+60*Math.sin(t/70);ev('pointermove',x,y,.4+.2*Math.sin(t/150))}
-      await new Promise(f=>setTimeout(f,110));const wet=px(live);ev('pointerup',x,y,.4);const after=px(base);let inked=0,jump=0
+      await new Promise(f=>setTimeout(f,110));const wet=px(upper());ev('pointerup',x,y,.4);const after=px(base);let inked=0,jump=0
       for(let i=0;i<wet.length;i+=4){if(!wet[i+3]&&after[i]===before[i])continue;inked++;const a=wet[i+3]/255;if(Math.abs(before[i]*(1-a)+wet[i]*a-after[i])>70)jump++}
       return {inked,jump}})
     for(const k of ['minus','plus','fast']){if(k==='fast')await click('settings');await click(k);if(k==='fast')await p.keyboard.press('Escape');await p.waitForTimeout(250);const r=await write();assert(r.inked>1500&&r.jump<=r.inked*.02,k+JSON.stringify(r));await click('undo');await p.waitForTimeout(80)}

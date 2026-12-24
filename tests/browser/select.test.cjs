@@ -116,7 +116,7 @@ const shot=process.argv[2]
       const ev=(t,x,y,f)=>live.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:5,pointerType:'pen',pressure:f,button:t==='pointerdown'?0:-1,buttons:1,clientX:r.left+x,clientY:r.top+y}))
       const before=px(base),t0=performance.now();let x=90,y=y0,cost=[];ev('pointerdown',x,y,.4)
       for(let t=0;t<900;){await wait(4);t=performance.now()-t0;x=90+t*.8;y=y0+26*Math.sin(t/90);const a=performance.now();ev('pointermove',x,y,.4+.2*Math.sin(t/200));cost.push(performance.now()-a)}
-      await wait(110);const wet=px(live);ev('pointerup',x,y,.4);const after=px(base);let inked=0,jump=0
+      await wait(110);const wet=px(upper());ev('pointerup',x,y,.4);const after=px(base);let inked=0,jump=0
       for(let i=0;i<wet.length;i+=4){if(!wet[i+3]&&after[i]===before[i])continue;inked++;const a=wet[i+3]/255;if(Math.abs(before[i]*(1-a)+wet[i]*a-after[i])>60)jump++}
       cost.sort((a,b)=>a-b);return {inked,jump,ms:+cost[Math.floor(cost.length*.95)].toFixed(1)}
     },y0)

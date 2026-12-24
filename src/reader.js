@@ -103,10 +103,11 @@ export function createReader({btn,update,dirty,toast,copyClip,toNotebook,canEdit
   // Each page near the view has a picture just as wide as it is seen. While pages rush by, those that have none yet get a
   // light one, quickly; once it is calm all of them are made as sharp as the screen.
   const close=new Set()
-  let working=0,pace=0,wasTop=0,wasAt=0
+  let working=0,pace=0,wasTop=0,wasAt=0,way=1
   const rushing=()=>pace>2.2&&performance.now()-wasAt<130
   function paced(){
     const t=performance.now(),dt=t-wasAt;if(dt>0)pace=dt>200?0:pace*.6+.4*Math.abs(slides.scrollTop-wasTop)/dt
+    if(slides.scrollTop!==wasTop)way=slides.scrollTop>wasTop?1:-1
     wasTop=slides.scrollTop;wasAt=t;sharpenSoon();feed()
   }
   function sharpenSoon(){clearTimeout(sharpTimer);sharpTimer=setTimeout(feed,140)}
@@ -116,10 +117,13 @@ export function createReader({btn,update,dirty,toast,copyClip,toNotebook,canEdit
     for(const el of close){
       if(el.busy||el.broken)continue
       const r=el.getBoundingClientRect();if(!r.width)continue
-      const seen=r.bottom>box.top&&r.top<box.bottom,full=Math.min(3600,Math.max(1,Math.round(r.width*devicePixelRatio))),want=fast?Math.round(full*.45):seen?full:Math.min(full,1500)
+      // Two views ahead in the direction it moves, and less than one behind
+      const seen=r.bottom>box.top&&r.top<box.bottom,ahead=way>0?r.top-box.bottom:box.top-r.bottom,behind=way>0?box.top-r.bottom:r.top-box.bottom
+      if(ahead>box.height*2||behind>box.height*.8){if(behind>box.height*1.2&&el.got&&clip?.el!==el)empty(el);continue}
+      const full=Math.min(3600,Math.max(1,Math.round(r.width*devicePixelRatio))),want=fast?Math.round(full*.45):seen?full:Math.min(full,1500)
       if(fast?el.got:el.got>=want*.98&&el.got<=full*1.5)continue
       // First what is in sight and empty, then what is about to come
-      const far=Math.abs((r.top+r.bottom)/2-mid)+(el.got?box.height*(seen?1:4):0);if(far<least){least=far;next=el;px=want}
+      const far=Math.abs((r.top+r.bottom)/2-mid)+(el.got?box.height*(seen?1:4):0)+(!seen&&behind>0?box.height*2:0);if(far<least){least=far;next=el;px=want}
     }
     if(!next)return
     const el=next,seq=gen;el.busy=true;working++
@@ -135,7 +139,7 @@ export function createReader({btn,update,dirty,toast,copyClip,toNotebook,canEdit
       el.near=isIntersecting;if(isIntersecting)close.add(el);else{close.delete(el);if(clip?.el!==el)empty(el)}
     }
     feed()
-  },{root:slides,rootMargin:'100% 0px'})
+  },{root:slides,rootMargin:'200% 0px'})
   // What a page refers to can be pressed: the contents, a figure, an address
   async function links(el){
     if(el.linked||!el.pdf||rushing())return

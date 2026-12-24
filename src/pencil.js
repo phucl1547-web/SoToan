@@ -6,6 +6,8 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v))
 let tooth=null
 // Height of the paper as ranks from 0 to 1: everything below a share s covers exactly that share
 export function paper(){while(!tooth)press();return tooth}
+// One step of it, until it returns false
+export const soak=()=>!tooth&&(press(),true)
 // It is made in small steps, so that in quiet moments no step takes long
 let steady=null
 const press=()=>{steady??=making();if(steady.next().done)steady=null}

@@ -10,11 +10,15 @@ function features(out){
   const feature=(name,contents)=>es.buildSync({...bundle,loader:{'.wasm':'binary'},stdin:{contents,resolveDir:process.cwd()},globalName:name,outfile:join(out,name+'.js')})
   // Scanned books keep their pages as JPEG 2000 or JBIG2. Without these decoders such a page is drawn white, without an error.
   // They are part of the file, as a page opened from file:// cannot fetch them
-  feature('pdfReader', `import {getDocument as open} from 'pdfjs-dist/build/pdf.mjs'; import 'pdfjs-dist/build/pdf.worker.mjs'
+  const part=(name,contents)=>es.buildSync({...bundle,write:false,loader:{'.wasm':'binary'},stdin:{contents,resolveDir:process.cwd()},globalName:name}).outputFiles[0].text
+  // One function that makes the parser. pdfremote.js starts a thread with it, and calls it itself when that is not possible
+  const core=part('made', `import {getDocument as open} from 'pdfjs-dist/build/pdf.mjs'; import 'pdfjs-dist/build/pdf.worker.mjs'; import {serve} from './src/pdfserve.js'
     import jpx from 'pdfjs-dist/wasm/openjpeg.wasm'; import jbig2 from 'pdfjs-dist/wasm/jbig2.wasm'
     const own={'openjpeg.wasm':jpx,'jbig2.wasm':jbig2}
     class WasmFactory{async fetch({filename}){if(!own[filename])throw Error('No '+filename);return own[filename].slice()}}
-    export const getDocument=o=>open({...o,WasmFactory,useWorkerFetch:false,isEvalSupported:false,useSystemFonts:true})`)
+    const getDocument=o=>open({...o,WasmFactory,useWorkerFetch:false,isEvalSupported:false,useSystemFonts:true})
+    export {getDocument,serve}`)
+  fs.writeFileSync(join(out,'pdfReader.js'),`function pdfCore(){${core}\nreturn made}\n`+part('pdfReader',"export {getDocument} from './src/pdfremote.js'"))
   feature('pdfWriter', "export {PDFDocument,rgb,BlendMode} from 'pdf-lib'")
 }
 function licences(out){

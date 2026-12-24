@@ -10,6 +10,7 @@ import {base,blurry,board,book,clamp,construction,cost,crisp,doomed,gesture,leav
   scale,seat,selected,shown,stirred,view,wipe,zoom} from './state.js'
 import {fetchView,mend,paint,pictured,slow,travel,visible} from './camera.js'
 import {activate,loaded,refresh} from './leaves.js'
+import {dryUp} from './wet.js'
 import {xy} from './writing.js'
 import {propose,steadyHand} from './selecting.js'
 // Low latency must never ask for a desynchronized canvas. The browser may hand such a canvas to the screen as a layer that
@@ -18,7 +19,7 @@ import {propose,steadyHand} from './selecting.js'
 export function ctx(el){if(el===live)topEmpty=false;const c=el.getContext('2d');aim(c);return c}
 // Is the upper canvas empty? Then there is nothing to wipe, and nothing of it to be seen through the glass.
 let topEmpty=false
-const idle=()=>!selected&&!doomed&&(!gesture||gesture.type==='pan')
+const idle=()=>!selected&&!doomed&&(!gesture||gesture.type==='pan'||gesture.type==='ink'&&!gesture.obj.line)
 export const aim=c=>c.setTransform(ratio,0,0,ratio,-view.x*ratio,-view.y*ratio)
 export const setting=p=>[p.board?'board':'page',p.paper,p.rule||1,p.w,p.h,p.bg,p.ground,ratio,base.width,base.height,...p.board?[view.x,view.y,scale]:[]].join()
 export function showing(){
@@ -109,7 +110,7 @@ export function handlesOf(b){
 // Frames and handles, light on the chalk background
 export const mark=()=>dark()?'#8df0db':'#0c8e7e'
 export function overlay(){
-  if(topEmpty&&idle())return
+  dryUp();if(topEmpty&&idle())return
   const c=ctx(live);c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,live.width,live.height);aim(c)
   // While a merging highlight is drawn the browser lays this canvas over the page in the same way
   const blend=gesture?.type==='ink'&&gesture.obj.merge?dark()?'lighten':'darken':'';c.loose=!blend;if(live.style.mixBlendMode!==blend)live.style.mixBlendMode=blend

@@ -14,8 +14,9 @@ import {$,amp,board,book,catching,clamp,dialog,fast,flair,foresee,gesture,hand,h
   scale,seat,sound,stage,straight,strength,view,volume} from './state.js'
 import {modal,toast} from './panels.js'
 import {changed,record} from './history.js'
-import {aim,ctx,mark,overlay} from './canvas.js'
+import {ctx,mark,overlay} from './canvas.js'
 import {setMode} from './tool.js'
+import {dryUp,onWet} from './wet.js'
 export const touches=new Map()
 export function xy(e,r=(board()?stage:paper).getBoundingClientRect()){return [(e.clientX-r.left)/scale+view.x,(e.clientY-r.top)/scale+view.y]}
 // From the force a pen reports to the weight of the line. Amplifying it moves light and heavy further apart
@@ -70,12 +71,7 @@ export function retract(g){
   const o=g.obj
   // These are cleared as a whole by whatever is drawn next
   if(o.marker||o.line)return
-  const c=ctx(live),run=o.dash&&measure(o,g.run,dry(g))
-  // Whole device pixels, so neither the clear nor the clip leaves a soft seam
-  const {x:X,y:Y}=view,x=Math.floor((r[0]-X)*ratio),y=Math.floor((r[1]-Y)*ratio),w=Math.ceil((r[2]-X)*ratio)-x,h=Math.ceil((r[3]-Y)*ratio)-y
-  c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(x,y,w,h)
-  c.beginPath();c.rect(x,y,w,h);c.clip();aim(c)
-  if(o.pts.length===1)ink(c,o)
+  const run=o.dash&&measure(o,g.run,dry(g)),again=[]
   // Bounds of complete blocks are stable once all their segments are dry.
   // Revisit every intersecting block, including earlier loops of this stroke.
   const blocks=g.blocks??=[],stop=dry(g),step=64
@@ -85,19 +81,27 @@ export function retract(g){
       if(box[2]<=r[0]||box[0]>=r[2]||box[3]<=r[1]||box[1]>=r[3]){i+=step-1;continue}
     }
     const b=area(o.pts,i-1,i,o.size+rimmed(o))
-    if(b[2]>r[0]&&b[0]<r[2]&&b[3]>r[1]&&b[1]<r[3])ink(c,o,i,i+1,run)
+    if(b[2]>r[0]&&b[0]<r[2]&&b[3]>r[1]&&b[1]<r[3])again.push(i)
   }
-  c.restore()
+  onWet(r,c=>{if(o.pts.length===1)ink(c,o);for(const i of again)ink(c,o,i,i+1,run)},true)
+}
+// A part of the stroke that will not change any more, or the tail that still does
+export function moisten(o,from=0,to=Infinity,run=null){
+  const n=Math.min(to,o.pts.length)
+  // A highlight lets the page through, so its pieces may not overlap: all of it is drawn at once
+  if(o.marker){dryUp();return onWet(area(o.pts,0,n-1,o.size),c=>ink(c,o),false,o.merge?dark()?'lighten':'darken':'')}
+  onWet(area(o.pts,Math.max(0,from-1),n-1,o.size+rimmed(o)),c=>ink(c,o,from,to,run))
 }
 function extend(g,ahead=true){
-  const o=g.obj,c=ctx(live),end=o.pts.at(-1)
+  const o=g.obj,end=o.pts.at(-1)
   const next=ahead&&foresee&&!o.line?predict(g.trace,30/scale,.03/scale,1/scale):[]
   const pts=o.pts,from=dry(g),n=pts.length
   // Prediction exists only for this synchronous paint, even if the canvas throws.
   try{
     for(const [x,y] of next)pts.push([x,y,end[2]])
-    if(o.marker||o.line){overlay();ink(c,o)}
-    else if(from<pts.length)ink(c,o,from,Infinity,o.dash&&measure(o,g.run,from))
+    if(o.line){overlay();ink(ctx(live),o)}
+    else if(o.marker)moisten(o)
+    else if(from<pts.length)moisten(o,from,Infinity,o.dash&&measure(o,g.run,from))
     else return
     g.wet=area(pts,Math.min(from,pts.length)-1,pts.length-1,o.size+rimmed(o))
   }finally{pts.length=n}
@@ -220,7 +224,7 @@ export function write(g,e,batch){
       }},580)
     }
     hear(g,e);soften(g)
-    if(!o.marker&&dry(g)>was)ink(ctx(live),o,was,dry(g),o.dash&&measure(o,g.run,dry(g)))
+    if(!o.marker&&dry(g)>was)moisten(o,was,dry(g),o.dash&&measure(o,g.run,dry(g)))
     extend(g)
   }
   g.painted=performance.now()
