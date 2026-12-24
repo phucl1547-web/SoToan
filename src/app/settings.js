@@ -4,7 +4,7 @@ import {appear} from '../motion.js'
 import {cats,keepApp,kitsOfBar,shortcuts} from '../setup.js'
 import {rub as scrape} from '../sound.js'
 import {pane} from '../split.js'
-import {accents,colours,roles,themes,wear} from '../theme.js'
+import {accents,colours,roles,themes,uses,wear} from '../theme.js'
 import {$,all,amp,app,board,book,btn,hand,ico,inks,mac,mode,put,setupEl,silky,sound,strength,theme,tools,update,volume} from './state.js'
 import {close} from './panels.js'
 import {lies,resize} from './leaves.js'
@@ -47,7 +47,8 @@ const pagesOfSetup={
     wire(){every('[data-pdf]',b=>{put.app={...app,pdf:b.dataset.pdf};keepApp(app);share();fillSetup()});every('[data-start]',b=>{put.app={...app,start:b.dataset.start};keepApp(app);fillSetup()});every('[data-view]',b=>{setSimple(b.dataset.view==='simple');fillSetup()})}
   },
   look:{
-    html:()=>`<div class="themes">${Object.entries(themes).map(([k,[n,panel,desk,fg,accent]])=>`<button data-theme="${k}" title="${n}"><i style="background:${desk}"><b style="background:${panel}"></b><s style="background:${accent}"></s><u style="background:${fg}"></u></i>${n}</button>`).join('')}</div>
+    html:()=>Object.entries(uses).map(([u,[name,why]])=>`<h4>${name}</h4>${why?`<p>${why}</p>`:''}<div class="themes">${Object.entries(themes).filter(([,t])=>t[5].use===u).map(([k,[n,panel,desk,fg,accent,{veil}]])=>`<button data-theme="${k}" title="${n}"><i style="background:${desk};--veil:${veil||'#0000'}"><b style="background:${panel}"></b><s style="background:${accent}"></s><u style="background:${fg}"></u></i>${n}</button>`).join('')}</div>`).join('')+`
+    <div class="block"><button id="veiled" class="onoff" role="switch"><span>Giấy dịu theo giao diện<small>Chỉ trên màn hình. Tệp lưu, bản in và bản xuất vẫn trắng</small></span><i></i></button></div>
     <div class="smoothing palette"><label>Màu nhấn</label><div class="dyes">${accents.map(v=>`<button data-accent="${v}" style="background:${v}" title="Màu nhấn ${v}" aria-label="Màu nhấn ${v}"></button>`).join('')}</div>
     <div class="roles">${Object.entries(roles).map(([k,n])=>`<label>${n}<input type="color" data-role="${k}"></label>`).join('')}</div></div>
     <button id="best">${ico('undo-2')}<span>Về màu gốc của giao diện</span></button>`,
@@ -56,10 +57,11 @@ const pagesOfSetup={
         const c=colours(theme);for(const b of all('[data-theme]'))b.classList.toggle('on',b.dataset.theme===theme.id)
         for(const b of all('[data-accent]'))b.classList.toggle('on',b.dataset.accent===c.accent);for(const i of all('[data-role]'))i.value=c[i.dataset.role]
         $('#best').disabled=!Object.keys(theme.own).length
+        const v=$('#veiled');v.disabled=!themes[theme.id][5].veil;v.classList.toggle('on',!v.disabled&&!theme.white);v.setAttribute('aria-checked',!v.disabled&&!theme.white)
       },set=t=>{put.theme=t;wear(theme);share();mark()}
-      every('[data-theme]',b=>set({id:b.dataset.theme,own:{}}));every('[data-accent]',b=>set({...theme,own:{...theme.own,accent:b.dataset.accent}}))
+      every('[data-theme]',b=>set({...theme,id:b.dataset.theme,own:{}}));every('[data-accent]',b=>set({...theme,own:{...theme.own,accent:b.dataset.accent}}))
       for(const i of all('[data-role]'))i.oninput=()=>set({...theme,own:{...theme.own,[i.dataset.role]:i.value}})
-      $('#best').onclick=()=>set({id:theme.id,own:{}});mark()
+      $('#best').onclick=()=>set({...theme,own:{}});$('#veiled').onclick=()=>set({...theme,white:!theme.white});mark()
     }
   },
   bar:{
