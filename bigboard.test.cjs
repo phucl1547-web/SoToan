@@ -34,6 +34,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{zip
   // Many different changes in a row, some before the last one is on the disk
   let r=7;const any=k=>(r=r*16807%2147483647)%k
   await step('mixed',async()=>{for(let i=0;i<22;i++){const x=150+any(800),y=150+any(450),k=any(5);if(k===0){await run('pen');await drag([x,y],[x+60,y+30])}else if(k===1){await run('erase');await drag([x,y],[x+80,y+10])}else if(k===2){await run('undo')}else if(k===3){await run('select');await drag([x,y],[x+90,y],[x+90,y+70],[x,y+70],[x,y]);await wait(80);await drag([x+45,y+35],[x+100,y+80])}else{await p.mouse.move(...at(x,y));await p.mouse.wheel(any(300)-150,any(300)-150)}if(any(3)===0)await wait(450)}});await same('mixed')
+  // Selected from far away, thousands of strokes look as they did, and each takes one plain line, not one for every bit of it
+  await run('pen');await run('overview');await wait(900);const seen=()=>p.evaluate(()=>{const l=document.querySelector('#live'),c=Object.assign(document.createElement('canvas'),{width:l.width,height:l.height}).getContext('2d'),r=l.getBoundingClientRect();for(const e of [document.querySelector('#sheet'),l]){const q=e.getBoundingClientRect(),k=l.width/r.width;c.drawImage(e,(q.x-r.x)*k,(q.y-r.y)*k,q.width*k,q.height*k)}const w=Math.round(l.width/2),h=Math.round(l.height/2),d=c.getImageData(w-150,h-100,300,200).data;let n=0;for(let i=0;i<d.length;i+=4)n+=255-d[i];return n/(d.length/4)})
+  const plain=await seen();await p.evaluate(()=>{window.lines=0;const f=CanvasRenderingContext2D.prototype.stroke;CanvasRenderingContext2D.prototype.stroke=function(...a){lines++;return f.apply(this,a)}});const drew=()=>p.evaluate(()=>{const n=lines;lines=0;return n})
+  await run('select');await drew();await drag([20,20],[s.width-20,20],[s.width-20,s.height-20],[20,s.height-20],[20,24]);await wait(200)
+  const first=await drew(),picked=+/chọn (\d+)/.exec(await p.locator('#dock').innerText())?.[1];assert(picked>4000,'picked '+picked)
+  const lit=await seen();assert(plain>3&&Math.abs(lit-plain)<plain*.1,`selected ink looks the same: ${plain} ${lit}`)
+  await drag([s.width/2,s.height/2],[s.width/2+30,s.height/2+10]);await wait(200);const then=await drew();console.log('selected',picked,'lines drawn',first,'to move',then);assert(first<picked*2&&then<picked*3,'one plain line for each stroke: '+[first,then])
+  await p.keyboard.press('Escape');await run('undo');await saved()
   // Emptied, it is a small board again
   await run('clearPage');await wait(200);await p.locator('dialog[open] #ok').click();await saved();d=await p.evaluate(()=>disk());assert.deepEqual([d.n,d.runs,d.left],[0,0,0],'emptied');await run('undo');await saved();d=await p.evaluate(()=>disk());assert(d.n>4000&&d.runs===d.left);await same('undo of emptying')
   assert.deepEqual(errors,[]);console.log('Passed a big board')

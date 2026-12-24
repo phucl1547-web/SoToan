@@ -10,7 +10,7 @@ import {predict} from './predict.js'
 import {smooth} from './smooth.js'
 import {widths,lift} from './nib.js'
 import {stabilizer,stabilize,spread,averaging,preprocessors,ranges,recommended,restore,active} from './stabilizer.js'
-import {bounds,parts,transform,turn,spin,hit,object,sheet,render,renderOverlay,prepare,ink,measure,blank,samples,textObj,region,footprint,meets,extent,tiles,renderArea,easing,spill,spacing,rimmed,inFrame,strips as shut} from './render.js'
+import {bounds,parts,transform,turn,spin,hit,object,sheet,render,renderOverlay,prepare,ink,measure,blank,samples,textObj,region,several,footprint,meets,extent,tiles,renderArea,easing,spill,spacing,rimmed,inFrame,strips as shut} from './render.js'
 import {pack,points} from './pack.js'
 import {palette,ends,icon,makeFigure,shortest} from './figures.js'
 import {enclosed,nearly,drawnAt} from './lasso.js'
@@ -414,6 +414,7 @@ function overlay(){
       const a=bounds(gesture.original),k=b.w/a.w,m=pic.margin*k
       c.drawImage(pic,b.x-m,b.y-m,pic.width/pic.fine*k,pic.height/pic.fine*k)
     }else if(gesture?.type==='resize'&&o.kind==='group'){for(const q of o.items)if(q.kind==='stroke')ink(c,q,0,Infinity,null,easing(ratio));else object(c,q)}
+    else if(o.kind==='group'&&board())several(c,o.items,{...visible(),ratio,scale})
     else object(c,o,!roomy(o)?0:board()?Math.max(1,1/scale):1,picks)
     if(construction==='dec:plane'&&picks.length>=2&&o.kind==='geo'){
       const pts=mesh(o).points
@@ -3359,7 +3360,9 @@ function strike(gone){
 }
 function picture(o){
   const b=bounds(o),m=6+Math.max(...parts(o).map(spill)),fine=Math.min(ratio,4096/(Math.max(b.w,b.h)+2*m)),el=F.canvas((b.w+2*m)*fine,(b.h+2*m)*fine),c=el.getContext('2d')
-  el.fine=fine;c.loose=true;c.scale(fine,fine);c.translate(m-b.x,m-b.y);object(c,o);el.margin=m;return el
+  el.fine=fine;c.loose=true;c.scale(fine,fine);c.translate(m-b.x,m-b.y)
+  if(o.kind==='group'&&board())several(c,o.items,{x:b.x-m,y:b.y-m,w:b.w+2*m,h:b.h+2*m,ratio:fine,scale:scale*fine/ratio});else object(c,o)
+  el.margin=m;return el
 }
 function pinchState(){
   const [[x,y],[a,b]]=Array.from(touches.values())

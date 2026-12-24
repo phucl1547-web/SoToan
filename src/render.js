@@ -296,18 +296,25 @@ function part(c,p,a,skip){
   const hidden=new Set(skip?parts(skip):[])
   c.save();if(dark())surface(c,a);else{c.fillStyle='#ffffff';c.fillRect(a.x,a.y,a.w,a.h)}ruling(c,p,a)
   each(p,a,o=>{
-    if(o.kind==='tape'||!meets(o,a)||hidden.has(o))return
-    if(Math.max(o.w,o.h)*a.ratio<2){
-      // Too small to see: leave a mark, so the overview still shows where things are
-      const m=4.5/a.scale;c.fillStyle=tone(o.color);c.fillRect(o.x+(o.w-m)/2,o.y+(o.h-m)/2,m,m);return
-    }
-    if(o.q&&!o.marker&&!o.tip&&o.size*a.ratio<2)distant(c,o,a.ratio)
-    else if(o.img&&!img(o.img)){c.save();stand(c,o);c.fillStyle=dark()?'#ffffff20':'#edf1f2';c.fillRect(0,0,o.w,o.h);c.restore()}
-    else if(o.kind==='stroke')ink(c,o,0,Infinity,null,easing(a.ratio))
-    else object(c,o)
+    if(o.kind!=='tape'&&!hidden.has(o))piece(c,o,a)
   })
   c.restore()
 }
+// One object of a board as it looks from as far away as `a` is seen
+function piece(c,o,a){
+  if(!meets(o,a))return
+  if(Math.max(o.w,o.h)*a.ratio<2){
+    // Too small to see: leave a mark, so the overview still shows where things are
+    const m=4.5/a.scale;c.fillStyle=tone(o.color);c.fillRect(o.x+(o.w-m)/2,o.y+(o.h-m)/2,m,m);return
+  }
+  if(o.q&&!o.marker&&!o.tip&&o.size*a.ratio<2)distant(c,o,a.ratio)
+  else if(o.img&&!img(o.img)){c.save();stand(c,o);c.fillStyle=dark()?'#ffffff20':'#edf1f2';c.fillRect(0,0,o.w,o.h);c.restore()}
+  else if(o.kind==='stroke')ink(c,o,0,Infinity,null,easing(a.ratio))
+  else object(c,o)
+}
+// A selection of many things on a board, over what region draws of the rest and just like it: drawing thousands
+// of strokes in full, seen or not, holds everything up
+export function several(c,items,a){for(const o of items)piece(c,framed(o),a)}
 export const easing=ratio=>.15/ratio
 // All that is drawn on a board, and the square tiles of it that are not empty
 export function extent(p,margin=30){
