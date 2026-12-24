@@ -1,5 +1,5 @@
 // npm run build:web: makes app/, the finished page. tools/dev.cjs uses the same steps for the one to work on.
-const fs=require('fs'),es=require('esbuild'),{join}=require('path')
+const fs=require('fs'),es=require('esbuild'),{join,resolve}=require('path')
 // Classic scripts also work when the app is opened offline from file://.
 const bundle={bundle:true,minify:true,target:'chrome126',define:{'import.meta.url':'location.href'}}
 const pages=['index.html','config.js','mark.svg','style.css']
@@ -26,9 +26,23 @@ function licences(out){
   for(const f of fs.readdirSync('node_modules/pdfjs-dist/wasm').filter(f=>/^LICENSE.*(JBIG2|OPENJPEG)$/.test(f)))notices+='\n\n--- '+f.slice(8)+' ---\n'+fs.readFileSync('node_modules/pdfjs-dist/wasm/'+f,'utf8')
   fs.writeFileSync(join(out,'LICENSES.txt'),notices)
 }
+// The same code with its texts in English. What index.html says is exchanged when it starts
+function english(out){
+  const {source,each,words,english:into,files}=require('./tools/language.cjs'),dir=fs.mkdtempSync(join(require('os').tmpdir(),'sotoan-en-')),change=into(words()),still={}
+  try{
+    for(const f of files()){fs.mkdirSync(join(dir,f,'..'),{recursive:true});fs.writeFileSync(join(dir,f),source(fs.readFileSync(f,'utf8'),change))}
+    each(fs.readFileSync('src/index.html','utf8'),(k,raw)=>{const to=change(k,raw);if(to!==undefined)still[k]=to})
+    fs.writeFileSync(join(dir,'src/still.js'),`const all=${JSON.stringify(still)},say=t=>{const k=t.trim();return Object.hasOwn(all,k)?t.replace(k,()=>all[k]):t}
+const w=document.createTreeWalker(document,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();)if(n.nodeType===3)n.data=say(n.data);else for(const a of ['title','aria-label','placeholder'])if(n.hasAttribute(a))n.setAttribute(a,say(n.getAttribute(a)))
+`)
+    fs.writeFileSync(join(dir,'src/both.js'),"import './still.js'\nimport './main.js'")
+    es.buildSync({...bundle,entryPoints:[join(dir,'src/both.js')],outfile:join(out,'main.en.js'),nodePaths:[resolve('node_modules')]})
+  }finally{fs.rmSync(dir,{recursive:true,force:true})}
+}
 module.exports={bundle,pages,copy,features}
 if(require.main===module){
   fs.mkdirSync('app',{recursive:true});copy('app')
   es.buildSync({...bundle,entryPoints:['src/main.js'],outfile:'app/main.js'})
+  english('app')
   features('app');licences('app')
 }

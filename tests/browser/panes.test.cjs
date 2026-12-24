@@ -9,7 +9,7 @@ const plan=named[given]||(given?JSON.parse(given):require('../split/plan.cjs'))
   const dir=fs.mkdtempSync(join(os.tmpdir(),'panes-'))
   let server,browser
   try{
-    fs.cpSync(join(root,'src'),join(dir,'src'),{recursive:true});fs.copyFileSync(join(root,'build.cjs'),join(dir,'build.cjs'));fs.symlinkSync(fs.realpathSync(join(root,'node_modules')),join(dir,'node_modules'),process.platform==='win32'?'junction':'dir')
+    fs.cpSync(join(root,'src'),join(dir,'src'),{recursive:true});fs.copyFileSync(join(root,'build.cjs'),join(dir,'build.cjs'));fs.cpSync(join(root,'tools'),join(dir,'tools'),{recursive:true});fs.symlinkSync(fs.realpathSync(join(root,'node_modules')),join(dir,'node_modules'),process.platform==='win32'?'junction':'dir')
     fs.copyFileSync(join(__dirname,'../split/scenario.js'),join(dir,'src/app/scenario.js'));fs.appendFileSync(join(dir,'src/main.js'),"import './app/scenario.js'\n");execFileSync(process.execPath,['build.cjs'],{cwd:dir})
     // From a server, because the two halves of a page opened from a file may not look into each other here
     const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'}

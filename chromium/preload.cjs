@@ -9,6 +9,7 @@ if(window===window.top){
   document.addEventListener('readystatechange',()=>{
     if(document.readyState!=='interactive')return
     root().classList.add('inset')
+    ipcRenderer.send('language',root().lang)
     const has=k=>document.body.classList.contains(k);let last=''
     const look=()=>{const now=[!has('tuck')&&!has('focus')||has('shelved'),has('simple')&&!has('shelved')];if(now.join()!==last){last=now.join();ipcRenderer.send('buttons',...now)}}
     new MutationObserver(look).observe(document.body,{attributeFilter:['class']});look()

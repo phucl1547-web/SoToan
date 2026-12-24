@@ -553,7 +553,7 @@ async function chapters(doc){
         // How far down its page it begins
         const y=to[1]?.name==='XYZ'?to[3]:to[1]?.name==='FitH'||to[1]?.name==='FitBH'?to[2]:null
         let low=false;if(Number.isFinite(y)){const [,b,,t]=(await doc.getPage(i+1)).view;low=y<t-(t-b)*.25}
-        if(i>=0&&i<doc.numPages)list.push({title:String(it.title||'').replace(/\s+/g,' ').trim()||'Trang '+(i+1),level,first:i+1,low})
+        if(i>=0&&i<doc.numPages)list.push({title:String(it.title||'').replace(/\s+/g,' ').trim()||`Trang ${i+1}`,level,first:i+1,low})
       }
     }catch{}
     if(level<1&&it.items?.length)await visit(it.items,level+1)

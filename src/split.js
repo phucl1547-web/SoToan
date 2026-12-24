@@ -4,7 +4,7 @@
 const key='so-toan-split'
 // WebKit gives a frame opened from a file a storage of its own, in which there are no notebooks. There the page is
 // written into an empty frame, which belongs to this window, instead of being opened again.
-const apart=!/Chrom(e|ium)\//.test(navigator.userAgent),page=apart?'<!doctype html>'+document.documentElement.outerHTML:''
+const apart=!/Chrom(e|ium)\//.test(navigator.userAgent),page=apart?'<!doctype html>'+document.documentElement.outerHTML.replace(/<script[^>]* src="main[^>]*><\/script>/,''):''
 const given=()=>{try{return window.frameElement?.dataset.pane}catch{return null}}
 export const pane=new URLSearchParams(location.search).get('pane')||given()||null
 // Two books that stand side by side are a pair: which one this window has (`main`), which one is in the frame, on

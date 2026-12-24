@@ -47,7 +47,7 @@ export async function allKept(){
 }
 // The same for both halves, before the window goes away for good. A half that is folded away or still opening counts as
 // well, and one that does not answer has not saved. What changed while the other half was writing is looked at again.
-async function readyToQuit(){
+export async function readyToQuit(){
   title.blur()
   for(let i=0;i<4;i++){
     const at=rev,[mine,theirs]=await Promise.all([allKept(),halves.kept()])

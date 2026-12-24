@@ -44,7 +44,7 @@ const shot=process.argv[2]
     const e=await box('#float [data-c=erase]');await p.mouse.move(e.x+20,e.y+20);await p.mouse.down();await p.mouse.move(e.x+23,e.y+22);await p.mouse.up();assert.equal(await p.locator('#float .on').getAttribute('data-c'),'erase')
     await p.locator('.grip').focus();await p.keyboard.press('ArrowDown');await p.keyboard.press('ArrowLeft');await wait(300);assert.deepEqual(await p.locator('#float').evaluate(e=>[e.dataset.side,e.dataset.spot]),['left','middle'])
     // Remembered, with the view
-    await drag(X(.9),Y(.98));await p.reload();await ready();assert(await seen('#float'));assert.deepEqual(await p.locator('#float').evaluate(e=>[e.dataset.side,e.dataset.spot]),['bottom','end']);await p.click('#plain');await wait(200);assert(await seen('header')&&await seen('#dock')&&!await seen('#float'));const q=await box('#dock');near(q.x+q.width/2,1200/2+91,'the dock is back in its place',4);await done();console.log('places ok')
+    await drag(X(.9),Y(.98));await p.reload();await ready();assert(await seen('#float'));assert.deepEqual(await p.locator('#float').evaluate(e=>[e.dataset.side,e.dataset.spot]),['bottom','end']);await p.click('#plain');await wait(200);assert(await seen('header')&&await seen('#dock')&&!await seen('#float'));const q=await box('#dock');const z=await box('#zoom');assert(q.x>=182&&q.x+q.width<=z.x,'the dock is back in its place');await done();console.log('places ok')
   }
   const rest=async()=>{
     const {p,f,box,seen,objs,line,ready,wait,snap,done}=await open(),more=async k=>{await f('more');await p.click(`#pop [data-c=${k}]`);await wait(150)},inside=async q=>{const b=await box(q),v=p.viewportSize();assert(b.x>=0&&b.y>=0&&b.x+b.width<=v.width+1&&b.y+b.height<=v.height+1,q+JSON.stringify(b))}

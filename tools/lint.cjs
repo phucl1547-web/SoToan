@@ -61,5 +61,7 @@ function check(files){
 module.exports={check}
 if(require.main===module){
   const all=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?all(join(d,e.name)):e.name.endsWith('.js')?[resolve(d,e.name)]:[]),files=process.argv.slice(2).length?process.argv.slice(2).map(f=>resolve(f)):all('src'),said=check(files)
+  // Texts that src/en.txt does not have, and those it has for nothing
+  if(!process.argv.slice(2).length){const {all:texts,words,vietnamese}=require('./language.cjs'),there=texts(),have=words();for(const [k,f] of there)if(vietnamese.test(k)&&!have.has(k))said.push(`${[...f][0]}  no English in src/en.txt: ${k.replaceAll('\n','⏎')}`);for(const k of have.keys())if(!there.has(k))said.push(`src/en.txt  not used any more: ${k}`)}
   if(said.length)console.log(said.join('\n'));console.log(`${files.length} files, ${said.length||'no'} problem${said.length===1?'':'s'}`);process.exitCode=said.length?1:0
 }

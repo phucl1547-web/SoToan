@@ -10,6 +10,7 @@ import {$,app,board,book,borrowed,btn,busy,covered,dialog,due,fast,gesture,heldA
 import {close,status,toast} from './panels.js'
 import {dirty,flush,historyUI} from './history.js'
 import {scrollView} from './camera.js'
+import {seatBars} from './controls.js'
 import {extendAtEnd,held,magnify,resize,show,sorter} from './leaves.js'
 import {halves,lit,nthTab,pairOf,sorry,step,tell,zoomKey} from './pair.js'
 import {bookInPlace,fresh,placeOf,resume,showTabs,switchBook,tabsKey} from './books.js'
@@ -47,7 +48,8 @@ export function dress(){const g=board()&&pg().ground||'';setGround(g);document.b
 export function bars(){
   const has=k=>app.bar.includes(k),part=kitsOfBar.slice(1,4).map(k=>k.filter(has).map(k=>tools.find(t=>t[0]===k)).map(([k,i,n])=>btn(k,i,n)).join(''))
   $('#bar').innerHTML=[(board()?btn('paper','grid-2x2','Nền giấy'):btn('sidebar','panel-left','Các trang')+(has('space')?btn('space','unfold-vertical','Giãn dòng'):'')),...part].filter(Boolean).join(sep)+btn('more','ellipsis','Thêm công cụ')+(hasPdf()?sep+readItem():'')
-  $('#zoom').innerHTML=row([['marks',board()?'map-pin':'bookmark',board()?'Dấu vị trí':'Dấu trang'],...board()?[['home','locate-fixed','Về giữa bảng, 100%'],['overview','scan','Xem toàn bảng']]:[],['minus','minus','Thu nhỏ'],['fit','','100%',true],['plus','plus','Phóng to'],['upright','move-vertical',lockName],['mini','map-icon',mapName]])
+  $('#zoom').innerHTML=row([['mini','map-icon',mapName],['upright','move-vertical',lockName],['marks',board()?'map-pin':'bookmark',board()?'Dấu vị trí':'Dấu trang'],...board()?[['home','locate-fixed','Về giữa bảng, 100%'],['overview','scan','Xem toàn bảng']]:[]])+sep+row([['minus','minus','Thu nhỏ'],['fit','','100%',true],['plus','plus','Phóng to']])
+  seatBars()
   update()
 }
 // What is right in the bar, which is the same for every book
@@ -201,6 +203,7 @@ bars();
 cursor()
 $('#pageBar').innerHTML=row([['paper','grid-2x2','Kiểu giấy',true],['page','ellipsis','Tùy chọn trang']])
 document.body.classList.toggle('closed',narrow.matches)
+new ResizeObserver(seatBars).observe(stage);new ResizeObserver(seatBars).observe($('#zoom'))
 narrow.onchange=()=>document.body.classList.toggle('closed',narrow.matches)
 new ResizeObserver(()=>{resize();if(simple())float.seat()}).observe(stage)
 wear(theme);

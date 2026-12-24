@@ -12,7 +12,7 @@ import {homing} from './hand.js'
 // flag puts it in the upper left corner again.
 const inkset=['#dc473e','#ef961e','#2060cf','#087664','#904ac4','#33424d']
 const markList=()=>board()?pg().marks||[]:book.pages.flatMap((p,i)=>p.mark?[{...p.mark,i}]:[])
-const markName=m=>m.name||(board()?'Vị trí':'Trang '+(m.i+1))
+const markName=m=>m.name||(board()?'Vị trí':`Trang ${m.i+1}`)
 // Clear of the floating bar, if that stands in this corner
 function corner(){const {side,spot}=float.at,away=simple()&&spot==='start';return [away&&side==='left'?90:24,(away&&side==='top'?96:24)+lidded()]}
 export function writeMark(id,change){
@@ -65,7 +65,7 @@ export function flags(again,fresh){
       let r=l.el.querySelector(':scope>.ribbon');const m=l.p.mark
       if(!m){r?.remove();continue}
       if(!r){r=document.createElement('button');r.className='ribbon';l.el.append(r)}
-      r.dataset.c='mk-edit-'+m.id;r.title=m.name||'Dấu trang';r.setAttribute('aria-label','Dấu trang: '+(m.name||'trang '+(l.i+1)));r.style.setProperty('--ink',m.color);r.classList.toggle('fresh',m.id===fresh)
+      r.dataset.c='mk-edit-'+m.id;r.title=m.name||'Dấu trang';r.setAttribute('aria-label','Dấu trang: '+(m.name||`trang ${l.i+1}`));r.style.setProperty('--ink',m.color);r.classList.toggle('fresh',m.id===fresh)
     }
     for(const b of all('#pages button')){const m=book.pages[+b.dataset.c.slice(1)]?.mark;b.classList.toggle('marked',!!m);if(m)b.style.setProperty('--ink',m.color)}
     return

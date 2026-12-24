@@ -141,8 +141,8 @@ export function follow(g,x,y,w,t){
 // Take everything off the page or the board, after asking once more. The paper, or the PDF page below, stays.
 export const wipeAll=()=>['clearPage','brush-cleaning',board()?'Xóa hết bảng này':'Xóa hết trang này']
 export function clearPage(){
-  const b=book,i=idx,it=board()?'bảng này':'trang '+(i+1)
-  if(!list().length)return toast((board()?'Bảng này':'Trang '+(i+1))+' đang trống, không có gì để xóa')
+  const b=book,i=idx,it=board()?'bảng này':`trang ${i+1}`
+  if(!list().length)return toast((board()?'Bảng này':`Trang ${i+1}`)+' đang trống, không có gì để xóa')
   modal(`Xóa hết nội dung ${it}?`,`<p>${board()?'Mọi thứ trên bảng sẽ bị xóa, kể cả phần nằm ngoài màn hình.':`Mọi nét viết, hình, chữ và ảnh trên trang ${i+1} sẽ bị xóa. ${pg().bg?'Trang PDF bên dưới':'Nền giấy'} và các trang khác giữ nguyên.`} ${keys('Lỡ xóa thì nhấn Ctrl + Z để lấy lại.')}</p><button type="button" id="keep">Không xóa</button>`,()=>{
     // The other half of the window may have turned to another book meanwhile
     if(book!==b||idx!==i)throw Error('Trang đang mở đã đổi, hãy đóng bảng này và thử lại')

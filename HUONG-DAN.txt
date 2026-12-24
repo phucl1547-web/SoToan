@@ -142,6 +142,8 @@ GIÁ SÁCH
 • Xóa sổ trong nút … là xóa hẳn khỏi máy, không hoàn tác được.
 
 GIAO DIỆN
+• Cài đặt → Chung → Ngôn ngữ: Tiếng Việt hoặc English. Ứng dụng mở lại ngay, bài vẫn còn
+  nguyên. Tên sổ và chữ bạn đã viết không đổi. Hướng dẫn này chỉ có tiếng Việt.
 • Cài đặt → Màu giao diện. Có 19 bộ màu, xếp theo việc: hằng ngày, để đọc, nghiên cứu,
   giảng dạy, tập trung. Chọn thêm màu nhấn, hoặc tự đặt màu thanh công cụ, mặt bàn và chữ.
   Chữ khó đọc trên nền đã chọn sẽ tự đậm hoặc sáng lên.

@@ -12,6 +12,9 @@ const older=process.env.SOTOAN_OLDER||path.join(app.getPath('appData'),'SoToan N
 fs.mkdirSync(data,{recursive:true});app.setPath('userData',data)
 const page=path.join(__dirname,'app','index.html'),placeFile=path.join(data,'window.json'),testing=!!process.env.SOTOAN_DATA&&!process.env.SOTOAN_DEV
 let win=null,quitting=false
+const tongue=()=>path.join(data,'language.txt')
+let english=(()=>{try{return fs.readFileSync(tongue(),'utf8').trim()==='en'}catch{return false}})()
+const say=(vi,en)=>english?en:vi
 
 // Opened again, the app shows the window it has
 if(!app.requestSingleInstanceLock())app.quit()
@@ -35,10 +38,10 @@ async function bringOver(){
   const done=path.join(data,'copied.json'),from=path.join(older,'Default')
   if(fs.existsSync(done)||fs.existsSync(path.join(data,'IndexedDB'))||!fs.existsSync(path.join(from,parts[0][0])))return
   const ask=o=>testing?Promise.resolve({response:0}):dialog.showMessageBox({title:'Sổ Toán',noLink:true,...o})
-  const {response}=await ask({type:'question',message:'Chép sổ từ SoToan Nhanh sang đây?',detail:'Sổ cũ vẫn giữ nguyên trong SoToan Nhanh. Từ đó về sau hai ứng dụng lưu riêng, nên hãy chỉ viết ở một nơi.',buttons:['Chép sang','Bắt đầu với sổ trống'],defaultId:0,cancelId:1})
+  const {response}=await ask({type:'question',message:say('Chép sổ từ SoToan Nhanh sang đây?',"Copy your notebooks from SoToan Nhanh?"),detail:say('Sổ cũ vẫn giữ nguyên trong SoToan Nhanh. Từ đó về sau hai ứng dụng lưu riêng, nên hãy chỉ viết ở một nơi.',"The old ones stay in SoToan Nhanh. From then on the two apps save separately, so write in one place only."),buttons:[say('Chép sang',"Copy"),say('Bắt đầu với sổ trống',"Start empty")],defaultId:0,cancelId:1})
   if(response===0){
     while(inUse()){
-      const r=await ask({type:'warning',message:'Hãy đóng cửa sổ SoToan Nhanh trước',detail:'Khi cửa sổ đó còn mở thì sổ chưa chép được trọn vẹn. Bấm ⌘Q ở cửa sổ đó rồi thử lại.',buttons:['Thử lại','Thoát'],defaultId:0,cancelId:1})
+      const r=await ask({type:'warning',message:say('Hãy đóng cửa sổ SoToan Nhanh trước',"Close SoToan Nhanh first"),detail:say('Khi cửa sổ đó còn mở thì sổ chưa chép được trọn vẹn. Bấm ⌘Q ở cửa sổ đó rồi thử lại.',"While it is open the notebooks cannot be copied completely. Press ⌘Q in that window and try again."),buttons:[say('Thử lại',"Try again"),say('Thoát',"Quit")],defaultId:0,cancelId:1})
       if(r.response===1||testing){app.exit(0);return new Promise(()=>{})}
     }
     // All of it or nothing
@@ -47,7 +50,7 @@ async function bringOver(){
       for(const [p] of parts)if(fs.existsSync(path.join(from,p)))fs.cpSync(path.join(from,p),path.join(temp,p),{recursive:true,filter:f=>path.basename(f)!=='LOCK'})
       for(const dir of ['Local Storage','IndexedDB'])if(fs.existsSync(path.join(temp,dir))){fs.rmSync(path.join(data,dir),{recursive:true,force:true});fs.renameSync(path.join(temp,dir),path.join(data,dir))}
     }catch(e){
-      fs.rmSync(temp,{recursive:true,force:true});dialog.showErrorBox('Chưa chép được sổ',String(e.message||e)+'\n\nSổ cũ vẫn còn nguyên. Hãy mở lại ứng dụng để thử lần nữa.');app.exit(1);return new Promise(()=>{})
+      fs.rmSync(temp,{recursive:true,force:true});dialog.showErrorBox(say('Chưa chép được sổ',"The notebooks could not be copied"),String(e.message||e)+say('\n\nSổ cũ vẫn còn nguyên. Hãy mở lại ứng dụng để thử lần nữa.',"\n\nThe old notebooks are as they were. Open the app again to retry."));app.exit(1);return new Promise(()=>{})
     }
     fs.rmSync(temp,{recursive:true,force:true})
   }
@@ -81,7 +84,7 @@ async function start(){
     const leaving=quitting;quitting=false
     if(++tries<=25)return void setTimeout(()=>leave(leaving),200)
     tries=0;unpeek()
-    const go=dialog.showMessageBoxSync(win,{type:'warning',message:'Sổ chưa lưu xong',detail:'Nếu thoát bây giờ, những nét cuối có thể bị mất.',buttons:['Ở lại','Vẫn thoát'],defaultId:0,cancelId:0,noLink:true})
+    const go=dialog.showMessageBoxSync(win,{type:'warning',message:say('Sổ chưa lưu xong',"Your work is still being saved"),detail:say('Nếu thoát bây giờ, những nét cuối có thể bị mất.',"If you quit now, the last strokes may be lost."),buttons:[say('Ở lại',"Stay"),say('Vẫn thoát',"Quit anyway")],defaultId:0,cancelId:0,noLink:true})
     if(go===1)app.exit(0)
   })
   const leave=all=>{if(!win)return;if(all)app.quit();else win.close()}
@@ -127,20 +130,25 @@ ipcMain.on('peek',e=>{if(e.senderFrame?.url.startsWith('file:'))peek()})
 const reader=path.join(__dirname,'readtext'),reads=fs.existsSync(reader)
 let reading=false
 ipcMain.handle('read-text',async(e,png)=>{
-  if(!reads||!e.senderFrame?.url.startsWith('file:')||!(png instanceof ArrayBuffer)||png.byteLength>6e7)return {error:'Không đọc được ảnh'}
-  if(reading)return {error:'Đang đọc phần trước, thử lại sau một chút'}
+  if(!reads||!e.senderFrame?.url.startsWith('file:')||!(png instanceof ArrayBuffer)||png.byteLength>6e7)return {error:say('Không đọc được ảnh',"The picture could not be read")}
+  if(reading)return {error:say('Đang đọc phần trước, thử lại sau một chút',"Still reading the last part, try again in a moment")}
   reading=true
   try{
     return await new Promise(done=>{
-      const p=execFile(reader,[],{timeout:20000,maxBuffer:2e7},(err,out)=>{try{if(err)throw err;done(JSON.parse(out))}catch{done({error:'macOS chưa đọc được phần này'})}})
+      const p=execFile(reader,[],{timeout:20000,maxBuffer:2e7},(err,out)=>{try{if(err)throw err;const q=JSON.parse(out);if(q.error&&english)q.error='macOS could not read this part';done(q)}catch{done({error:say('macOS chưa đọc được phần này',"macOS could not read this part")})}})
       p.stdin.on('error',()=>{});p.stdin.end(Buffer.from(png))
     })
   }finally{reading=false}
 })
+// The page says which language it speaks; that is kept for the questions that come before there is a page
+ipcMain.on('language',(e,v)=>{
+  if(!win||e.sender!==win.webContents||e.senderFrame?.parent||(v==='en')===english)return
+  english=v==='en';Menu.setApplicationMenu(menu());try{fs.writeFileSync(tongue(),english?'en':'vi')}catch{}
+})
 function menu(){
   return Menu.buildFromTemplate([
-    {label:'Sổ Toán',submenu:[{role:'about',label:'Giới thiệu Sổ Toán'},{type:'separator'},{role:'hide',label:'Ẩn Sổ Toán'},{role:'hideOthers',label:'Ẩn ứng dụng khác'},{type:'separator'},{role:'quit',label:'Thoát Sổ Toán'}]},
-    {label:'Chỉnh sửa',submenu:[{role:'cut',label:'Cắt'},{role:'copy',label:'Sao chép'},{role:'paste',label:'Dán'},{role:'selectAll',label:'Chọn tất cả'}]},
-    {label:'Cửa sổ',submenu:[{role:'minimize',label:'Thu nhỏ'},{role:'togglefullscreen',label:'Toàn màn hình'}]}
+    {label:'Sổ Toán',submenu:[{role:'about',label:say('Giới thiệu Sổ Toán',"About Sổ Toán")},{type:'separator'},{role:'hide',label:say('Ẩn Sổ Toán',"Hide Sổ Toán")},{role:'hideOthers',label:say('Ẩn ứng dụng khác',"Hide Others")},{type:'separator'},{role:'quit',label:say('Thoát Sổ Toán',"Quit Sổ Toán")}]},
+    {label:say('Chỉnh sửa',"Edit"),submenu:[{role:'cut',label:say('Cắt',"Cut")},{role:'copy',label:say('Sao chép',"Copy")},{role:'paste',label:say('Dán',"Paste")},{role:'selectAll',label:say('Chọn tất cả',"Select All")}]},
+    {label:say('Cửa sổ',"Window"),submenu:[{role:'minimize',label:say('Thu nhỏ',"Minimize")},{role:'togglefullscreen',label:say('Toàn màn hình',"Full Screen")}]}
   ])
 }

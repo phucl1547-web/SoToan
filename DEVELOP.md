@@ -52,6 +52,12 @@ tools/           lint, the dev build, helpers for the console
 | Figures and constructions, dialogs that insert | `constructing.js`, `inserts.js` |
 | Keys, and how the app begins | `start.js` |
 
+## Languages
+
+Texts are written in Vietnamese where they are used. `src/en.txt` says what each is in English, and the build makes
+`app/main.en.js` from the same code with the texts exchanged (`tools/language.cjs`). After adding a text, `npm run lint`
+names it until it has its English. `config.js` starts the file for the chosen language. `npm run dev` is always Vietnamese.
+
 ## Shared variables
 
 What several modules need is in `state.js`. Reading is plain, changing goes through `put`:

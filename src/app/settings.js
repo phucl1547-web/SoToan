@@ -6,7 +6,8 @@ import {rub as scrape} from '../sound.js'
 import {pane} from '../split.js'
 import {accents,colours,roles,themes,uses,wear} from '../theme.js'
 import {$,all,amp,app,board,book,btn,hand,ico,inks,mac,mode,put,setupEl,silky,sound,strength,theme,tools,update,volume} from './state.js'
-import {close} from './panels.js'
+import {close,toast} from './panels.js'
+import {readyToQuit} from './history.js'
 import {lies,resize} from './leaves.js'
 import {halves,share,tell} from './pair.js'
 import {savePen} from './tool.js'
@@ -36,15 +37,23 @@ export function fillSetup(anew=false){
   $('#setup .card').innerHTML=`<div class="cats"><h2>Cài đặt</h2>${Object.entries(cats).map(([k,[i,n]])=>btn('cat-'+k,i,n,true,k===setupAt)).join('')}</div><div class="fields"><div class="head"><h3>${cats[setupAt][1]}</h3>${btn('setupClose','x','Đóng cài đặt')}</div>${page.html()}</div>`
   update();page.wire?.();$('#setup .fields').scrollTop=y
 }
+// Which language: config.js starts the file for it, so the app has to open anew
+const tongue='so-toan:language:v1',language=()=>document.documentElement.lang==='en'?'en':'vi'
+async function speak(to){
+  if(to===language())return
+  if(!await readyToQuit())return toast('Chưa lưu xong nên chưa đổi được ngôn ngữ, hãy thử lại')
+  try{localStorage.setItem(tongue,to)}catch{}
+  location.reload()
+}
 const every=(q,fn)=>{for(const b of all('#setup '+q))b.onclick=()=>fn(b)}
 const pagesOfSetup={
   general:{
-    html:()=>opt('Khi mở ứng dụng','Giá sách có sẵn nút Tiếp tục để mở lại các tab và chỗ đang viết.',seg('start',{shelf:'Giá sách',last:'Việc đang dở'},app.start))
+    html:()=>opt('Ngôn ngữ · Language','Ứng dụng mở lại ngay, bài vẫn còn nguyên.',seg('language',{vi:'Tiếng Việt',en:'English'},language()))+opt('Khi mở ứng dụng','Giá sách có sẵn nút Tiếp tục để mở lại các tab và chỗ đang viết.',seg('start',{shelf:'Giá sách',last:'Việc đang dở'},app.start))
       +opt('Khi mở PDF','Chỉ đọc nhẹ máy hơn. Sau đó vẫn chuyển được thành sổ để viết.',seg('pdf',{ask:'Hỏi',read:'Chỉ đọc',write:'Để viết'},app.pdf))
       +(halves.on?'':opt('Giao diện','Đơn giản chỉ còn một thanh nổi trên trang giấy.',seg('view',{full:'Đầy đủ',simple:'Đơn giản'},simple()?'simple':'full')))
       +'<div class="block">'+flag('melt','Thanh công cụ tan đi khi viết tới','Dừng bút một lúc thì thanh hiện lại')+flag('grow','Tự thêm trang ở cuối sổ','Cuộn quá trang cuối đã viết thì có ngay trang mới')+flag('mini','Bản đồ nhỏ ở góc trên','Cho biết đang xem phần nào của trang hoặc bảng. Phím N')+'</div>'
       +'<div class="saves"><b>Đèn lưu bài ở góc trên bên phải</b><p><i></i>Xanh: đã lưu trên máy</p><p><i class="saving"></i>Vàng: đang lưu</p><p>Nếu không lưu được, chữ <b>Chưa lưu</b> hiện cạnh đèn. Hãy xuất tệp .sotoan để giữ bài.</p></div>',
-    wire(){every('[data-pdf]',b=>{put.app={...app,pdf:b.dataset.pdf};keepApp(app);share();fillSetup()});every('[data-start]',b=>{put.app={...app,start:b.dataset.start};keepApp(app);fillSetup()});every('[data-view]',b=>{setSimple(b.dataset.view==='simple');fillSetup()})}
+    wire(){every('[data-language]',b=>speak(b.dataset.language));every('[data-pdf]',b=>{put.app={...app,pdf:b.dataset.pdf};keepApp(app);share();fillSetup()});every('[data-start]',b=>{put.app={...app,start:b.dataset.start};keepApp(app);fillSetup()});every('[data-view]',b=>{setSimple(b.dataset.view==='simple');fillSetup()})}
   },
   look:{
     html:()=>Object.entries(uses).map(([u,[name,why]])=>`<h4>${name}</h4>${why?`<p>${why}</p>`:''}<div class="themes">${Object.entries(themes).filter(([,t])=>t[5].use===u).map(([k,[n,panel,desk,fg,accent,{veil}]])=>`<button data-theme="${k}" title="${n}"><i style="background:${desk};--veil:${veil||'#0000'}"><b style="background:${panel}"></b><s style="background:${accent}"></s><u style="background:${fg}"></u></i>${n}</button>`).join('')}</div>`).join('')+`

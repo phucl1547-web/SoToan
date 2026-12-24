@@ -19,6 +19,7 @@ function stage(){
   const said={name:'said',setup(b){b.onEnd(r=>{if(r.errors.length)return;console.log(new Date().toLocaleTimeString()+'  built');if(mac&&!process.argv.includes('--once')){stage();reopen()}})}}
   const reload=mac?'':"\nnew EventSource('/esbuild').addEventListener('change',()=>location.reload())"
   const c=await es.context({...bundle,minify:false,sourcemap:'inline',stdin:{contents:"import './src/main.js'\nimport './tools/debug.js'"+reload,resolveDir:process.cwd(),sourcefile:'dev.js'},outfile:join(out,'main.js'),plugins:[said]})
+  fs.writeFileSync(join(out,'main.en.js'),"document.head.append(Object.assign(document.createElement('script'),{src:'main.js'}))") // here it always speaks Vietnamese
   if(process.argv.includes('--once')){await c.rebuild();return c.dispose()}
   await c.watch()
   // The page and its styles are not part of the bundle

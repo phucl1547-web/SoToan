@@ -100,3 +100,15 @@ test('the laser follows the camera of a board',{height:900},async t=>{
   // Another book takes it away
   await click('openTab');await click('newBoard');await p.fill('#name','Khác');await p.click('#ok');await p.waitForFunction(()=>!document.querySelector('.glow'));
 })
+test('the bars at the bottom of the full view never lie over each other',{width:1280,height:760,wait:500},async({p,run,drag,choose,wait})=>{
+  const {pdf}=require('../lib/app.cjs')
+  const look=()=>p.evaluate(()=>{const r=q=>{const e=document.querySelector(q);return e?.getClientRects().length?e.getBoundingClientRect():null},d=r('#dock'),z=r('#zoom'),w=document.body.classList.contains('reading')?r('#writing'):{left:0,right:innerWidth}
+    return !z?'no zoom bar':z.right>innerWidth||z.left<w.left?'zoom bar outside':!d?'':d.left<w.left-1||d.right>w.right+1?'panel outside':d.left<z.right&&z.left<d.right&&d.top<z.bottom&&z.top<d.bottom?'over each other':''})
+  const top=()=>p.evaluate(()=>document.querySelector('#zoom').getBoundingClientRect().top)
+  const widths=async(name,tools=['pen','marker','erase','line','pan'])=>{for(const w of [1500,1280,1100,1000,920,850,760,420]){await p.setViewportSize({width:w,height:760});await wait(60);const tops=new Set();for(const t of tools){if(t)await run(t);await wait(40);assert.equal(await look(),'',`${name}, ${w} wide, ${t}`);tops.add(await top())}assert.equal(tops.size,1,'the zoom bar stays when the tool changes')}await p.setViewportSize({width:1280,height:760});await wait(100)}
+  await widths('pages');await run('sidebar');await widths('without the list');await run('sidebar')
+  // Zooming does not push the panel about
+  await run('pen');const x=async()=>(await p.locator('#dock').boundingBox()).x,x0=await x();await p.click('#zoom [data-c=minus]');await wait(400);assert.equal(await x(),x0)
+  await drag([400,300],[520,340]);await run('select');await drag([360,260],[360,400],[600,400],[600,260],[360,260]);await wait(300);assert(await p.locator('#dock [data-c=remove]').count(),'selected');await widths('something selected',[''])
+  await p.keyboard.press('Escape');await choose('besidePdf','a.pdf',await pdf(3));await p.locator('.slide canvas').first().waitFor();await wait(500);for(const w of [1500,1280,1000,850]){await p.setViewportSize({width:w,height:760});await wait(120);await run('pen');await wait(60);assert.equal(await look(),'','beside a PDF, '+w)}
+})

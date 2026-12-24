@@ -240,3 +240,16 @@ export function paperMenu(el){
     draw();refresh();pages();dirty();toast(`Đã đổi nền ${n} trang`,3000,true)
   }
 }
+// ---- The two bars at the bottom of the full view. The panel of the tool is centred on the paper as long as that leaves
+// room for the zoom bar at the right, then in what is free beside it. Too narrow for both, the zoom bar stands above. That
+// is decided by the panel of the pens, the widest of all, so that nothing jumps when another tool is taken
+export function seatBars(){
+  if(simple())return
+  const zoom=$('#zoom'),w=zoom.offsetWidth;if(!w)return
+  const home=dock.offsetParent||zoom.offsetParent;if(!home)return
+  const h=home.getBoundingClientRect(),s=stage.getBoundingClientRect(),pens=innerWidth<=1150?560:700,gap=12,left=s.left-h.left,right=h.right-s.right
+  const beside=w+20+gap,stacked=s.width<pens+beside+gap,spare=s.width-beside-pens
+  document.body.classList.toggle('stacked',stacked)
+  document.body.style.setProperty('--free-l',left+(stacked?gap:Math.max(gap,Math.min(beside,spare)))+'px')
+  document.body.style.setProperty('--free-r',right+(stacked?gap:beside)+'px')
+}
