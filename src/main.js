@@ -1,4 +1,4 @@
-import {createIcons,ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,PanelRight,Columns2,UnfoldVertical,Link2,LocateFixed,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,FilePlus,Download,BrushCleaning,Search,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Blend,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Scissors,CircleDashed,Menu,Library,Palette,Folder,FolderPlus,FolderInput,Volume2,VolumeX,Gauge,Brush,Feather,GripVertical,PanelsTopLeft,Bookmark,BookmarkPlus,MapPin,MapPinPlus,SlidersHorizontal,RectangleHorizontal,RectangleVertical,Settings,Keyboard,Infinity as Endless} from 'lucide'
+import {createIcons,ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,PanelRight,Columns2,ArrowLeftRight,UnfoldVertical,Link2,LocateFixed,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,FilePlus,Download,BrushCleaning,Search,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Blend,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Scissors,CircleDashed,Menu,Library,Palette,Folder,FolderPlus,FolderInput,Volume2,VolumeX,Gauge,Brush,Feather,GripVertical,PanelsTopLeft,Bookmark,BookmarkPlus,MapPin,MapPinPlus,SlidersHorizontal,RectangleHorizontal,RectangleVertical,Settings,Keyboard,Infinity as Endless} from 'lucide'
 import {createReader} from './reader.js'
 import {differences,cluster,pictures} from './repaint.js'
 import {gapAt,applyGap} from './spacing.js'
@@ -31,6 +31,7 @@ import {shelfView} from './shelf.js'
 import {slates,woods} from './slate.js'
 import {floatBar,recall as recallFloat,looks,stuffs,heights,kits,dyes as cases} from './float.js'
 import {thing,drawn,grind} from './gear.js'
+import {each,within,hold as unsettle} from './runs.js'
 import {choosePages,ranges as pageRanges} from './pdfpick.js'
 import {recallApp,keepApp,appKey,kitsOfBar,cats,shortcuts} from './setup.js'
 import {reads,readable,readWriting,readPiece} from './readtext.js'
@@ -38,7 +39,7 @@ import {appear,unfold,swap,glider,pop as bounce,still as calm} from './motion.js
 import {setGround,onGround,dark,tone,paint as stick,base as slate} from './ground.js'
 import * as tape from './tape.js'
 import {plain,solid,targets,snap,pieces,gather,assemble} from './join.js'
-const icons={BrushCleaning,Search,Settings,Keyboard,RectangleHorizontal,RectangleVertical,ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,PanelRight,Columns2,UnfoldVertical,Link2,LocateFixed,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,FilePlus,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Blend,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Scissors,CircleDashed,Menu,Library,Palette,Folder,FolderPlus,FolderInput,Volume2,VolumeX,Gauge,Brush,Feather,GripVertical,PanelsTopLeft,Bookmark,BookmarkPlus,MapPin,MapPinPlus,SlidersHorizontal,Infinity:Endless,
+const icons={BrushCleaning,Search,Settings,Keyboard,RectangleHorizontal,RectangleVertical,ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,PanelRight,Columns2,ArrowLeftRight,UnfoldVertical,Link2,LocateFixed,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,FilePlus,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Blend,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Scissors,CircleDashed,Menu,Library,Palette,Folder,FolderPlus,FolderInput,Volume2,VolumeX,Gauge,Brush,Feather,GripVertical,PanelsTopLeft,Bookmark,BookmarkPlus,MapPin,MapPinPlus,SlidersHorizontal,Infinity:Endless,
   // Lucide's pencil looks just like its pen, so this one has wood, a dark tip and a line it has drawn
   Graphite:[['path',{d:'M8.2 17.6 4 19l1.4-4.2L16.2 4a1.7 1.7 0 0 1 2.4 0l.4.4a1.7 1.7 0 0 1 0 2.4z'}],['path',{d:'m5.4 14.8 2.8 2.8M14 6.2 16.8 9M10 14.7 15.2 9.4'}],['path',{d:'m4 19 .7-2.1 1.4 1.4z',fill:'currentColor'}],['path',{d:'M10 20.5c1.6-1.6 2.6-1.6 3.6-.4s2 1.2 3.4-.2 2.4-1.2 3.5-.2'}]]}
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
@@ -257,7 +258,9 @@ function historyStep(back){
 function inSight(i){const s=stage.getBoundingClientRect(),r=leaves[i]?.el.getBoundingClientRect();return !!r&&r.bottom>=s.top+90&&r.top<=s.bottom-90}
 // On a board, go to where something came or went if that is out of sight
 function findChange(was){
-  const old=new Set(was),now=new Set(list()),diff=[...was.filter(o=>!now.has(o)),...list().filter(o=>!old.has(o))]
+  // Most of it is the same from both ends
+  const is=list();let a=0,b=was.length,c=is.length;while(a<b&&a<c&&was[a]===is[a])a++;while(b>a&&c>a&&was[b-1]===is[c-1]){b--;c--}
+  const gone=was.slice(a,b),came=is.slice(a,c),old=new Set(gone),now=new Set(came),diff=[...gone.filter(o=>!now.has(o)),...came.filter(o=>!old.has(o))]
   if(diff.length&&!diff.some(o=>meets(o,visible())))centre(bounds({kind:'group',items:diff}))
 }
 // Is what lies on this page all that differs? Then pages, tabs and canvases can stay as they are
@@ -449,7 +452,7 @@ function keepCamera(){
 }
 const centre=b=>camera(b.x+b.w/2-stage.clientWidth/2/zoom,b.y+b.h/2-stage.clientHeight/2/zoom)
 // Large pictures take the graphics card longer than this page can measure
-function pictured(){const a=visible();let n=0;for(const o of list())if(o.img&&meets(o,a)){const im=F.img(o.img);if(im)n+=im.width*im.height}return n>3e6}
+function pictured(){const a=visible();let n=0;each(pg(),a,o=>{if(o.img&&meets(o,a)){const im=F.img(o.img);if(im)n+=im.width*im.height}},true);return n>3e6}
 // Draw a rectangle of the canvas, given in device pixels
 function paint(x,y,w,h){
   if(w<=0||h<=0)return
@@ -533,7 +536,7 @@ async function fetchView(){
   fetching=true
   try{
     while(board()){
-      const a=visible(),near=list().filter(o=>o.img&&meets(o,a)),size=o=>2**Math.ceil(Math.log2(Math.max(64,o.w*ratio)))
+      const a=visible(),near=within(pg(),a,true).filter(o=>o.img&&meets(o,a)),size=o=>2**Math.ceil(Math.log2(Math.max(64,o.w*ratio)))
       F.pin([{objs:near}]);if(!busy)F.trim(120e6)
       const o=near.find(o=>!F.sharp(o.img,size(o)))
       if(!o)break
@@ -598,7 +601,7 @@ function settle(){
 const nearby=new IntersectionObserver(entries=>{
   for(const e of entries){
     const l=e.target.leaf;l.near=e.isIntersecting
-    if(!l.near&&l.still){l.still.remove();l.still=l.drawn=null}
+    if(!l.near)shed(l)
     if(!l.near&&l!==seat)tape.lay(l.el,{objs:[]})
   }
   if(book&&!board()){settle();pinNear();refresh()}
@@ -634,11 +637,18 @@ function syncLeaves(){
     }
     l.i=i;return l
   })
-  for(const l of spare){nearby.unobserve(l.el);if(l===seat){seat=null;paper.remove()}l.el.remove()}
+  for(const l of spare){nearby.unobserve(l.el);if(l===seat){seat=null;paper.remove()}shed(l);l.el.remove()}
   leaves.forEach((l,i)=>{const at=$('#spacer').children[i];if(at!==l.el)$('#spacer').insertBefore(l.el,at||end)})
 }
+// The picture of a page takes 10 to 50 MB. One that is not needed any more would hold them until the browser gets round to
+// tidying up, so its canvas serves the next page, or gives the memory back at once
+const idleStills=[]
+function shed(l){
+  const c=l.still;l.still=l.drawn=null;if(!c)return
+  c.remove();if(idleStills.length<2)idleStills.push(c);else c.width=c.height=0
+}
 function still(l,w,h){
-  if(!l.still){l.still=document.createElement('canvas');l.el.prepend(l.still)}
+  if(!l.still){l.still=idleStills.pop()||document.createElement('canvas');l.el.prepend(l.still)}
   l.still.width=w;l.still.height=h;exact(l.still,l.p);return l.still.getContext('2d')
 }
 // A page is seldom a whole number of pixels high. Squeezed into its frame, a picture one pixel taller would be blended
@@ -828,10 +838,21 @@ function thumb(i){
   else if(!loaded(p))F.inSmall(p,260,()=>paint()).catch(console.error)
   else paint()
 }
+// Those that come into sight are drawn one after the other between frames, so scrolling through a long book never waits
+// for them. One that has left again before its turn is not drawn at all.
+const awaited=new Set();let drawingThumbs=false
+function thumbsAtLeisure(){
+  if(drawingThumbs||!awaited.size)return
+  drawingThumbs=true;(window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>8}),16)))(left=>{
+    drawingThumbs=false
+    do{const t=awaited.values().next().value;if(!t)break;awaited.delete(t);if(t.isConnected)thumb(+t.dataset.idx)}while(left.timeRemaining()>6)
+    thumbsAtLeisure()
+  },{timeout:250})
+}
 // Pictures far out of sight are let go
 const watcher=new IntersectionObserver(entries=>{for(const e of entries){
   const t=e.target;if(!t.isConnected)continue
-  if(e.isIntersecting)thumb(+t.dataset.idx);else if(t.width>130){const h=Math.round(130*t.height/t.width);t.width=130;t.height=h}
+  if(e.isIntersecting){awaited.add(t);thumbsAtLeisure()}else if(awaited.delete(t));else if(t.width>130){const h=Math.round(130*t.height/t.width);t.width=130;t.height=h}
 }},{root:$('#pages'),rootMargin:'300px 0px'})
 function pages(){
   const bar=$('#pages'),had=new Map([...bar.children].map(b=>[b.page,b]))
@@ -938,6 +959,7 @@ function heard(m){
   if(m.active){halves.active=true;close();if(selected)letGo();lit()}
   if(m.status){theirStatus=m.status;status(said,theirStatus)}
   if(m.step)step(m.step,halves.id)
+  if(m.nth)nthTab(m.nth)
   if(m.zoom)zoomKey(m.zoom,true)
   if('hand' in m)theirHand(m.hand)
   if('tuck' in m)tuck(m.tuck)
@@ -988,6 +1010,8 @@ async function reach(id){
   if(id===halves.id)await halves.close()
   return goTab(id)
 }
+// The same as pressing that tab
+function nthTab(n){const t=tabs[n-1];if(t&&!gesture&&!sorter.busy())command('tab-'+t.id).catch(sorry)}
 function step(by,from=turning?wanted:book.id){
   const i=tabs.findIndex(t=>t.id===from),n=tabs.length;if(n>1)command('tab-'+tabs[(i+by+n)%n].id).catch(sorry)
 }
@@ -1124,7 +1148,7 @@ async function switchBook(b,stored=false){
   const room=rooms.get(b.id);rooms.delete(b.id)
   let tab=tabs.find(t=>t.id===b.id);if(!tab)tabs.push(tab={id:b.id})
   touched=new Set();book=b;tab.title=b.title;tab.board=!!b.pages[0].board;doomed=aimed=null;holdPage(false);showTabs()
-  glows.forEach(douse);whole=null;for(const l of leaves){l.still?.remove();l.still=l.drawn=null}
+  glows.forEach(douse);whole=null;for(const l of leaves)shed(l)
   tape.liftAll(false);tape.lay(paper,{objs:[]})
   const at=tab.board?null:tab.at
   title.value=b.title;history=room?.history||[];future=room?.future||[];historyUI();zoom=at?.zoom||1
@@ -1166,7 +1190,7 @@ function place(o,old){
 function editable(){
   record()
   const at=new Map(list().map((o,i)=>[o,i])),old=parts(selected)
-  selected=structuredClone(selected);parts(selected).forEach((o,i)=>{list()[at.get(old[i])]=o;if(born.has(old[i]))born.set(o,born.get(old[i]));if(o.kind==='tape')tape.lift(o,tape.lifted(old[i]))})
+  selected=structuredClone(selected);unsettle(parts(selected));parts(selected).forEach((o,i)=>{list()[at.get(old[i])]=o;if(born.has(old[i]))born.set(o,born.get(old[i]));if(o.kind==='tape')tape.lift(o,tape.lifted(old[i]))})
   return selected
 }
 // Holding the key of a tool borrows it: letting go brings the last tool back. What is selected stays selected,
@@ -1182,7 +1206,13 @@ function haul(e){
   lately={x:e.clientX,y:e.clientY}
   if(!leash)return
   if(mode!=='pan'||gesture||e.buttons||covered()){leash.x=null;return}
-  const h=leash,{clientX:x,clientY:y}=e;if(h.x!=null){
+  const h=leash,{clientX:x,clientY:y}=e,pdf=reader.covers(x,y)
+  // The hand moves what it is over. From the PDF to the notes, or back, it takes hold anew
+  if(h.x!=null&&h.pdf!==undefined&&h.pdf!==pdf){h.x=null;h.at=null}
+  h.pdf=pdf
+  if(h.x!=null&&pdf){
+    reader.push(h.x-x,h.y-y);h.far+=Math.hypot(x-h.x,y-h.y);if(borrowed&&h.far>10)borrowed.used=true
+  }else if(h.x!=null){
     glide=0;flight.now=null
     // Counted from where the paper should be, as rounding every small step would let it slip under the pointer
     const is=board()?[view.x,view.y]:[stage.scrollLeft,stage.scrollTop],from=hauling||(h.at&&Math.hypot(h.at[0]-is[0],h.at[1]-is[1])*(board()?scale:1)<1.5?h.at:is),k=board()?scale:1
@@ -2128,6 +2158,12 @@ function splitButton(){
   b.setAttribute('aria-keyshortcuts',(mac?'Meta':'Control')+'+\\')
   b.title=label+' ('+keys('Ctrl + \\')+')'
   b.querySelector('span').textContent=on?label:'Chia đôi'
+  const s=$('#swapSides');s.hidden=!on;s.title='Đổi hai bên ('+(mac?'⇧ ⌘ \\':'Ctrl + Shift + \\')+')'
+}
+// What is on the left goes to the right and the other way round: two notebooks, or a PDF and what is written beside it
+function swapSides(){
+  if(halves.on)halves.flip()
+  else if(reader.active())reader.flip()
 }
 function chooseBesidePdf(){
   const input=document.createElement('input'),target=book
@@ -2340,7 +2376,7 @@ document.onpaste=e=>{
   if(file){e.preventDefault();job(()=>insertImage(file))}
 }
 // What concerns the tabs and the shelf is done by the window that has them
-const ours=/^(open|tab|shut|cat)-|^(openTab|splitView|shelf|new|newBoard|import|rename|setup|settings|theme|dress|steady|force)$/
+const ours=/^(open|tab|shut|cat)-|^(openTab|splitView|swapSides|shelf|new|newBoard|import|rename|setup|settings|theme|dress|steady|force)$/
 async function command(id,el){
   if(busy||!book||gesture)return
   // The menu stays for the next step of the size
@@ -2350,6 +2386,7 @@ async function command(id,el){
   if(id.startsWith('cat-'))return Object.hasOwn(cats,id.slice(4))&&openSetup(id.slice(4))
   if(id==='setupClose')return closeSetup()
   if(id==='splitView')return quickSplit()
+  if(id==='swapSides')return swapSides()
   if(id==='besidePdf')return chooseBesidePdf()
   if(id==='morePdf')return chooseMore()
   if(id.startsWith('beside-')){
@@ -3111,7 +3148,7 @@ const whole3d=(o,e)=>{const left=without(o,e);return Array.isArray(left)?left.ma
 // What an eraser moving from a to b can reach at all, still from the lowest to the highest
 function along([a,b],[u,v],m){
   const l=Math.min(a,u)-m,r=Math.max(a,u)+m,t=Math.min(b,v)-m,d=Math.max(b,v)+m
-  return list().filter(o=>{const q=bounds(o),k=o.size||4;return q.x-k<=r&&q.x+q.w+k>=l&&q.y-k<=d&&q.y+q.h+k>=t})
+  return within(pg(),{x:l,y:t,w:r-l,h:d-t}).filter(o=>{const q=bounds(o),k=o.size||4;return q.x-k<=r&&q.x+q.w+k>=l&&q.y-k<=d&&q.y+q.h+k>=t})
 }
 // Holes in the ink are drawn over once all samples of a movement are done, close ones together
 function tear(g,a){g.tearing=true;(g.torn??=[]).push(a)}
@@ -3614,9 +3651,13 @@ document.onkeydown=e=>{
     return step(e.shiftKey?-1:1)
   }
   if(covered()||e.target.matches('input,textarea,select')||busy)return
-  if(mod(e)&&!e.altKey&&!e.shiftKey&&(e.key==='\\'||e.code==='Backslash')){
+  if(/^[1-9]$/.test(e.key)&&!mod(e)&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
+    e.preventDefault();if(e.repeat||gesture)return
+    return pane?tell({nth:+e.key}):nthTab(+e.key)
+  }
+  if(mod(e)&&!e.altKey&&(e.key==='\\'||e.code==='Backslash')){
     e.preventDefault()
-    if(!e.repeat&&!gesture&&!sorter.busy())command('splitView').catch(sorry)
+    if(!e.repeat&&!gesture&&!sorter.busy())command(e.shiftKey?'swapSides':'splitView').catch(sorry)
     return
   }
   if(mod(e)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='f'){

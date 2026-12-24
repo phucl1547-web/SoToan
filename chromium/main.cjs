@@ -59,7 +59,7 @@ function place(){
   return {width:1280,height:840}
 }
 // The tabs take the place of the title bar, with the three buttons of the window at their left
-const spots={full:{x:13,y:12},simple:{x:24,y:9}}
+const spots={full:{x:13,y:12},simple:{x:24,y:11}}
 async function start(){
   await bringOver()
   Menu.setApplicationMenu(menu())

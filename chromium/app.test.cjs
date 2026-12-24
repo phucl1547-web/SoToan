@@ -54,7 +54,7 @@ const press=async(p,x,y)=>{fs.rmSync(join(tmp,'pressed'),{force:true});fs.writeF
         await run('plain');await wait(750);const simple=await p.evaluate(()=>document.body.classList.contains('simple')),about=`${want} tabs, simple ${simple}`
         const at=await spot(),x=await left()
         // The three buttons are where macOS draws them: on the glass in the simple view, also after they stepped aside
-        const seated=async t=>{const s=await spot();assert.deepEqual(s,simple?{x:24,y:9,shown:1}:{x:13,y:12,shown:1},t+about)};await seated('buttons, ')
+        const seated=async t=>{const s=await spot();assert.deepEqual(s,simple?{x:24,y:11,shown:1}:{x:13,y:12,shown:1},t+about)};await seated('buttons, ')
         if(simple){await p.evaluate(()=>document.body.classList.add('tuck'));await wait(250);assert.equal((await spot()).shown,0,'out of the way of the pen');await p.evaluate(()=>document.body.classList.remove('tuck'));await wait(700);await seated('buttons back, ')}
         const st=await box('#strip'),sp=await box('#splitView'),pl=await box('#plain'),ti=await box('#title');assert(x>=at.x+58&&x<at.x+90,'room for the buttons '+about+' '+(x-at.x));assert((!simple||ti.width<=24&&x-at.x-54<=35)&&(simple||ti.x-sp.x-sp.width>=120),'always an empty place '+about)
         const w=await p.locator('.tab').evaluateAll(l=>l.map(e=>e.offsetWidth));assert(Math.max(...w)<=210&&Math.min(...w)>=76,w.join());if(want===20)assert(await p.locator('#strip').evaluate(e=>e.scrollWidth>e.clientWidth+100),'the tabs scroll')

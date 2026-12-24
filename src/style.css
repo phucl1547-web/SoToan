@@ -21,12 +21,14 @@ header,nav,#actions,#dock,#pageBar,#pagesTitle,#heading,#zoom,.row{display:flex;
 .tab{display:flex;align-items:center;width:210px;flex:0 1 auto;min-width:76px;border-radius:9px 9px 0 0;color:color-mix(in srgb,var(--ondesk) 78%,var(--desk))}.tab:hover{background:var(--barhover)}.tab.on{background:var(--panel);color:var(--fg);flex-shrink:.4}.tab.moving{z-index:1;position:relative;box-shadow:0 2px 12px #233c4940;background:var(--panel)}
 .tab>button,.tab>button:hover{background:none}.tab .name{flex:1;min-width:0;height:31px;justify-content:flex-start;gap:6px;padding:0 3px 0 10px;font-size:13px}.tab .name span{overflow:hidden;text-overflow:ellipsis}.tab .name svg{width:15px;height:15px;flex-shrink:0;opacity:.75}.tab.on .name svg{color:var(--green);opacity:1}
 .tab .shut{min-width:22px;width:22px;height:22px;padding:0;margin-right:6px;border-radius:6px}.tab .shut:hover{background:var(--border)}.tab .shut svg{width:13px;height:13px}#openTab{height:27px;min-width:30px;padding:0;margin-bottom:2px;border-radius:8px}#openTab{color:var(--ondesk)}#openTab:hover{background:var(--barhover)}#openTab svg{width:16px;height:16px}
-#splitView{position:relative;z-index:1;min-width:32px;height:27px;margin-bottom:2px;gap:6px;padding:0 8px;border-radius:8px;color:var(--ondesk);font-size:12px}
-#splitView svg{width:17px;height:17px}
+#splitView{position:relative;z-index:1;min-width:32px;height:25px;margin-bottom:3px;gap:6px;padding:0 8px;border-radius:8px;color:var(--ondesk);font-size:12px}
+#splitView svg,#swapSides svg{width:16px;height:16px}
 #splitView:hover{background:var(--barhover)}
-.simple #splitView{height:30px;margin:0;color:inherit}
+/* Smaller than a tab, so that it lies in the bar with room on all sides */
+.simple #splitView{height:22px;margin:0 1px 3px;color:inherit}
 .simple #splitView:hover{background:color-mix(in srgb,var(--fg) 11%,#0000)}
-#tabs #splitView.on{background:var(--green);color:var(--on)}
+#swapSides{position:relative;z-index:1;min-width:28px;height:25px;margin-bottom:3px;padding:0;color:var(--ondesk)}#swapSides:hover{background:var(--barhover)}.simple #swapSides{height:22px;margin:0 1px 3px -1px;color:inherit}.simple #swapSides:hover{background:color-mix(in srgb,var(--fg) 11%,#0000)}
+#tabs #splitView.on{background:color-mix(in srgb,var(--green) 17%,var(--panel));color:var(--green);font-weight:600}#tabs #splitView.on:hover{background:color-mix(in srgb,var(--green) 26%,var(--panel))}
 @media(max-width:820px){#splitView span{display:none}#splitView{padding:0}}
 header{height:48px;flex-shrink:0;padding:0 8px;gap:3px;border-bottom:.5px solid var(--border)}
 header button{width:38px;min-width:38px;height:38px;padding:0}header button svg{width:20px;height:20px}header button span{display:none}
@@ -248,6 +250,8 @@ body.reading #spacer{padding-top:14px}
 #divider{display:grid;place-items:center;flex:none;width:10px;background:var(--bar);cursor:col-resize;touch-action:none;z-index:1}
 #divider:after{content:"";width:4px;height:46px;border-radius:3px;background:color-mix(in srgb,var(--ondesk) 30%,var(--bar));transition:height .25s cubic-bezier(.3,1.5,.4,1),background-color .15s}#divider:hover:after{height:84px}
 #divider:hover:after,#divider:focus-visible:after{background:var(--green)}
+/* The PDF may stand on the right as well */
+body.pdfRight #writing{order:1}body.pdfRight #divider{order:2}body.pdfRight #reference{order:3}
 body.readOnly #reference{position:absolute;inset:0;z-index:5}
 body.readOnly #divider,body.readOnly #writing{visibility:hidden}
 @media(max-width:740px){body.reading main{flex-direction:column}#divider{cursor:row-resize;width:auto;height:14px}#divider:after,#divider:hover:after{width:46px;height:4px}body.reading #spacer{padding-top:12px}}
@@ -259,12 +263,12 @@ body.readOnly #divider,body.readOnly #writing{visibility:hidden}
 /* ---- The simple view has no bar at the top: the tabs hang from the edge, over the page */
 .lid{display:contents}
 .simple #tabs{position:fixed;left:0;right:0;top:-24px;z-index:6;height:auto;align-items:flex-start;justify-content:space-between;gap:14px;padding:0 14px;background:none;pointer-events:none;transition:translate .34s cubic-bezier(.3,1.2,.4,1)}.simple.tuck #tabs{translate:0 -44px}
-.simple .lid{position:relative;min-height:59px;display:flex;align-items:flex-end;min-width:0;gap:3px;padding:24px 7px 5px;border-radius:20px;pointer-events:auto;color:var(--fg);animation:hang .6s cubic-bezier(.3,1.45,.45,1) backwards}.simple .lid+.lid{flex-shrink:0;align-items:center;animation-delay:.07s}@keyframes hang{from{translate:0 -70px}}
-.simple #strip{height:30px;gap:2px;align-items:stretch;position:relative;z-index:1;border-radius:11px}.simple .tab,.simple .tab:hover{position:relative;height:30px;width:184px;min-width:76px;margin:0;border-radius:11px;background:none;color:color-mix(in srgb,var(--fg) 80%,#0000);transition:background-color .16s,color .16s,box-shadow .2s}.simple .tab:not(.on,.aside):hover{color:var(--fg);background:color-mix(in srgb,var(--fg) 9%,#0000)}.simple .tab .name{height:auto;align-self:stretch}
+.simple .lid{position:relative;min-height:59px;display:flex;align-items:flex-end;min-width:0;gap:3px;padding:27px 7px 4px;border-radius:20px;pointer-events:auto;color:var(--fg);animation:hang .6s cubic-bezier(.3,1.45,.45,1) backwards}.simple .lid+.lid{flex-shrink:0;align-items:center;animation-delay:.07s}@keyframes hang{from{translate:0 -70px}}
+.simple #strip{height:28px;gap:2px;align-items:stretch;position:relative;z-index:1;border-radius:11px}.simple .tab,.simple .tab:hover{position:relative;height:28px;width:184px;min-width:76px;margin:0;border-radius:11px;background:none;color:color-mix(in srgb,var(--fg) 80%,#0000);transition:background-color .16s,color .16s,box-shadow .2s}.simple .tab:not(.on,.aside):hover{color:var(--fg);background:color-mix(in srgb,var(--fg) 9%,#0000)}.simple .tab .name{height:auto;align-self:stretch}
 .simple .tab.on,.simple .tab.on:hover,.simple .tab.live,.simple .tab.live:hover{color:var(--tagfg,var(--fg));background:var(--tag);box-shadow:var(--tagshade)}.simple .tab.on .name{font-weight:600}.simple .tab.fresh{animation:lit .3s cubic-bezier(.2,1,.4,1)}@keyframes lit{from{opacity:.35;scale:.95}}
 .simple .tab.pair:not(.live){background:color-mix(in srgb,var(--fg) 6%,#0000);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fg) 13%,#0000)}.simple .tab.pair:not(.live):hover{background:color-mix(in srgb,var(--fg) 12%,#0000)}
 .simple .tab.pair[data-side=left]{border-radius:11px 0 0 11px;clip-path:inset(0 0 0 0)}.simple .tab.pair[data-side=right]{border-radius:0 11px 11px 0;clip-path:inset(0 0 0 0)}.simple .tab.pair:after{bottom:3px;left:32px;right:32px;height:2px;border-radius:2px}.simple .tab.pair[data-side=right]:before{border-color:color-mix(in srgb,var(--tagfg,var(--fg)) 22%,#0000)}
-.simple #openTab,.simple :is(#plain,#shelves,#gear){position:relative;z-index:1;height:30px;min-width:32px;margin:0;color:inherit}.simple :is(#openTab,:is(#plain,#shelves,#gear)):hover{background:color-mix(in srgb,var(--fg) 11%,#0000)}
+.simple #openTab,.simple :is(#plain,#shelves,#gear){position:relative;z-index:1;height:28px;min-width:32px;margin:0;color:inherit}.simple :is(#openTab,:is(#plain,#shelves,#gear)):hover{background:color-mix(in srgb,var(--fg) 11%,#0000)}
 .simple #title{position:relative;z-index:1;margin:0;padding:0 4px 0 6px}.simple #title small{color:inherit}.simple #status{min-width:0;gap:0}.simple #title:not([data-state=open]) #status{font-size:0;transition:font-size .2s}.simple #title:not([data-state=open]) #status:before{content:"";width:8px;height:8px;border-radius:50%;background:#35b08c;box-shadow:0 0 0 2.5px #35b08c33;transition:background-color .2s}.simple #title[data-state=saving] #status:before{background:#efa53a;box-shadow:0 0 0 2.5px #efa53a33}.simple #title:hover #status{font-size:12px!important;gap:8px!important}
 .simple #spacer.simple,.simple #spacer{padding-top:58px}.simple .perch[data-side=top],.simple .perch:is([data-side=left],[data-side=right])[data-spot=start]{top:56px}.simple .perch:is([data-side=left],[data-side=right])[data-spot=middle]{top:calc(50% + 21px)}.simple #tip{top:54px}.simple #readerBar{margin-top:44px;border-top:.5px solid var(--border)}
 .simple [data-lid=solid]{--tag:var(--panel);--tagshade:inset 0 0 0 .5px var(--border)}.simple [data-lid=solid] .lid{background:var(--bar);box-shadow:0 5px 18px #0f283429,0 0 0 .5px var(--border)}
@@ -282,7 +286,7 @@ body.readOnly #divider,body.readOnly #writing{visibility:hidden}
 .simple #tabs{z-index:7}.simple :is(#divide,#divider){background:linear-gradient(var(--desk) 34px,var(--bar) 62px)}
 
 /* ---- The drawer with the pages in the simple view */
-.simple #leaves{position:relative;z-index:1;height:30px;min-width:34px;width:34px;padding:0;border-radius:11px;color:inherit;flex-shrink:0}.simple #leaves:hover{background:color-mix(in srgb,var(--fg) 11%,#0000)}.simple #leaves.on{background:color-mix(in srgb,var(--green) 20%,#0000);color:var(--green)}.simple [data-lid=wood] #leaves.on{background:#fff4e0}#leaves svg{width:17px;height:17px}body:not(.simple) #leaves{display:none}
+.simple #leaves{position:relative;z-index:1;height:28px;min-width:34px;width:34px;padding:0;border-radius:11px;color:inherit;flex-shrink:0}.simple #leaves:hover{background:color-mix(in srgb,var(--fg) 11%,#0000)}.simple #leaves.on{background:color-mix(in srgb,var(--green) 20%,#0000);color:var(--green)}.simple [data-lid=wood] #leaves.on{background:#fff4e0}#leaves svg{width:17px;height:17px}body:not(.simple) #leaves{display:none}
 .simple:not(.board){--spring:linear(0,0.0377,0.1269,0.2409,0.3617,0.4782,0.5841,0.6762,0.7538,0.8173,0.8679,0.9073,0.9373,0.9596,0.9758,0.9871,0.9947,0.9997,1.0027,1.0043,1.0049,1.005,1.0047,1.0042,1.0036,1.003,1.0024,1.0019,1);--springtime:.56s}
 .simple.simple:not(.board) aside{position:absolute;z-index:6;left:calc(var(--from,0px) + 14px);top:calc(var(--down,0px) + 52px);bottom:14px;height:auto;width:190px;border:0;border-radius:24px;overflow:hidden;background:color-mix(in srgb,var(--panel) 30%,#0000);backdrop-filter:blur(12px) saturate(1.5);box-shadow:inset 0 -6px 10px -8px #0000001a,0 0 0 .5px #0000001f,0 18px 44px #0f283438,0 3px 8px #0f28341f;translate:-236px 0;transition:translate .27s cubic-bezier(.4,0,.75,.35),display .27s allow-discrete}
 @supports (backdrop-filter:url(#leaves-glass)){.simple.simple:not(.board) aside{backdrop-filter:url(#leaves-glass) saturate(1.5) brightness(1.03)}}
@@ -309,20 +313,20 @@ body.readOnly #divider,body.readOnly #writing{visibility:hidden}
 .back{display:flex;align-items:center;gap:2px}#pop .back button{width:32px;min-width:32px;height:32px;padding:0}#pop .back strong{padding:6px 4px}
 @media(max-width:620px){.groups{grid-template-columns:minmax(0,300px)}}
 /* ---- One curve for the tabs, the buttons beside them and the bar around both */
-#openTab,#splitView,:is(#plain,#shelves,#gear){border-radius:9px}.simple :is(#strip,.tab,.tab:hover,#openTab,#splitView,:is(#plain,#shelves,#gear),#leaves){border-radius:14px}.simple .tab.pair[data-side=left]{border-radius:14px 0 0 14px}.simple .tab.pair[data-side=right]{border-radius:0 14px 14px 0}
+#openTab,#splitView,#swapSides,:is(#plain,#shelves,#gear){border-radius:9px}.simple :is(#strip,.tab,.tab:hover,#openTab,#splitView,#swapSides,:is(#plain,#shelves,#gear),#leaves){border-radius:14px}.simple .tab.pair[data-side=left]{border-radius:14px 0 0 14px}.simple .tab.pair[data-side=right]{border-radius:0 14px 14px 0}
 .onoff span{flex:1;text-align:left}
 /* ---- The Mac app has no title bar: the buttons of the window stand left of the tabs, and what is empty there moves it */
 .inset:not(.full) body:not(.simple) #tabs{padding-left:78px}.inset:not(.full) .simple .lid:first-child{padding-left:92px}
 /* What is not a tab or a button is a handle. The handles are elements of their own that come after the tabs: tabs that are
    scrolled out of sight must not cut into them, and nothing drawn over a tab may take its clicks */
-.inset body:not(.simple) #tabs,.inset #title,.inset #lights,.inset #tabGap,.inset #shelf:before{-webkit-app-region:drag}.inset :is(#strip,.tab,#openTab,#splitView,:is(#plain,#shelves,#gear),#leaves,#title input,#pop,dialog,#setup .card,#shelf button,#shelf input){-webkit-app-region:no-drag}
-#lights,#tabGap{display:none}#openTab,#splitView{flex-shrink:0}.inset #tabGap{display:block;order:1;flex:1 0 120px;align-self:stretch}.inset body:not(.simple) :is(#title,:is(#plain,#shelves,#gear)){order:2;margin-left:0}
+.inset body:not(.simple) #tabs,.inset #title,.inset #lights,.inset #tabGap,.inset #shelf:before{-webkit-app-region:drag}.inset :is(#strip,.tab,#openTab,#splitView,#swapSides,:is(#plain,#shelves,#gear),#leaves,#title input,#pop,dialog,#setup .card,#shelf button,#shelf input){-webkit-app-region:no-drag}
+#lights,#tabGap{display:none}#openTab,#splitView,#swapSides{flex-shrink:0}.inset #tabGap{display:block;order:1;flex:1 0 120px;align-self:stretch}.inset body:not(.simple) :is(#title,:is(#plain,#shelves,#gear)){order:2;margin-left:0}
 .inset .simple #tabGap{display:none}.inset .simple .lid+.lid{order:2}.inset:not(.full) #lights{display:block;position:absolute;left:0;top:0;width:76px;height:36px}.inset:not(.full) .simple #lights{left:14px;top:24px;width:90px;height:35px}
 .inset:not(.full) #shelf{padding-top:30px}.inset #shelf:before{content:"";position:absolute;left:0;right:0;top:0;height:30px}.inset.full #shelf:before{display:none}
 /* On a chalkboard the eraser is a felt one */
 :is([data-ground=green],[data-ground=black]) :is([data-c=erase],[data-c=rub-whole])>svg{background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='6' width='18' height='7' rx='2'/%3E%3Cpath d='M4.500 13v3.500a1.500 1.500 0 0 0 1.500 1.500h12a1.500 1.500 0 0 0 1.500-1.500V13M8.500 15.500v0M12 15.500v0M15.500 15.500v0'/%3E%3C/svg%3E") center/contain no-repeat}:is([data-ground=green],[data-ground=black]) :is([data-c=erase],[data-c=rub-whole])>svg>*{display:none}
 /* On the right only the light of saving moves the window: it is no button */
-.inset .simple #title{align-self:stretch;display:flex;align-items:center;margin-bottom:-5px;padding-bottom:5px}
+.inset .simple #title{align-self:stretch;display:flex;align-items:center;margin-bottom:-4px;padding-bottom:4px}
 /* ---- The page of settings */
 #setup{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:44px 18px 18px;background:#102f4152}#setup[hidden]{display:none}
 #setup .card{display:grid;grid-template-columns:196px 1fr;width:min(820px,100%);height:min(640px,100%);border-radius:20px;overflow:hidden;background:var(--panel);color:var(--fg);box-shadow:var(--shadow),0 30px 80px #0f283447}

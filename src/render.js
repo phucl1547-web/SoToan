@@ -3,6 +3,7 @@ import {geometry,makeGeo,thickness,view} from './geo.js'
 import {graph} from './math.js'
 import {handles} from './smooth.js'
 import {canvas,load,img,evict,loadPdfSharp} from './files.js'
+import {each} from './runs.js'
 import {points,pack} from './pack.js'
 import {pattern,tips,tipSize,touches} from './figures.js'
 import {covers} from './sketch.js'
@@ -238,7 +239,7 @@ export const spill=o=>o.kind==='stroke'?o.size+rimmed(o)+Math.min(60,.1*Math.max
 export const frame=o=>{const m=spill(o),b=o.angle?bounds(o):o;return {x:b.x-m,y:b.y-m,w:b.w+2*m,h:b.h+2*m}}
 export const meets=(o,a)=>{const m=spill(o)+(a.scale?2.5/a.scale:0);if(o.angle)o=bounds(o);return o.x-m<a.x+a.w&&o.x+o.w+m>a.x&&o.y-m<a.y+a.h&&o.y+o.h+m>a.y}
 // The same for any object, also one that keeps its points unpacked and so has no frame of its own
-const framed=o=>o.kind==='stroke'&&!o.q?{...o,...bounds(o)}:o
+export const framed=o=>o.kind==='stroke'&&!o.q?{...o,...bounds(o)}:o
 // May a stroke of a page reach into an area? A curve bulges at most a quarter of the way between two points
 function touchesArea(o,a){
   if(o.kind!=='stroke'||o.q)return meets(framed(o),a)
@@ -294,17 +295,17 @@ export const region=(c,p,a,skip=null)=>onGround(p.ground,()=>part(c,p,a,skip))
 function part(c,p,a,skip){
   const hidden=new Set(skip?parts(skip):[])
   c.save();if(dark())surface(c,a);else{c.fillStyle='#ffffff';c.fillRect(a.x,a.y,a.w,a.h)}ruling(c,p,a)
-  for(const o of p.objs){
-    if(o.kind==='tape'||!meets(o,a)||hidden.has(o))continue
+  each(p,a,o=>{
+    if(o.kind==='tape'||!meets(o,a)||hidden.has(o))return
     if(Math.max(o.w,o.h)*a.ratio<2){
       // Too small to see: leave a mark, so the overview still shows where things are
-      const m=4.5/a.scale;c.fillStyle=tone(o.color);c.fillRect(o.x+(o.w-m)/2,o.y+(o.h-m)/2,m,m);continue
+      const m=4.5/a.scale;c.fillStyle=tone(o.color);c.fillRect(o.x+(o.w-m)/2,o.y+(o.h-m)/2,m,m);return
     }
     if(o.q&&!o.marker&&!o.tip&&o.size*a.ratio<2)distant(c,o,a.ratio)
     else if(o.img&&!img(o.img)){c.save();stand(c,o);c.fillStyle=dark()?'#ffffff20':'#edf1f2';c.fillRect(0,0,o.w,o.h);c.restore()}
     else if(o.kind==='stroke')ink(c,o,0,Infinity,null,easing(a.ratio))
     else object(c,o)
-  }
+  })
   c.restore()
 }
 export const easing=ratio=>.15/ratio

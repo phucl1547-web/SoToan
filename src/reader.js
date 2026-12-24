@@ -38,6 +38,12 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,putT
     grip.setAttribute('aria-valuenow',state.ratio)
     grip.setAttribute('aria-orientation',stacked.matches?'horizontal':'vertical')
   }
+  const right=()=>state?.side==='right'
+  function flip(){
+    if(!active()||!canEdit())return
+    if(right())delete state.side;else state.side='right'
+    body.classList.toggle('pdfRight',right());dirty();changed()
+  }
   function align(){
     if(!active())return
     const el=items[state.index]
@@ -126,7 +132,7 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,putT
         }
       }).catch(()=>toast('Không mở được một trang PDF',4000))
     }
-  }},{root:slides,rootMargin:'250% 0px'})
+  }},{root:slides,rootMargin:'130% 0px'})
   // Enough trailing room to put even a landscape last slide at the top.
   const tail=()=>slides.style.setProperty('--tail',Math.max(0,slides.clientHeight-items.at(-1).offsetHeight-30)+'px')
   // The PDF is enlarged on its own: the notebook beside it has a size of its own too
@@ -268,7 +274,7 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,putT
     book=b;state=b.slides&&b.reader;resizing=null
     // The old sync flag was on by default. Only an explicit opt-in links the two panes.
     if(state&&'sync' in state){delete state.sync;state.linkedScroll=false}
-    body.classList.toggle('reading',active());body.classList.remove('readOnly','showPages')
+    body.classList.toggle('reading',active());body.classList.toggle('pdfRight',active()&&right());body.classList.remove('readOnly','showPages')
     pane.hidden=grip.hidden=!active()
     if(!active())return changed()
     if(state.linkedScroll&&Number.isInteger(index()))state.index=index()
@@ -299,12 +305,12 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,putT
   grip.onpointermove=e=>{
     if(e.pointerId!==resizing)return
     const r=grip.parentElement.getBoundingClientRect()
-    ratio(100*(stacked.matches?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width))
+    const k=stacked.matches?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width;ratio(100*(right()?1-k:k))
   }
   grip.onlostpointercapture=()=>{if(resizing!==null){resizing=null;dirty()}}
   grip.onkeydown=e=>{
     const d={ArrowLeft:-3,ArrowUp:-3,ArrowRight:3,ArrowDown:3}[e.key]
-    if(d){e.preventDefault();ratio(state.ratio+d);dirty()}
+    if(d){e.preventDefault();ratio(state.ratio+(right()?-d:d));dirty()}
   }
   grip.ondblclick=()=>{ratio(45);dirty()}
 
@@ -430,5 +436,8 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,putT
   const grow=(k,x,y)=>enlarge(state.zoom*k,x,y)
   // The zoom at which all of this page can be seen
   const whole=()=>state.zoom*(slides.clientHeight-28)/items[state.index].offsetHeight
-  return {mount,active,action,follow,escape,over,grow,release,whole,to:enlarge,range:[least,most],get zoom(){return state.zoom},get cutting(){return selecting}}
+  // Is this spot of the window on the PDF, and may a hand there move it?
+  const covers=(x,y)=>{if(!active())return false;const r=pane.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom}
+  const push=(dx,dy)=>{if(!selecting&&!held&&!spread){slides.scrollLeft+=dx;slides.scrollTop+=dy;keep()}}
+  return {mount,flip,covers,push,active,action,follow,escape,over,grow,release,whole,to:enlarge,range:[least,most],get zoom(){return state.zoom},get cutting(){return selecting}}
 }

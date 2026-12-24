@@ -4,6 +4,7 @@ import {shapes} from './geo.js'
 import {pack,unpack} from './pack.js'
 import {clean} from './covers.js'
 import {grounds} from './ground.js'
+import {runs,prime} from './runs.js'
 
 // Share one load across previews and repeated clicks. A failed load can be retried.
 const loading=new Map()
@@ -65,17 +66,17 @@ export async function retitle(id,title){
   note(tx,id,was=>was&&{...was,title});return finished(tx)
 }
 export async function remove(id){
-  const b=await read(id),tx=(await db).transaction(['books','info','img'],'readwrite')
+  const b=await read(id).catch(()=>null),tx=(await db).transaction(['books','info','img'],'readwrite')
   tx.objectStore('books').delete(id);tx.objectStore('info').delete(id)
   // Every book has its own copies of its pictures and PDFs
   if(b)for(const i of refs(b)){tx.objectStore('img').delete(i);assets.delete(i);dirty.delete(i);dropPdf(i)}
-  tx.objectStore('books').delete(cells(id))
+  tx.objectStore('books').delete(under(id))
   return finished(tx)
 }
 // A long notebook is kept page by page: its own record holds only what the pages look like, and what is written on
 // each lies beside it under `book/page`. So a stroke writes one page instead of all of them, and only the pages
 // round the one being read have to be in memory. The others are `away`, with nothing on them that could be changed.
-const long=20,nothing=Object.freeze([]),cells=id=>IDBKeyRange.bound(id+'/',id+'/\uffff')
+const long=20,nothing=Object.freeze([]),bigBoard=2000,under=id=>IDBKeyRange.bound(id+'/',id+'/\uffff')
 // A shorter notebook that is full of ink is kept the same way: copying all of it after every pause would be felt
 const heavy=40000,points=b=>b.pages.reduce((n,p)=>n+p.objs.reduce((m,o)=>m+(o.pts?.length||0),0),0)
 const paged=b=>b.split||b.pages.length>long||b.pages.length>1&&points(b)>heavy
@@ -88,6 +89,10 @@ const ledgers=new WeakMap(),ledger=b=>{if(!ledgers.has(b))ledgers.set(b,{was:new
 const same=(a,b)=>a&&a.length===b.length&&a.every((o,i)=>o===b[i])
 export async function read(id){
   const b=await query('books','get',id)
+  if(b?.runs){
+    const parts=await written(b,b.runs.map(key=>({key}))),keys=b.runs;delete b.runs
+    const p=b.pages[0],all=prime(p,parts);ledger(b).cells=new Map(all.map((r,i)=>[r,keys[i]]))
+  }
   if(b?.split)b.pages=b.pages.map(p=>({...p,objs:nothing,away:true}))
   return b
 }
@@ -113,14 +118,16 @@ export function rest(b,p){
 // Pages taken out of the book are kept until it is opened anew, since taking them out can be undone
 export async function tidy(b){
   if(!b.split)return
-  const used=new Set(b.pages.map(p=>b.id+'/'+p.key)),left=(await query('books','getAllKeys',cells(b.id))).filter(k=>!used.has(k));if(!left.length)return
+  const used=new Set(b.pages.map(p=>b.id+'/'+p.key)),left=(await query('books','getAllKeys',under(b.id))).filter(k=>!used.has(k));if(!left.length)return
   const tx=(await db).transaction('books','readwrite');for(const k of left)tx.objectStore('books').delete(k);return finished(tx)
 }
 const assets=new Map()
 const dirty=new Set(),thumbs=new Map(),natural=new Map()
 let pinned=new Set()
 export function pin(ps){pinned=new Set(ps.flatMap(p=>[p.bg,...p.objs.map(o=>o.img)]).filter(Boolean))}
-export function evict(keep=12){
+// At most so many, and so many bytes: twelve photos or sharp pages of a PDF can be 600 MB
+export function evict(keep=12,bytes=160e6){
+  trim(bytes)
   for(const [id,im] of thumbs){
     if(thumbs.size<=keep)break
     if(!pinned.has(id)){im.close();thumbs.delete(id);natural.delete(id)}
@@ -147,7 +154,7 @@ export async function save(b,touched=new Set()){
   const con=await db
   const tx=con.transaction(['books','img','info'],'readwrite')
   const ids=dirty.size?refs(b).filter(id=>dirty.has(id)):[]
-  const all=tx.objectStore('books'),news=[],from=performance.now()
+  const all=tx.objectStore('books'),news=[],from=performance.now();let cells
   if(paged(b)&&!b.pages[0].board){
     const {was,kept}=ledger(b),seen=new Set();b.split=true
     for(const p of b.pages){
@@ -157,12 +164,25 @@ export async function save(b,touched=new Set()){
       all.put(p.objs,b.id+'/'+p.key);news.push([p.key,[...p.objs]]);if(touched.has(p)||was.has(p.key))kept.add(p.key)
     }
     all.put({...b,pages:b.pages.map(p=>{const {objs,away,...rest}=p;return {...rest,pics:imgs(p)}})},b.id)
+  }else if(b.pages[0].board){
+    // A big board is kept in stretches, so a stroke writes a few hundred objects and not all of them. Without a list of
+    // objects in its record an older version cannot take such a board for an empty one
+    const p=b.pages[0],big=p.objs.length>bigBoard,was=ledger(b).cells;cells=big?new Map():null
+    if(was===undefined)all.delete(under(b.id))
+    if(big){
+      for(const r of runs(p)){
+        let key=!r.unsure&&was?.get(r);if(!key){key=uid();all.put(r.objs,b.id+'/'+key)}
+        cells.set(r,key)
+      }
+      const {objs,...rest}=p;all.put({...b,pages:[rest],runs:[...cells.values()]},b.id)
+    }else all.put(b,b.id)
+    if(was)for(const [r,key] of was)if(cells?.get(r)!==key)all.delete(b.id+'/'+key)
   }else all.put(b,b.id)
   renew(tx,b)
   for(const id of ids)tx.objectStore('img').put(assets.get(id),id)
   effort.last=performance.now()-from
   return new Promise((ok,no)=>{
-    tx.oncomplete=()=>{ids.forEach(id=>{dirty.delete(id);if(b.split)assets.delete(id)});for(const [k,v] of news)ledger(b).was.set(k,v);ok()}
+    tx.oncomplete=()=>{ids.forEach(id=>{dirty.delete(id);if(b.split)assets.delete(id)});for(const [k,v] of news)ledger(b).was.set(k,v);if(cells!==undefined)ledger(b).cells=cells;ok()}
     tx.onabort=()=>no(tx.error)
   })
 }
@@ -287,7 +307,7 @@ export async function restore(file){
   const b=JSON.parse(strFromU8(data['book.json']))
   if(!b.pages?.length||b.pages.length>800||typeof b.title!=='string')throw Error('Tệp sổ không hợp lệ')
   if(b.pages.length>1&&b.pages.some(p=>p.board))throw Error('Tệp sổ không hợp lệ')
-  delete b.split
+  delete b.split;delete b.runs
   const page=v=>Number.isInteger(v)&&v>0&&v<1e6,o=b.origin;if(o&&typeof o.name==='string'&&typeof o.print==='string')b.origin={name:o.name.slice(0,200),print:o.print.slice(0,200)};else delete b.origin
   for(const p of [...b.pages,...Array.isArray(b.slides)?b.slides:[]])if(p&&p.from!==undefined&&!page(p.from))delete p.from
   const uuid=/^[a-f0-9-]{36}$/
@@ -295,7 +315,7 @@ export async function restore(file){
     if(!Array.isArray(b.slides)||!b.slides.length||b.slides.length>800||
       !b.slides.every(s=>s&&valid(s.w)&&valid(s.h)&&typeof s.bg==='string'&&uuid.test(s.bg)&&(s.pdf===undefined||typeof s.pdf==='string'&&uuid.test(s.pdf)&&Number.isInteger(s.num)&&s.num>=1&&s.num<1e6)))throw Error('Tài liệu tham chiếu không hợp lệ')
     const r=b.reader||{}
-    b.reader={open:r.open!==false,linkedScroll:r.linkedScroll===true,ratio:r.ratio>=25&&r.ratio<=70?+r.ratio:45,zoom:r.zoom>=.4&&r.zoom<=5?+r.zoom:1,index:Number.isInteger(r.index)&&b.slides[r.index]?r.index:0,...Number.isFinite(r.at?.x)&&Number.isFinite(r.at?.y)&&{at:{x:r.at.x,y:r.at.y}}}
+    b.reader={open:r.open!==false,linkedScroll:r.linkedScroll===true,ratio:r.ratio>=25&&r.ratio<=70?+r.ratio:45,...r.side==='right'&&{side:'right'},zoom:r.zoom>=.4&&r.zoom<=5?+r.zoom:1,index:Number.isInteger(r.index)&&b.slides[r.index]?r.index:0,...Number.isFinite(r.at?.x)&&Number.isFinite(r.at?.y)&&{at:{x:r.at.x,y:r.at.y}}}
   }else delete b.reader
   for(let p of b.pages){
     delete p.key;delete p.pics;delete p.away

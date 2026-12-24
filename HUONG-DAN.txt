@@ -6,6 +6,7 @@ Giữ tệp exe cạnh thư mục app. Không cần Node.js để sử dụng.
 
 CHIA ĐÔI VÀ GIÃN DÒNG
 • Nhấn Chia đôi cạnh dấu + hoặc dùng Ctrl + \. Nhấn lại để về một khung.
+• Nút hai mũi tên bên cạnh (Ctrl + Shift + \) đổi hai bên cho nhau: hai sổ, hoặc PDF và trang viết.
   Với hai sổ thường đang mở, mỗi sổ hiện ở một bên. Nếu có nhiều sổ để chọn,
   hãy chọn sổ bên phải. Nếu chỉ mở một sổ thường, bạn có thể chọn PDF để đọc
   bên cạnh. Trong sổ PDF, nút này mở phần ghi chú của tài liệu. Bảng vô hạn cũng mở
@@ -337,12 +338,14 @@ C  Băng che đáp án
 E  Tẩy           V  Chọn         H  Kéo trang    Delete  Xóa đối tượng hoặc trang đã chọn
 Ctrl + C / X / V  Sao chép, cắt, dán phần đã chọn. Dán vào chỗ con trỏ, dán được sang sổ khác
 Ctrl + D  Nhân đôi đối tượng     Ctrl + O  Mở tệp     Ctrl + S  Sao lưu
+1 đến 9     Sang tab theo thứ tự từ trái sang
 Ctrl + Tab  Sang tab kế tiếp     Ctrl + W  Đóng tab đang mở
 Ctrl + Z / Ctrl + Y  Hoàn tác / Làm lại          Page Up / Down  Đổi trang
 Ctrl và +, −, 0  Phóng to, thu nhỏ, về 100%       P  Bút chì
 Dùng tạm một công cụ: giữ phím của nó (B F P M L E V H C), làm việc cần làm rồi thả ra
 là về công cụ cũ. Ví dụ đang viết, giữ E để tẩy. Nhấn nhanh rồi thả thì đổi hẳn.
 Giữ H rồi rê chuột là kéo trang, không cần nhấn chuột.
+Khi chia đôi, bàn tay kéo bên có con trỏ: ở trên PDF thì kéo PDF, ở trên trang viết thì kéo trang.
 Vòng thu phóng: giữ H, hoặc cầm Bàn tay rồi nhấn giữ chuột hay bút, và để yên khoảng 0,35 giây.
   Một vòng tròn đếm ngược hiện ra, rồi mở vòng thu phóng ngay tại đó. Di chuyển trước lúc ấy
   thì vẫn là kéo trang như thường.
