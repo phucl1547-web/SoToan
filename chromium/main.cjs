@@ -10,7 +10,7 @@ app.commandLine.appendSwitch('force-prefers-no-reduced-motion')
 const data=process.env.SOTOAN_DATA||path.join(app.getPath('appData'),'SoToan Chromium')
 const older=process.env.SOTOAN_OLDER||path.join(app.getPath('appData'),'SoToan Nhanh','DuLieu')
 fs.mkdirSync(data,{recursive:true});app.setPath('userData',data)
-const page=path.join(__dirname,'app','index.html'),placeFile=path.join(data,'window.json'),testing=!!process.env.SOTOAN_DATA
+const page=path.join(__dirname,'app','index.html'),placeFile=path.join(data,'window.json'),testing=!!process.env.SOTOAN_DATA&&!process.env.SOTOAN_DEV
 let win=null,quitting=false
 
 // Opened again, the app shows the window it has

@@ -14,3 +14,7 @@ node_modules/
 /mobile.png
 /test.*
 *.log
+
+# Bản dùng khi phát triển (npm run dev) và kết quả kiểm thử
+/dev/
+/test-results/

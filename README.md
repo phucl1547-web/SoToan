@@ -110,17 +110,16 @@ Sau khi chạy `npm run build:web`, mở `app/index.html` bằng Chrome hoặc E
 
 ## Kiểm thử
 
-Chạy `npm run test:build` để kiểm tra lựa chọn bản dựng. Trên Mac, sau `npm run build`, chạy `npm run test:chromium` để thử ứng dụng trong kho dữ liệu kiểm thử riêng.
-
-Các bài kiểm thử giao diện dùng Playwright và Microsoft Edge. Sau `npm ci`, chạy các lệnh sau trong thư mục dự án.
+Các bài kiểm thử giao diện dùng Playwright và Microsoft Edge. Sau `npm ci`, chạy trong thư mục dự án:
 
 ```sh
 npm install --no-save playwright
-npm run zip:mac
+npm run build:web
 npm test
-node mac.test.cjs
 ```
 
-`npm test` kiểm tra hình học, đồ thị, xử lý nét bút, lưu sổ và quy trình nhập xuất tệp. `node mac.test.cjs` kiểm tra cấu trúc gói Mac và mô phỏng phím tắt macOS trong Edge. Việc mở ứng dụng trên máy Mac thật cần được kiểm tra riêng.
+`npm test` kiểm tra mã nguồn, hình học, đồ thị, xử lý nét bút, lưu sổ và giao diện trong tối đa năm phút. Trên Mac, sau `npm run build`, chạy thêm `npm run test:chromium` để thử ứng dụng trong kho dữ liệu riêng. `npm run test:mac-zip` kiểm tra gói `SoToan-Mac.zip` sau `npm run zip:mac`. Việc mở ứng dụng trên máy thật cần được kiểm tra riêng.
+
+Cấu trúc mã nguồn, cách tìm lỗi và cách thêm tính năng: [DEVELOP.md](DEVELOP.md) (tiếng Anh).
 
 Xem thêm [hướng dẫn sử dụng và phím tắt](HUONG-DAN.txt) · [hướng dẫn macOS](HUONG-DAN-MAC.txt).

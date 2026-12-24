@@ -383,18 +383,7 @@ lần ra ngoài khung là bỏ chọn, không để lại chấm. Đặt bút ra
 Mã nguồn trong src và giấy phép thư viện trong app\LICENSES.txt.
 Trên Windows x64 có .NET Framework 4.x, cài Node.js rồi chạy npm ci và npm run build.
 Có thể dùng .\build.ps1. Lệnh npm run zip tạo gói SoToan-Windows.zip.
-Kiểm tra toán bằng node math.test.mjs, nét bút bằng node predict.test.mjs
-và node smooth.test.mjs. Để chạy kiểm thử giao diện, cài Playwright
-vào thư mục phát triển (npm install --no-save playwright), sau đó chạy npm test.
-Kiểm thử bút riêng trong Edge bằng node pen.test.cjs, ổn định nét bằng
-node stabilizer.test.mjs và node steady.test.cjs, độ trễ thấp bằng
-node latency.test.cjs, cuộn trang bằng node scroll.test.cjs, khoanh vùng và kiểu nét bằng
-node select.test.cjs, giữ phím và chọn khi đang viết bằng node hold.test.cjs, vòng màu và âm thanh bằng
-node wheel.test.cjs, vòng thu phóng bằng node handwheel.test.cjs, vẫy bút bằng node wave.test.cjs, sổ dài bằng node far.test.cjs, chia đôi màn hình bằng node split.test.cjs, reading.test.cjs và beside.test.cjs, tô sáng bằng node marker.test.cjs, bút chì và lực nhấn bằng
-node pencil.test.cjs, giá sách, giao diện và cỡ kẻ bằng node shelf.test.cjs, bảng vô hạn bằng node board.test.cjs,
-đường và hình bằng node figures.test.cjs, ghép cạnh thành khối bằng
-node sketch.test.cjs, xoay và độ dày nét bằng node turn.test.cjs,
-bút laser bằng node laser.test.cjs, băng che bằng node tape.test.cjs, tẩy bằng node eraser.test.mjs và
-node eraser.test.cjs, thanh trang bằng node pages.test.cjs, tab bằng node tabs.test.cjs, con trỏ bằng
-node cursors.test.cjs, bút máy bằng node nib.test.mjs và node fountain.test.cjs.
+Để chạy kiểm thử, cài Playwright vào thư mục phát triển (npm install --no-save playwright),
+chạy npm run build:web rồi npm test. Chỉ chạy một nhóm: npm test -- split tabs.
+Cấu trúc mã nguồn và cách tìm lỗi có trong DEVELOP.md.
 Trên Mac, npm run build tạo chromium/Sổ Toán.app, npm run build -- --browser tạo SoToan.app dùng trình duyệt. Trên Windows, dùng npm run zip:mac để tạo SoToan-Mac.zip.
