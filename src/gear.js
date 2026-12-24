@@ -19,21 +19,23 @@ export const thing=(k,color)=>`<span class="thing"><svg viewBox="0 0 26 58" fill
 const bent=(()=>{
   const n=256,thick=1.15,out=[]
   for(let i=0;i<n;i++){const t=(i+.5)/n,h=(1-(1-t)**4)**.25,a=Math.atan((1-t)**3/h**3*thick);out.push((h*thick+.35)*Math.tan(a-Math.asin(Math.sin(a)/1.5)))}
-  return out.map(d=>d/out[0])
+  // The very edge bends the most, so that the picture turns over there instead of running on
+  const top=Math.max(...out),peak=out.indexOf(top);return out.map((d,i)=>i<peak?1:d/top)
 })()
 // Safari accepts the filter below and draws nothing. There a pane is plain frost, see .nolens in style.css
 const plain=/AppleWebKit/.test(navigator.userAgent)&&!/Chrom|Edg|Android/.test(navigator.userAgent)
 if(plain)document.documentElement.classList.add('nolens')
 // The map says for every pixel where it looks: red to the side, green up or down, and blue how much
-// it belongs to the rim, which stays sharp while the middle is a little frosted.
+// it belongs to the rim, which stays sharp while the middle is a little frosted. It has two spots for each pixel of the
+// page, or the bend looks soft on a fine screen; one is enough for a very large pane.
 const maps=new Map()
 function lens(w,h,r,rim){
   const key=[w,h,r,rim].join();if(maps.has(key))return maps.get(key)
-  const el=Object.assign(document.createElement('canvas'),{width:w,height:h}),c=el.getContext('2d'),im=c.createImageData(w,h)
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-    const X=x+.5-w/2,Y=y+.5-h/2,a=Math.abs(X)-w/2+r,b=Math.abs(Y)-h/2+r,far=Math.hypot(Math.max(a,0),Math.max(b,0)),d=r-far-Math.min(Math.max(a,b),0)
+  const n=w*h>9e4?1:2,W=w*n,H=h*n,el=Object.assign(document.createElement('canvas'),{width:W,height:H}),c=el.getContext('2d'),im=c.createImageData(W,H)
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const X=(x+.5)/n-w/2,Y=(y+.5)/n-h/2,a=Math.abs(X)-w/2+r,b=Math.abs(Y)-h/2+r,far=Math.hypot(Math.max(a,0),Math.max(b,0)),d=r-far-Math.min(Math.max(a,b),0)
     let u=0,v=0;if(a>0&&b>0){u=a/far;v=b/far}else if(a>b)u=1;else v=1
-    const t=Math.min(1,Math.max(0,d)/rim),k=t<1?bent[t*256|0]:0,i=(y*w+x)*4,s=1-t
+    const t=Math.min(1,Math.max(0,d)/rim),k=t<1?bent[t*256|0]:0,i=(y*W+x)*4,s=Math.min(1,(1-t)*1.8)
     im.data[i]=128-127*k*u*Math.sign(X);im.data[i+1]=128-127*k*v*Math.sign(Y);im.data[i+2]=255*s*s*(3-2*s);im.data[i+3]=255
   }
   c.putImageData(im,0,0);const url=el.toDataURL();maps.set(key,url);if(maps.size>24)maps.delete(maps.keys().next().value)

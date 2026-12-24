@@ -35,7 +35,7 @@ export function floatBar(root,panel,room,{lifted,placed,avoid,at}){
     const x=q.left+q.width/2,y=q.top+q.height/2,mid=upright()?Math.min(b.bottom-22,Math.max(b.top+22,y))-b.top:Math.min(b.right-22,Math.max(b.left+22,x))-b.left
     tab.style.setProperty('--mid',mid+'px')
     if(getComputedStyle(panel).display==='none')return
-    const w=panel.offsetWidth,h=panel.offsetHeight;if(at.look==='glass')grind('lens2',w,h,{radius:20,rim:20,bend:30,frost:9})
+    const w=panel.offsetWidth,h=panel.offsetHeight;if(at.look==='glass')grind('lens2',w,h,{radius:20,rim:20,bend:42,frost:9})
     const gap=at.look==='case'?32:20,fit=(v,l,r)=>Math.max(l,Math.min(r,v))
     let u=x-w/2,v=y-h/2
     if(at.side==='left')u=b.right+gap;else if(at.side==='right')u=b.left-gap-w;else if(at.side==='top')v=b.bottom+gap;else v=b.top-gap-h
@@ -52,7 +52,7 @@ export function floatBar(root,panel,room,{lifted,placed,avoid,at}){
   let cut=''
   function pane(){
     const w=bar.offsetWidth,h=bar.offsetHeight,frost=(1-at.clear/100)*8+.3,now=[w,h,frost].join();if(!w||now===cut)return
-    cut=now;const half=Math.min(w,h)/2;grind('lens',w,h,{radius:Math.min(half,30),rim:Math.min(half,24),bend:26,frost})
+    cut=now;const half=Math.min(w,h)/2;grind('lens',w,h,{radius:Math.min(half,30),rim:Math.min(half,22),bend:40,frost})
   }
   function set(v,pin=false){clearTimeout(timer);open=v;pinned=v&&pin;document.body.classList.toggle('props',open);seat()}
   // Pointing at the tab is enough to look; a press in the panel keeps it open until the paper is touched

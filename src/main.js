@@ -1227,7 +1227,7 @@ function hang(){
   const mine=board()&&pg().ground||'',far=halves.on?theirGround:mine;all('.lid').forEach((l,i)=>{l.dataset.over=!halves.on||(i===0)===(halves.side==='right')?mine:far})
   lightLeaves()
   if(!simple()||look!=='glass')return
-  all('#tabs .lid').forEach((l,i)=>{const w=l.offsetWidth,h=l.offsetHeight;if(w)grind('lid'+i,w,h,{radius:Math.min(20,h/2),rim:18,bend:22,frost:(1-clear/100)*8+1.2})})
+  all('#tabs .lid').forEach((l,i)=>{const w=l.offsetWidth,h=l.offsetHeight;if(w)grind('lid'+i,w,h,{radius:Math.min(20,h/2),rim:18,bend:36,frost:(1-clear/100)*8+1.2})})
 }
 {const o=new ResizeObserver(()=>hang());for(const e of all('#strip,#tabs .lid'))o.observe(e)}
 // The open tab stays in sight when the bar gets narrower
@@ -1253,7 +1253,7 @@ function lightLeaves(){
 function placeLeaves(){
   if(!simple())return
   const el=$('aside'),m=$('main').getBoundingClientRect(),w=$('#writing').getBoundingClientRect();el.style.setProperty('--from',w.left-m.left+'px');el.style.setProperty('--down',w.top-m.top+'px')
-  const h=Math.round(w.height-66);if(h>80&&innerWidth)grind('leaves-glass',190,h,{radius:24,rim:22,bend:28,frost:3.2})
+  const h=Math.round(w.height-66);if(h>80&&innerWidth)grind('leaves-glass',190,h,{radius:24,rim:22,bend:42,frost:3.2})
 }
 new ResizeObserver(()=>{if(leafing())placeLeaves()}).observe($('main'))
 // They draw back while something is written right below them
