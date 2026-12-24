@@ -1,6 +1,7 @@
 // Handwriting to typed text. The Mac app reads the words with what macOS has built in, see chromium/readtext.swift; nowhere
 // else is there anything to read with, and nothing is offered there. Nothing of this runs before it is asked for.
 import {parts,bounds,renderArea,textObj} from './render.js'
+import {canvas} from './files.js'
 export const reads=()=>!!globalThis.sotoanMac?.readText
 const written=q=>q.kind==='stroke'&&!q.marker
 export const readable=o=>parts(o).some(q=>written(q)||q.img)
@@ -14,6 +15,19 @@ export function rows(found){
   }
   return out.map(r=>r.all.sort((a,b)=>a.x-b.x)).map(all=>({text:all.map(f=>f.text.trim()).join(' '),h:Math.max(...all.map(f=>f.h)),w:Math.max(...all.map(f=>f.x+f.w))-all[0].x}))
 }
+async function lookAt(picture){
+  const png=await new Promise((ok,no)=>picture.toBlob(b=>b?ok(b):no(Error('Không tạo được ảnh'))))
+  const r=await globalThis.sotoanMac.readText(await png.arrayBuffer());if(r.error)throw Error(r.error)
+  const lines=rows(r.lines);return {lines,text:lines.map(l=>l.text).join('\n')}
+}
+// How large typed text must be to be as wide as the lines in the picture, unless its letters would become much taller
+const sizeOf=(text,lines,scale)=>Math.min(100*Math.max(...lines.map(l=>l.w))/scale/textObj(text,0,0,100).w,1.1*middle(lines.map(l=>l.h))/scale)
+// A piece of a PDF page. One of its pixels would be `k` units large on the paper
+export async function readPiece(piece,k){
+  const s=Math.min(2,Math.max(1,1600/piece.width)),picture=canvas(piece.width*s,piece.height*s),c=picture.getContext('2d')
+  c.imageSmoothingQuality='high';c.drawImage(piece,0,0,picture.width,picture.height)
+  const {lines,text}=await lookAt(picture);return text.trim()?{text,size:sizeOf(text,lines,s/k),picture}:null
+}
 // The strokes are what the text takes the place of. A picture is read too, but stays, with the text below it
 export async function readWriting(o){
   const ink=parts(o).filter(written),items=ink.length?ink:parts(o).filter(q=>q.img),a=board(items)
@@ -22,10 +36,7 @@ export async function readWriting(o){
   const area={x:a.x-pad,y:a.y-pad,w:a.w+2*pad,h:a.h+2*pad},scale=Math.min(2800/Math.max(area.w,area.h),tall?70/tall:Infinity)
   // Black on white, whatever the colour and the paper
   const picture=await renderArea({objs:items.map(q=>q.img?q:{...structuredClone(q),color:'#000000'})},area,scale)
-  const png=await new Promise((ok,no)=>picture.toBlob(b=>b?ok(b):no(Error('Không tạo được ảnh'))))
-  const r=await globalThis.sotoanMac.readText(await png.arrayBuffer());if(r.error)throw Error(r.error)
-  const lines=rows(r.lines),text=lines.map(l=>l.text).join('\n');if(!text.trim())return null
-  // As wide as it was written, unless the letters would become much taller than they were
-  const like=textObj(text,0,0,100),size=Math.min(100*Math.max(...lines.map(l=>l.w))/scale/like.w,1.1*middle(lines.map(l=>l.h))/scale)
+  const {lines,text}=await lookAt(picture);if(!text.trim())return null
+  const size=sizeOf(text,lines,scale)
   return {text,size,picture,ink,x:a.x,y:ink.length?a.y:a.y+a.h+size*.4,color:ink[0]?.color}
 }

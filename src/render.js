@@ -149,12 +149,17 @@ function quill(c,o,p,from,end){
     dot(u,v,s);c.fill();c.beginPath()
   }
 }
+// How much wider an outline makes a stroke
+export const rimmed=o=>o.rim?5:0
 export function ink(c,o,start=0,end=Infinity,run=null,ease=0){
   if(o.q)o={...o,q:null,pts:points(o)}
   const p=o.pts,to=i=>o.smooth?c.bezierCurveTo(...handles(p,i,!!o.crisp),p[i][0],p[i][1]):c.lineTo(p[i][0],p[i][1])
   const dashes=pattern(o),from=Math.max(1,start)
   c.save();c.strokeStyle=c.fillStyle=o.marker?tone(o.color):o.bare?o.color:paint(c,o.color);c.lineCap='round';c.lineJoin='round'
   if(dashes){c.setLineDash(dashes);c.lineDashOffset=o.phase||0}
+  // The outline goes below what is there, so a stroke drawn piece by piece never covers its own core
+  if(o.rim)ink(c,{...o,rim:null,color:o.rim,size:o.size+rimmed(o),under:true},start,end,run,ease)
+  if(o.under)c.globalCompositeOperation='destination-over'
   // Multiplying would leave nothing to see on a dark board
   // Highlights that merge keep the darker of the two where they meet, or the lighter one on a dark board, so going
   // over something again leaves it as it is, and ink below stays crisp. That needs the paper below: on a canvas of
@@ -219,7 +224,7 @@ export function object(c,o,sel=false,picks=[]){
 }
 // How far an object may draw outside its frame: ink has width and curves bulge, figures carry names
 // (the padding also covers the smallest mark, see region)
-export const spill=o=>o.kind==='stroke'?o.size+Math.min(60,.1*Math.max(o.w||0,o.h||0))+(o.tip?tipSize(o):0):o.kind==='geo'?45+(o.size||0):8
+export const spill=o=>o.kind==='stroke'?o.size+rimmed(o)+Math.min(60,.1*Math.max(o.w||0,o.h||0))+(o.tip?tipSize(o):0):o.kind==='geo'?45+(o.size||0):8
 export const frame=o=>{const m=spill(o),b=o.angle?bounds(o):o;return {x:b.x-m,y:b.y-m,w:b.w+2*m,h:b.h+2*m}}
 export const meets=(o,a)=>{const m=spill(o)+(a.scale?2.5/a.scale:0);if(o.angle)o=bounds(o);return o.x-m<a.x+a.w&&o.x+o.w+m>a.x&&o.y-m<a.y+a.h&&o.y+o.h+m>a.y}
 // The same for any object, also one that keeps its points unpacked and so has no frame of its own

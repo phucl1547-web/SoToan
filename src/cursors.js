@@ -35,7 +35,7 @@ const shapes={
     const all='<circle cx="7.5" cy="8" r="3.6"/><circle cx="7.5" cy="24" r="3.6"/><path d="M10.2 10.6 26.5 25.5M10.2 21.4 26.5 6.5"/>'
     return draw([16,16],rim(all,2.2)+`<g fill="none" stroke="${dark}" stroke-width="2.2" stroke-linecap="round">${all}</g><circle cx="16" cy="16" r="1.5" fill="#e5484d"/>`)
   },
-  laser(){return draw([16,16],'<circle cx="16" cy="16" r="9" fill="#fb354b" opacity=".25"/><circle cx="16" cy="16" r="5.4" fill="white"/><circle cx="16" cy="16" r="4" fill="#fb354b"/>')}
+  laser(){return draw([16,16],'<circle cx="16" cy="16" r="9" fill="#fb354b" opacity=".25"/><circle cx="16" cy="16" r="6.6" fill="#ff9fb0"/><circle cx="16" cy="16" r="5.4" fill="white"/><circle cx="16" cy="16" r="4" fill="#fb354b"/>')}
 }
 // The part of a stroke that goes is as large as this circle
 export const ring=r=>{

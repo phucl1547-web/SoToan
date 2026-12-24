@@ -2,7 +2,7 @@ import {blob,canvas,encode} from './files.js'
 
 // The reader owns the PDF view. Navigation uses slide indices, never the current order
 // of notebook pages: a slide can have multiple pages of working, or none after a deletion.
-export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allowed,changed,mac}){
+export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,putText,allowed,changed,mac}){
   const $=s=>document.querySelector(s),pane=$('#reference'),slides=$('#slides'),bar=$('#readerBar')
   const grip=$('#divider'),clipBar=$('#clipBar'),body=document.body
   const stacked=matchMedia('(max-width:740px)')
@@ -223,8 +223,14 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allo
     slides.classList.remove('cutting');clipBar.hidden=true
     button('refCut')?.classList.remove('on')
   }
+  // Taken over as a picture, or as the words in it where they can be read
+  let words=false
+  function asText(){
+    const b=clipBar.querySelector('[data-c=clipText]');b.hidden=!putText;if(!putText)return
+    b.innerHTML=`<i data-i="${words?'check':'type'}"></i><span>Thành chữ</span>`;b.classList.toggle('on',words);b.setAttribute('aria-pressed',words);update()
+  }
   function cut(){
-    cancel();selecting=true;slides.classList.add('cutting')
+    cancel();selecting=true;slides.classList.add('cutting');asText()
     clipBar.hidden=false;clipBar.querySelector('span').textContent='Kéo khoanh vùng trên PDF'
     $('#clipBar .primary').hidden=true;paint()
   }
@@ -280,6 +286,10 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allo
     if(!img.naturalWidth)return toast('Chờ trang PDF hiện xong rồi thử lại')
     const W=img.naturalWidth,H=img.naturalHeight,c=canvas(Math.max(1,w*W),Math.max(1,h*H))
     c.getContext('2d').drawImage(img,x*W,y*H,w*W,h*H,0,0,c.width,c.height)
+    if(words&&putText){
+      // Until the words are there the region stays, and with it the way to take it as a picture
+      const was=clip;return putText(c,leaf,cx,cy,()=>{if(clip===was)cancel();body.classList.remove('readOnly')})
+    }
     cancel();body.classList.remove('readOnly')
     putClip(()=>encode(c),leaf,cx,cy)
   }
@@ -295,6 +305,7 @@ export function createReader({btn,update,dirty,toast,canEdit,goNote,putClip,allo
       case 'refWide':body.classList.toggle('readOnly');paint();break
       case 'refCut':selecting?cancel():cut();break
       case 'insertClip':insert();break
+      case 'clipText':words=!words;asText();break
       case 'cancelClip':cancel();break
     }
   }

@@ -35,6 +35,37 @@ process.on('unhandledRejection',e=>{if(/No dialog is showing/.test(e?.message))r
   // Another start ends by itself and leaves the one window there is
   const t=Date.now(),r=spawnSync(exe,[],{env:env('own'),timeout:15000});assert.equal(r.status,0,'second start '+r.stderr);assert(Date.now()-t<14000);await p.waitForTimeout(200)
   assert.equal(await a.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().length),1,'one window')
+  // No title bar: room for the three buttons beside the tabs, none in full screen, and only what is empty moves the window
+  {
+    const wait=t=>p.waitForTimeout(t),run=k=>p.evaluate(k=>{const b=document.createElement('button');b.dataset.c=k;document.body.append(b);b.click();b.remove()},k),full=v=>a.evaluate(({BrowserWindow},v)=>BrowserWindow.getAllWindows()[0].webContents.send('full',v),v)
+    const spot=()=>a.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].getWindowButtonPosition()),left=()=>p.evaluate(()=>[...document.querySelectorAll('#leaves,.tab')].filter(e=>e.getClientRects().length).reduce((n,e)=>Math.min(n,e.getBoundingClientRect().left),1e4))
+    const grips=()=>p.evaluate(()=>{const at=e=>getComputedStyle(e).webkitAppRegion,no=[];for(const q of ['.tab','#openTab','#splitView','#plain'])for(const e of document.querySelectorAll(q))if(e.getClientRects().length&&at(e)!=='no-drag')no.push(q);return no})
+    assert.deepEqual(await a.evaluate(({BrowserWindow})=>{const w=BrowserWindow.getAllWindows()[0],b=w.getBounds(),c=w.getContentBounds();return [c.y-b.y,c.height-b.height]}),[0,0],'the page reaches to the top')
+    const was=await p.evaluate(()=>document.body.classList.contains('simple'))
+    for(const simple of [was,!was]){
+      if(simple!==was)await run('plain');await wait(700);const at=await spot(),x=await left();assert(x>=at.x+58&&x<at.x+90,`room for the buttons: ${x} ${JSON.stringify(at)}`);assert.deepEqual(await grips(),[])
+      if(process.argv[2])await p.screenshot({path:process.argv[2].replace('.png',simple?'-simple.png':'-full.png')})
+      await full(true);await wait(300);assert(await left()<x-55,'the tabs move back');await full(false);await wait(300);assert.equal(await left(),x)
+      const b=await p.locator('#splitView').boundingBox();assert(b.y>=0&&b.y<14&&b.height>=27)
+    }
+    await run('plain');await wait(700);console.log('window without a title bar ok')
+  }
+  // Held down, X hides the window; letting go, another key or losing the focus brings it back at once
+  {
+    const seen=()=>a.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].getOpacity()),
+      // Keys as the window gets them from the Mac: those of Playwright go straight to the page
+      key=(type,keyCode='x',modifiers=[])=>a.evaluate(({BrowserWindow},e)=>BrowserWindow.getAllWindows()[0].webContents.sendInputEvent(e),{type,keyCode,modifiers}),K={down:(k,again)=>key('keyDown',k,again?['isAutoRepeat']:[]),up:k=>key('keyUp',k),press:async k=>{await key('keyDown',k);await key('keyUp',k)}},wait=t=>p.waitForTimeout(t),blur=()=>a.evaluate(({BrowserWindow})=>{BrowserWindow.getAllWindows()[0].emit('blur')})
+    const hold=async()=>{await K.down('x');await wait(120);assert.equal(await seen(),0,'invisible while held')}
+    assert.equal(await seen(),1);for(let i=0;i<3;i++){await hold();await K.down('x',true);await wait(60);assert.equal(await seen(),0,'also while the key repeats');await K.up('x');await wait(60);assert.equal(await seen(),1,'back')}
+    await hold();await blur();assert.equal(await seen(),1,'another window in front');await K.down('x',true);await wait(120);assert.equal(await seen(),1,'and it stays');await K.up('x')
+    await hold();await K.press('Shift');await wait(60);assert.equal(await seen(),1,'any other key');await K.up('x')
+    // The page being stuck does not matter
+    await hold();const stuck=p.evaluate(()=>{const t=performance.now();while(performance.now()-t<1200);});await wait(150);const t0=Date.now();await blur();assert.equal(await seen(),1);assert(Date.now()-t0<600,'without the page');await stuck;await K.up('x')
+    // A quick tap leaves it in sight, and neither typing nor drawing hides it
+    for(let i=0;i<5;i++)await K.press('x');await wait(100);assert.equal(await seen(),1,'after quick taps')
+    await p.mouse.move(500,300);await p.mouse.down();await p.mouse.move(560,320,{steps:4});await K.down('x');await wait(100);assert.equal(await seen(),1,'not while drawing');await K.up('x');await p.mouse.move(700,310,{steps:4});await p.mouse.up();await wait(900);assert.equal(sum(await strokes(p)),n0+1,'the stroke is kept');await p.keyboard.press('Meta+z');await wait(900);assert.equal(sum(await strokes(p)),n0)
+    await p.evaluate(()=>{const i=document.createElement('input');i.id='typed';document.body.append(i);i.focus()});await K.down('x');await wait(100);assert.equal(await seen(),1,'not while typing');await K.up('x');await p.evaluate(()=>document.querySelector('#typed').remove());console.log('looking through ok')
+  }
   // Quit in the middle of saving, three times
   for(let i=0;i<3;i++){
     await line(p,330+40*i);const gone=new Promise(r=>a.process().once('exit',r));a.evaluate(({app})=>{app.quit()}).catch(()=>{});await gone

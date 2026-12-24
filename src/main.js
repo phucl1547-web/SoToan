@@ -10,7 +10,7 @@ import {predict} from './predict.js'
 import {smooth} from './smooth.js'
 import {widths,lift} from './nib.js'
 import {stabilizer,stabilize,spread,averaging,preprocessors,ranges,recommended,restore,active} from './stabilizer.js'
-import {bounds,parts,transform,turn,spin,hit,object,sheet,render,prepare,ink,measure,blank,samples,textObj,region,footprint,meets,extent,tiles,renderArea,easing,spill,spacing} from './render.js'
+import {bounds,parts,transform,turn,spin,hit,object,sheet,render,prepare,ink,measure,blank,samples,textObj,region,footprint,meets,extent,tiles,renderArea,easing,spill,spacing,rimmed} from './render.js'
 import {pack,points} from './pack.js'
 import {palette,ends,icon,makeFigure,shortest} from './figures.js'
 import {enclosed,nearly,drawnAt} from './lasso.js'
@@ -32,8 +32,8 @@ import {slates,woods} from './slate.js'
 import {floatBar,recall as recallFloat,looks,stuffs,heights,kits,dyes as cases} from './float.js'
 import {thing,drawn,grind} from './gear.js'
 import {choosePages} from './pdfpick.js'
-import {reads,readable,readWriting} from './readtext.js'
-import {appear,swap,glider,pop as bounce,still as calm} from './motion.js'
+import {reads,readable,readWriting,readPiece} from './readtext.js'
+import {appear,unfold,swap,glider,pop as bounce,still as calm} from './motion.js'
 import {setGround,onGround,dark,tone,paint as stick,base as slate} from './ground.js'
 import {plain,solid,targets,snap,pieces,gather,assemble} from './join.js'
 const icons={RectangleHorizontal,RectangleVertical,ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,PanelRight,Columns2,UnfoldVertical,Link2,LocateFixed,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,FilePlus,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Blend,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Scissors,CircleDashed,Menu,Library,Palette,Folder,FolderPlus,FolderInput,Volume2,VolumeX,Gauge,Brush,Feather,GripVertical,PanelsTopLeft,Bookmark,BookmarkPlus,MapPin,MapPinPlus,SlidersHorizontal,Infinity:Endless,
@@ -110,19 +110,47 @@ function status(s,theirs){
 }
 let said=''
 function close(){pop.hidden=true}
+// Where the open menu hangs, for menus that lead to one another
+let hung=null
 function popup(el,html){
+  const again=!pop.hidden,y=pop.scrollTop,shown=e=>!!e?.getClientRects().length
+  if(!el||pop.contains(el))el=hung
+  // The bar may have been drawn anew since
+  if(el&&!el.isConnected&&el.dataset.c)el=$(`#dock [data-c="${el.dataset.c}"]`)||$(`#float [data-c="${el.dataset.c}"]`)
   // In the simple view most buttons are out of sight: open beside the floating bar instead
-  if(simple()&&!el?.getClientRects().length)el=$('#float [data-c=more]')
-  pop.innerHTML=html;pop.hidden=false;update();sized($('[data-c=fit]').textContent)
-  const b=el.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight
-  pop.style.left=clamp(b.left+(b.width-w)/2,7,innerWidth-w-7)+'px'
-  pop.style.top=clamp(b.top>innerHeight/2?b.top-h-7:b.bottom+7,6,innerHeight-h-7)+'px'
-  const {side}=float.at;pop.dataset.look=simple()?float.at.look:''
-  if(el.closest('#float')&&(side==='left'||side==='right')){
-    const s=$('#float').getBoundingClientRect()
-    pop.style.left=(side==='left'?s.right+9:s.left-w-9)+'px';pop.style.top=clamp(b.top+b.height/2-h/2,6,innerHeight-h-7)+'px'
-  }
-  appear(pop,b)
+  if(!shown(el))el=simple()?$('#float [data-c=more]'):[$('#dock [data-c=settings]'),$('#library')].find(shown)||el||document.body
+  hung=el
+  pop.innerHTML=html;pop.hidden=false;pop.dataset.look=simple()?float.at.look:'';update();sized($('[data-c=fit]').textContent)
+  // One panel at a time
+  if(el.closest('#float'))float.set(false)
+  const side=hangUp(el)
+  if(again)pop.scrollTop=y;else unfold(pop,side)
+}
+// The menu goes next to the bar its button is in, on the side where it covers no other bar, and takes the height that is free there
+function hangUp(el){
+  const gap=8,edge=7,b=el.getBoundingClientRect(),shelved=!shelfEl.hidden,panel=!simple()||document.body.classList.contains('props')||document.body.classList.contains('chosen')
+  const bars=shelved?[]:[...all('#float .strip'),...panel?[dock]:[],$('#zoom'),...all(simple()?'#tabs .lid':'#tabs'),$('header')].filter(e=>e?.getClientRects().length&&e.offsetWidth&&e.offsetHeight)
+  const own=bars.find(e=>e.contains(el)),o=(own||el).getBoundingClientRect()
+  const rest=bars.filter(e=>e!==own&&!(own?.id==='tabs'&&e.matches('header'))).map(e=>e.getBoundingClientRect())
+  pop.style.maxHeight='none'
+  const w=pop.offsetWidth,h=pop.offsetHeight,cx=b.left+b.width/2,cy=b.top+b.height/2,low=cy>innerHeight/2
+  const away={left:'right',right:'left',top:'below',bottom:'above'}[float.at.side],first=simple()&&el.closest('#float,#dock')?away:low?'above':'below'
+  const sides=[first,...['below','above','right','left'].filter(s=>s!==first)]
+  const tries=sides.map((side,i)=>{
+    const across=side==='left'||side==='right'
+    const x=clamp(side==='right'?o.right+gap:side==='left'?o.left-gap-w:cx-w/2,edge,Math.max(edge,innerWidth-w-edge))
+    let top=side==='below'?o.bottom+gap:edge,bottom=side==='above'?o.top-gap:innerHeight-edge
+    // Lying bars above and below narrow the room
+    for(const q of rest)if(q.width>q.height&&q.right>x&&q.left<x+w){
+      if(q.bottom<innerHeight*.3)top=Math.max(top,q.bottom+gap);else if(q.top>innerHeight*.7&&q.height<90)bottom=Math.min(bottom,q.top-gap)
+    }
+    const height=Math.min(h,Math.max(0,bottom-top)),y=across?clamp(cy-height/2,top,Math.max(top,bottom-height)):side==='below'?top:bottom-height
+    const over=[o,...rest].reduce((n,q)=>n+Math.max(0,Math.min(x+w,q.right)-Math.max(x,q.left))*Math.max(0,Math.min(y+height,q.bottom)-Math.max(y,q.top)),0)
+    return {side,x,y,height,cost:over*2+(h-height)*w*(height<180?4:1)+i*200}
+  })
+  const at=tries.reduce((a,b)=>b.cost<a.cost?b:a)
+  Object.assign(pop.style,{left:at.x+'px',top:at.y+'px',maxHeight:Math.max(120,at.height)+'px'})
+  return at.side
 }
 function modal(name,html,fn,label='Chèn'){
   close();dialog.className='';$('h2').textContent=name;$('#body').innerHTML=html;$('#ok').textContent=label;$('#error').textContent='';submit=fn;dialog.showModal();appear(dialog)
@@ -1199,7 +1227,7 @@ function hang(){
   if(!simple()||look!=='glass')return
   all('#tabs .lid').forEach((l,i)=>{const w=l.offsetWidth,h=l.offsetHeight;if(w)grind('lid'+i,w,h,{radius:Math.min(20,h/2),rim:18,bend:22,frost:(1-clear/100)*8+1.2})})
 }
-new ResizeObserver(()=>hang()).observe($('#strip'))
+{const o=new ResizeObserver(()=>hang());for(const e of all('#strip,#tabs .lid'))o.observe(e)}
 // The pages of the simple view: a glass drawer that slides in from the left over the half in use. The toolbar steps
 // aside with it.
 const leafing=()=>document.body.classList.contains('leafing')
@@ -1231,9 +1259,10 @@ function tuck(v){
   if(v)document.body.classList.add('tuck');else tucked=setTimeout(()=>document.body.classList.remove('tuck'),650)
 }
 function moreMenu(el){
-  popup(el,'<strong>Chèn</strong><div class="tiles">'+[['shapes','shapes','Hình học'],['graph','chart-spline','Đồ thị'],['formula','sigma','Công thức'],['text','type','Chữ'],['img','image-plus','Ảnh'],['laser','mouse-pointer-click','Laser'],...board()?[]:[['space','unfold-vertical','Giãn dòng']]].map(v=>btn(...v,true,mode===v[0])).join('')+'</div>'+row([['minus','minus','Thu nhỏ'],['fit','','100%',true],['plus','plus','Phóng to']])+'<hr>'
-    +btn('paper','grid-2x2',board()?'Nền giấy':'Kiểu giấy',true)+(board()?btn('overview','scan','Xem toàn bảng',true)+btn('marks','map-pin','Dấu vị trí',true)+btn('home','locate-fixed','Về giữa bảng, 100%',true):btn('add','plus','Thêm trang sau trang này',true)+btn('marks','bookmark','Dấu trang',true))+notesItem()+btn('shelf','library','Giá sách',true)+btn('import','file-up','Mở tệp',true)+btn('export','download','Xuất',true)+btn('theme','palette','Màu giao diện',true)+btn('help','lightbulb','Cách dùng',true)
-    +'<hr>'+btn('dress','sliders-horizontal','Tùy chỉnh thanh này',true)+(pane||halves.on?'':btn('plain','panels-top-left','Giao diện đầy đủ',true)))
+  popup(el,'<div class="wide"><strong>Chèn</strong><div class="tiles">'+[['shapes','shapes','Hình học'],['graph','chart-spline','Đồ thị'],['formula','sigma','Công thức'],['text','type','Chữ'],['img','image-plus','Ảnh'],['laser','mouse-pointer-click','Laser'],...board()?[]:[['space','unfold-vertical','Giãn dòng']]].map(v=>btn(...v,true,mode===v[0])).join('')+'</div>'
+    +'<div class="line"><span>Cỡ trang</span>'+row([['minus','minus','Thu nhỏ'],['fit','','100%',true],['plus','plus','Phóng to']])+'</div><div class="cells">'
+    +btn('paper','grid-2x2',board()?'Nền giấy':'Kiểu giấy',true)+(board()?btn('overview','scan','Xem toàn bảng',true)+btn('marks','map-pin','Dấu vị trí',true)+btn('home','locate-fixed','Về giữa bảng, 100%',true):btn('marks','bookmark','Dấu trang',true)+btn('add','plus','Thêm trang',true))+notesItem()+'</div><hr><div class="cells">'+btn('shelf','library','Giá sách',true)+btn('import','file-up','Mở tệp',true)+btn('export','download','Xuất',true)+btn('theme','palette','Màu giao diện',true)
+    +btn('dress','sliders-horizontal','Tùy chỉnh thanh này',true)+(pane||halves.on?'':btn('plain','panels-top-left','Giao diện đầy đủ',true))+btn('help','lightbulb','Cách dùng',true)+'</div></div>')
 }
 // How the bar looks and what it holds
 function dressMenu(){
@@ -1440,34 +1469,34 @@ function recolor(v){
   if(!selected)savePen()
   controls();cursor()
 }
+// Settings that are on or off. Their menu stays open, so several can be changed in one go.
+const switches={smooth:()=>silky,pressure:()=>pressure,predict:()=>foresee,fast:()=>fast,touch:()=>!penOnly,straight:()=>straight,catch:()=>catching,scratch:()=>scratch,tapping:()=>tapping,dialing:()=>dialing,zoomDial:()=>zoomDial,waveBack:()=>waveBack,penAfter:()=>penAfter}
+const flag=(id,name)=>`<button data-c="${id}" class="onoff" role="switch" aria-checked="${switches[id]()}"><span>${name}</span><i></i></button>`
+function flip(){
+  for(const b of all('#pop .onoff'))b.setAttribute('aria-checked',switches[b.dataset.c]())
+  const level=silky?strength:0;if($('#strength')){$('#strength').value=level;$('#percent').textContent=level+'%'}
+}
+const back=name=>`<div class="back">${btn('settings','chevron-left','Cài đặt bút')}<strong>${name}</strong></div>`
 function penMenu(el){
-  const level=silky?strength:0
-  const slider=`<div class="smoothing"><label for="strength">Độ mượt <output id="percent" for="strength">${level}%</output></label>
+  const level=silky?strength:0,on=(id,ic,name)=>btn(id,ic,name,true).replace('</button>',ico('chevron-right')+'</button>').replace('<button','<button class="go"').replace(' class=""','')
+  popup(el,'<div class="groups"><section><strong>Nét viết</strong>'+flag('smooth','Làm mượt khi viết')+`<div class="smoothing"><label for="strength">Độ mượt <output id="percent" for="strength">${level}%</output></label>
     <input id="strength" type="range" min="0" max="100" step="1" value="${level}">
-    <small>0% giữ nét gốc · 100% lọc mạnh</small></div>`
-  popup(el,'<strong>Nét viết</strong>'+btn('smooth',silky?'check':'minus','Làm mượt khi viết',true)+slider+
-    btn('steady','settings-2','Ổn định nét (nâng cao)',true)+
-    btn('force','gauge','Lực nhấn cho bảng vẽ'+(amp>100||hand?' · đang chỉnh':''),true)+
-    btn('touch',penOnly?'hand':'pointer',penOnly?'Chạm để kéo trang':'Chạm để viết',true)+
-    btn('pressure',pressure?'check':'minus','Nhận lực nhấn',true)+btn('straight',straight?'check':'minus','Giữ để kẻ thẳng',true)+
-    btn('catch',catching?'check':'minus','Bắt điểm khi vẽ đường',true)+
-    btn('scratch',scratch?'check':'minus','Gạch bỏ để xóa',true)+btn('tapping',tapping?'check':'minus','Nhấn giữ để chọn',true)+btn('dialing',dialing?'check':'minus','Giữ lâu để đổi màu',true)+btn('zoomDial',zoomDial?'check':'minus','Giữ bàn tay để thu phóng',true)+btn('waveBack',waveBack?'check':'minus','Vẫy bút để cầm lại bút',true)+btn('penAfter',penAfter?'check':'minus','Chọn xong về bút',true)+
-    btn('predict',foresee?'check':'minus','Dự đoán nét',true)+
-    btn('fast',fast?'check':'minus','Độ trễ thấp',true)+`<div class="smoothing"><label for="volume">Tiếng bút <output for="volume">${sound?volume:0}%</output></label><input id="volume" type="range" min="0" max="100" value="${sound?volume:0}"></div><hr>`+
-    btn('smoothPage','pen-line','Làm mượt nét cũ trên trang',true)+btn('help','lightbulb','Cách dùng',true))
+    <small>0% giữ nét gốc · 100% lọc mạnh</small></div>`+
+    flag('pressure','Nhận lực nhấn')+flag('predict','Dự đoán nét')+flag('fast','Độ trễ thấp')+
+    `<div class="smoothing"><label for="volume">Tiếng bút <output for="volume">${sound?volume:0}%</output></label><input id="volume" type="range" min="0" max="100" value="${sound?volume:0}"></div>`+
+    on('steady','settings-2','Ổn định nét (nâng cao)')+on('force','gauge','Lực nhấn cho bảng vẽ'+(amp>100||hand?' · đang chỉnh':''))+
+    '</section><section><strong>Cử chỉ</strong>'+flag('touch','Viết bằng ngón tay')+flag('straight','Giữ để kẻ thẳng')+flag('catch','Bắt điểm khi vẽ đường')+flag('scratch','Gạch bỏ để xóa')+
+    flag('tapping','Nhấn giữ để chọn')+flag('dialing','Giữ lâu để đổi màu')+flag('zoomDial','Giữ bàn tay để thu phóng')+flag('waveBack','Vẫy bút để cầm lại bút')+flag('penAfter','Chọn xong về bút')+
+    '</section></div><hr><div class="cells">'+btn('smoothPage','pen-line','Làm mượt nét cũ',true)+btn('help','lightbulb','Cách dùng',true)+'</div>')
   $('#volume').oninput=e=>{const v=e.target.valueAsNumber;sound=v>0;if(sound)volume=v;$('output[for=volume]').textContent=v+'%';savePen();scrape(1.6,.6,v/100,voice())}
   $('#volume').onchange=()=>{if(inks(mode))controls()}
   const sliderEl=$('#strength')
   sliderEl.oninput=()=>{
     const n=sliderEl.valueAsNumber
-    const was=silky
     silky=n>0
     if(silky)strength=n
     $('#percent').textContent=n+'%'
-    if(was!==silky){
-      $('[data-c=smooth]').outerHTML=btn('smooth',silky?'check':'minus','Làm mượt khi viết',true)
-      update()
-    }
+    $('#pop [data-c=smooth]').setAttribute('aria-checked',silky)
     savePen()
   }
 }
@@ -1486,7 +1515,7 @@ function steadyMenu(){
   const s=steady,choose=(k,name,all)=>`<label>${name}<select id="${k}">${Object.entries(all).map(([v,n])=>`<option value="${v}" ${s[k]===v?'selected':''}>${n}</option>`).join('')}</select></label>`
   const units={window:' ms',sigma:' px',radius:' px',mass:'',drag:'%'}
   const bar=(k,name)=>`<label for="${k}">${name} <output id="${k}Value" for="${k}">${s[k]+units[k]}</output></label><input id="${k}" type="range" min="${ranges[k][0]}" max="${ranges[k][1]}" value="${s[k]}">`
-  popup($('[data-c=settings]'),`<strong>Ổn định nét</strong><div class="smoothing steady">
+  popup($('#dock [data-c=settings]'),back('Ổn định nét')+`<div class="smoothing steady">
     <canvas id="trial" width="540" height="240" aria-label="Xem trước: nét gốc ở trên, nét đã làm mượt ở dưới"></canvas>
     <small>${silky?'Trên: nét rung gốc. Dưới: sau khi làm mượt.':'Đang tắt. Bật Làm mượt khi viết để áp dụng cho nét mới.'}</small></div>
     <div class="smoothing steady">${choose('pre','Tiền xử lý',preprocessors)}
@@ -1511,7 +1540,7 @@ function steadyMenu(){
 
 // How strongly the pressure of a pen counts, with a place to try it
 function forceMenu(){
-  popup($('[data-c=settings]')||$('#library'),`<strong>Lực nhấn cho bảng vẽ</strong><div class="smoothing steady">
+  popup($('#dock [data-c=settings]'),back('Lực nhấn cho bảng vẽ')+`<div class="smoothing steady">
     <canvas id="trial" width="540" height="240" aria-label="Viết thử ở đây"></canvas><div id="meter"><i></i></div>
     <small id="reading">Viết thử bằng bút của bạn vào ô trên.</small></div>
     <div class="smoothing steady"><label for="amp">Khuếch đại <output for="amp">${amp}%</output></label><input id="amp" type="range" min="100" max="300" step="5" value="${amp}">
@@ -1757,21 +1786,26 @@ async function toText(){
   clearTimeout(slow);readingText=false;$('#toast').hidden=true
   // Meanwhile something else may have been begun
   if(selected!==o||pg()!==p||gesture||dialog.open||busy)return
-  if(r instanceof Error)return toast(r.message.replace(/^Error invoking.*?: /,''),4000)
-  if(!r)return toast('Không đọc được chữ nào trong phần đã chọn',3500)
+  offerText(r,'Không đọc được chữ nào trong phần đã chọn',r?.ink?.length?'Thay chữ viết':'Chèn chữ',t=>{
+    if(pg()!==p||r.ink.some(q=>!list().includes(q)))throw Error('Phần đã chọn vừa thay đổi. Hãy chọn lại')
+    t.x=r.x;t.y=r.y;if(r.color)t.color=r.color
+    if(!board()){t.x=clamp(t.x,6,p.w-t.w-6);t.y=clamp(t.y,0,Math.max(0,p.h-t.h))}
+    record();const gone=new Set(r.ink),at=r.ink.length?list().findIndex(q=>gone.has(q)):list().length,all=list().filter(q=>!gone.has(q));all.splice(at,0,t);p.objs=all
+    setMode('select',t);changed()
+  })
+}
+// What was read, or why not, to be corrected before `put` gets it as typed text
+function offerText(r,none,label,put){
+  if(r instanceof Error)return void toast(r.message.replace(/^Error invoking.*?: /,''),4000)
+  if(!r)return void toast(none,3500)
   const [least,most]=board()?[.1,2000]:[10,120],size=Math.round(clamp(r.size,least,most)*10)/10
   modal('Chuyển thành chữ',`<div id="preview"></div><label>Chữ đọc được. Hãy sửa dấu nếu cần, công thức thì không đọc được</label><textarea id="source" maxlength="3000">${escape(r.text)}</textarea><label>Cỡ chữ</label><input id="font" type="number" step="any" min="${least}" max="${most}" value="${size}"><label><input type="checkbox" id="bold"> In đậm</label>`,()=>{
     const v=$('#source').value.trim();if(!v)throw Error('Chưa có chữ nào')
-    if(pg()!==p||r.ink.some(q=>!list().includes(q)))throw Error('Phần đã chọn vừa thay đổi. Hãy chọn lại')
-    const t=textObj(v,r.x,r.y,clamp(+$('#font').value||size,least,most),r.color||color,$('#bold').checked)
-    if(!board()){
-      if(t.w>p.w-12)throw Error('Dòng quá dài. Hãy xuống dòng hoặc giảm cỡ chữ.')
-      t.x=clamp(t.x,6,p.w-t.w-6);t.y=clamp(t.y,0,Math.max(0,p.h-t.h))
-    }
-    record();const gone=new Set(r.ink),at=r.ink.length?list().findIndex(q=>gone.has(q)):list().length,all=list().filter(q=>!gone.has(q));all.splice(at,0,t);p.objs=all
-    setMode('select',t);changed()
-  },r.ink.length?'Thay chữ viết':'Chèn chữ')
-  $('#preview').replaceChildren(r.picture)
+    const t=textObj(v,0,0,clamp(+$('#font').value||size,least,most),color,$('#bold').checked)
+    if(!board()&&t.w>pg().w-12)throw Error('Dòng quá dài. Hãy xuống dòng hoặc giảm cỡ chữ.')
+    put(t)
+  },label)
+  $('#preview').replaceChildren(r.picture);return true
 }
 function editor(kind,old){
   if(kind==='text'){
@@ -1818,6 +1852,19 @@ const reader=createReader({mac,btn,update,dirty:()=>dirty(false),toast,allowed:(
     }
     show(n);dirty()
   },
+  // The same as words, where there is something to read them with
+  putText:reads()?async(piece,leaf,cx,cy,taken)=>{
+    if(readingText)return
+    const flat=board(),b=book,p=flat?pg():(leaf||seat).p,r=(flat?stage:(leaf||seat).el).getBoundingClientRect(),W=flat?r.width:p.w,H=flat?r.height:p.h,s=flat?scale:r.width/p.w,at=leaf?[(cx-r.x)/s,(cy-r.y)/s]:null
+    readingText=true;const slow=setTimeout(()=>toast('Đang đọc chữ…',0),250);let got
+    try{got=await readPiece(piece,Math.min(W*.68/piece.width,H*.68/piece.height,1))}catch(e){got=e}
+    clearTimeout(slow);readingText=false;$('#toast').hidden=true
+    if(book!==b||!b.pages.includes(p)||flat&&pg()!==p||gesture||dialog.open||busy)return
+    if(offerText(got,'Không đọc được chữ nào trong vùng này. Bỏ chọn Thành chữ để chèn ảnh','Chèn chữ',t=>{
+      if(!flat){const l=leaves.find(l=>l.p===p);if(!l)throw Error('Trang này không còn trong sổ');activate(l.i)}
+      clickPos=at;place(t)
+    }))taken()
+  }:null,
   putClip(encode,leaf,cx,cy){
     if(board()){
       // A board has no pages: the piece goes where it was let go, at a size that suits what is in view
@@ -2039,7 +2086,8 @@ const ours=/^(open|tab|shut)-|^(library|openTab|splitView|shelf|new|newBoard|imp
 async function command(id,el){
   if(busy||!book||gesture)return
   // The menu stays for the next step of the size
-  if(!(/^(plus|minus|fit)$/.test(id)&&el&&pop.contains(el)))close()
+  if(el&&pop.contains(el)&&el.matches('.onoff'))queueMicrotask(flip)
+  else if(!(/^(plus|minus|fit)$/.test(id)&&el&&pop.contains(el)))close()
   if(pane&&ours.test(id))return tell({do:id})
   if(id==='splitView')return quickSplit()
   if(id==='besidePdf')return chooseBesidePdf()
@@ -2050,7 +2098,7 @@ async function command(id,el){
     return
   }
   if(id==='reading'||id==='refClose')return toggleReading()
-  if(id.startsWith('ref')||id==='insertClip'||id==='cancelClip')return reader.action(id)
+  if(id.startsWith('ref')||['insertClip','clipText','cancelClip'].includes(id))return reader.action(id)
   if(id==='space'&&!board()){setMode(mode==='space'?writer:'space');return}
   if(pg().away)await bring(pg())
   if(id.startsWith('#'))return recolor(id)
@@ -2249,10 +2297,10 @@ function retract(g){
   const blocks=g.blocks??=[],stop=dry(g),step=64
   for(let i=1;i<stop;i++){
     if((i-1)%step===0&&i+step<=stop){
-      const box=blocks[(i-1)/step]??=area(o.pts,i-1,i+step-1,o.size)
+      const box=blocks[(i-1)/step]??=area(o.pts,i-1,i+step-1,o.size+rimmed(o))
       if(box[2]<=r[0]||box[0]>=r[2]||box[3]<=r[1]||box[1]>=r[3]){i+=step-1;continue}
     }
-    const b=area(o.pts,i-1,i,o.size)
+    const b=area(o.pts,i-1,i,o.size+rimmed(o))
     if(b[2]>r[0]&&b[0]<r[2]&&b[3]>r[1]&&b[1]<r[3])ink(c,o,i,i+1,run)
   }
   c.restore()
@@ -2267,7 +2315,7 @@ function extend(g,ahead=true){
     if(o.marker||o.line){overlay();ink(c,o)}
     else if(from<pts.length)ink(c,o,from,Infinity,o.dash&&measure(o,g.run,from))
     else return
-    g.wet=area(pts,Math.min(from,pts.length)-1,pts.length-1,o.size)
+    g.wet=area(pts,Math.min(from,pts.length)-1,pts.length-1,o.size+rimmed(o))
   }finally{pts.length=n}
   // No new sample means the pen has stopped: pull the tail back to it
   if(next.length)g.settle=setTimeout(()=>{if(gesture===g){retract(g);extend(g,false)}},45)
@@ -2728,7 +2776,7 @@ stage.onpointerdown=e=>{
   const obj={kind:'stroke',color:laser?'#fb354b':tinted(),size:laser?5:high?broad:mode==='fountain'?nibSize:mode==='pencil'?leadSize:size,marker:high,line:mode==='line',smooth:silky&&mode!=='line',pts:[[x,y,pressureVal(e)]]}
   if(obj.smooth)obj.crisp=true
   if(high&&merging)obj.merge=true
-  if(laser)obj.bare=true
+  if(laser){obj.bare=true;obj.rim='#ff9fb0'}
   if(mode==='fountain')obj.nib=true
   if(mode==='pencil')obj.lead=lead/100
   const dash=laser||high||obj.nib||mode==='pencil'?'solid':obj.line?lineStyle:style
@@ -3031,6 +3079,8 @@ document.onkeydown=e=>{
   if(k==='escape'&&gesture?.type==='space'){endGesture(true);return}
   if(k==='escape'&&zoomer.on){e.preventDefault();handOff();return}
   if(tool==='pan'&&!e.repeat){holdHand(e.code);if(pane||halves.on)tell({hand:e.code})}
+  // Held down, X makes the window of the Mac app invisible. The app itself brings it back, see chromium/main.cjs
+  if(e.code==='KeyX'&&!mod(e)&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey&&globalThis.sotoanMac?.peek){e.preventDefault();if(!e.repeat&&!gesture&&!sorter.busy())sotoanMac.peek();return}
   if(gesture){if(tool&&!e.repeat)due=[tool,e.code,e.timeStamp];return}
   if(sorter.busy()){e.preventDefault();if(k==='escape')sorter.cancel();return}
   if(k==='escape'){

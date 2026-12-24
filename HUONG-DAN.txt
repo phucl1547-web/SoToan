@@ -25,6 +25,7 @@ CHIA ĐÔI VÀ GIÃN DÒNG
   hai ngón, hoặc Ctrl và + − 0. Hai sổ hay bảng cạnh nhau cũng vậy; nút ⋯ có thêm − 100% +. PDF còn có nút − 100% + trên thanh của nó, nhấn số % để về vừa
   khung. Khi PDF đã phóng to, giữ chuột kéo để xem chỗ khác. Mỗi sổ nhớ cỡ PDF của mình.
 • Chọn Cắt vùng, kéo khoanh một phần PDF rồi kéo sang trang viết hoặc nhấn Chèn.
+  Trong Sổ Toán.app trên Mac, bật Thành chữ thì vùng đó thành chữ đánh máy thay vì ảnh.
   Xuất tệp .sotoan để giữ cả tài liệu tham chiếu lẫn bài viết.
 • Nhấn Giãn dòng (ở giao diện đơn giản: nút ⋯) rồi kéo giữa hai dòng. Kéo xuống để chèn chỗ trống, kéo lên
   để thu lại. Thả để áp dụng hoặc nhấn Esc để hủy. Trên màn hình cảm ứng
@@ -212,7 +213,7 @@ VIẾT
   thùng rác.
 • Gạch bỏ để xóa: đang cầm Bút hoặc Bút máy, gạch qua lại từ năm lượt trở lên, trùm lên chữ hoặc
   nét cần bỏ. Ctrl + Z để lấy lại, tắt được trong cài đặt bút.
-• Laser làm nổi nét trong chốc lát rồi mờ dần, không lưu vào bài. Viết liền nhiều nét
+• Laser có viền sáng, thấy rõ trên cả giấy trắng lẫn bảng đen. Nét hiện trong chốc lát rồi mờ dần, không lưu vào bài. Viết liền nhiều nét
   thì các nét chờ nhau và cùng mờ đi.
 
 BẢNG VÔ HẠN
@@ -313,6 +314,9 @@ Vòng thu phóng: giữ H, hoặc cầm Bàn tay rồi nhấn giữ chuột hay 
   - Thả ở chỗ khác, hoặc nhấn Esc, là đóng. Dùng được cho bảng, trang, PDF bên cạnh và cả hai
     nửa khi chia đôi. Sổ nhiều trang quá thì Rộng chỉ hiện được chừng năm trang một lúc.
   - Tắt được ở Cài đặt bút → Giữ bàn tay để thu phóng.
+Nhìn xuyên (chỉ có ở ứng dụng Sổ Toán trên Mac): giữ X là cả cửa sổ biến mất để xem thứ ở phía sau,
+  ví dụ trình duyệt, và cuộn được trang đó. Thả X là sổ hiện lại ngay. Nhấn sang cửa sổ khác thì sổ
+  cũng tự hiện lại. Không dùng được khi đang toàn màn hình, đang viết hoặc đang gõ chữ.
 Giữ V để khoanh rồi thả phím: phần đã chọn vẫn được chọn, bút trở lại trên tay. Nhấn một
 lần ra ngoài khung là bỏ chọn, không để lại chấm. Đặt bút ra ngoài và viết là viết luôn.
 

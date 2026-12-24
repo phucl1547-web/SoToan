@@ -9,6 +9,12 @@ export function appear(el,from,how){
   if(from){const r=el.getBoundingClientRect();el.style.transformOrigin=`${from.left+from.width/2-r.left}px ${from.top+from.height/2-r.top}px`}
   el.animate([{opacity:0,scale:from?.88:.95},{opacity:1,scale:1}],{duration:from?210:240,easing:soft})
 }
+// A menu rolls out from the edge next to its button. It never leaves its own place, so it does not pass over the tools.
+export function unfold(el,side){
+  if(still())return
+  const shut={below:'-1px -40px 45% -40px',above:'45% -40px -1px -40px',right:'-40px 45% -40px -1px',left:'-40px -1px -40px 45%'}[side],open={below:'-1px -40px -50px -40px',above:'-50px -40px -1px -40px',right:'-40px -50px -50px -1px',left:'-40px -1px -50px -50px'}[side]
+  el.animate([{opacity:0,clipPath:`inset(${shut})`},{opacity:1,clipPath:`inset(${open})`}],{duration:190,easing:soft})
+}
 // One view turns into the other: the browser shows the old picture melting into the new one
 export function swap(change){
   if(still()||!document.startViewTransition)return change()

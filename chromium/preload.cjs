@@ -1,3 +1,16 @@
-// The one thing the page can ask of the Mac: which words are in this picture? Only there if the helper for it was built
+// The few things the page can ask of the Mac: to hide the window while a key is held, and which words are in a picture. The
+// second is only there if the helper for it was built
 const {contextBridge,ipcRenderer}=require('electron')
-if(process.argv.includes('--reads-text'))contextBridge.exposeInMainWorld('sotoanMac',{readText:png=>ipcRenderer.invoke('read-text',png)})
+contextBridge.exposeInMainWorld('sotoanMac',{peek:()=>ipcRenderer.send('peek'),...process.argv.includes('--reads-text')?{readText:png=>ipcRenderer.invoke('read-text',png)}:{}})
+// The page leaves room for the buttons of the window (.inset), except in full screen (.full), and says when its tabs step aside
+if(window===window.top){
+  const root=()=>document.documentElement
+  ipcRenderer.on('full',(e,v)=>root().classList.toggle('full',v===true))
+  document.addEventListener('readystatechange',()=>{
+    if(document.readyState!=='interactive')return
+    root().classList.add('inset')
+    const has=k=>document.body.classList.contains(k);let last=''
+    const look=()=>{const now=[!has('tuck')&&!has('focus')||has('shelved'),has('simple')&&!has('shelved')];if(now.join()!==last){last=now.join();ipcRenderer.send('buttons',...now)}}
+    new MutationObserver(look).observe(document.body,{attributeFilter:['class']});look()
+  })
+}

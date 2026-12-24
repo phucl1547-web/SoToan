@@ -65,9 +65,9 @@ assert.equal(await p.inputValue('#paint'),'#dc473e')
 await click('settings')
 assert.equal(await p.inputValue('#strength'),'83')
 for(const name of ['predict','straight','pressure']){
-  assert.equal(await p.getAttribute('[data-c='+name+'] svg','data-i'),'minus')
+  assert.equal(await p.getAttribute('#pop [data-c='+name+']','aria-checked'),'false')
 }
-assert.equal(await p.getAttribute('[data-c=touch] svg','data-i'),'pointer')
+assert.equal(await p.getAttribute('#pop [data-c=touch]','aria-checked'),'true')
 await click('smooth')
 await p.reload();await wait();await click('settings')
 assert.equal(await p.inputValue('#strength'),'0')
