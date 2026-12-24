@@ -75,8 +75,11 @@ BẮT ĐẦU
     Nút Mục lục mở danh sách chương, phụ lục. Nhấn vào liên kết trong trang (mục lục, công thức,
     hình, tài liệu tham khảo của tệp LaTeX) để tới đúng chỗ, nút Về chỗ vừa đọc đưa trở lại.
     Cắt vùng rồi nhấn Sao chép để dán vào sổ khác. Nhấn Viết lên PDF để biến thành sổ viết được.
+    Trong sổ đó, nút Đọc PDF mở lại bản chỉ đọc ở đúng trang, trong một tab riêng. Bài viết không đổi;
+    nhấn Viết lên PDF ở tab đọc để quay về sổ.
   - PDF đặt cạnh trang viết cũng có mục lục và liên kết như vậy, trừ PDF thêm bằng bản cũ.
-• Bản đồ nhỏ ở góc trên cho thấy cả bảng hoặc cả trang, khung xanh là phần đang xem. Nhấn hoặc kéo
+• Bản đồ nhỏ ở góc trên cho thấy cả bảng hoặc cả trang, khung xanh là phần đang xem. Bản đồ
+  chỉ hiện khi trang rộng hơn cửa sổ hoặc khi bảng đã có nét. Nhấn hoặc kéo
   trên bản đồ để tới chỗ khác. Phím N, nút bản đồ hoặc Cài đặt → Chung để bật, tắt.
 • Nút mũi tên lên xuống khóa cuộn ngang: trang chỉ lên xuống, không trôi sang bên. Thu phóng vẫn
   như thường. Mỗi sổ nhớ khóa của mình; PDF bên cạnh có khóa riêng trên thanh của nó.

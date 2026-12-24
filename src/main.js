@@ -109,6 +109,14 @@ const clamp=(x,l,h)=>Math.min(h,Math.max(l,x))
 function toast(s,ms=2600,undo=false){const t=$('#toast');t.hidden=false;t.textContent=s;if(undo)t.insertAdjacentHTML('beforeend','<button data-c="restore">Hoàn tác</button>');clearTimeout(toastTimer);if(ms)toastTimer=setTimeout(()=>t.hidden=true,ms)}
 // How large the paper is, wherever that is written
 function sized(s){for(const b of all('[data-c=fit]'))b.textContent=s}
+// How something is used is told the first times only
+const toldKey='so-toan:told:v1'
+function teach(key,msg,ms,times=2){
+  let all={};try{all=JSON.parse(localStorage.getItem(toldKey))||{}}catch{}
+  if((all[key]||0)>=times)return
+  all[key]=(all[key]||0)+1;try{localStorage.setItem(toldKey,JSON.stringify(all))}catch{}
+  toast(msg,ms)
+}
 function hint(msg){$('#tip').textContent=msg;$('#tip').hidden=!msg}
 function status(s,theirs){
   $('#title').dataset.state=/✓/.test(s)?'saved':/^Đang/.test(s)?'saving':'open'
@@ -127,6 +135,8 @@ function popup(el,html){
   // In the simple view most buttons are out of sight: open beside the floating bar instead
   if(!shown(el))el=simple()?$('#float [data-c=more]'):[$('#dock [data-c=settings]'),$('#openTab')].find(shown)||el||document.body
   hung=el
+  // What was said before must not lie over the menu
+  if(!busy&&!$('#toast button'))$('#toast').hidden=true
   pop.innerHTML=html;pop.hidden=false;pop.dataset.look=simple()?float.at.look:'';update();sized($('[data-c=fit]').textContent)
   // One panel at a time
   if(el.closest('#float'))float.set(false)
@@ -1155,14 +1165,21 @@ function goTab(id){
   return turning||=(async()=>{while(wanted!==book.id){const id=wanted;await switchBook(rooms.get(id)?.book||await F.read(id),true)}})().finally(()=>turning=null)
 }
 let shutBefore=false
+// The tab that was closed last comes back
+let shutTabs=[]
+async function reopen(){
+  const all=await F.books();let id
+  while((id=shutTabs.pop())&&(tabs.some(t=>t.id===id)||!all.some(b=>b.id===id)));
+  if(id)await reach(id);else toast('Không có tab nào vừa đóng',1800)
+}
 async function closeTab(id){
   const i=tabs.findIndex(t=>t.id===id),p=pairOf(id);if(i<0||tabs.length<2)return
   const next=p?p.id===id?p.main:p.id:(tabs[i+1]||tabs[i-1]).id;if(p)await dissolve(p)
   // Its partner stays, or its neighbour comes
   if(id===book.id)await reach(next)
   if(id===book.id)return
-  tabs=tabs.filter(t=>t.id!==id);rooms.delete(id);showTabs()
-  if(!shutBefore)toast('Đã đóng tab. Sổ vẫn còn trên máy, mở lại từ nút +',3500);shutBefore=true
+  tabs=tabs.filter(t=>t.id!==id);rooms.delete(id);shutTabs=[...shutTabs.filter(q=>q!==id),id].slice(-20);showTabs()
+  if(!shutBefore)toast('Đã đóng tab. Sổ vẫn còn trên máy. Mở lại: '+keys('Ctrl + Shift + T'),3500);shutBefore=true
 }
 async function switchBook(b,stored=false){
   if(!b)throw Error('Không tìm thấy sổ này trên máy')
@@ -1379,6 +1396,8 @@ function hang(){
   all('#tabs .lid').forEach((l,i)=>{const w=l.offsetWidth,h=l.offsetHeight;if(w)grind('lid'+i,w,h,{radius:Math.min(20,h/2),rim:18,bend:36,frost:(1-clear/100)*8+1.2})})
 }
 {const o=new ResizeObserver(()=>hang());for(const e of all('#strip,#tabs .lid'))o.observe(e)}
+// The buttons get smaller with the window; the plate stays under the tool in the hand
+new ResizeObserver(()=>highlight(true)).observe($('#bar'))
 // The open tab stays in sight when the bar gets narrower
 new ResizeObserver(()=>{if(!$('.tab.moving'))$('.tab.on')?.scrollIntoView({block:'nearest',inline:'nearest'})}).observe($('#strip'))
 // The pages of the simple view: a glass drawer that slides in from the left over the half in use. The toolbar steps
@@ -1427,7 +1446,7 @@ function moreMenu(el){
   const small=simple(),shown=small?extra:[...tools.filter(t=>!extra.some(q=>q[0]===t[0])),...extra].filter(t=>!app.bar.includes(t[0])),tiles=shown.filter(t=>t[0]!=='space'||!board())
   popup(el,'<div class="wide">'+(tiles.length?`<strong>${small?'Chèn':'Công cụ khác'}</strong><div class="tiles">`+tiles.map(v=>btn(...v,true,mode===v[0])).join('')+'</div>':'')
     +(small?'<div class="line"><span>Cỡ trang</span>'+row([['minus','minus','Thu nhỏ'],['fit','','100%',true],['plus','plus','Phóng to']])+'</div>':'')+'<div class="cells">'
-    +(small?btn('upright','move-vertical',lockName,true,upright())+btn('mini','map-icon',mapName,true,app.mini):'')
+    +(small?btn('upright','move-vertical','Khóa cuộn ngang',true,upright())+btn('mini','map-icon','Bản đồ nhỏ',true,app.mini):'')
     +(small?btn('paper','grid-2x2',board()?'Nền giấy':'Kiểu giấy',true)+(board()?btn('overview','scan','Xem toàn bảng',true)+btn('marks','map-pin','Dấu vị trí',true)+btn('home','locate-fixed','Về giữa bảng, 100%',true):btn('marks','bookmark','Dấu trang',true)+btn('add','plus','Thêm trang',true))+notesItem():'')+(small&&!board()&&book.pages.some(p=>p.pdf)?btn('findPdf','search','Tìm chữ trong PDF',true):'')
     +btn('smoothPage','pen-line','Làm mượt nét cũ',true)+(small||!app.bar.includes('import')?btn('import','file-up','Mở tệp',true):'')+(small||!app.bar.includes('export')?btn('export','download','Xuất',true):'')+(small||app.bar.includes('focus')?'':btn('focus','maximize-2','Trình chiếu',true))+btn('dress','sliders-horizontal','Chọn công cụ hiện ra',true)+'</div></div>')
 }
@@ -1939,7 +1958,7 @@ function newBook(endless){
     <div><label>Cỡ kẻ</label><select id="ruleSize">${Object.entries(sizes).map(([k,[n]])=>`<option value="${k}" ${k==='medium'?'selected':''}>${n}</option>`).join('')}</select></div>${endless?'':'<div><label for="lie">Khổ giấy</label><select id="lie"><option value="">Dọc</option><option value="1">Ngang</option></select></div>'}</div>${endless?`<label for="face">Mặt bảng</label><select id="face">${Object.entries(faces).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select>`:''}`+m.html,async()=>{
     const p=blank($('#paperType').value,sizes[$('#ruleSize').value][1],!!$('#lie')?.value),ground=$('#face')?.value,b={...fresh(typed(),[endless?{...p,board:true,...ground&&{ground}}:p]),id}
     await switchBook(b);await F.mark(id,{cover:m.get(),folder:here});closeShelf()
-    if(endless)toast('Lăn chuột, dùng bàn tay hoặc ngón tay để đi mọi hướng. Ctrl + lăn để thu phóng.'.replace('Ctrl',mac?'⌘':'Ctrl'),5000)
+    if(endless)teach('board','Lăn chuột, dùng bàn tay hoặc ngón tay để đi mọi hướng. Ctrl + lăn để thu phóng.'.replace('Ctrl',mac?'⌘':'Ctrl'),5000)
   },endless?'Tạo bảng':'Tạo sổ')
   dialog.className='wide';$('#name').oninput=m.wire()
 }
@@ -2268,7 +2287,9 @@ function quickSplit(){
 }
 // What a book has to do with a PDF: notes of its own for it, or the one it was written beside
 const moreItem=()=>book.slides||book.pages.some(p=>p.bg)?btn('morePdf','file-plus','Thêm trang từ PDF…',true):''
-const notesItem=()=>moreItem()+(pane||halves.on||reader.active()||!book.slides&&!book.pages.some(p=>p.bg)?'':btn('reading','notebook-pen',book.slides?'Hiện PDF đi kèm':'Sổ ghi chú cho PDF này',true))
+const hasPdf=()=>!!book&&!pane&&book.pages.some(p=>p.pdf)
+const readItem=()=>hasPdf()?btn('readPdf','book-open','Đọc PDF',true):''
+const notesItem=()=>readItem()+moreItem()+(pane||halves.on||reader.active()||!book.slides&&!book.pages.some(p=>p.bg)?'':btn('reading','notebook-pen',book.slides?'Hiện PDF đi kèm':'Sổ ghi chú cho PDF này',true))
 function toggleReading(){
   if(reader.only)return
   if(book.slides){
@@ -2407,7 +2428,7 @@ function askWay(name){
   return new Promise(done=>{
     let way=null
     modal('Mở PDF','<p class="about">“'+escape(name)+'”</p><div class="ways"><button type="button" data-way="read">'+ico('book-open')+'<b>Chỉ đọc</b><small>Mở ngay, nhẹ máy. Có mục lục và liên kết</small></button><button type="button" data-way="write">'+ico('notebook-pen')+'<b>Viết lên PDF</b><small>Mỗi trang PDF thành một trang vở</small></button></div><label class="check-row"><input type="checkbox" id="always"> Luôn mở như vậy (đổi lại trong Cài đặt)</label>',()=>{},'Mở')
-    dialog.className='asking'
+    dialog.className='asking';update()
     for(const b of all('.ways button'))b.onclick=()=>{way=b.dataset.way;if($('#always').checked){app={...app,pdf:way};keepApp(app);share()}dialog.close()}
     dialog.addEventListener('close',()=>done(way),{once:true});$('.ways button').focus()
   })
@@ -2418,8 +2439,18 @@ async function openToRead(file,which){
   const got=await F.openForReading(file,(i,n)=>toast(`${which}Đang mở PDF · ${i}/${n}`,0)).finally(()=>$('#toast').hidden=true)
   await receive({...fresh(titled(file.name),[blank()]),slides:got.slides,reader:{open:true,only:true,linkedScroll:false,index:0,ratio:45,zoom:1},origin:got.origin},{pdf:true})
 }
+// The other way round: the PDF this book was made from, to read, in a tab of its own at the same page. What is written stays here
+async function readPdf(){
+  const p=pg().pdf?pg():book.pages.find(p=>p.pdf),id=book.id,num=p.num||1,old=(await F.books()).find(b=>b.reads===id)
+  const turn=()=>{const i=book.slides?.findIndex(s=>s.from===num);if(i>=0&&book.reader.index!==i){book.reader.index=i;reader.mount(book);dirty(false)}}
+  if(old){await reach(old.id);if(book.id===old.id)turn();return}
+  const title=book.title,name=book.origin?.name||title+'.pdf',got=await F.openForReading(new File([await F.blob(p.pdf)],name),()=>{})
+  await receive({...fresh(title.slice(0,64)+' · Đọc',[blank()]),slides:got.slides,reader:{open:true,only:true,writes:id,linkedScroll:false,index:clamp(num-1,0,got.slides.length-1),ratio:45,zoom:1},origin:got.origin},{pdf:true,reads:id})
+}
 // The PDF that was only read becomes a book with its pages to write on, under the same name and in the same tab
 async function writeOnPdf(at){
+  // It has a book already
+  const own=book.reader.writes;if(own&&(await F.books()).some(b=>b.id===own)){const num=book.slides[at].from;await reach(own);const i=book.id===own?book.pages.findIndex(p=>p.from===num):-1;if(i>=0)await show(i);return}
   const target=book,s=book.slides[at],file=new File([await F.blob(s.pdf)],book.origin?.name||book.title+'.pdf')
   const got=await fromPdf(file,'',null,s.pdf);if(!got||book!==target)return
   $('#toast').hidden=true;history=[];future=[];const lock=book.reader.upright;delete book.slides;delete book.reader;if(lock)book.upright=true
@@ -2482,7 +2513,7 @@ document.onpaste=e=>{
 }
 // What concerns the tabs and the shelf is done by the window that has them
 const ours=/^(open|tab|shut|cat)-|^(openTab|splitView|swapSides|shelf|new|newBoard|import|rename|setup|settings|theme|dress|steady|force)$/
-const whileReading=/^(open|tab|shut|bk)-|^(openTab|new|newBoard|shelf|theme|setup|plain|dress|force|sound|rename|help|settings|steady|melt|grow|mini|pressure|touch|straight|scratch|merging|penAfter|waveBack|zoomDial|dialing|tapping|catch|predict|fast|smooth|import|backup|pan)$/
+const whileReading=/^(open|tab|shut|bk)-|^(openTab|reopen|new|newBoard|shelf|theme|setup|plain|dress|force|sound|rename|help|settings|steady|melt|grow|mini|pressure|touch|straight|scratch|merging|penAfter|waveBack|zoomDial|dialing|tapping|catch|predict|fast|smooth|import|backup|pan)$/
 async function command(id,el){
   if(busy||!book||gesture)return
   // The menu stays for the next step of the size
@@ -2528,7 +2559,7 @@ async function command(id,el){
     place(g);if(t==='axes')hint('Chọn Tên trục để ghi tên theo bài: x, y, t, v…')
     if(g.solid)hint('Kéo đỉnh để chỉnh (giữ Shift để khóa trục). Chọn Xoay để xoay khối.');return
   }
-  if(id==='select')toast('Khoanh quanh phần cần chọn, hoặc nhấn vào một đối tượng')
+  if(id==='select')teach('select','Khoanh quanh phần cần chọn, hoặc nhấn vào một đối tượng')
   if(id.startsWith('rub-')){rubber=id.slice(4);doomed=null;savePen();controls();cursor();overlay();return}
   if(id.startsWith('only-')){onlyColor=id.slice(5);controls();return}
   if(id.startsWith('fig-'))return chooseFigure(id.slice(4))
@@ -2574,7 +2605,7 @@ async function command(id,el){
     case 'settings':openSetup('pen');break
     case 'steady':openSetup('steady');break
     case 'melt':app={...app,melt:!app.melt};keepApp(app);share();break
-    case 'mini':app={...app,mini:!app.mini};keepApp(app);share();controls();break
+    case 'mini':app={...app,mini:!app.mini};keepApp(app);share();controls();if(app.mini)teach('mini','Bản đồ hiện ra khi phóng to trang, hoặc khi bảng đã có nét',3200);break
     case 'grow':app={...app,grow:!app.grow};keepApp(app);share();break
     case 'pressure':pressure=!pressure;savePen();toast(pressure?'Đã bật lực nhấn':'Nét đều');break
     case 'touch':penOnly=!penOnly;savePen();toast(penOnly?'Dùng ngón tay để di chuyển':'Có thể viết bằng ngón tay');break
@@ -2600,6 +2631,8 @@ async function command(id,el){
     case 'add':record();book.pages.splice(idx+1,0,notePage(pg()));show(idx+1);dirty();break
     case 'page':
       popup(el,row([['duplicate','copy','Nhân đôi trang',true],['earlier','arrow-up','Đưa lên',true],['later','arrow-down','Đưa xuống',true],['deletePage','trash-2','Xóa trang',true]])+(pg().bg?'':btn('turn',wide(pg())?'rectangle-vertical':'rectangle-horizontal',wide(pg())?'Xoay dọc trang này':'Xoay ngang trang này',true))+turnBook()+(book.pages.some(p=>p.pdf)?btn('findPdf','search','Tìm chữ trong PDF',true):'')+notesItem());break
+    case 'reopen':return reopen()
+    case 'readPdf':job(readPdf,'');break
     case 'findPdf':searchBookPdf();break
     case 'turn':job(()=>turnPages(!wide(pg())),'');break
     case 'lieAll':case 'standAll':job(()=>turnPages(id==='lieAll',true),'');break
@@ -3338,6 +3371,8 @@ function grip(x,y){
 }
 stage.onpointerdown=e=>{
   if(e.target.closest('button')||busy||e.button>0&&e.button!==2&&e.button!==5&&!(e.button===1&&board()))return
+  // The room may have changed just now, as when the other half opens: the ink has to land where the pen is
+  if(book&&seat&&!board()&&!gesture&&Math.abs(seat.el.offsetWidth-pageWidth(seat.p))>1)resize()
   const rolling=!!glide;close();glide=0;flight.now=null;arrive();if(borrowed)borrowed.used=true
   // A PDF opened as a tab can also share the desk with a notebook. Leave
   // ordinary paper writable and restore PDF annotation when the pair closes.
@@ -3775,6 +3810,7 @@ document.onkeydown=e=>{
     if(!e.repeat&&!gesture&&!sorter.busy())command(e.shiftKey?'swapSides':'splitView').catch(sorry)
     return
   }
+  if(mod(e)&&e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='t'&&!covered()&&!busy&&!gesture){e.preventDefault();if(!e.repeat){if(pane)tell({do:'reopen'});else command('reopen').catch(sorry)}return}
   if(mod(e)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='f'){
     if(reader.active()){e.preventDefault();reader.action('refSearch');return}
     if(book&&!board()&&book.pages.some(p=>p.pdf)){e.preventDefault();searchBookPdf();return}
@@ -3824,7 +3860,7 @@ const lockName='Khóa cuộn ngang, chỉ lên xuống'
 function dress(){const g=board()&&pg().ground||'';setGround(g);document.body.dataset.ground=g;prime();if(pane){tell({ground:g});lightLeaves()}else if(book)hang()}
 function bars(){
   const has=k=>app.bar.includes(k),part=kitsOfBar.slice(1,4).map(k=>k.filter(has).map(k=>tools.find(t=>t[0]===k)).map(([k,i,n])=>btn(k,i,n)).join(''))
-  $('#bar').innerHTML=[(board()?btn('paper','grid-2x2','Nền giấy'):btn('sidebar','panel-left','Các trang')+(has('space')?btn('space','unfold-vertical','Giãn dòng'):'')),...part].filter(Boolean).join(sep)+btn('more','ellipsis','Thêm công cụ')
+  $('#bar').innerHTML=[(board()?btn('paper','grid-2x2','Nền giấy'):btn('sidebar','panel-left','Các trang')+(has('space')?btn('space','unfold-vertical','Giãn dòng'):'')),...part].filter(Boolean).join(sep)+btn('more','ellipsis','Thêm công cụ')+(hasPdf()?sep+readItem():'')
   $('#zoom').innerHTML=row([['marks',board()?'map-pin':'bookmark',board()?'Dấu vị trí':'Dấu trang'],...board()?[['home','locate-fixed','Về giữa bảng, 100%'],['overview','scan','Xem toàn bảng']]:[],['minus','minus','Thu nhỏ'],['fit','','100%',true],['plus','plus','Phóng to'],['upright','move-vertical',lockName],['mini','map-icon',mapName]])
   update()
 }

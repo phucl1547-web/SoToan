@@ -8,9 +8,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pat
   const line=async(x,y,u,v)=>{const s=await p.locator('#stage').boundingBox();await p.mouse.move(s.x+x,s.y+y);await p.mouse.down();await p.mouse.move(s.x+u,s.y+v,{steps:6});await p.mouse.up();await wait(80)}
   const snap=async n=>{if(shot)await p.screenshot({path:`${shot}-${n}.png`})}
   await p.goto(pathToFileURL(resolve('app/index.html')).href);await wait(700)
-  assert(!await p.locator('#mini').isVisible());await p.keyboard.press('n');await p.locator('#mini').waitFor();await wait(500)
+  assert(!await p.locator('#mini').isVisible());await p.keyboard.press('n');await wait(500);assert(!await p.locator('#mini').isVisible(),'not over a page that is seen in its width')
   // A page: enlarged, the frame shrinks and follows the scrolling; a press goes there
-  const page0=(await map()).frame;for(let i=0;i<8;i++)await run('plus');await wait(500);let m=(await map()).frame;assert(m.w<page0.w*.8,'smaller frame '+m.w);await snap('page')
+  for(let i=0;i<4;i++)await run('plus');await wait(600);assert(await p.locator('#mini').isVisible());const page0=(await map()).frame;for(let i=0;i<5;i++)await run('plus');await wait(500);let m=(await map()).frame;assert(m.w<page0.w*.8,'smaller frame '+m.w);await snap('page')
   const at=()=>p.evaluate(()=>[document.querySelector('#stage').scrollLeft,document.querySelector('#stage').scrollTop]),box=await p.locator('#mini').boundingBox(),press=async(u,v)=>{const b=await p.locator('#mini').boundingBox();await p.mouse.click(b.x+b.width*u,b.y+b.height*v);await wait(400)}
   await press(.7,.6);m=(await map()).frame;assert(Math.abs(m.x+m.w/2-.7)<.04&&Math.abs(m.y+m.h/2-.6)<.04,'gone there '+JSON.stringify(m))
   {const q=await at();await p.mouse.move(box.x+50,box.y+50);await p.mouse.wheel(0,90);await wait(300);assert((await at())[1]>q[1]+40,'the wheel over the map scrolls')}

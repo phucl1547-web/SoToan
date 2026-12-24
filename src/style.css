@@ -367,3 +367,4 @@ body.readTab #readerBar [data-c=refCut]{margin-left:auto}
 #mini.melted{opacity:0}.simple #mini{top:56px;right:14px}body.focus #mini{display:none}
 .simple:has(#float[data-side=right][data-spot=start],#float[data-side=top][data-spot=end]) #mini{right:auto;left:14px}
 body.board[data-ground=green] #mini{background:#2f5346;border-color:#ffffff30}body.board[data-ground=black] #mini{background:#2b2f31;border-color:#ffffff30}
+#mini.idle{visibility:hidden}

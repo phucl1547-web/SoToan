@@ -32,6 +32,8 @@ export function miniMap(el,{page,visible,paint,extent,calm,go,wheel}){
     const q=page();if(!q)return
     if(!held&&q!==p){if(!timer)later(60);return}
     const v=visible(p);if(!v||!p)return
+    // Nothing to find one's way in: an empty board, or a page that is seen in its whole width
+    const idle=!held&&(p.board?!box:v.w>p.w*.985);if(el.classList.contains('idle')!==idle)el.classList.toggle('idle',idle);if(idle)return
     // While the map itself is dragged its scale stays, or it would run away under the pointer
     let a=held?.area
     if(!a){
