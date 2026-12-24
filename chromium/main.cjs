@@ -89,6 +89,7 @@ async function start(){
   for(const gone of ['blur','hide','minimize'])win.on(gone,()=>{xDown=false;unpeek()})
   const tellFull=()=>web.send('full',win.isFullScreen())
   for(const e of ['enter-full-screen','leave-full-screen'])win.on(e,tellFull)
+  win.on('leave-full-screen',seatButtons)
   web.on('dom-ready',tellFull)
   win.on('close',()=>{try{fs.writeFileSync(placeFile,JSON.stringify({...win.getNormalBounds(),full:win.isMaximized()}))}catch{}})
   win.on('closed',()=>{win=null;hidden=false})
@@ -111,9 +112,15 @@ function watchKey({type,code,isAutoRepeat}){
   else{if(code==='KeyX')xDown=false;if(type!=='char')unpeek()}
 }
 // The buttons follow the tabs: out of the way of the pen at the very top, and out of sight in a presentation
+// Showing them again puts them at the place macOS has for them, so where they belong is always set last
+let placed=[true,false]
+function seatButtons(){
+  if(!win)return
+  win.setWindowButtonVisibility(placed[0]);win.setWindowButtonPosition(placed[1]?spots.simple:spots.full)
+}
 ipcMain.on('buttons',(e,shown,simple)=>{
   if(!win||e.sender!==win.webContents||e.senderFrame?.parent)return
-  win.setWindowButtonPosition(simple===true?spots.simple:spots.full);win.setWindowButtonVisibility(shown===true)
+  placed=[shown===true,simple===true];seatButtons()
 })
 ipcMain.on('peek',e=>{if(e.senderFrame?.url.startsWith('file:'))peek()})
 // A program of its own reads the picture and ends, so the window goes on meanwhile and nothing stays in memory

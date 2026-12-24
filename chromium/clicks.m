@@ -20,6 +20,9 @@ static void press(NSString *dir){
       [NSApp postEvent:make(NSEventTypeLeftMouseUp) atStart:NO];[win sendEvent:make(NSEventTypeLeftMouseDown)];
     }
   }
+  // Where macOS really draws the red button, which is not always where the app asked for it
+  NSButton *red=[win standardWindowButton:NSWindowCloseButton];NSRect r=[red convertRect:red.bounds toView:nil];
+  [[NSString stringWithFormat:@"%g %g %d",r.origin.x,win.frame.size.height-NSMaxY(r),!red.hiddenOrHasHiddenAncestor] writeToFile:[dir stringByAppendingPathComponent:@"red"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
   [(page?@"page":@"window") writeToFile:[dir stringByAppendingPathComponent:@"pressed"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
 }
 __attribute__((constructor)) static void begin(void){

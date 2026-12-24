@@ -44,7 +44,7 @@ const press=async(p,x,y)=>{fs.rmSync(join(tmp,'pressed'),{force:true});fs.writeF
   ;[a,p]=await start('tabs')
   {
     const wait=t=>p.waitForTimeout(t),run=k=>p.evaluate(k=>{const b=document.createElement('button');b.dataset.c=k;document.body.append(b);b.click();b.remove()},k),full=v=>a.evaluate(({BrowserWindow},v)=>BrowserWindow.getAllWindows()[0].webContents.send('full',v),v)
-    const spot=()=>a.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].getWindowButtonPosition()),box=q=>p.locator(q).first().boundingBox(),left=async()=>(await box(await p.locator('#leaves').isVisible()?'#leaves':'#strip')).x
+    const spot=async()=>{const t=await box('#title');await press(p,t.x-8,18);const [x,y,shown]=fs.readFileSync(join(tmp,'red'),'utf8').split(' ').map(Number);return {x,y,shown}},box=q=>p.locator(q).first().boundingBox(),left=async()=>(await box(await p.locator('#leaves').isVisible()?'#leaves':'#strip')).x
     assert.deepEqual(await a.evaluate(({BrowserWindow})=>{const w=BrowserWindow.getAllWindows()[0],b=w.getBounds(),c=w.getContentBounds();return [c.y-b.y,c.height-b.height]}),[0,0],'the page reaches to the top')
     await p.evaluate(()=>{window.got='';addEventListener('pointerdown',e=>{got=e.target.closest('[data-c]')?.dataset.c||''},true);addEventListener('click',e=>{if(window.deaf)e.stopImmediatePropagation()},true)})
     let count=1;for(const want of [1,5,20]){
@@ -52,7 +52,11 @@ const press=async(p,x,y)=>{fs.rmSync(join(tmp,'pressed'),{force:true});fs.writeF
       await run('pan')
       for(let view=0;view<2;view++){
         await run('plain');await wait(750);const simple=await p.evaluate(()=>document.body.classList.contains('simple')),about=`${want} tabs, simple ${simple}`
-        const at=await spot(),x=await left(),st=await box('#strip'),sp=await box('#splitView'),pl=await box('#plain'),ti=await box('#title');assert(x>=at.x+58&&x<at.x+90,'room for the buttons '+about);assert(ti.x-sp.x-sp.width>=120,'always an empty place '+about)
+        const at=await spot(),x=await left()
+        // The three buttons are where macOS draws them: on the glass in the simple view, also after they stepped aside
+        const seated=async t=>{const s=await spot();assert.deepEqual(s,simple?{x:24,y:9,shown:1}:{x:13,y:12,shown:1},t+about)};await seated('buttons, ')
+        if(simple){await p.evaluate(()=>document.body.classList.add('tuck'));await wait(250);assert.equal((await spot()).shown,0,'out of the way of the pen');await p.evaluate(()=>document.body.classList.remove('tuck'));await wait(700);await seated('buttons back, ')}
+        const st=await box('#strip'),sp=await box('#splitView'),pl=await box('#plain'),ti=await box('#title');assert(x>=at.x+58&&x<at.x+90,'room for the buttons '+about);assert(ti.x-sp.x-sp.width>=120,'always an empty place '+about)
         const w=await p.locator('.tab').evaluateAll(l=>l.map(e=>e.offsetWidth));assert(Math.max(...w)<=210&&Math.min(...w)>=76,w.join());if(want===20)assert(await p.locator('#strip').evaluate(e=>e.scrollWidth>e.clientWidth+100),'the tabs scroll')
         await p.evaluate(()=>{deaf=true})
         for(const e of await p.locator('#strip .tab .name,#strip .tab .shut,#openTab,#splitView,#plain').all()){
