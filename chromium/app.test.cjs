@@ -76,6 +76,10 @@ const press=async(p,x,y)=>{fs.rmSync(join(tmp,'pressed'),{force:true});fs.writeF
     {const b=await p.locator('#tabGap').boundingBox(),x=b.x+b.width/2,y=b.y+b.height/2;assert.equal(await press(p,x,y),'window','the empty part of the bar')
     await p.evaluate(()=>{const d=document.createElement('dialog');d.id='tall';d.style.cssText='position:fixed;inset:0;width:100%;height:90%;max-width:none;margin:0';document.body.append(d);d.showModal()});await p.waitForTimeout(300)
     assert.equal(await press(p,x,y),'page','a dialog over the bar');await p.evaluate(()=>document.querySelector('#tall').remove());await p.waitForTimeout(200)}
+    // Opened in the simple view a board has the width of the window from the first moment, not that beside the list of pages
+    {if(!await p.evaluate(()=>document.body.classList.contains('simple'))){await run('plain');await wait(900)}assert(await p.evaluate(()=>document.body.classList.contains('board')));await wait(1200)
+    await p.addInitScript(()=>{window.widths=[];new MutationObserver(l=>{for(const m of l)if(m.target.tagName==='CANVAS'&&m.target.parentNode?.id==='paper'&&document.body.classList.contains('board'))widths.push(parseFloat(m.target.style.width))}).observe(document,{subtree:true,attributes:true,attributeFilter:['style']})})
+    await p.reload();await ready(p);await wait(900);const {seen,w}=await p.evaluate(()=>({seen:[...new Set(widths)],w:document.querySelector('#stage').clientWidth}));assert.deepEqual(seen,[w],'the width of the board')}
     console.log('tabs in place of the title bar ok')
   }
   await a.close();[a,p]=await start('own')

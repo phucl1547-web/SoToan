@@ -793,7 +793,9 @@ async function show(i,reset=true){
   if(board()){
     dress();cursor();flags(true)
     for(const l of leaves){nearby.unobserve(l.el);l.el.remove()}
-    leaves=[];seat=whole=null;aside=0;keepCamera();pages();controls();layout();return
+    leaves=[];seat=whole=null;aside=0;keepCamera();pages();controls();layout()
+    // Measured while the view was changing, the size may be that of a moment
+    requestAnimationFrame(()=>{if(seq===token&&board()&&base.width!==Math.round(stage.clientWidth*devicePixelRatio))resize()});return
   }
   syncLeaves();pinNear();pages();flags();controls();layout();reader.follow()
   if(reset){
