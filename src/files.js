@@ -65,6 +65,12 @@ export async function retitle(id,title){
   req.onsuccess=()=>{if(req.result)all.put({...req.result,title},id)}
   note(tx,id,was=>was&&{...was,title});return finished(tx)
 }
+// A board that is not open gets another background
+export async function setGround(id,ground){
+  const tx=(await db).transaction('books','readwrite'),all=tx.objectStore('books'),req=all.get(id)
+  req.onsuccess=()=>{const b=req.result,p=b?.pages?.[0];if(!p?.board)return;const {ground:_,...rest}=p;all.put({...b,pages:[{...rest,...ground&&{ground}}]},id)}
+  return finished(tx)
+}
 export async function remove(id){
   const b=await read(id).catch(()=>null),tx=(await db).transaction(['books','info','img'],'readwrite')
   tx.objectStore('books').delete(id);tx.objectStore('info').delete(id)

@@ -97,8 +97,10 @@ const shot=process.argv[2]
     const at=(n,x,y)=>item(n).locator('canvas').evaluate((c,[x,y])=>[...c.getContext('2d').getImageData(c.width*x,c.height*y,1,1).data],[x,y]),mean=c=>(c[0]+c[1]+c[2])/3
     const g=await at('Xanh',.12,.5),k=await at('Đen',.12,.5),w=await at('Trắng',.12,.5);assert(g[1]>g[0]+12&&mean(g)<130,'green '+g);assert(mean(k)<110&&Math.abs(k[0]-k[2])<22,'black '+k);assert(mean(w)>215,'white '+w);const edge=await at('Xanh',.03,.5);assert(edge[0]>edge[2]+30,'wood '+edge)
     await menu('Trắng','cover');await p.click('[data-dye="#b63f5c"]');await p.click('[data-slate=black]');await p.selectOption('#age','old');await p.click('#ok');await wait(400);const c=(await info('Trắng')).cover;assert.deepEqual([c.slate,c.frame,c.age],['black','#b63f5c','old']);const red=await at('Trắng',.03,.5);assert(red[0]>red[1]+40,'frame '+red);await snap('-boards2')
-    // Only the picture on the shelf: the board itself is as it was
-    await item('Đen').locator('.face').click();await p.waitForSelector('#shelf',{state:'hidden'});await ready();assert.deepEqual(await p.evaluate(()=>[...document.querySelector('#sheet').getContext('2d').getImageData(3,3,1,1).data]),[255,255,255,255]);await done();console.log('boards ok')
+    // The board itself has the colour of its picture, also one that is not open when that changes, and the one that is
+    const ground=async n=>{const {id}=await info(n);return p.evaluate(id=>new Promise((r,j)=>{const q=indexedDB.databases().then(l=>{const o=indexedDB.open(l[0].name);o.onsuccess=()=>{const g=o.result.transaction('books').objectStore('books').get(id);g.onsuccess=()=>{r(g.result.pages[0].ground||'');o.result.close()}};o.onerror=j})}),id)}
+    assert.deepEqual([await ground('Xanh'),await ground('Đen')],['green','black']);await wait(600);assert.equal(await ground('Trắng'),'black');await menu('Xanh','cover');await p.click('[data-slate=white]');await p.click('#ok');await wait(300);assert.equal(await ground('Xanh'),'');await menu('Xanh','cover');await p.click('[data-dye="#b63f5c"]');await p.click('#ok');await wait(200);assert.equal(await ground('Đen'),'black')
+    await item('Đen').locator('.face').click();await p.waitForSelector('#shelf',{state:'hidden'});await ready();assert.deepEqual(await p.evaluate(()=>[...document.querySelector('#sheet').getContext('2d').getImageData(3,3,1,1).data].slice(0,3).every(v=>v<90)),true);await done();console.log('boards ok')
   }
   const zoom=async()=>{
     const {p,click,wait,done}=await open(),K=p.keyboard,at=()=>p.locator('[data-c=fit]').innerText()

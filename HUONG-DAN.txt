@@ -9,7 +9,8 @@ CHIA ĐÔI VÀ GIÃN DÒNG
 • Nút hai mũi tên bên cạnh (Ctrl + Shift + \) đổi hai bên cho nhau: hai sổ, hoặc PDF và trang viết.
   Với hai sổ thường đang mở, mỗi sổ hiện ở một bên. Nếu có nhiều sổ để chọn,
   hãy chọn sổ bên phải. Nếu chỉ mở một sổ thường, bạn có thể chọn PDF để đọc
-  bên cạnh. Trong sổ PDF, nút này mở phần ghi chú của tài liệu. Bảng vô hạn cũng mở
+  bên cạnh. Trong tab PDF chỉ đọc, nút này cho chọn một tab chưa chia đôi; nếu không còn tab nào
+  thì cho tạo sổ mới, bảng vô hạn hoặc mở PDF khác ở bên cạnh. Trong sổ PDF, nút này mở phần ghi chú của tài liệu. Bảng vô hạn cũng mở
   được PDF bên cạnh như vậy.
 • Hai sổ cạnh nhau: kéo một tab xuống nửa trái hoặc nửa phải của trang rồi thả. Viết
   được ở cả hai bên, thanh công cụ đi theo bên đang dùng, bút và màu dùng chung.
@@ -75,6 +76,8 @@ BẮT ĐẦU
     hình, tài liệu tham khảo của tệp LaTeX) để tới đúng chỗ, nút Về chỗ vừa đọc đưa trở lại.
     Cắt vùng rồi nhấn Sao chép để dán vào sổ khác. Nhấn Viết lên PDF để biến thành sổ viết được.
   - PDF đặt cạnh trang viết cũng có mục lục và liên kết như vậy, trừ PDF thêm bằng bản cũ.
+• Bản đồ nhỏ ở góc trên cho thấy cả bảng hoặc cả trang, khung xanh là phần đang xem. Nhấn hoặc kéo
+  trên bản đồ để tới chỗ khác. Phím N, nút bản đồ hoặc Cài đặt → Chung để bật, tắt.
 • Nút mũi tên lên xuống khóa cuộn ngang: trang chỉ lên xuống, không trôi sang bên. Thu phóng vẫn
   như thường. Mỗi sổ nhớ khóa của mình; PDF bên cạnh có khóa riêng trên thanh của nó.
 • Mở tệp → PDF tạo một sổ riêng. Viết trực tiếp lên trang đề, tệp gốc
@@ -125,7 +128,7 @@ GIÁ SÁCH
   trên quyển sổ → Trang trí bìa. Kiểu Trang đầu lấy trang 1 làm bìa, PDF dùng sẵn kiểu này.
 • Bảng vô hạn hiện trên giá là một tấm bảng treo trong khung, không phải quyển sách. Chọn
   bảng xanh, bảng đen hoặc bảng trắng và màu khung khi tạo, hoặc đổi sau bằng nút … →
-  Trang trí bảng. Chỉ hình trên giá sách đổi, mặt bảng khi viết giữ nguyên.
+  Trang trí bảng. Mặt bảng khi viết đổi theo màu bảng đã chọn; muốn khác thì đổi ở Mặt bảng.
 • Thư mục: tạo bằng nút Thư mục, rồi kéo sổ vào, hoặc nhấn … → Chuyển vào thư mục. Kéo
   sổ lên chữ Giá sách để đưa ra ngoài. Bỏ thư mục không xóa sổ bên trong.
 • Thêm PDF, tệp sổ: chọn nhiều tệp cùng lúc, tệp vào thư mục đang mở.

@@ -6,9 +6,9 @@ export const kitsOfBar=[['space'],['select','pan'],['pen','fountain','pencil','m
 const seldom=['space','graph','laser','import','tape','clearPage']
 export const usualBar=kitsOfBar.flat().filter(k=>!seldom.includes(k))
 export function recallApp(){
-  const v={start:'shelf',pdf:'ask',melt:true,grow:true,bar:usualBar}
+  const v={start:'shelf',pdf:'ask',melt:true,grow:true,mini:true,bar:usualBar}
   try{
-    const s=JSON.parse(localStorage.getItem(appKey));if(s?.start==='last')v.start='last';if(['read','write'].includes(s?.pdf))v.pdf=s.pdf;if(s?.melt===false)v.melt=false;if(s?.grow===false)v.grow=false
+    const s=JSON.parse(localStorage.getItem(appKey));if(s?.start==='last')v.start='last';if(['read','write'].includes(s?.pdf))v.pdf=s.pdf;if(s?.melt===false)v.melt=false;if(s?.grow===false)v.grow=false;if(s?.mini===false)v.mini=false
     if(Array.isArray(s?.bar))v.bar=kitsOfBar.flat().filter(k=>s.bar.includes(k))
   }catch{}
   return v
@@ -17,4 +17,4 @@ export const keepApp=v=>{try{localStorage.setItem(appKey,JSON.stringify(v))}catc
 export const cats={general:['settings','Chung'],look:['palette','Màu giao diện'],bar:['panels-top-left','Thanh công cụ'],pen:['pen','Bút'],steady:['settings-2','Ổn định nét'],force:['gauge','Lực nhấn'],touch:['pointer','Cử chỉ'],keys:['keyboard','Phím tắt']}
 export const shortcuts=[['Công cụ',[['B','Bút'],['F','Bút máy'],['P','Bút chì'],['M','Tô sáng'],['E','Tẩy'],['L','Đường và hình'],['C','Băng che đáp án'],['V','Chọn'],['H','Kéo trang, giữ yên để thu phóng']]],
   ['Sửa bài',[['Ctrl + Z','Hoàn tác'],['Ctrl + Shift + Z','Làm lại'],['Ctrl + C / X / V','Sao chép, cắt, dán phần đã chọn'],['Ctrl + D','Nhân đôi phần đã chọn'],['Delete','Xóa phần đã chọn'],['Ctrl + B','Đánh dấu trang hoặc vị trí'],['Esc','Bỏ chọn, đóng bảng đang mở']]],
-  ['Xem và mở',[['Ctrl + + / − / 0','Phóng to, thu nhỏ, về 100%'],['Ctrl + \\','Chia đôi màn hình'],['Ctrl + Shift + \\','Đổi hai bên'],['1 … 9','Sang tab thứ 1 đến 9'],['Ctrl + Tab','Sang tab kế'],['Ctrl + W','Đóng tab'],['Ctrl + F','Tìm chữ trong PDF'],['Ctrl + O','Mở tệp'],['Ctrl + S','Tải bản sao .sotoan'],['Ctrl + ,','Cài đặt']]]]
+  ['Xem và mở',[['Ctrl + + / − / 0','Phóng to, thu nhỏ, về 100%'],['Ctrl + \\','Chia đôi màn hình'],['Ctrl + Shift + \\','Đổi hai bên'],['1 … 9','Sang tab thứ 1 đến 9'],['Ctrl + Tab','Sang tab kế'],['Ctrl + W','Đóng tab'],['N','Bật, tắt bản đồ nhỏ'],['Ctrl + F','Tìm chữ trong PDF'],['Ctrl + O','Mở tệp'],['Ctrl + S','Tải bản sao .sotoan'],['Ctrl + ,','Cài đặt']]]]

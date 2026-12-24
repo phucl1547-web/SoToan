@@ -1,4 +1,4 @@
-import {createIcons,ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,PanelRight,Columns2,ArrowLeftRight,UnfoldVertical,Link2,LocateFixed,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,FilePlus,Download,BrushCleaning,Search,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Blend,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Scissors,CircleDashed,Menu,Library,Palette,Folder,FolderPlus,FolderInput,Volume2,VolumeX,Gauge,Brush,Feather,GripVertical,PanelsTopLeft,Bookmark,BookmarkPlus,MapPin,MapPinPlus,SlidersHorizontal,RectangleHorizontal,RectangleVertical,Settings,Keyboard,MoveVertical,TableOfContents,Infinity as Endless} from 'lucide'
+import {createIcons,Map as MapIcon,ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,PanelRight,Columns2,ArrowLeftRight,UnfoldVertical,Link2,LocateFixed,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,FilePlus,Download,BrushCleaning,Search,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Blend,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Scissors,CircleDashed,Menu,Library,Palette,Folder,FolderPlus,FolderInput,Volume2,VolumeX,Gauge,Brush,Feather,GripVertical,PanelsTopLeft,Bookmark,BookmarkPlus,MapPin,MapPinPlus,SlidersHorizontal,RectangleHorizontal,RectangleVertical,Settings,Keyboard,MoveVertical,TableOfContents,Infinity as Endless} from 'lucide'
 import {createReader} from './reader.js'
 import {differences,cluster,pictures} from './repaint.js'
 import {gapAt,applyGap} from './spacing.js'
@@ -34,13 +34,14 @@ import {thing,drawn,grind} from './gear.js'
 import {coarse} from './render.js'
 import {each,within,hold as unsettle} from './runs.js'
 import {choosePages,ranges as pageRanges} from './pdfpick.js'
+import {miniMap} from './minimap.js'
 import {recallApp,keepApp,appKey,kitsOfBar,cats,shortcuts} from './setup.js'
 import {reads,readable,readWriting,readPiece} from './readtext.js'
 import {appear,unfold,swap,glider,pop as bounce,still as calm} from './motion.js'
 import {setGround,onGround,dark,tone,paint as stick,base as slate} from './ground.js'
 import * as tape from './tape.js'
 import {plain,solid,targets,snap,pieces,gather,assemble} from './join.js'
-const icons={MoveVertical,TableOfContents,BrushCleaning,Search,Settings,Keyboard,RectangleHorizontal,RectangleVertical,ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,PanelRight,Columns2,ArrowLeftRight,UnfoldVertical,Link2,LocateFixed,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,FilePlus,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Blend,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Scissors,CircleDashed,Menu,Library,Palette,Folder,FolderPlus,FolderInput,Volume2,VolumeX,Gauge,Brush,Feather,GripVertical,PanelsTopLeft,Bookmark,BookmarkPlus,MapPin,MapPinPlus,SlidersHorizontal,Infinity:Endless,
+const icons={MapIcon,MoveVertical,TableOfContents,BrushCleaning,Search,Settings,Keyboard,RectangleHorizontal,RectangleVertical,ChevronDown,Plus,X,BookOpen,BookPlus,PanelLeft,PanelRight,Columns2,ArrowLeftRight,UnfoldVertical,Link2,LocateFixed,MousePointer2,Hand,PenTool,Highlighter,Eraser,Slash,Shapes,ChartSpline,Sigma,Type,ImagePlus,Undo2,Redo2,FileUp,FilePlus,Download,Maximize2,Minimize2,Check,CheckCheck,Copy,Trash2,Minus,MoveDiagonal,Scan,FileText,FileDown,Image,Rotate3D,Move,PenLine,ArrowUp,ArrowDown,Grid2x2,Ellipsis,SquareDashedMousePointer,Dot,Lightbulb,Focus,Pen,FolderOpen,Magnet,Settings2,MousePointerClick,Triangle,Pointer,BookMarked,ChevronLeft,ChevronRight,Layers,Blend,Eye,EyeOff,FlipHorizontal2,NotebookPen,LassoSelect,Ungroup,Scissors,CircleDashed,Menu,Library,Palette,Folder,FolderPlus,FolderInput,Volume2,VolumeX,Gauge,Brush,Feather,GripVertical,PanelsTopLeft,Bookmark,BookmarkPlus,MapPin,MapPinPlus,SlidersHorizontal,Infinity:Endless,
   // Lucide's pencil looks just like its pen, so this one has wood, a dark tip and a line it has drawn
   Graphite:[['path',{d:'M8.2 17.6 4 19l1.4-4.2L16.2 4a1.7 1.7 0 0 1 2.4 0l.4.4a1.7 1.7 0 0 1 0 2.4z'}],['path',{d:'m5.4 14.8 2.8 2.8M14 6.2 16.8 9M10 14.7 15.2 9.4'}],['path',{d:'m4 19 .7-2.1 1.4 1.4z',fill:'currentColor'}],['path',{d:'M10 20.5c1.6-1.6 2.6-1.6 3.6-.4s2 1.2 3.4-.2 2.4-1.2 3.5-.2'}]]}
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
@@ -170,8 +171,9 @@ $('#form').onsubmit=async e=>{
 }
 // What changed is the page being edited, or only something about the book
 let touched=new Set()
-function dirty(page=true){
+function dirty(page=true,drawn=page){
   if(page&&book)touched.add(pg())
+  if(drawn)mini.change()
   if(saved===rev)unsaved=performance.now()
   rev++;status('Đang lưu…')
   clearTimeout(saveTimer);saveTimer=setTimeout(calmFlush,340)
@@ -444,8 +446,8 @@ function camera(x,y,z=zoom){
   // Whole device pixels, so a moved picture stays exact
   view={x:Math.round(x*ratio)/ratio,y:Math.round(y*ratio)/ratio}
   sized((zoom<.1?String(+(zoom*100).toFixed(1)).replace('.',','):Math.round(zoom*100))+'%')
-  pending||=requestAnimationFrame(travel)
-  clearTimeout(camTimer);camTimer=setTimeout(()=>{if(board()&&keepCamera())dirty()},900)
+  pending||=requestAnimationFrame(travel);mini.move()
+  clearTimeout(camTimer);camTimer=setTimeout(()=>{if(board()&&keepCamera())dirty(true,false)},900)
 }
 function keepCamera(){
   const now=[view.x,view.y,zoom],moved=String(now)!==String(pg().cam)
@@ -560,6 +562,27 @@ function allOf(){
   // A little higher than the middle, clear of the toolbar
   const k=Math.min(1,z);return round({...a,y:a.y+30/k},k)
 }
+// The small map in the corner, see minimap.js
+const leafBox=p=>leaves[book.pages.indexOf(p)]?.el.getBoundingClientRect()
+const mini=miniMap($('#mini'),{
+  page:()=>book?pg():null,extent:p=>extent(p,0),calm:()=>!gesture&&!busy&&performance.now()-movedAt>200,
+  visible(p){
+    if(p.board)return board()?{x:view.x,y:view.y,w:stage.clientWidth/zoom,h:stage.clientHeight/zoom}:null
+    const l=leafBox(p),s=stage.getBoundingClientRect();if(!l?.width)return null
+    const k=l.width/p.w,x=Math.max(0,s.left-l.left)/k,y=Math.max(0,s.top-l.top)/k
+    return {x,y,w:Math.max(0,Math.min(p.w,(s.left+stage.clientWidth-l.left)/k)-x),h:Math.max(0,Math.min(p.h,(s.top+stage.clientHeight-l.top)/k)-y)}
+  },
+  paint(c,p,a,k){if(p.board)region(c,{...p,paper:'white'},{...a,ratio:k,scale:k});else sheet(c,p);shut(c,p,true)},
+  go(p,x,y){
+    if(gesture||busy)return
+    glide=0;flight.now=null
+    if(p.board)return haulTo(x-stage.clientWidth/2/zoom,y-stage.clientHeight/2/zoom)
+    const l=leafBox(p),s=stage.getBoundingClientRect(),k=l.width/p.w
+    haulTo(stage.scrollLeft+l.left+x*k-s.left-stage.clientWidth/2,stage.scrollTop+l.top+y*k-s.top-stage.clientHeight/2)
+  },
+  // The paper still scrolls and zooms with the pointer over the map
+  wheel(e){e.preventDefault();if(mod(e)||board())stage.dispatchEvent(new WheelEvent('wheel',e));else stage.scrollBy(upright()?0:e.deltaX,e.deltaY)}
+})
 // The hand. A mouse can report far more often than the screen is drawn, so only the last place in a frame is gone to
 let hauling=null
 function haulTo(x,y){if(!hauling)requestAnimationFrame(arrive);hauling=[x,y]}
@@ -713,7 +736,7 @@ function layout(){
   if(!selected&&l.drawn===p&&l.still.width===base.width&&l.still.height===base.height){
     const c=ctx(base);c.setTransform(1,0,0,1,0,0);c.drawImage(l.still,0,0);onPaper=showing();whole=p;stickTapes();overlay()
   }else draw()
-  l.drawn=null;refresh(120);sharpenSoon()
+  l.drawn=null;refresh(120);sharpenSoon();mini.move()
 }
 let sharpPdfTimer=0
 function sharpenSoon(){
@@ -784,7 +807,7 @@ function current(){
   const el=$('#pg'+idx)?.parentElement;el?.classList.add('on');el?.scrollIntoView({block:'nearest'})
 }
 // The page being edited, with its pictures
-async function have(seq){const p=pg(),was=p.away;await bring(p);await prepare(p,ratioOf(p));if(seq===token){if(was){pinNear();controls()}draw()}}
+async function have(seq){const p=pg(),was=p.away;await bring(p);await prepare(p,ratioOf(p));if(seq===token){if(was){pinNear();controls()}draw();mini.change()}}
 // Edit another page without moving the view
 function activate(i){
   if(i===idx||!leaves[i])return
@@ -827,7 +850,7 @@ const lookSoon=()=>{looking||=requestAnimationFrame(look)}
 stage.onscroll=()=>{
   // What is being dragged stays under the pointer
   if(gesture?.grab&&!board()){carry(gesture);overlay()}
-  lookSoon()
+  lookSoon();mini.move()
   if(wheelScroll&&performance.now()<wheelScroll.until&&stage.scrollTop>wheelScroll.top)extendAtEnd(wheelScroll)
 }
 function thumb(i){
@@ -953,6 +976,7 @@ const tell=pane?guestLine(async m=>{
   if(m.tools)take(m.tools)
   if('active' in m){awakeHere=m.active;if(!m.active&&gesture?.type!=='ink'&&selected)letGo();lit()}
   if(m.title){book.title=m.title;dirty(false)}
+  if(m.face!==undefined&&board())wearGround(m.face)
   if(m.open){if(!tabs.some(t=>t.id===m.open))tabs.push({id:m.open,at:placeOf(m.open)});try{await goTab(m.open)}catch(e){sorry(e)}tabs=tabs.filter(t=>t.id===book.id);tell({opened:book.id})}
   if(m.do)command(m.do).catch(sorry)
   if(m.zoom)zoomHere(m.zoom)
@@ -1394,7 +1418,7 @@ const extra=[['shapes','shapes','Hình học'],['graph','chart-spline','Đồ th
 let cold=0
 function melt(g,e){
   if(!app.melt||!/^(ink|erase|figure|lasso)$/.test(g.type))return
-  g.bars??=all('#float,#dock,#zoom').filter(el=>el.offsetWidth&&!el.closest('.elsewhere #float')).map(el=>[el,(el.id==='float'?el.firstElementChild:el).getBoundingClientRect()])
+  g.bars??=all('#float,#dock,#zoom,#mini').filter(el=>el.offsetWidth&&!el.closest('.elsewhere #float')).map(el=>[el,(el.id==='float'?el.firstElementChild:el).getBoundingClientRect()])
   const x=e.clientX,y=e.clientY,m=20
   for(const [el,r] of g.bars)if(x>r.left-m&&x<r.right+m&&y>r.top-m&&y<r.bottom+m){g.near=true;el.classList.add('melted')}
 }
@@ -1403,7 +1427,7 @@ function moreMenu(el){
   const small=simple(),shown=small?extra:[...tools.filter(t=>!extra.some(q=>q[0]===t[0])),...extra].filter(t=>!app.bar.includes(t[0])),tiles=shown.filter(t=>t[0]!=='space'||!board())
   popup(el,'<div class="wide">'+(tiles.length?`<strong>${small?'Chèn':'Công cụ khác'}</strong><div class="tiles">`+tiles.map(v=>btn(...v,true,mode===v[0])).join('')+'</div>':'')
     +(small?'<div class="line"><span>Cỡ trang</span>'+row([['minus','minus','Thu nhỏ'],['fit','','100%',true],['plus','plus','Phóng to']])+'</div>':'')+'<div class="cells">'
-    +(small?btn('upright','move-vertical',lockName,true,upright()):'')
+    +(small?btn('upright','move-vertical',lockName,true,upright())+btn('mini','map-icon',mapName,true,app.mini):'')
     +(small?btn('paper','grid-2x2',board()?'Nền giấy':'Kiểu giấy',true)+(board()?btn('overview','scan','Xem toàn bảng',true)+btn('marks','map-pin','Dấu vị trí',true)+btn('home','locate-fixed','Về giữa bảng, 100%',true):btn('marks','bookmark','Dấu trang',true)+btn('add','plus','Thêm trang',true))+notesItem():'')+(small&&!board()&&book.pages.some(p=>p.pdf)?btn('findPdf','search','Tìm chữ trong PDF',true):'')
     +btn('smoothPage','pen-line','Làm mượt nét cũ',true)+(small||!app.bar.includes('import')?btn('import','file-up','Mở tệp',true):'')+(small||!app.bar.includes('export')?btn('export','download','Xuất',true):'')+(small||app.bar.includes('focus')?'':btn('focus','maximize-2','Trình chiếu',true))+btn('dress','sliders-horizontal','Chọn công cụ hiện ra',true)+'</div></div>')
 }
@@ -1435,7 +1459,7 @@ const pagesOfSetup={
     html:()=>opt('Khi mở ứng dụng','Giá sách có sẵn nút Tiếp tục để mở lại các tab và chỗ đang viết.',seg('start',{shelf:'Giá sách',last:'Việc đang dở'},app.start))
       +opt('Khi mở PDF','Chỉ đọc nhẹ máy hơn. Sau đó vẫn chuyển được thành sổ để viết.',seg('pdf',{ask:'Hỏi',read:'Chỉ đọc',write:'Để viết'},app.pdf))
       +(halves.on?'':opt('Giao diện','Đơn giản chỉ còn một thanh nổi trên trang giấy.',seg('view',{full:'Đầy đủ',simple:'Đơn giản'},simple()?'simple':'full')))
-      +'<div class="block">'+flag('melt','Thanh công cụ tan đi khi viết tới','Dừng bút một lúc thì thanh hiện lại')+flag('grow','Tự thêm trang ở cuối sổ','Cuộn quá trang cuối đã viết thì có ngay trang mới')+'</div>'
+      +'<div class="block">'+flag('melt','Thanh công cụ tan đi khi viết tới','Dừng bút một lúc thì thanh hiện lại')+flag('grow','Tự thêm trang ở cuối sổ','Cuộn quá trang cuối đã viết thì có ngay trang mới')+flag('mini','Bản đồ nhỏ ở góc trên','Cho biết đang xem phần nào của trang hoặc bảng. Phím N')+'</div>'
       +'<div class="saves"><b>Đèn lưu bài ở góc trên bên phải</b><p><i></i>Xanh: đã lưu trên máy</p><p><i class="saving"></i>Vàng: đang lưu</p><p>Nếu không lưu được, chữ <b>Chưa lưu</b> hiện cạnh đèn. Hãy xuất tệp .sotoan để giữ bài.</p></div>',
     wire(){every('[data-pdf]',b=>{app={...app,pdf:b.dataset.pdf};keepApp(app);share();fillSetup()});every('[data-start]',b=>{app={...app,start:b.dataset.start};keepApp(app);fillSetup()});every('[data-view]',b=>{setSimple(b.dataset.view==='simple');fillSetup()})}
   },
@@ -1592,7 +1616,8 @@ $('#float').addEventListener('click',e=>{
 })
 document.addEventListener('pointerdown',e=>{if(simple()&&float.open&&!e.target.closest('#float,#dock,#pop,dialog'))float.set(false)},true)
 function controls(){
-  stage.classList.toggle('upright',upright())
+  stage.classList.toggle('upright',upright());mini.show(app.mini&&!!book&&!reader.only&&stage.clientWidth>380);mini.move()
+  for(const b of all('[data-c=mini]:not(.onoff)')){b.classList.toggle('on',app.mini);b.setAttribute('aria-pressed',app.mini)}
   floating();for(const b of all('[data-c=upright]')){b.classList.toggle('on',upright());b.setAttribute('aria-pressed',upright())}
   for(const el of all('nav button'))el.classList.toggle('on',el.dataset.c===mode)
   $('nav [data-c=line]').innerHTML=icon(chosen())
@@ -1689,7 +1714,7 @@ function recolor(v){
   controls();cursor()
 }
 // Settings that are on or off. Their menu stays open, so several can be changed in one go.
-const switches={smooth:()=>silky,pressure:()=>pressure,predict:()=>foresee,fast:()=>fast,touch:()=>!penOnly,straight:()=>straight,catch:()=>catching,scratch:()=>scratch,tapping:()=>tapping,dialing:()=>dialing,zoomDial:()=>zoomDial,waveBack:()=>waveBack,penAfter:()=>penAfter,melt:()=>app.melt,grow:()=>app.grow}
+const switches={smooth:()=>silky,pressure:()=>pressure,predict:()=>foresee,fast:()=>fast,touch:()=>!penOnly,straight:()=>straight,catch:()=>catching,scratch:()=>scratch,tapping:()=>tapping,dialing:()=>dialing,zoomDial:()=>zoomDial,waveBack:()=>waveBack,penAfter:()=>penAfter,melt:()=>app.melt,grow:()=>app.grow,mini:()=>app.mini}
 const flag=(id,name,say='')=>`<button data-c="${id}" class="onoff" role="switch" aria-checked="${switches[id]()}"><span>${name}${say?`<small>${say}</small>`:''}</span><i></i></button>`
 function flip(){
   for(const b of all('#setup .onoff'))b.setAttribute('aria-checked',switches[b.dataset.c]())
@@ -1870,9 +1895,22 @@ async function firstPage(b){
   }
   const im=document.createElement('img');im.src=src;await im.decode();return im
 }
+// A board is written on in the colour it has on the shelf
+const groundOf=slate=>slate==='white'?'':slate
+function wearGround(g){
+  const p=pg();if((p.ground||'')===g)return
+  record();if(g)p.ground=g;else delete p.ground
+  dress();draw();cursor();controls();dirty()
+}
+async function groundTo(id,g){
+  if(id===book.id)return wearGround(g)
+  if(id===halves.id)return halves.tell({face:g})
+  const p=rooms.get(id)?.book?.pages[0];if(p){if(g)p.ground=g;else delete p.ground}
+  await F.setGround(id,g)
+}
 // Choosing how a book looks. `get` gives the choice, `title` may follow an input
 function maker(cover,{id,title,thumb=null,made=Date.now(),board=false}){
-  let v={...cover}
+  let v={...cover},picked=false
   const age=`<label for="age">Vết thời gian</label><select id="age">${Object.entries(ages).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select>`,dye=board?'frame':'color'
   const seg=(name,all)=>`<div class="seg">${Object.entries(all).map(([k,n])=>`<button type="button" data-${name}="${k}">${n}</button>`).join('')}</div>`
   return {html:board?`<div class="maker"><canvas id="cover"></canvas><div><label>Hình bảng trên giá sách</label><div class="kinds slates">${Object.entries(slates).map(([k,{name}])=>`<button type="button" data-slate="${k}"><canvas></canvas>${name}</button>`).join('')}</div>
@@ -1889,14 +1927,14 @@ function maker(cover,{id,title,thumb=null,made=Date.now(),board=false}){
       $('#dye').value=now;$('#age').value=v.age
     }
     const on=(k,q)=>{v={...v,[k]:q};paint()}
-    for(const b of all('[data-kind]'))b.onclick=()=>on('style',b.dataset.kind);for(const b of all('[data-dye]'))b.onclick=()=>on(dye,b.dataset.dye);for(const b of all('[data-slate]'))b.onclick=()=>on('slate',b.dataset.slate)
+    for(const b of all('[data-kind]'))b.onclick=()=>on('style',b.dataset.kind);for(const b of all('[data-dye]'))b.onclick=()=>on(dye,b.dataset.dye);for(const b of all('[data-slate]'))b.onclick=()=>{picked=true;on('slate',b.dataset.slate);if($('#face'))$('#face').value=groundOf(v.slate)}
     for(const b of all('[data-spine]'))b.onclick=()=>on('spine',b.dataset.spine);$('#dye').oninput=e=>on(dye,e.target.value);$('#age').onchange=e=>on('age',e.target.value)
     paint();return paint
-  },get:()=>v}
+  },get:()=>v,picked:()=>picked}
 }
 function newBook(endless){
   const here=shelfEl.hidden?null:shelf.inside,name=endless?'Bảng vô hạn':'Sổ mới',id=F.uid(),typed=()=>$('#name')?.value.trim()||name
-  const m=maker(clean(null,id),{id,title:typed,board:endless})
+  const m=maker(clean(endless?{slate:'white'}:null,id),{id,title:typed,board:endless})
   modal(endless?'Tạo bảng vô hạn':'Tạo sổ mới',`<label>${endless?'Tên bảng':'Tên sổ'}</label><input maxlength="72" id="name" placeholder="${endless?'Bảng của tôi':'Sổ Toán của tôi'}"><div class="two${endless?'':' three'}"><div><label>${endless?'Nền':'Kiểu giấy'}</label><select id="paperType">${Object.keys(papers).map(t=>`<option value="${t}">${papers[t]}</option>`).join('')}</select></div>
     <div><label>Cỡ kẻ</label><select id="ruleSize">${Object.entries(sizes).map(([k,[n]])=>`<option value="${k}" ${k==='medium'?'selected':''}>${n}</option>`).join('')}</select></div>${endless?'':'<div><label for="lie">Khổ giấy</label><select id="lie"><option value="">Dọc</option><option value="1">Ngang</option></select></div>'}</div>${endless?`<label for="face">Mặt bảng</label><select id="face">${Object.entries(faces).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select>`:''}`+m.html,async()=>{
     const p=blank($('#paperType').value,sizes[$('#ruleSize').value][1],!!$('#lie')?.value),ground=$('#face')?.value,b={...fresh(typed(),[endless?{...p,board:true,...ground&&{ground}}:p]),id}
@@ -1939,7 +1977,7 @@ async function shelfCommand(what){
       const v=$('#name').value.trim();if(!v)throw Error('Hãy nhập tên');await (dir?F.mark(id,{title:v}):renameBook(id,v));await reloadShelf()},'Lưu');$('#name').select()
   }else if(act==='cover'){
     const v=clean(it.cover,id,it.pdf?'pdf':''),m=maker(v,{id,title:()=>it.title,made:it.made||it.at,board:it.board,thumb:await firstPage(it).catch(()=>null)})
-    modal(it.board?'Trang trí bảng':'Trang trí bìa',m.html,async()=>{await F.mark(id,{cover:m.get()});await reloadShelf()},'Lưu');dialog.className='wide';m.wire()
+    modal(it.board?'Trang trí bảng':'Trang trí bìa',m.html,async()=>{await F.mark(id,{cover:m.get()});if(m.picked())await groundTo(id,groundOf(m.get().slate));await reloadShelf()},'Lưu');dialog.className='wide';m.wire()
   }else if(act==='drop'){
     if(dir)return arrange(()=>F.dropFolder(id),'Đã bỏ thư mục, các sổ trở về giá sách')
     modal('Xóa sổ này?',`<p>“${escape(it.title)}” sẽ bị xóa hẳn khỏi máy, không hoàn tác được. Nếu còn cần, hãy mở sổ và tải tệp .sotoan trước.</p>`,async()=>{await discard(id);await reloadShelf()},'Xóa hẳn')
@@ -2192,6 +2230,19 @@ function chooseBesidePdf(){
   }
   input.click()
 }
+// A new tab beside the PDF that is being read. What comes from a file goes there too, see receive
+let toSide=false
+async function putBeside(b,props){
+  await F.save(b);if(props)await F.mark(b.id,props)
+  tabs.push({id:b.id,title:b.title,board:b.board});await beside(b.id,'right')
+}
+const newBeside=endless=>job(()=>putBeside(fresh(endless?'Bảng vô hạn':'Sổ mới',[endless?{...blank(),board:true}:blank()])),'')
+function pdfBeside(){
+  const input=document.createElement('input'),target=book.id
+  input.type='file';input.accept='.pdf,application/pdf'
+  input.onchange=()=>{const f=input.files[0];if(f&&book.id===target&&!halves.on)job(async()=>{toSide=true;try{await openFile(f,'')}finally{toSide=false}},'')}
+  input.click()
+}
 function quickSplit(){
   if(halves.on){
     // Keep the book currently in use and return both tabs to the strip.
@@ -2200,13 +2251,19 @@ function quickSplit(){
   if(book.slides&&!reader.only||book.pages.some(p=>p.bg))return toggleReading()
   // Never take a book away from an existing pair just to fill the other half.
   const other=tabs.filter(t=>t.id!==book.id&&!pairOf(t.id))
-  // Beside a PDF that is only read comes a book to write in
-  if(reader.only&&!other.length)return company('right')
+  // Beside a PDF that is only read comes another tab. With none free, one is made
+  if(reader.only){
+    if(!roomForTwo())return
+    if(!other.length){
+      popup($('#splitView'),'<strong>Tạo tab mới bên cạnh</strong>'+btn('sideNew','book-plus','Sổ mới',true)+btn('sideBoard','infinity','Bảng vô hạn',true)+btn('sidePdf','file-text','PDF khác…',true))
+      return pop.querySelector('button').focus({preventScroll:true})
+    }
+  }
   if(innerWidth<640||!other.length)return chooseBesidePdf()
   // Beside a board one usually wants a PDF, so there the choice is always given
-  if(other.length===1&&!board())return beside(other[0].id,'right')
+  if(other.length===1&&!board()&&!reader.only)return beside(other[0].id,'right')
   const list=other.map(t=>'<button class="book" data-c="beside-'+escape(t.id)+'">'+ico(t.board?'infinity':'book-open')+'<span>'+escape(t.title)+'</span></button>').join('')
-  popup($('#splitView'),'<strong>Chọn sổ bên phải</strong>'+list+(reader.only?'':'<hr>'+btn('besidePdf','file-text','Mở PDF bên cạnh',true)))
+  popup($('#splitView'),`<strong>Chọn ${reader.only?'tab':'sổ'} bên phải</strong>`+list+(reader.only?'':'<hr>'+btn('besidePdf','file-text','Mở PDF bên cạnh',true)))
   pop.querySelector('button').focus({preventScroll:true})
 }
 // What a book has to do with a PDF: notes of its own for it, or the one it was written beside
@@ -2340,6 +2397,7 @@ function openFiles(files){
 // While the shelf is open, files are put there without opening them
 async function receive(b,extra){
   const props={...b.shelf,...extra};delete b.shelf
+  if(toSide)return putBeside(b,props)
   if(shelfEl.hidden)await switchBook(b)
   else{await F.save(b);props.folder=shelf.inside}
   await F.mark(b.id,props);await reloadShelf()
@@ -2424,7 +2482,7 @@ document.onpaste=e=>{
 }
 // What concerns the tabs and the shelf is done by the window that has them
 const ours=/^(open|tab|shut|cat)-|^(openTab|splitView|swapSides|shelf|new|newBoard|import|rename|setup|settings|theme|dress|steady|force)$/
-const whileReading=/^(open|tab|shut|bk)-|^(openTab|new|newBoard|shelf|theme|setup|plain|dress|force|sound|rename|help|settings|steady|melt|grow|pressure|touch|straight|scratch|merging|penAfter|waveBack|zoomDial|dialing|tapping|catch|predict|fast|smooth|import|backup|pan)$/
+const whileReading=/^(open|tab|shut|bk)-|^(openTab|new|newBoard|shelf|theme|setup|plain|dress|force|sound|rename|help|settings|steady|melt|grow|mini|pressure|touch|straight|scratch|merging|penAfter|waveBack|zoomDial|dialing|tapping|catch|predict|fast|smooth|import|backup|pan)$/
 async function command(id,el){
   if(busy||!book||gesture)return
   // The menu stays for the next step of the size
@@ -2436,6 +2494,8 @@ async function command(id,el){
   if(id==='splitView')return quickSplit()
   if(id==='swapSides')return swapSides()
   if(id==='besidePdf')return chooseBesidePdf()
+  if(id==='sideNew'||id==='sideBoard'){close();return newBeside(id==='sideBoard')}
+  if(id==='sidePdf'){close();return pdfBeside()}
   if(id==='morePdf')return chooseMore()
   if(id.startsWith('beside-')){
     const other=id.slice(7)
@@ -2514,6 +2574,7 @@ async function command(id,el){
     case 'settings':openSetup('pen');break
     case 'steady':openSetup('steady');break
     case 'melt':app={...app,melt:!app.melt};keepApp(app);share();break
+    case 'mini':app={...app,mini:!app.mini};keepApp(app);share();controls();break
     case 'grow':app={...app,grow:!app.grow};keepApp(app);share();break
     case 'pressure':pressure=!pressure;savePen();toast(pressure?'Đã bật lực nhấn':'Nét đều');break
     case 'touch':penOnly=!penOnly;savePen();toast(penOnly?'Dùng ngón tay để di chuyển':'Có thể viết bằng ngón tay');break
@@ -3739,7 +3800,7 @@ document.onkeydown=e=>{
   // Holding the key down must not empty the book
   const gone=selected?'remove':held&&!e.repeat?'dropPage':null
   const id=mod(e)?{z:e.shiftKey?'redo':'undo',b:'mk-toggle',y:'redo',s:'backup',o:'import',d:selected?'copy':null}[k]:
-  {pageup:'prev',pagedown:'next',delete:gone,backspace:mac?gone:null}[k]
+  {n:e.repeat||e.metaKey?null:'mini',pageup:'prev',pagedown:'next',delete:gone,backspace:mac?gone:null}[k]
   if(id&&!e.altKey){e.preventDefault();command(id)}
 }
 document.onkeyup=e=>{
@@ -3757,13 +3818,14 @@ title.onchange=()=>{
 title.onkeydown=e=>{if(e.key==='Escape')title.value=book.title;if(['Enter','Escape'].includes(e.key))title.blur()}
 title.onblur=()=>title.hidden=true
 $('#plus').dataset.c='add'
+const mapName='Bản đồ nhỏ (N)'
 const lockName='Khóa cuộn ngang, chỉ lên xuống'
 // The background of the board in view decides how all ink on it looks
 function dress(){const g=board()&&pg().ground||'';setGround(g);document.body.dataset.ground=g;prime();if(pane){tell({ground:g});lightLeaves()}else if(book)hang()}
 function bars(){
   const has=k=>app.bar.includes(k),part=kitsOfBar.slice(1,4).map(k=>k.filter(has).map(k=>tools.find(t=>t[0]===k)).map(([k,i,n])=>btn(k,i,n)).join(''))
   $('#bar').innerHTML=[(board()?btn('paper','grid-2x2','Nền giấy'):btn('sidebar','panel-left','Các trang')+(has('space')?btn('space','unfold-vertical','Giãn dòng'):'')),...part].filter(Boolean).join(sep)+btn('more','ellipsis','Thêm công cụ')
-  $('#zoom').innerHTML=row([['marks',board()?'map-pin':'bookmark',board()?'Dấu vị trí':'Dấu trang'],...board()?[['home','locate-fixed','Về giữa bảng, 100%'],['overview','scan','Xem toàn bảng']]:[],['minus','minus','Thu nhỏ'],['fit','','100%',true],['plus','plus','Phóng to'],['upright','move-vertical',lockName]])
+  $('#zoom').innerHTML=row([['marks',board()?'map-pin':'bookmark',board()?'Dấu vị trí':'Dấu trang'],...board()?[['home','locate-fixed','Về giữa bảng, 100%'],['overview','scan','Xem toàn bảng']]:[],['minus','minus','Thu nhỏ'],['fit','','100%',true],['plus','plus','Phóng to'],['upright','move-vertical',lockName],['mini','map-icon',mapName]])
   update()
 }
 // What is right in the bar, which is the same for every book
