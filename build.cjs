@@ -9,7 +9,7 @@ function feature(name,contents){
   es.buildSync({...bundle,stdin:{contents,resolveDir:process.cwd()},globalName:name,outfile:'app/'+name+'.js'})
 }
 feature('pdfReader', "export {getDocument} from 'pdfjs-dist/build/pdf.mjs'; import 'pdfjs-dist/build/pdf.worker.mjs'")
-feature('pdfWriter', "export {PDFDocument,rgb} from 'pdf-lib'")
+feature('pdfWriter', "export {PDFDocument,rgb,BlendMode} from 'pdf-lib'")
 let notices=''
 for(let d of ['pdfjs-dist','mathjax','pdf-lib','lucide','fflate','@pdf-lib/standard-fonts','@pdf-lib/upng','pako','tslib']){
   let dir='node_modules/'+d

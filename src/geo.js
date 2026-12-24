@@ -1,7 +1,7 @@
 import {trace,pattern} from './figures.js'
 import {paint,tone} from './ground.js'
 export const shapes={
-  tri:'Tam giác',right:'Vuông',equal:'Đều',quad:'Tứ giác',rect:'Chữ nhật',square:'Hình vuông',diamond:'Hình thoi',trap:'Hình thang',para:'Bình hành',pent:'Ngũ giác',hex:'Lục giác',circle:'Tròn',ellipse:'Elip',axes:'Trục Oxy',
+  tri:'Tam giác',right:'Vuông',equal:'Đều',quad:'Tứ giác',rect:'Chữ nhật',square:'Hình vuông',diamond:'Hình thoi',trap:'Hình thang',para:'Bình hành',pent:'Ngũ giác',hex:'Lục giác',circle:'Tròn',ellipse:'Elip',axes:'Trục tọa độ',
   pyr3:'Chóp tam giác',pyr4:'Chóp tứ giác',pyr6:'Chóp lục giác',cube:'Lập phương',box:'Hộp chữ nhật',prism3:'Lăng trụ 3',prism5:'Lăng trụ 5',prism6:'Lăng trụ 6',frustum:'Chóp cụt',cylinder:'Trụ',cone:'Hình nón',sphere:'Hình cầu'
 }
 export const is3=t=>Object.keys(shapes).indexOf(t)>=14
@@ -21,6 +21,7 @@ export function makeGeo(type,x,y,w,color='#24426a'){
     if(['equal','pent','hex'].includes(type))o.pts=Array.from({length:n},(_,i)=>[.5+.43*Math.sin(tau*i/n),.5-.43*Math.cos(tau*i/n)])
     if(['circle','ellipse','axes'].includes(type))o.pts=[[.5,.5]]
     o.names=[...(o.pts.length===1?'O':'ABCDEF'.slice(0,o.pts.length))]
+    if(type==='axes'){o.names=[''];o.tags=['','','']}
   }else if(type==='sphere'){
     o.pts=[[0,0,0]];o.names=['O']
   }else{
@@ -47,16 +48,59 @@ const add=(a,b)=>a.map((v,k)=>v+b[k])
 const mul=(a,k)=>a.map(v=>v*k)
 const dot=(a,b)=>a.reduce((v,t,i)=>v+t*b[i],0)
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
+function circumcenter(a,b,c){
+  const u=sub(b,a),v=sub(c,a),uu=dot(u,u),vv=dot(v,v),uv=dot(u,v),den=2*(uu*vv-uv*uv)
+  if(Math.abs(den)<=1e-9)return null
+  return add(a,add(mul(u,vv*(uu-uv)/den),mul(v,uu*(vv-uv)/den)))
+}
 export function view(o){
   let a=Math.cos(o.yaw),b=Math.sin(o.yaw),c=Math.cos(o.pitch),d=Math.sin(o.pitch)
   return [[a,0,-b],[-b*d,c,-a*d],[b*c,d,a*c]]
 }
-export function movePoint(o,i,dx,dy){
-  if(!o.solid){o.pts[i][0]+=dx/o.w;o.pts[i][1]+=dy/o.h;return}
-  let [u,v]=view(o)
-  o.pts[i]=add(o.pts[i],mul(add(mul(u,dx),mul(v,dy)),1/(o.w*.32)))
+export function movePoint(o,i,dx,dy,lock=false){
+  if(!o.solid){
+    if(lock){if(Math.abs(dx)>=Math.abs(dy))dy=0;else dx=0}
+    o.pts[i][0]+=dx/o.w;o.pts[i][1]+=dy/o.h;return
+  }
+  const [u,v]=view(o),k=1/(o.w*.32)
+  if(lock){
+    if(Math.abs(dy)>=Math.abs(dx)){
+      const vy=Math.abs(v[1])>.25?v[1]:Math.sign(v[1]||1)*.25
+      o.pts[i]=[o.pts[i][0],o.pts[i][1]+dy*k/vy,o.pts[i][2]]
+    }else{
+      const d=mul(add(mul(u,dx),mul(v,dy)),k)
+      o.pts[i]=[o.pts[i][0]+d[0],o.pts[i][1],o.pts[i][2]+d[2]]
+    }
+    return
+  }
+  o.pts[i]=add(o.pts[i],mul(add(mul(u,dx),mul(v,dy)),k))
 }
-export const commands={mid:['Trung điểm',2],join:['Nối điểm',2],foot:['Vuông góc',3],parallel:['Song song',3],meet:['Giao điểm',4],centroid:['Trọng tâm',3]}
+export const commands={
+  mid:['Trung điểm',2],join:['Nối điểm',2],foot:['Vuông góc',3],parallel:['Song song',3],
+  meet:['Giao điểm',4],centroid:['Trọng tâm',3],bisect:['Phân giác',3],
+  circum:['Tâm ngoại tiếp',3],ortho:['Trực tâm',3],reflect:['Đối xứng điểm',2],symLine:['Đối xứng đường',3]
+}
+export const decorCommands={
+  right:['Góc vuông',3],tick:['Cạnh bằng nhau',2],plane:['Tô thiết diện',0]
+}
+export function pointNames(o){
+  const out=o.names.map((name,index)=>({index,name,aux:false}))
+  let idx=o.pts.length
+  for(const a of o.aux){if(a.mode==='join')continue;out.push({index:idx++,name:a.name||'',aux:true})}
+  return out
+}
+export function setPointName(o,index,name){
+  if(index<o.pts.length){o.names[index]=name;return}
+  let cur=o.pts.length
+  for(const a of o.aux){
+    if(a.mode==='join')continue
+    if(cur===index){a.name=name;return}
+    cur++
+  }
+}
+// What the axes are called: across, up, and where they meet. Axes from before they could be named are x, y and O.
+export const axisNames=o=>o.tags||['x','y',o.names[0]||'']
+export function nameAxes(o,tags){o.tags=tags;o.names=[''];o.labels=true}
 export function mesh(o){
   // Flat figures are measured on the paper, where right angles are right even if the frame is not square
   let p=o.solid?o.pts.slice():o.pts.map(q=>[q[0]*o.w,q[1]*o.h]),names=o.names.slice(),edges=[],faces=[],helpers=[],still=new Set()
@@ -87,10 +131,20 @@ export function mesh(o){
       if(mode==='on'){point=add(a,mul(sub(b,a),act.t));still.add(p.length)}
       if(mode==='centroid')point=avg([a,b,c])
       if(mode==='parallel')point=add(a,sub(c,b))
-      if(mode==='foot'){
+      if(mode==='reflect')point=sub(mul(b,2),a)
+      if(mode==='foot'||mode==='symLine'){
         let v=sub(c,b)
-        if(dot(v,v)>1e-10)point=add(b,mul(v,dot(sub(a,b),v)/dot(v,v)))
+        if(dot(v,v)>1e-10){
+          let h=add(b,mul(v,dot(sub(a,b),v)/dot(v,v)))
+          point=mode==='foot'?h:sub(mul(h,2),a)
+        }
       }
+      if(mode==='bisect'){
+        let da=Math.hypot(...sub(b,a)),db=Math.hypot(...sub(c,a))
+        if(da>1e-9&&db>1e-9)point=mul(add(mul(b,db),mul(c,da)),1/(da+db))
+      }
+      if(mode==='circum')point=circumcenter(a,b,c)
+      if(mode==='ortho'){const cc=circumcenter(a,b,c);if(cc)point=sub(add(a,add(b,c)),mul(cc,2))}
       if(mode==='meet'){
         let u=sub(b,a),v=sub(d,c),r=sub(c,a),den=dot(u,u)*dot(v,v)-dot(u,v)**2
         if(Math.abs(den)>1e-9){
@@ -101,7 +155,7 @@ export function mesh(o){
         }
       }
     }
-    if(mode==='parallel'||mode==='foot')helpers.push([i,p.length])
+    if(['parallel','foot','bisect','reflect','symLine'].includes(mode))helpers.push([i,p.length])
     names.push(act.name);p.push(point)
   }
   // Lines drawn across a solid show when they lie in a face that can be seen
@@ -112,10 +166,11 @@ export function mesh(o){
 }
 // Ready-made figures get a width that suits their size until one is set
 export const thickness=o=>o.size||o.pen||Math.max(1.4,o.w/150)
+const lettering=w=>Math.min(25,Math.max(15,w*.064))
 export function geometry(c,o,select=false,picks=[]){
   const {points:p,edges,faces,helpers,names,still,center}=mesh(o)
-  const {w,h,type}=o,color=paint(c,o.color)
-  c.save();c.strokeStyle=color;c.fillStyle=color;c.lineJoin='round';c.lineCap='round';c.lineWidth=thickness(o)
+  const {w,h,type}=o,color=paint(c,o.color),lw=thickness(o)
+  c.save();c.strokeStyle=color;c.fillStyle=color;c.lineJoin='round';c.lineCap='round';c.lineWidth=lw
   function line(i,j,dash){
     if(!p[i]||!p[j])return
     c.setLineDash(!dash?[]:o.pen&&(o.type==='sketch'||dash!==true)?pattern({dash:dash===true?'dash':dash,size:o.pen}):[6,6]);c.beginPath();c.moveTo(...p[i]);c.lineTo(...p[j]);c.stroke()
@@ -135,28 +190,77 @@ export function geometry(c,o,select=false,picks=[]){
   }else if(type==='axes'){
     c.beginPath();c.moveTo(w*.04,h/2);c.lineTo(w*.96,h/2);c.lineTo(w*.93,h/2-5);c.moveTo(w*.96,h/2);c.lineTo(w*.93,h/2+5)
     c.moveTo(w/2,h*.96);c.lineTo(w/2,h*.04);c.lineTo(w/2-5,h*.07);c.moveTo(w/2,h*.04);c.lineTo(w/2+5,h*.07);c.stroke()
-    c.font='italic 18px Georgia';c.fillText('x',.94*w,h/2+21);c.fillText('y',w/2+13,h*.06)
+    if(!o.tags){c.font='italic 18px Georgia';c.fillText('x',.94*w,h/2+21);c.fillText('y',w/2+13,h*.06)}
+    else if(o.labels){
+      // Long names such as v (m/s) end at the tip and are pressed together before they leave the frame
+      const s=lettering(w),[across,up,origin]=o.tags;c.font='italic '+s+'px Georgia'
+      c.textAlign='right';c.fillText(across,w*.97,h/2+7+s*.72,w*.44);c.fillText(origin,w/2-6,h/2+6+s*.72,w*.4)
+      c.textAlign='left';c.fillText(up,w/2+13,h*.04+s*.62,w/2-13)
+    }
   }else{
     if(o.solid&&!o.round)for(const f of faces){
       c.beginPath();f.forEach(i=>c.lineTo(...p[i]));c.closePath();c.globalAlpha=.045+(f[0]%3)*.025;c.fill();c.globalAlpha=1
     }
+    // Cross-section planes sit above solid faces and below edges
+    for(const d of o.decor||[])if(d.kind==='plane'){
+      const qs=d.ids.map(i=>p[i]);if(qs.length<3||qs.some(q=>!q))continue
+      const col=paint(c,d.color||'#087664')
+      c.save();c.beginPath();qs.forEach((q,k)=>k?c.lineTo(...q):c.moveTo(...q));c.closePath()
+      c.fillStyle=col;c.globalAlpha=.2;c.fill()
+      c.globalAlpha=.85;c.strokeStyle=col;c.lineWidth=Math.max(1.5,lw*.95);c.setLineDash([]);c.stroke();c.restore()
+    }
     for(const [i,j,d] of edges){const own=o.tint?.[Math.min(i,j)+'-'+Math.max(i,j)];c.strokeStyle=own?paint(c,own):color;line(i,j,d)}
+  }
+  // Shaded planes on flat drawn figures as well
+  if(o.size)for(const d of o.decor||[])if(d.kind==='plane'){
+    const qs=d.ids.map(i=>p[i]);if(qs.length<3||qs.some(q=>!q))continue
+    const col=paint(c,d.color||'#087664')
+    c.save();c.beginPath();qs.forEach((q,k)=>k?c.lineTo(...q):c.moveTo(...q));c.closePath()
+    c.fillStyle=col;c.globalAlpha=.2;c.fill();c.globalAlpha=.85;c.strokeStyle=col;c.lineWidth=Math.max(1.5,lw*.95);c.setLineDash([]);c.stroke();c.restore()
   }
   c.strokeStyle=paint(c,'#de6244');c.lineWidth=Math.max(1.5,o.pen?o.pen*.88:w/170)
   for(const [i,j] of helpers)line(i,j,true)
-  c.setLineDash([]);c.font='italic '+Math.min(25,Math.max(15,w*.064))+'px Georgia'
+  // Geometric marks: right angles and equal-segment ticks
+  if(o.decor?.length){
+    c.save();c.setLineDash([]);c.strokeStyle=color;c.lineWidth=Math.max(1.3,lw*.82)
+    for(const d of o.decor){
+      if(d.kind==='right'){
+        const [v,a,b]=d.ids.map(i=>p[i]);if(!v||!a||!b)continue
+        const u=[a[0]-v[0],a[1]-v[1]],q=[b[0]-v[0],b[1]-v[1]],lu=Math.hypot(...u),lq=Math.hypot(...q)
+        if(lu<4||lq<4)continue
+        const s=Math.min(16,Math.max(8,w*.038),lu*.35,lq*.35)
+        const du=[u[0]/lu*s,u[1]/lu*s],dq=[q[0]/lq*s,q[1]/lq*s]
+        c.beginPath();c.moveTo(v[0]+du[0],v[1]+du[1]);c.lineTo(v[0]+du[0]+dq[0],v[1]+du[1]+dq[1]);c.lineTo(v[0]+dq[0],v[1]+dq[1]);c.stroke()
+      }else if(d.kind==='tick'){
+        const [a,b]=d.ids.map(i=>p[i]);if(!a||!b)continue
+        const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);if(l<8)continue
+        const tx=dx/l,ty=dy/l,nx=-ty,ny=tx,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2
+        const n=d.n||1,half=Math.max(4.5,Math.min(8.5,lw*2.4)),gap=Math.max(4,lw*1.8)
+        c.beginPath()
+        for(let k=0;k<n;k++){
+          const off=(k-(n-1)/2)*gap,cx=mx+tx*off,cy=my+ty*off
+          c.moveTo(cx-nx*half,cy-ny*half);c.lineTo(cx+nx*half,cy+ny*half)
+        }
+        c.stroke()
+      }
+    }
+    c.restore()
+  }
+  c.setLineDash([]);c.font='italic '+lettering(w)+'px Georgia'
   c.textAlign='center';c.textBaseline='middle'
   p.forEach((v,i)=>{
-    if(!v||!names[i])return
+    if(!v)return
     let [x,y]=v,th=Math.atan2(y-center[1],x-center[0])
-    if(i>=o.pts.length||names[i]==='O')th=-.82
-    c.fillStyle=i>=o.pts.length?tone('#d95334'):color
-    // A constructed point keeps its dot when names are hidden, or it could not be seen at all
-    if(o.labels||o.marks&&i>=o.pts.length&&!still.has(i)){c.beginPath();c.arc(x,y,3.2,0,tau);c.fill()}
-    if(o.labels){
-      c.fillText(names[i],x+17*Math.cos(th),y+17*Math.sin(th))
+    if(names[i]){
+      if(i>=o.pts.length||names[i]==='O')th=-.82
+      c.fillStyle=i>=o.pts.length?tone('#d95334'):color
+      // A constructed point keeps its dot when names are hidden, or it could not be seen at all
+      if(o.labels||o.marks&&i>=o.pts.length&&!still.has(i)){c.beginPath();c.arc(x,y,3.2,0,tau);c.fill()}
+      if(o.labels){
+        c.fillText(names[i],x+17*Math.cos(th),y+17*Math.sin(th))
+      }
     }
-    if(select&&p.length>1){
+    if(select&&p.length>1&&!o.round){
       c.fillStyle=picks.includes(i)?'#ff974a':'#fff';c.strokeStyle=i<o.pts.length?'#087c72':'#dc704c';c.lineWidth=2*select
       c.beginPath();c.arc(x,y,6*select,0,tau);c.fill();c.stroke()
     }

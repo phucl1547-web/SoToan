@@ -19,12 +19,12 @@ function feature(name){
 }
 export const uid=()=>crypto.randomUUID()
 export const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:Math.round(w),height:Math.round(h)})
-export const encode=(c,type='image/png')=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('Không tạo được ảnh')),type,.94))
+export const encode=(c,type='image/png',quality=.94)=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('Không tạo được ảnh')),type,quality))
 export function download(blob,name){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name.replace(/[<>:"/\\|?*]/g,'-');a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
-const db=new Promise((ok,no)=>{
+const db=typeof indexedDB==='undefined'?null:new Promise((ok,no)=>{
   let req=indexedDB.open('SoToanOffline',1)
   req.onupgradeneeded=()=>{for(let name of ['books','info','img'])req.result.createObjectStore(name)}
   req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error)
@@ -67,8 +67,8 @@ export async function retitle(id,title){
 export async function remove(id){
   const b=await read(id),tx=(await db).transaction(['books','info','img'],'readwrite')
   tx.objectStore('books').delete(id);tx.objectStore('info').delete(id)
-  // Every book has its own copies of its pictures
-  if(b)for(const i of refs(b)){tx.objectStore('img').delete(i);assets.delete(i);dirty.delete(i)}
+  // Every book has its own copies of its pictures and PDFs
+  if(b)for(const i of refs(b)){tx.objectStore('img').delete(i);assets.delete(i);dirty.delete(i);dropPdf(i)}
   tx.objectStore('books').delete(cells(id))
   return finished(tx)
 }
@@ -134,7 +134,7 @@ export function trim(bytes){
     if(!pinned.has(id)){sum-=4*im.width*im.height;im.close();thumbs.delete(id);natural.delete(id)}
   }
 }
-export const refs=b=>[...new Set([...b.pages.flatMap(p=>[p.bg,...imgs(p)]),...(b.slides||[]).map(s=>s.bg)].filter(Boolean))]
+export const refs=b=>[...new Set([...b.pages.flatMap(p=>[p.bg,p.pdf,...imgs(p)]),...(b.slides||[]).flatMap(s=>[s.bg,s.pdf])].filter(Boolean))]
 const card=b=>({id:b.id,title:b.title,n:b.pages.length,board:!!b.pages[0].board,at:Date.now()})
 const renew=(tx,b)=>note(tx,b.id,was=>({made:was?.at||Date.now(),...was,...card(b)}))
 // Note that a book was opened, without writing all of it again
@@ -179,6 +179,12 @@ export async function initAssets(b){
 }
 export function add(blob){const id=uid();assets.set(id,blob);dirty.add(id);return id}
 let small=null
+// Write pictures at once, also those no page holds any more: the other half finds them on the disk
+export async function keep(ids){
+  const fresh=ids.filter(id=>dirty.has(id));if(!fresh.length)return
+  const tx=(await db).transaction('img','readwrite');for(const id of fresh)tx.objectStore('img').put(assets.get(id),id)
+  return finished(tx)
+}
 export const img=id=>small?.get(id)||thumbs.get(id)
 // Draw a small picture of a page, px wide, whose images are not in memory: they are decoded no larger than needed
 // and let go again, instead of keeping up to 20 MB for each page of a PDF
@@ -205,6 +211,12 @@ export async function load(id,px=Infinity){
   }
   return img(id)
 }
+// A late preview never takes the place of a sharper picture
+function cacheImage(id,im,width){
+  const old=thumbs.get(id)
+  if(old&&old.width>=im.width){im.close();return false}
+  old?.close();thumbs.set(id,im);natural.set(id,width);return true
+}
 async function decode(id,px){
   let im=await createImageBitmap(await blob(id));natural.set(id,im.width)
   if(px<im.width*.75){
@@ -212,8 +224,7 @@ async function decode(id,px){
     try{im=await createImageBitmap(full,{resizeWidth:Math.max(1,Math.ceil(px)),resizeHeight:Math.max(1,Math.ceil(px*full.height/full.width)),resizeQuality:'medium'})}
     finally{full.close()}
   }
-  thumbs.get(id)?.close();thumbs.set(id,im)
-  return im
+  return cacheImage(id,im,natural.get(id))?im:img(id)
 }
 // What was selected, as text for the clipboard, and back. A picture stays where it is stored and is named only; another
 // book gets a copy of its own when it is put there
@@ -241,20 +252,30 @@ export async function backup(b){
 // Figures made of drawn lines carry their own faces and lines, which must refer to points that exist
 const sound=o=>{
   const n=o.pts.length+o.aux.length,ids=a=>Array.isArray(a)&&a.every(i=>Number.isInteger(i)&&i>=0&&i<n),hex=v=>/^#[a-f0-9]{6}$/i.test(v)
+  if(o.decor!==undefined&&(!Array.isArray(o.decor)||o.decor.length>200||!o.decor.every(d=>d&&['right','tick','plane'].includes(d.kind)&&ids(d.ids)&&(d.kind==='right'?d.ids.length===3:d.kind==='tick'?d.ids.length===2&&(d.n===undefined||[1,2,3].includes(d.n)):d.ids.length>=3&&d.ids.length<=20)&&(d.color===undefined||hex(d.color)))))return false
   if(o.type!=='sketch'&&!o.wires&&!o.tint)return true
   return o.solid===true&&o.pts.every(p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite))&&o.names.length===o.pts.length&&(o.pen===undefined||valid(o.pen))
     &&[o.yaw,o.pitch].every(Number.isFinite)&&o.faces.every(f=>ids(f)&&f.length>2&&f.every(i=>i<o.pts.length))&&o.aux.every(a=>ids(a.ids)&&(a.mode!=='on'||Number.isFinite(a.t)))
     &&(o.wires||[]).length<=500&&(o.wires||[]).every(w=>ids(w.slice(0,2))&&w.length===3&&['','dash','dot','dashdot'].includes(w[2]))&&Object.values(o.tint||{}).every(hex)
 }
 const valid=n=>Number.isFinite(n)&&n>0&&n<=20000
-// What comes from a file or the clipboard has to be something this app can draw
-function checked(o,board){
-  if(!['stroke','geo','graph','text','formula','image'].includes(o.kind)||!/^#[a-f0-9]{6}$/i.test(o.color))throw Error('Đối tượng không hợp lệ')
-  if(o.kind==='graph')curves(o.expr)
-  if(board&&(o.kind==='stroke'?!Array.isArray(o.pts)||!o.pts.length||!o.pts.every(q=>q.length===3&&q.every(Number.isFinite)):![o.x,o.y,o.w,o.h].every(Number.isFinite)))throw Error('Đối tượng không hợp lệ')
+// One object as it comes from outside. With `strict` every place and size is looked at as well: on a board they are all there is
+export function checked(o,strict=false){
+  if(!['stroke','geo','graph','text','formula','image','tape'].includes(o.kind)||!/^#[a-f0-9]{6}$/i.test(o.color))throw Error('Đối tượng không hợp lệ')
+  if(o.kind==='graph'){
+    curves(o.expr)
+    const lim=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&a<b&&Math.abs(a)<=1000&&Math.abs(b)<=1000
+    if((o.xmin!==undefined||o.xmax!==undefined)&&!lim(o.xmin,o.xmax)){delete o.xmin;delete o.xmax}
+    if((o.ymin!==undefined||o.ymax!==undefined)&&!lim(o.ymin,o.ymax)){delete o.ymin;delete o.ymax}
+    if(o.details!==undefined&&typeof o.details!=='boolean')delete o.details
+  }
+  if(o.kind==='tape'&&!(valid(o.w)&&valid(o.h)&&Number.isFinite(o.x)&&Number.isFinite(o.y)))throw Error('Đối tượng không hợp lệ')
+  if(strict&&(o.kind==='stroke'?!Array.isArray(o.pts)||!o.pts.length||!o.pts.every(q=>q.length===3&&q.every(Number.isFinite)):![o.x,o.y,o.w,o.h].every(Number.isFinite)))throw Error('Đối tượng không hợp lệ')
   if(o.kind==='geo'&&(!(Object.hasOwn(shapes,o.type)||o.size>0&&['poly','pill'].includes(o.type)||o.type==='sketch')||o.pts.length>150||o.aux.length>250||!sound(o)))throw Error('Hình không hợp lệ')
+  if(o.tags!==undefined&&!(Array.isArray(o.tags)&&o.tags.length===3&&o.tags.every(t=>typeof t==='string'&&t.length<=16)))throw Error('Hình không hợp lệ')
   if(o.angle!==undefined&&!Number.isFinite(o.angle)||o.pen!==undefined&&!valid(o.pen))throw Error('Đối tượng không hợp lệ')
   if(o.lead!==undefined&&!(o.lead>=0&&o.lead<=1))throw Error('Đối tượng không hợp lệ')
+  return o
 }
 export async function restore(file){
   let total=0
@@ -269,15 +290,17 @@ export async function restore(file){
   delete b.split
   const page=v=>Number.isInteger(v)&&v>0&&v<1e6,o=b.origin;if(o&&typeof o.name==='string'&&typeof o.print==='string')b.origin={name:o.name.slice(0,200),print:o.print.slice(0,200)};else delete b.origin
   for(const p of [...b.pages,...Array.isArray(b.slides)?b.slides:[]])if(p&&p.from!==undefined&&!page(p.from))delete p.from
+  const uuid=/^[a-f0-9-]{36}$/
   if(b.slides!==undefined){
     if(!Array.isArray(b.slides)||!b.slides.length||b.slides.length>800||
-      !b.slides.every(s=>s&&valid(s.w)&&valid(s.h)&&typeof s.bg==='string'&&/^[a-f0-9-]{36}$/.test(s.bg)))throw Error('Tài liệu tham chiếu không hợp lệ')
+      !b.slides.every(s=>s&&valid(s.w)&&valid(s.h)&&typeof s.bg==='string'&&uuid.test(s.bg)&&(s.pdf===undefined||typeof s.pdf==='string'&&uuid.test(s.pdf)&&Number.isInteger(s.num)&&s.num>=1&&s.num<1e6)))throw Error('Tài liệu tham chiếu không hợp lệ')
     const r=b.reader||{}
     b.reader={open:r.open!==false,linkedScroll:r.linkedScroll===true,ratio:r.ratio>=25&&r.ratio<=70?+r.ratio:45,zoom:r.zoom>=.4&&r.zoom<=5?+r.zoom:1,index:Number.isInteger(r.index)&&b.slides[r.index]?r.index:0,...Number.isFinite(r.at?.x)&&Number.isFinite(r.at?.y)&&{at:{x:r.at.x,y:r.at.y}}}
   }else delete b.reader
   for(let p of b.pages){
     delete p.key;delete p.pics;delete p.away
     if(p.board||!Number.isInteger(p.slide)||!b.slides?.[p.slide])delete p.slide
+    if(p.pdf!==undefined&&!(typeof p.pdf==='string'&&uuid.test(p.pdf)&&Number.isInteger(p.num)&&p.num>=1&&p.num<1e6)){delete p.pdf;delete p.num}
     if(!valid(p.w)||!valid(p.h)||!Array.isArray(p.objs))throw Error('Trang không hợp lệ')
     if(p.rule!==undefined&&!(p.rule>=.2&&p.rule<=5))delete p.rule
     if(p.shrunk!==undefined&&!(p.shrunk>.01&&p.shrunk<1))delete p.shrunk
@@ -287,35 +310,122 @@ export async function restore(file){
     if(p.ground!==undefined&&!(p.board&&Object.hasOwn(grounds,p.ground)))delete p.ground
     for(const o of p.objs)checked(o,p.board)
   }
-  const map=new Map()
+  const map=new Map(),pdfIds=new Set([...b.pages.map(p=>p.pdf),...(b.slides||[]).map(s=>s.pdf)].filter(Boolean))
   for(let id of refs(b)){
     if(!data[id])throw Error('Thiếu ảnh')
-    const blob=new Blob([data[id]],{type:data[id][0]===137?'image/png':'image/jpeg'})
-    const tmp=await createImageBitmap(blob);tmp.close();map.set(id,add(blob))
+    if(pdfIds.has(id)){
+      const d=data[id]
+      if(d.length<5||d[0]!==37||d[1]!==80||d[2]!==68||d[3]!==70)throw Error('Tệp PDF đính kèm không hợp lệ')
+      map.set(id,add(new Blob([d],{type:'application/pdf'})))
+    }else{
+      const blob=new Blob([data[id]],{type:data[id][0]===137?'image/png':'image/jpeg'})
+      const tmp=await createImageBitmap(blob);tmp.close();map.set(id,add(blob))
+    }
   }
   for(const p of b.pages){
-    if(p.bg)p.bg=map.get(p.bg);for(const o of p.objs)if(o.img)o.img=map.get(o.img)
+    if(p.bg)p.bg=map.get(p.bg);if(p.pdf)p.pdf=map.get(p.pdf)
+    for(const o of p.objs)if(o.img)o.img=map.get(o.img)
     if(p.board)p.objs=p.objs.map(o=>o.kind==='stroke'?pack(o):o)
   }
-  for(const slide of b.slides||[])slide.bg=map.get(slide.bg)
+  for(const slide of b.slides||[]){slide.bg=map.get(slide.bg);if(slide.pdf)slide.pdf=map.get(slide.pdf)}
   // Goes to the shelf with the book, see main.js
   const {cover,made,pdf}=b;delete b.cover;delete b.made;delete b.pdf
   b.id=uid();b.index=0;b.shelf={...cover&&{cover:clean(cover,b.id)},...made>0&&made<=Date.now()&&{made},...pdf&&{pdf:true}};return b
 }
+// In-memory cache of open PDF documents and extracted page text for crisp zoom, sharp clips and search
+const pdfDocs=new Map(),pdfTexts=new WeakMap()
+function dropPdf(id){
+  const p=pdfDocs.get(id)
+  if(p){pdfDocs.delete(id);p.then(d=>d.destroy()).catch(()=>{})}
+}
+function openPdfDoc(id){
+  if(pdfDocs.has(id)){const p=pdfDocs.get(id);pdfDocs.delete(id);pdfDocs.set(id,p);return p}
+  while(pdfDocs.size>=3){const old=pdfDocs.keys().next().value;dropPdf(old)}
+  const p=(async()=>{
+    const raw=new Uint8Array(await (await blob(id)).arrayBuffer())
+    const pdf=await feature('pdfReader')
+    return pdf.getDocument({data:raw,useWasm:false,isEvalSupported:false,useSystemFonts:true}).promise
+  })()
+  p.catch(()=>{if(pdfDocs.get(id)===p)pdfDocs.delete(id)})
+  pdfDocs.set(id,p)
+  return p
+}
+async function drawPdfPage(id,num,width){
+  const doc=await openPdfDoc(id),page=await doc.getPage(num),base=page.getViewport({scale:1})
+  const viewport=page.getViewport({scale:Math.min(3800/Math.max(base.width,base.height),Math.max(400,width)/base.width)}),c=canvas(viewport.width,viewport.height)
+  await page.render({canvas:c,canvasContext:c.getContext('2d'),viewport}).promise
+  page.cleanup();return c
+}
+export async function renderPdfPage(id,num,width,type='image/jpeg',quality=.9){
+  const c=await drawPdfPage(id,num,width),out=await encode(c,type,quality);c.width=0;return out
+}
+export async function renderPdfClip(id,num,{x,y,w,h}){
+  const doc=await openPdfDoc(id),page=await doc.getPage(num),base=page.getViewport({scale:1})
+  const scale=Math.min(3600/Math.max(base.width,base.height),2800/base.width)
+  const vp=page.getViewport({scale}),cw=Math.max(1,Math.round(w*vp.width)),ch=Math.max(1,Math.round(h*vp.height))
+  const c=canvas(cw,ch),ctx=c.getContext('2d')
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,cw,ch)
+  await page.render({canvas:c,canvasContext:ctx,viewport:vp,transform:[1,0,0,1,-x*vp.width,-y*vp.height]}).promise
+  const out=await encode(c,'image/png');c.width=0;page.cleanup();return out
+}
+// Draw a page of a PDF anew for a size that its stored picture is too coarse for. Says whether there is a better one now
+export async function loadPdfSharp(p,px){
+  if(!p?.pdf||!p.num||!p.bg)return false
+  const target=Math.min(3400,Math.ceil(px)),had=thumbs.get(p.bg)?.width||0
+  if(had>=target*.92)return false
+  const c=await drawPdfPage(p.pdf,p.num,target),im=await createImageBitmap(c);c.width=0
+  return cacheImage(p.bg,im,im.width)
+}
+export const foldText=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase()
+export async function searchPdf(id,query,pages=null,stale=()=>false){
+  const q=foldText(query).trim();if(!q)return []
+  const doc=await openPdfDoc(id)
+  let texts=pdfTexts.get(doc)
+  if(!texts){texts=new Map();pdfTexts.set(doc,texts)}
+  const out=[],order=pages??Array.from({length:doc.numPages},(_,i)=>i+1)
+  for(const [idx,num] of order.entries()){
+    if(stale())return []
+    if(!Number.isInteger(num)||num<1||num>doc.numPages)continue
+    // Share pending work between queries, but allow retry after a read error.
+    if(!texts.has(num)){
+      const task=pageText(doc,num)
+      texts.set(num,task)
+      task.catch(()=>texts.delete(num))
+    }
+    const item=await texts.get(num)
+    const at=item.fold.indexOf(q)
+    if(at>=0){
+      const start=Math.max(0,at-24),end=Math.min(item.raw.length,at+q.length+36)
+      out.push({index:idx,snippet:(start>0?'…':'')+item.raw.slice(start,end)+(end<item.raw.length?'…':'')})
+    }
+  }
+  return out
+}
+async function pageText(doc,num){
+  const page=await doc.getPage(num)
+  try{
+    const tc=await page.getTextContent()
+    const raw=tc.items.map(it=>it.str||'').join(' ').replace(/\s+/g,' ').trim()
+    return {raw,fold:foldText(raw)}
+  }finally{page.cleanup()}
+}
 // A PDF that is only read, never written to. `print` tells it from other files, wherever it lies and whatever its name
-export const most=800
+export const most=800,heaviest=120e6
 export async function openPdf(file){
   // Use the bundled parser directly for local file URLs (no CDN or server).
-  const pdf=await feature('pdfReader')
-  const task=pdf.getDocument({data:new Uint8Array(await file.arrayBuffer()),useWasm:false,isEvalSupported:false,useSystemFonts:true})
+  // The PDF itself is kept with the book, to stay sharp when enlarged, to be searched and to be exported as it is. A very
+  // large one is not: saving and sending the book would suffer from it
+  const pdf=await feature('pdfReader'),raw=await file.arrayBuffer(),original=raw.byteLength<=heaviest?new Blob([raw],{type:'application/pdf'}):null
+  const task=pdf.getDocument({data:new Uint8Array(raw),useWasm:false,isEvalSupported:false,useSystemFonts:true})
   let doc
   try{doc=await task.promise}catch(e){await task.destroy().catch(()=>{});throw e}
   return {
     n:doc.numPages,origin:{name:file.name.slice(0,200),print:(doc.fingerprints[0]||'')+':'+doc.numPages},
     close:()=>task.destroy(),chapters:()=>chapters(doc).catch(e=>{console.warn(e);return []}),
     // Pictures of the pages with these numbers, counted from 1. Each notes its number, so that others can join it in order
-    async pages(list,report){
-      const out=[]
+    // `known` is the PDF as this book has it already
+    async pages(list,report,known){
+      const out=[];let whole=known
       for(const [i,n] of list.entries()){
         report(i+1,list.length)
         const page=await doc.getPage(n),base=page.getViewport({scale:1})
@@ -323,7 +433,7 @@ export async function openPdf(file){
         const viewport=page.getViewport({scale:Math.min(2500/Math.max(base.width,base.height),1850/base.width)})
         const c=canvas(viewport.width,viewport.height)
         await page.render({canvas:c,canvasContext:c.getContext('2d'),viewport}).promise
-        out.push({w:1000,h:Math.round(1000*base.height/base.width),bg:add(await encode(c,'image/jpeg')),paper:'white',objs:[],from:n})
+        out.push({w:1000,h:Math.round(1000*base.height/base.width),bg:add(await encode(c,'image/jpeg')),paper:'white',objs:[],from:n,...original&&{pdf:whole||=add(original),num:n}})
         c.width=0;page.cleanup()
       }
       return out
@@ -357,17 +467,59 @@ async function chapters(doc){
     return {title:c.title,level:c.level,first:c.first,last:Math.max(c.first,next?next.first-(next.low?0:1):doc.numPages)}
   })
 }
-export async function exportPdf(b,render,report){
-  const {PDFDocument}=await feature('pdfWriter')
-  const doc=await PDFDocument.create()
-  for(let i=0;i<b.pages.length;i++){
-    report(i+1,b.pages.length)
-    const p=await peek(b,b.pages[i]),c=await render(p),w=.595*p.w,h=.595*p.h
-    const image=await doc.embedJpg(await (await encode(c,'image/jpeg')).arrayBuffer())
-    doc.addPage([w,h]).drawImage(image,{x:0,y:0,width:w,height:h})
-    c.width=0
+export async function exportPdf(b,render,report,opts={}){
+  const {PDFDocument,BlendMode}=await feature('pdfWriter')
+  const doc=await PDFDocument.create(),srcDocs=new Map()
+  const indices=opts.pages||b.pages.map((_,i)=>i)
+  const loadSrc=async id=>{
+    if(!srcDocs.has(id)){
+      // One locked against changes is refused here, and its pages go in as pictures: copied, they would be empty
+      try{srcDocs.set(id,await PDFDocument.load(await (await blob(id)).arrayBuffer()))}
+      catch{srcDocs.set(id,null)}
+    }
+    return srcDocs.get(id)
   }
-  download(new Blob([await doc.save()],{type:'application/pdf'}),b.title+'.pdf')
+  for(let k=0;k<indices.length;k++){
+    const i=indices[k]
+    report(k+1,indices.length)
+    const p=await peek(b,b.pages[i])
+    let done=false
+    // Keep original vector PDF page intact whenever available, laying only transparent ink/annotations on top
+    if(p.pdf&&p.num&&!opts.rasterOnly){
+      const src=await loadSrc(p.pdf)
+      if(src&&p.num<=src.getPageCount()){
+        const orig=src.getPage(p.num-1),rot=((orig.getRotation()?.angle||0)%360+360)%360
+        if(rot===0){
+          try{
+            const [copied]=await doc.copyPages(src,[p.num-1])
+            doc.addPage(copied)
+            if(p.objs.length&&opts.overlay){
+              const box=copied.getCropBox()||copied.getMediaBox(),kx=box.width/p.w,ky=box.height/p.h
+              for(const {el,blend,area:a={x:0,y:0,w:p.w,h:p.h}} of await opts.overlay(p,opts.compact?1.6:2.4)){
+                const png=await doc.embedPng(await (await encode(el,'image/png')).arrayBuffer());el.width=0
+                copied.drawImage(png,{x:box.x+a.x*kx,y:box.y+box.height-(a.y+a.h)*ky,width:a.w*kx,height:a.h*ky,...blend&&{blendMode:BlendMode[blend]}})
+              }
+            }
+            done=true
+          }catch(e){console.warn('Vector PDF copy fallback:',e)}
+        }
+      }
+    }
+    if(!done){
+      const target=opts.plain&&!p.bg?{...p,paper:'white'}:p
+      const scale=opts.compact?Math.min(1.4,2200/p.h):Math.min(2,3200/p.h)
+      const c=await render(target,scale),w=.595*p.w,h=.595*p.h
+      const lossless=!opts.compact&&!p.bg&&!p.objs.some(o=>o.kind==='image')
+      const image=lossless
+        ?await doc.embedPng(await (await encode(c,'image/png')).arrayBuffer())
+        :await doc.embedJpg(await (await encode(c,'image/jpeg',opts.compact?.8:.92)).arrayBuffer())
+      doc.addPage([w,h]).drawImage(image,{x:0,y:0,width:w,height:h})
+      c.width=0
+    }
+  }
+  const bytes=await doc.save({useObjectStreams:true})
+  if(opts.returnBytes)return bytes
+  download(new Blob([bytes],{type:'application/pdf'}),`${opts.name||b.title}.pdf`)
 }
 // A board becomes one large PDF page made of tiles, so only one tile is in memory at a time
 export async function exportBoard(b,area,list,render,report){

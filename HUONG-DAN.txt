@@ -48,7 +48,10 @@ BẮT ĐẦU
     các bước cũ, bài viết vẫn đủ.
 • Các trang nối liền nhau, lướt xuống là sang trang tiếp theo và viết được ngay.
   Danh sách bên trái tự đánh dấu trang đang xem, nhấn vào để tới nhanh một trang.
-  Cuối sổ có nút Thêm trang.
+  Cuộn hoặc vuốt xuống cuối sổ để tự thêm một trang cùng kiểu giấy. Trang cuối
+  còn trống hoặc là trang PDF thì không thêm nữa. Nhấn Ctrl + Z để hoàn tác, hoặc
+  tắt trong Cài đặt → Chung → Tự thêm trang ở cuối sổ.
+  Bạn vẫn có thể dùng nút Thêm trang ở cuối sổ.
 • Xếp lại trang: kéo trang lên xuống trong thanh trang. Bằng ngón tay thì giữ yên
   một chút cho trang nổi lên rồi kéo, vì vuốt lên xuống là để cuộn danh sách.
 • Xóa trang: kéo hoặc vuốt trang ra khỏi thanh trang, hoặc nhấn vào trang rồi nhấn
@@ -185,6 +188,12 @@ VIẾT
   chuyển cả nhóm, kéo nút tròn để đổi cỡ, hoặc đổi màu, nhân đôi, xóa. Đổi màu cả
   nhóm không đụng tới nét tô sáng. Nhấn vào một đối tượng để chọn riêng nó, nhấn
   chỗ trống để bỏ chọn. Mỗi lần chỉ khoanh được trong một trang.
+• Chuyển sang trang khác: kéo phần đang chọn qua mép trang rồi thả. Trang sắp nhận có
+  viền xanh; phần lớn hình nằm ở trang nào thì vào trang đó, thả giữa hai trang cũng
+  không bị cắt. Kéo tới sát mép trên hoặc dưới màn hình thì các trang tự cuộn.
+• Sao chép phần đang chọn: Ctrl + C, hoặc Ctrl + X để cắt (Mac: ⌘). Sang trang khác, tab
+  khác, nửa màn hình bên kia hoặc bảng vô hạn, đưa con trỏ tới chỗ cần đặt rồi Ctrl + V.
+  Dán được nhiều lần. Hình, đồ thị, công thức dán xong vẫn sửa được như bản gốc.
 • Chọn ngay khi đang viết: cầm Bút, Bút máy, Tô sáng hoặc Đường và hình, nhấn giữ
   yên bút vào ảnh, chữ, nét, khối không gian hoặc hình tô đặc khoảng nửa giây. Thấy
   hiện khung xanh thì thả ra là chọn được. Sau đó kéo trong khung để di chuyển, kéo
@@ -222,11 +231,24 @@ VIẾT
   Hình tô đặc chỉ xóa được bằng Cả nét. Tẩy một phần của khối thì khối tách ra
   thành nét rời. Hình có sẵn, đồ thị, công thức, chữ và ảnh: dùng Chọn rồi nhấn
   thùng rác.
+• Xóa hết trang đang xem: nút cây chổi trong … và trong bảng của Tẩy. App luôn hỏi lại,
+  nhấn Xóa hết mới xóa, còn Enter hay Esc là thôi. Nền giấy, trang PDF bên dưới và các
+  trang khác giữ nguyên; Ctrl + Z để lấy lại. Trên bảng vô hạn, nút này xóa cả phần nằm
+  ngoài màn hình. Muốn có sẵn nút này hay Băng che trên thanh thì mở Cài đặt → Thanh công cụ.
 • Gạch bỏ để xóa: đang cầm Bút hoặc Bút máy, gạch qua lại từ năm lượt trở lên, trùm lên chữ hoặc
   nét cần bỏ. Ctrl + Z để lấy lại, tắt được trong cài đặt bút.
 • Trên bảng xanh và bảng đen, tẩy là bông lau bảng, có tiếng lau khi bật âm thanh bút.
+  Với thanh công cụ kiểu Hộp bút, cục tẩy trong hộp là bông lau bảng ở mọi bảng vô hạn.
 • Laser có viền sáng, thấy rõ trên cả giấy trắng lẫn bảng đen. Nét hiện trong chốc lát rồi mờ dần, không lưu vào bài. Viết liền nhiều nét
   thì các nét chờ nhau và cùng mờ đi.
+• Băng che đáp án (C, nút con mắt gạch chéo): kéo ngang qua một dòng để che dòng đó, kéo chéo
+  để che cả đoạn. Chạm vào băng là mở, dù đang cầm bút, laser, bàn tay hay dùng ngón tay. Chạm
+  nút tròn ở góc để che lại. Khi cầm Băng che, thanh dưới có Mở hết và Che hết cho cả sổ.
+  Dùng Chọn, hoặc nhấn giữ bút lên băng, để dời, kéo dài, đổi màu hay xóa. Đang che thì
+  tẩy không chạm tới nét bên dưới.
+  Mỗi lần mở lại sổ, mọi băng đều che lại. PDF và ảnh xuất ra giống lúc đang xem: che hết
+  rồi xuất thì được đề, mở hết rồi xuất thì được lời giải. Tệp .sotoan có băng che cần
+  bản Sổ Toán mới để mở.
 
 BẢNG VÔ HẠN
 • Mặt bảng: giấy trắng, bảng phấn xanh hoặc bảng phấn đen có hạt phấn li ti. Chọn khi tạo bảng, hoặc đổi
@@ -253,6 +275,9 @@ BẢNG VÔ HẠN
 DỰNG HÌNH
 • Hình mới chèn không có tên đỉnh. Chọn hình rồi nhấn biểu tượng con mắt để hiện
   hoặc ẩn tên điểm.
+• Trục tọa độ (Hình học → Hình phẳng) chỉ có hai mũi tên, chưa ghi tên. Chọn trục rồi
+  nhấn Tên trục để ghi tên trục ngang, trục dọc và gốc theo bài, ví dụ t và v (m/s).
+  Có sẵn Oxy, Otx, Otv, OVp để điền nhanh. Trục vẽ từ bản cũ vẫn giữ x, y, O.
 • Hình học → Không gian → Chóp tứ giác. Chọn Xoay và kéo trên khối để xem
   góc khác. Tắt Xoay để di chuyển hoặc kéo đỉnh. Kéo nút tròn dưới bên phải
   khung chọn để thay đổi kích thước. Nút dấu tích đưa bạn về bút viết.
@@ -308,13 +333,14 @@ LƯU VÀ CHUYỂN MÁY
 
 PHÍM TẮT
 B  Bút           F  Bút máy      M  Tô sáng      L  Đường và hình
+C  Băng che đáp án
 E  Tẩy           V  Chọn         H  Kéo trang    Delete  Xóa đối tượng hoặc trang đã chọn
 Ctrl + C / X / V  Sao chép, cắt, dán phần đã chọn. Dán vào chỗ con trỏ, dán được sang sổ khác
 Ctrl + D  Nhân đôi đối tượng     Ctrl + O  Mở tệp     Ctrl + S  Sao lưu
 Ctrl + Tab  Sang tab kế tiếp     Ctrl + W  Đóng tab đang mở
 Ctrl + Z / Ctrl + Y  Hoàn tác / Làm lại          Page Up / Down  Đổi trang
 Ctrl và +, −, 0  Phóng to, thu nhỏ, về 100%       P  Bút chì
-Dùng tạm một công cụ: giữ phím của nó (B F P M L E V H), làm việc cần làm rồi thả ra
+Dùng tạm một công cụ: giữ phím của nó (B F P M L E V H C), làm việc cần làm rồi thả ra
 là về công cụ cũ. Ví dụ đang viết, giữ E để tẩy. Nhấn nhanh rồi thả thì đổi hẳn.
 Giữ H rồi rê chuột là kéo trang, không cần nhấn chuột.
 Vòng thu phóng: giữ H, hoặc cầm Bàn tay rồi nhấn giữ chuột hay bút, và để yên khoảng 0,35 giây.
@@ -348,7 +374,7 @@ node wheel.test.cjs, vòng thu phóng bằng node handwheel.test.cjs, vẫy bút
 node pencil.test.cjs, giá sách, giao diện và cỡ kẻ bằng node shelf.test.cjs, bảng vô hạn bằng node board.test.cjs,
 đường và hình bằng node figures.test.cjs, ghép cạnh thành khối bằng
 node sketch.test.cjs, xoay và độ dày nét bằng node turn.test.cjs,
-bút laser bằng node laser.test.cjs, tẩy bằng node eraser.test.mjs và
+bút laser bằng node laser.test.cjs, băng che bằng node tape.test.cjs, tẩy bằng node eraser.test.mjs và
 node eraser.test.cjs, thanh trang bằng node pages.test.cjs, tab bằng node tabs.test.cjs, con trỏ bằng
 node cursors.test.cjs, bút máy bằng node nib.test.mjs và node fountain.test.cjs.
 Trên Mac, npm run build tạo chromium/Sổ Toán.app, npm run build -- --browser tạo SoToan.app dùng trình duyệt. Trên Windows, dùng npm run zip:mac để tạo SoToan-Mac.zip.

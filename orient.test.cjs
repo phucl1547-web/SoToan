@@ -26,11 +26,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pat
     const before=await saved();await turn('all-wide');b=await saved();assert.equal(b.length,27);assert(b.every(g=>size(g)==='1600x1236'));assert(b.every((g,i)=>g.objs.length===before[i].objs.length));assert(low(b[1])<=1236)
     await run('add');b=await saved();assert.equal(b.length,28);assert(b.every(g=>g.w===1600));await run('undo');await run('undo');await wait(300);assert.deepEqual(await saved(),before)
     await p.reload();await ready();assert.deepEqual(await saved(),before);console.log('long notebook ok')
-    // PDF pages keep their shape; an exported page lies as it does on the screen
+    // PDF pages keep their shape; an exported page lies as it does on the screen, and one of a PDF is the original
     const dir=fs.mkdtempSync(os.tmpdir()+'/st-'),doc=await PDFDocument.create();doc.addPage([400,560]);fs.writeFileSync(dir+'/a.pdf',await doc.save())
     const [ch]=await Promise.all([p.waitForEvent('filechooser'),run('import')]);await ch.setFiles(dir+'/a.pdf');await p.waitForFunction(()=>document.querySelectorAll('#pages canvas').length===1,null,{timeout:20000});await saved()
     await run('add');await wait(200);await turn('one-wide');b=await saved();assert.deepEqual(b.map(size),['1000x1400','1600x1236']);await run('prev');await wait(300);await p.mouse.click(1490,890);await p.locator('#pageBar [data-c=paper]').click();assert.equal(await p.locator('[data-lie]').count(),0)
     const [d]=await Promise.all([p.waitForEvent('download',{timeout:30000}),run('pdf')]);await d.saveAs(dir+'/b.pdf');const made=await PDFDocument.load(fs.readFileSync(dir+'/b.pdf')),[x,y]=made.getPages().map(g=>g.getSize())
-    assert(Math.round(x.width)===595&&x.height>x.width&&Math.round(y.width)===952&&Math.round(y.height)===735,JSON.stringify([x,y]));assert.deepEqual(errors,[]);console.log('pdf ok')
+    assert(x.width===400&&x.height===560&&Math.round(y.width)===952&&Math.round(y.height)===735,JSON.stringify([x,y]));assert.deepEqual(errors,[]);console.log('pdf ok')
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

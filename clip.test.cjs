@@ -34,6 +34,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pat
     const own=g.find(o=>o.img);assert.notEqual(own.img,pic.img);assert(s.pics.includes(own.img)&&s.pics.includes(pic.img));assert(g.every(o=>!o.packed&&o.x>=0&&o.x+o.w<=1001),'on the page');console.log('pages ok')
     // Copied on the page and back. In a field the text is meant, not the selection
     await K.press(M+'+c');await p.evaluate(()=>{const i=document.createElement('input');i.id='typed';document.body.append(i);i.focus()});await K.press(M+'+v');assert.equal(await p.locator('#typed').inputValue(),'');await p.evaluate(()=>document.querySelector('#typed').remove());assert.equal((await all()).books.B[0].length,3)
+    // It lands on the page under the pointer, also when that is not the one being written on
+    await p.keyboard.press('Escape');await run('add');await wait(400);for(let i=0;i<5;i++)await run('minus');await p.locator('#stage').evaluate(e=>e.scrollTop=0);await wait(400);await run('p1');await wait(500);await p.locator('#stage').evaluate(e=>e.scrollTop=0);await wait(400)
+    {const l=await p.locator('.leaf').first().boundingBox();await p.mouse.move(l.x+l.width/2,Math.max(l.y,60)+160);await K.press(M+'+v');const q=(await all()).books.B;assert.deepEqual(q.map(g=>g.length),[6,0],'the page under the pointer');await K.press('Control+z');await run('fit');await wait(300);assert.deepEqual((await all()).books.B.map(g=>g.length),[3,0])}
     // Something else in the clipboard, or damaged
     for(const t of ['nope','[]','[{"kind":"stroke","color":"#000000","pts":[[1,2]]}]','[{"kind":"image","color":"#000000","x":1,"y":1,"w":9,"h":9,"img":"00000000-0000-0000-0000-000000000000"}]'])await p.evaluate(t=>{const d=new DataTransfer();d.setData('application/x-sotoan',t);document.dispatchEvent(new ClipboardEvent('paste',{clipboardData:d,bubbles:true,cancelable:true}))},t),await wait(150)
     assert.equal((await all()).books.B[0].length,3,'nothing damaged gets in')

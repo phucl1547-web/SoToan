@@ -20,7 +20,7 @@ Sổ tay Toán học ngoại tuyến cho Windows và macOS. Bạn có thể mở
 1. Mở sổ mẫu, chọn **Chọn** rồi nhấn vào hình chóp ở trang đầu. Bật **Xoay** và kéo hình để quan sát các cạnh khuất.
 2. Tắt **Xoay**, kéo đỉnh S và xem hai trung điểm M, N di chuyển theo. Để dựng thêm một điểm, chọn **Dựng → Trung điểm** rồi chạm vào hai đỉnh.
 3. Chuyển sang **Bút** để viết lời giải. Trong **Cài đặt → Bút**, chỉnh độ mượt từ 0 đến 100% hoặc bật **Giữ góc nhọn** trong mục **Ổn định nét**.
-4. Nhấn **+** để thêm trang. Mở **Đồ thị** và nhập `x^2 - 2x - 3; x + 1` để vẽ hai hàm trên cùng hệ trục. Dùng **Công thức** để chèn LaTeX, ví dụ `\frac{-b\pm\sqrt{b^2-4ac}}{2a}`.
+4. Cuộn xuống cuối sổ để tự thêm một trang cùng kiểu giấy, hoặc nhấn **+** để chèn trang ngay sau trang đang viết. Mở **Đồ thị** và nhập `x^2 - 2x - 3; x + 1` để vẽ hai hàm trên cùng hệ trục. Dùng **Công thức** để chèn LaTeX, ví dụ `\frac{-b\pm\sqrt{b^2-4ac}}{2a}`.
 
 Để giải đề có sẵn, chọn **Mở tệp** rồi chọn PDF. Sổ Toán tạo một sổ mới và giữ nguyên tệp gốc. Bạn có thể viết, tô sáng, chèn ảnh và dùng bút laser khi trình chiếu.
 

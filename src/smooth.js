@@ -32,11 +32,13 @@ function corner(raw,i,left,right,reach){
   while(b<right&&distance(b)<reach)b++
   return turn(raw,i,a,b)<.55
 }
-export function smooth(raw,radius,from=0){
+// Samples at or beyond stable are the stabilizer's temporary tail. Include
+// them in the fit for display, but never freeze points that depend on them.
+export function smooth(raw,radius,from=0,stable=raw.length){
   const options=typeof radius==='object'?radius:null
   const n=raw.length,pts=[];let done=from
   const {scale=1,level=60,times}=options||{}
-  if(options&&level===0)return {pts:raw.slice(from).map(p=>p.slice()),done:n}
+  if(options&&level===0)return {pts:raw.slice(from).map(p=>p.slice()),done:stable}
   const gap=i=>Math.hypot(raw[i][0]-raw[i-1][0],raw[i][1]-raw[i-1][1])
   for(let i=from;i<n;i++){
     const r=options?radiusAt(raw,i,scale,level,times):radius
@@ -46,7 +48,7 @@ export function smooth(raw,radius,from=0){
     while(j>0&&more(back,i-j)){back+=gap(j);near.push([-back,--j])}
     while(k<n-1&&more(front,k-i)){front+=gap(++k);near.push([front,k])}
     // With varying radii only a contiguous settled prefix can be frozen.
-    if(i===done&&!more(front,k-i))done=i+1
+    if(i===done&&k<stable&&!more(front,k-i))done=i+1
     let span=Math.min(back,front)
     for(const [d,index] of near){
       if(Math.abs(d)<span&&corner(raw,index,j,k,Math.min(6/scale,r*.7)))span=Math.abs(d)

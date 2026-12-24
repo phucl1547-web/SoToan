@@ -247,6 +247,7 @@ export function attach(o,segs,tol){
   const shift=i=>i>=n0?i+free.length:i
   for(const f of free){const q=[((f.p[0]-o.x)/o.w-.5)/.32,((f.p[1]-o.y)/o.h-.5)/.32,f.near.length?mean(f.near):0];out.pts.push([0,1,2].map(k=>rot[0][k]*q[0]+rot[1][k]*q[1]+rot[2][k]*q[2]))}
   out.aux=out.aux.map(a=>({...a,ids:a.ids.map(shift)}));out.wires=(out.wires||[]).map(([i,j,d])=>[shift(i),shift(j),d])
+  if(out.decor)out.decor=out.decor.map(d=>({...d,ids:d.ids.map(shift)}))
   if(out.tint)out.tint=Object.fromEntries(Object.entries(out.tint).map(([k,v])=>[key(...k.split('-').map(i=>shift(+i))),v]))
   // Joined lines make no point, so later points count only the others
   const points=n0+free.length+o.aux.filter(a=>a.mode!=='join').length,used=new Set([...out.names,...out.aux.map(a=>a.name)]),name=()=>{const n=[...'OHKIMNPQTUVXYZ'].find(n=>!used.has(n))||'';used.add(n);return n}
@@ -301,6 +302,7 @@ export function without(o,{i,j}){
   for(let hit;hit=solo();){
     const [a,at]=hit,down=n=>n>at?n-1:n
     out.aux=out.aux.filter(b=>b!==a).map(b=>({...b,ids:b.ids.map(down)}));out.wires=out.wires.map(([a,b,d])=>[down(a),down(b),d])
+    if(out.decor)out.decor=out.decor.filter(d=>!d.ids.includes(at)).map(d=>({...d,ids:d.ids.map(down)}))
     if(out.tint)out.tint=Object.fromEntries(Object.entries(out.tint).map(([k,v])=>[key(...k.split('-').map(n=>down(+n))),v]))
   }
   return out
