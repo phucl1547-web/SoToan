@@ -1343,7 +1343,7 @@ const pagesOfSetup={
       +opt('Cỡ nút','',seg('size',heights,at.size))+opt('Cạnh màn hình','Cũng có thể kéo thanh tới chỗ khác.',seg('side',{left:'Trái',right:'Phải',top:'Trên',bottom:'Dưới'},at.side))+opt('Vị trí trên cạnh','',seg('spot',{start:'Đầu',middle:'Giữa',end:'Cuối'},at.spot))
     },
     wire(){
-      const {at}=float,set=(k,v,again=true)=>{at[k]=v;float.save();share();hang();floating();float.seat();highlight(true);if(/^(size|side|spot)$/.test(k)&&book&&!board()&&lies())resize();if(again)fillSetup()}
+      const {at}=float,set=(k,v,again=true)=>{at[k]=v;float.save();share();hang();if(k!=='clear'){floating();update()}float.seat();highlight(true);if(/^(size|side|spot)$/.test(k)&&book&&!board()&&lies())resize();if(again)fillSetup()}
       every('[data-full]',b=>{app={...app,bar:kitsOfBar.flat().filter(t=>t===b.dataset.full?!app.bar.includes(t):app.bar.includes(t))};keepApp(app);acts();bars();controls();fillSetup()})
       for(const [k,name] of [['kind','look'],['stuff','stuff'],['size','size'],['dye','dye'],['side','side'],['spot','spot']])every(`[data-${k}]`,b=>set(name,b.dataset[k]))
       every('[data-pick]',b=>set('tools',kits.flat().filter(t=>t===b.dataset.pick?!at.tools.includes(t):at.tools.includes(t))))

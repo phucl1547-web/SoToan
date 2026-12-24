@@ -74,7 +74,7 @@ MỞ ỨNG DỤNG VÀ CÀI ĐẶT
 • Góc trên bên phải có Giá sách, Cài đặt (bánh răng, hoặc Ctrl + ,) và nút đổi giao diện.
   Trang Cài đặt gồm màu giao diện, nút hiện trên thanh công cụ, bút, ổn định nét, lực nhấn, cử chỉ, phím tắt.
   Nút không hiện trên thanh thì nằm trong dấu ba chấm.
-• Trên máy Mac, kéo chỗ trống cạnh ba nút của cửa sổ hoặc chỗ trống ở góc trên bên phải để dời cửa sổ.
+• Trên máy Mac, kéo chỗ trống cạnh ba nút của cửa sổ hoặc chấm báo đã lưu ở góc trên bên phải để dời cửa sổ.
 • Viết tới sát thanh công cụ thì thanh tan đi để viết tiếp bên dưới, dừng bút một lúc thì hiện lại.
 
 GIAO DIỆN ĐƠN GIẢN

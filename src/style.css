@@ -305,14 +305,14 @@ body.readOnly #divider,body.readOnly #writing{visibility:hidden}
 .inset:not(.full) body:not(.simple) #tabs{padding-left:78px}.inset:not(.full) .simple .lid:first-child{padding-left:92px}
 /* What is not a tab or a button is a handle. The handles are elements of their own that come after the tabs: tabs that are
    scrolled out of sight must not cut into them, and nothing drawn over a tab may take its clicks */
-.inset body:not(.simple) #tabs,.inset #title,.inset #lights,.inset #tabGap,.inset #rest,.inset #shelf:before{-webkit-app-region:drag}.inset :is(#strip,.tab,#openTab,#splitView,:is(#plain,#shelves,#gear),#leaves,#title input,#pop,dialog,#setup .card,#shelf button,#shelf input){-webkit-app-region:no-drag}
-#lights,#tabGap,#rest{display:none}#openTab,#splitView{flex-shrink:0}.inset #tabGap{display:block;order:1;flex:1 0 120px;align-self:stretch}.inset body:not(.simple) :is(#title,:is(#plain,#shelves,#gear)){order:2;margin-left:0}
-.inset .simple #tabGap{display:none}.inset .simple #rest{display:block;position:absolute;inset:0}.inset .simple .lid+.lid{order:2}.inset:not(.full) #lights{display:block;position:absolute;left:0;top:0;width:76px;height:36px}.inset:not(.full) .simple #lights{left:14px;top:24px;width:90px;height:35px}
+.inset body:not(.simple) #tabs,.inset #title,.inset #lights,.inset #tabGap,.inset #shelf:before{-webkit-app-region:drag}.inset :is(#strip,.tab,#openTab,#splitView,:is(#plain,#shelves,#gear),#leaves,#title input,#pop,dialog,#setup .card,#shelf button,#shelf input){-webkit-app-region:no-drag}
+#lights,#tabGap{display:none}#openTab,#splitView{flex-shrink:0}.inset #tabGap{display:block;order:1;flex:1 0 120px;align-self:stretch}.inset body:not(.simple) :is(#title,:is(#plain,#shelves,#gear)){order:2;margin-left:0}
+.inset .simple #tabGap{display:none}.inset .simple .lid+.lid{order:2}.inset:not(.full) #lights{display:block;position:absolute;left:0;top:0;width:76px;height:36px}.inset:not(.full) .simple #lights{left:14px;top:24px;width:90px;height:35px}
 .inset:not(.full) #shelf{padding-top:30px}.inset #shelf:before{content:"";position:absolute;left:0;right:0;top:0;height:30px}.inset.full #shelf:before{display:none}
 /* On a chalkboard the eraser is a felt one */
 :is([data-ground=green],[data-ground=black]) :is([data-c=erase],[data-c=rub-whole])>svg{background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='6' width='18' height='7' rx='2'/%3E%3Cpath d='M4.500 13v3.500a1.500 1.500 0 0 0 1.500 1.500h12a1.500 1.500 0 0 0 1.500-1.500V13M8.500 15.500v0M12 15.500v0M15.500 15.500v0'/%3E%3C/svg%3E") center/contain no-repeat}:is([data-ground=green],[data-ground=black]) :is([data-c=erase],[data-c=rub-whole])>svg>*{display:none}
-/* What is spare beside the state of saving moves the window as well. Neither handle is wider than the bar is high */
-#spare{display:none}.inset #spare{display:block;flex:0 0 28px}
+/* On the right only the light of saving moves the window: it is no button */
+.inset .simple #title{align-self:stretch;display:flex;align-items:center;margin-bottom:-5px;padding-bottom:5px}
 /* ---- The page of settings */
 #setup{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:44px 18px 18px;background:#102f4152}#setup[hidden]{display:none}
 #setup .card{display:grid;grid-template-columns:196px 1fr;width:min(820px,100%);height:min(640px,100%);border-radius:20px;overflow:hidden;background:var(--panel);color:var(--fg);box-shadow:var(--shadow),0 30px 80px #0f283447}
