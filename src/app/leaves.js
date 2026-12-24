@@ -11,7 +11,7 @@ import {$,all,app,base,board,book,busy,clamp,construction,cost,covered,gesture,h
 import {close,hint,sized,toast} from './panels.js'
 import {dirty,record} from './history.js'
 import {ctx,draw,overlay,setting,showing,stickTapes} from './canvas.js'
-import {arrive,camera,farthest,fix,inHand,keepCamera,leastPage,mini,piecewise,slow} from './camera.js'
+import {arrive,camera,farthest,fix,inHand,keepCamera,leastPage,mini,piecewise,slice,slow} from './camera.js'
 import {halves} from './pair.js'
 import {placeSoon} from './books.js'
 import {cursor} from './tool.js'
@@ -96,7 +96,10 @@ function syncLeaves(){
 // tidying up, so its canvas serves the next page, or gives the memory back at once
 const idleStills=[]
 export function shed(l){
-  const c=l.still;l.still=l.drawn=null;if(!c)return
+  const c=l.still;l.still=l.drawn=null;giveBack(c)
+}
+function giveBack(c){
+  if(!c)return
   c.remove();if(idleStills.length<1)idleStills.push(c);else c.width=c.height=0
 }
 function still(l,w,h){
@@ -132,11 +135,24 @@ async function paintNext(){
   const p=l.p
   const r=ratioOf(p)
   await bring(p).then(()=>prepare(p,r)).catch(console.error)
-  if(l.p===p&&!p.away&&l.near&&l!==seat){
-    const c=still(l,...pictureOf(p,r))
-    tape.lay(l.el,p);c.scale(r,r);sheet(c,p);l.drawn=p;l.ratio=r;pinNear();F.evict(12,45e6)
+  if(l.p===p&&!p.away&&l.near&&l!==seat)drawAside(l,p,r);else requestAnimationFrame(paintNext)
+}
+// A page full of ink takes longer to draw than a frame lasts. So it is drawn a piece at a time beside the page, between
+// the frames, and only shown when it is finished. If anything changes meanwhile it is left, and begun again.
+function drawAside(l,p,r){
+  const [w,h]=pictureOf(p,r),c=idleStills.pop()||document.createElement('canvas'),was=rev,g=(c.width=w,c.height=h,c.getContext('2d'))
+  const size=Math.max(256,Math.ceil(Math.sqrt(w*h/48))),todo=[];for(let y=0;y<h;y+=size)for(let x=0;x<w;x+=size)todo.push({x:x/r,y:y/r,w:Math.min(size,w-x)/r,h:Math.min(size,h-y)/r})
+  // Whatever wants the page drawn anew sets `drawn` to null, also in between
+  l.drawn=c
+  const step=()=>{
+    const same=l.drawn===c&&l.p===p&&l.near&&l!==seat&&rev===was&&loaded(p)&&Math.abs(ratioOf(p)-r)<=.01
+    if(!same||gesture&&gesture.type!=='pan'&&!gesture.grab){if(l.drawn===c)l.drawn=null;giveBack(c);return void requestAnimationFrame(paintNext)}
+    const t=performance.now();do fix(g,p,r,todo.shift());while(todo.length&&performance.now()-t<slice)
+    if(todo.length)return void requestAnimationFrame(step)
+    const old=l.still;l.still=c;exact(c,p);l.el.prepend(c);giveBack(old)
+    tape.lay(l.el,p);l.drawn=p;l.ratio=r;pinNear();F.evict(12,45e6);requestAnimationFrame(paintNext)
   }
-  requestAnimationFrame(paintNext)
+  step()
 }
 // Setting the size empties a canvas and makes a new one of up to 100 MB, even if the size stays
 function fitCanvas(c,w,h){
@@ -201,7 +217,7 @@ function anchored(change,cx,cy){
 let smooths=0
 function relayout(){
   clearTimeout(smooths);put.slicing++
-  if(cost<6||!onPaper||onPaper.key!==setting(pg())||seat!==leaves[idx])return layout()
+  if(cost<1.5||!onPaper||onPaper.key!==setting(pg())||seat!==leaves[idx])return layout()
   const w=pageWidth();put.scale=w/pg().w;spreadOut();sized(Math.round(zoom*100)+'%')
   for(const c of [base,live,...leaves.map(l=>l.still)])if(c)exact(c,c===base||c===live?pg():c.parentNode.leaf.p)
   overlay();smooths=setTimeout(resettle,140)

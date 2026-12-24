@@ -59,3 +59,15 @@ test('a board that moves is pushed along, and is pixel for pixel what a new draw
   // Enlarged, and sharp once it rests
   await p.keyboard.down('Control');for(let i=0;i<6;i++){await p.mouse.wheel(0,-60);await wait(16)}await p.keyboard.up('Control');await wait(900);assert.equal(await grab('landed'),0);await p.evaluate(()=>document.querySelector('#sheet').dispatchEvent(new Event('contextrestored')));await wait(250);await grab('anew');assert(await off('landed','anew')<60,'sharp again')
 })
+test('a page drawn in pieces beside the others is whole, and is what the page in hand looks like',{width:1100,height:800,deviceScaleFactor:2},async({p,run,wait,ready,choose})=>{
+  const {zipSync,strToU8}=require('fflate'),page=n=>({w:1000,h:700,paper:'grid',objs:Array.from({length:700},(_,i)=>({kind:'stroke',color:['#12313f','#c0392b','#2060cf'][(i+n)%3],size:i%9?3:12,smooth:true,marker:i%41===0,pts:Array.from({length:22},(_,k)=>[40+i%28*33+k*1.5,40+(i/28|0)*25+9*Math.sin(k/2+i+n),.6+.4*Math.sin(k)])}))})
+  await choose('import','p.sotoan',Buffer.from(zipSync({'book.json':strToU8(JSON.stringify({id:'11111111-2222-4333-8444-555555555555',title:'P',pages:[0,1,2].map(page)}))})),'application/zip')
+  await p.waitForFunction(()=>document.querySelectorAll('.leaf').length===3);await ready();await p.evaluate(()=>document.querySelector('#stage').scrollTop=0);await wait(900)
+  const still=()=>p.evaluate(()=>{const c=[...document.querySelectorAll('.leaf')][1].querySelector(':scope>canvas');if(!c)return false;const d=document.createElement('canvas');d.width=c.width;d.height=c.height;const g=d.getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0);window.aside=g.getImageData(0,0,d.width,d.height);return true})
+  await p.waitForFunction(()=>[...document.querySelectorAll('.leaf')][1].querySelector(':scope>canvas'));await wait(400);assert(await still(),'the next page has a picture')
+  // The pen comes down on it: now it is drawn as the page in hand, all of it anew
+  await run('pen');await p.evaluate(()=>[...document.querySelectorAll('.leaf')][1].scrollIntoView({block:'center'}));await wait(700)
+  await p.evaluate(()=>document.querySelector('#sheet').dispatchEvent(new Event('contextrestored')));await wait(400)
+  const off=await p.evaluate(()=>{const s=document.querySelector('#sheet'),l=s.closest('.leaf'),d=document.createElement('canvas');d.width=s.width;d.height=s.height;const g=d.getContext('2d',{willReadFrequently:true});g.drawImage(s,0,0);const a=g.getImageData(0,0,d.width,d.height).data,b=window.aside;if(b.width!==d.width||b.height!==d.height)return 'other size';let n=0,ink=0;for(let i=0;i<a.length;i+=4){if(Math.abs(a[i]-b.data[i])>40||Math.abs(a[i+2]-b.data[i+2])>40)n++;if(a[i]<120)ink++}return {second:[...document.querySelectorAll('.leaf')].indexOf(l)===1,n,ink}})
+  assert(off.second&&off.ink>20000&&off.n<60,'the same picture '+JSON.stringify(off))
+})

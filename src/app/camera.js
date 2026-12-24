@@ -42,7 +42,7 @@ export function fix(c,p,k,a,skip=null){
   const x=Math.floor(a.x*k),y=Math.floor(a.y*k),w=Math.ceil((a.x+a.w)*k)-x,h=Math.ceil((a.y+a.h)*k)-y
   c.save();c.setTransform(1,0,0,1,0,0);c.beginPath();c.rect(x,y,w,h);c.clip();c.setTransform(k,0,0,k,0,0);sheet(c,p,skip,{x:x/k,y:y/k,w:w/k,h:h/k});c.restore()
 }
-export const slow=12,slice=5
+export const slow=12,slice=4
 export function piecewise(c,w,h,part,still,done){
   const id=++put.slicing,size=Math.max(256,Math.ceil(Math.sqrt(w*h/48))),todo=[];for(let y=0;y<h;y+=size)for(let x=0;x<w;x+=size)todo.push([x,y,Math.min(size,w-x),Math.min(size,h-y)])
   let spent=0

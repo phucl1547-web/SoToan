@@ -37,8 +37,8 @@ export function popup(el,html){
   // What was said before must not lie over the menu
   if(!busy&&!$('#toast button'))$('#toast').hidden=true
   pop.innerHTML=html;pop.hidden=false;pop.dataset.look=simple()?float.at.look:'';update();sized($('[data-c=fit]').textContent)
-  // One panel at a time
-  if(el.closest('#float'))float.set(false)
+  // One panel at a time. Closing one that is closed would only lay out the bar anew
+  if(float.open&&el.closest('#float'))float.set(false)
   const side=hangUp(el)
   if(again)pop.scrollTop=y;else unfold(pop,side)
 }

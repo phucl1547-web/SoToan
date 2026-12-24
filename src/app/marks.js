@@ -105,7 +105,7 @@ export function listen(){
   $('#float').addEventListener('click',e=>{
     const b=e.target.closest('[data-c]');if(!b)return
     if(b.dataset.c===mode&&adjustable(mode)&&!selected){e.stopPropagation();close();float.set(!float.open,true)}
-    else if(!/^(undo|redo)$/.test(b.dataset.c))float.set(false)
+    else if(float.open&&!/^(undo|redo)$/.test(b.dataset.c))float.set(false)
   })
   document.addEventListener('pointerdown',e=>{if(simple()&&float.open&&!e.target.closest('#float,#dock,#pop,dialog'))float.set(false)},true)
 }
