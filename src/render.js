@@ -2,7 +2,7 @@ import {upright,lying} from './orient.js'
 import {geometry,makeGeo,thickness,view} from './geo.js'
 import {graph} from './math.js'
 import {handles} from './smooth.js'
-import {canvas,load,img,evict,loadPdfSharp} from './files.js'
+import {canvas,load,sharp,img,evict,loadPdfSharp} from './files.js'
 import {each} from './runs.js'
 import {points,pack} from './pack.js'
 import {pattern,tips,tipSize,touches} from './figures.js'
@@ -345,10 +345,13 @@ function leaf(c,p,skip,area){
   for(const o of p.objs)if(o.kind!=='tape'&&!hidden.has(o)&&(!area||touchesArea(o,area)))object(c,o)
   c.restore()
 }
-export async function prepare(p){
-  if(p.bg)await load(p.bg)
-  for(const o of p.objs)if(o.img)await load(o.img)
+// `ratio`: how many pixels one unit of the page has on the screen. Without it pictures are read in full
+export async function prepare(p,ratio=Infinity){
+  if(p.bg)await load(p.bg,p.w*ratio)
+  for(const o of p.objs)if(o.img)await load(o.img,o.w*ratio)
 }
+// Is any picture here that should be sharper for that?
+export const coarse=(p,ratio)=>!!p.bg&&!!img(p.bg)&&!sharp(p.bg,p.w*ratio)||p.objs.some(o=>o.img&&img(o.img)&&!sharp(o.img,o.w*ratio))
 export async function render(p,scale=Math.min(2,3200/p.h)){
   // The picture kept of a PDF page is made for the screen; what leaves the app is drawn anew from the PDF itself
   if(p.pdf&&p.num&&p.w*scale>1280)await loadPdfSharp(p,p.w*scale).catch(()=>{})

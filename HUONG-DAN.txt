@@ -68,6 +68,15 @@ BẮT ĐẦU
 • Nền giấy: chấm, ô vuông, kẻ ngang hoặc trắng. Cỡ kẻ có Nhỏ, Vừa, Lớn, hoặc kéo thanh
   trượt, nhập số mm (tính theo trang rộng 210 mm). Dùng nền này cho cả sổ đổi mọi trang,
   trừ trang PDF. Trang thêm mới theo cỡ của trang đang xem.
+• Khi mở PDF, ứng dụng hỏi muốn Chỉ đọc hay Viết lên PDF. Đánh dấu Luôn mở như vậy để khỏi
+  hỏi lại; đổi trong Cài đặt → Chung → Khi mở PDF.
+  - Chỉ đọc: mở ngay trong một tab riêng, nhẹ máy, không có bút. Có thu phóng, tìm chữ, số trang.
+    Nút Mục lục mở danh sách chương, phụ lục. Nhấn vào liên kết trong trang (mục lục, công thức,
+    hình, tài liệu tham khảo của tệp LaTeX) để tới đúng chỗ, nút Về chỗ vừa đọc đưa trở lại.
+    Cắt vùng rồi nhấn Sao chép để dán vào sổ khác. Nhấn Viết lên PDF để biến thành sổ viết được.
+  - PDF đặt cạnh trang viết cũng có mục lục và liên kết như vậy, trừ PDF thêm bằng bản cũ.
+• Nút mũi tên lên xuống khóa cuộn ngang: trang chỉ lên xuống, không trôi sang bên. Thu phóng vẫn
+  như thường. Mỗi sổ nhớ khóa của mình; PDF bên cạnh có khóa riêng trên thanh của nó.
 • Mở tệp → PDF tạo một sổ riêng. Viết trực tiếp lên trang đề, tệp gốc
   được giữ nguyên. Chọn Ảnh hoặc dán ảnh bằng Ctrl + V để chèn vào bài.
 • Nhấn biểu tượng hai mũi tên ở góc trên để ẩn thanh công cụ. Esc để trở lại.
@@ -316,6 +325,7 @@ DỰNG HÌNH
   Dùng Chọn → Sửa để đổi nội dung văn bản, đồ thị hoặc công thức.
 
 LƯU VÀ CHUYỂN MÁY
+• Đèn ở góc trên bên phải: xanh là đã lưu, vàng là đang lưu. Chưa lưu được thì có chữ báo.
 • Chờ trạng thái Đã lưu trên máy. Tự lưu dùng IndexedDB trong hồ sơ Edge
   riêng ở %LOCALAPPDATA%\SoToan\DuLieu. Mở bằng SoToan.exe mỗi lần để dùng
   cùng hồ sơ. Không xóa hồ sơ khi chưa sao lưu. Chỉ mở một cửa sổ để chỉnh sửa.

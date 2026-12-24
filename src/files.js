@@ -222,6 +222,25 @@ export const sharp=(id,px)=>thumbs.has(id)&&thumbs.get(id).width>=Math.min(px,na
 // A photo seen from far away is decoded small: the full one can take 50 MB
 // The thumbnail and the page can request the same bitmap concurrently.
 const decoding=new Map()
+// A page of a PDF at just the width it is shown at, as a canvas of its own that is given back when the page goes out of
+// sight. `natural` is the width of the stored picture; where that is too coarse the page is drawn from the PDF itself
+// The canvases go round: pictures that are merely dropped stay in memory, hundreds of megabytes of them, until the
+// browser tidies up. For the same reason they are drawn in ordinary memory and not by the graphics chip.
+const sheets=[],plainCtx=c=>c.getContext('2d',{willReadFrequently:true})
+const freshSheet=(w,h)=>{const c=sheets.pop()||document.createElement('canvas');c.width=w;c.height=h;return c}
+export function giveUp(c){c.width=c.height=0;if(sheets.length<6)sheets.push(c)}
+export async function pageAt(s,px,natural=0){
+  if(s.bg&&!(s.pdf&&natural&&px>natural*1.12)){
+    const im=await createImageBitmap(await blob(s.bg));natural=im.width
+    if(s.pdf&&px>natural*1.12)im.close()
+    else{
+      const w=px<natural*.95?px:natural;let fit=im
+      try{if(w!==natural)fit=await createImageBitmap(im,{resizeWidth:w,resizeHeight:Math.max(1,Math.round(w*im.height/im.width)),resizeQuality:'high'});const c=freshSheet(fit.width,fit.height);plainCtx(c).drawImage(fit,0,0);return {c,natural}}
+      finally{im.close();if(fit!==im)fit.close()}
+    }
+  }
+  return {c:await drawPdfPage(s.pdf,s.num,px,freshSheet),natural}
+}
 export async function load(id,px=Infinity){
   while(!sharp(id,px)){
     if(decoding.has(id)){await decoding.get(id);continue}
@@ -241,7 +260,7 @@ async function decode(id,px){
   let im=await createImageBitmap(await blob(id));natural.set(id,im.width)
   if(px<im.width*.75){
     const full=im
-    try{im=await createImageBitmap(full,{resizeWidth:Math.max(1,Math.ceil(px)),resizeHeight:Math.max(1,Math.ceil(px*full.height/full.width)),resizeQuality:'medium'})}
+    try{im=await createImageBitmap(full,{resizeWidth:Math.max(1,Math.ceil(px)),resizeHeight:Math.max(1,Math.ceil(px*full.height/full.width)),resizeQuality:'high'})}
     finally{full.close()}
   }
   return cacheImage(id,im,natural.get(id))?im:img(id)
@@ -312,11 +331,13 @@ export async function restore(file){
   for(const p of [...b.pages,...Array.isArray(b.slides)?b.slides:[]])if(p&&p.from!==undefined&&!page(p.from))delete p.from
   const uuid=/^[a-f0-9-]{36}$/
   if(b.slides!==undefined){
-    if(!Array.isArray(b.slides)||!b.slides.length||b.slides.length>800||
-      !b.slides.every(s=>s&&valid(s.w)&&valid(s.h)&&typeof s.bg==='string'&&uuid.test(s.bg)&&(s.pdf===undefined||typeof s.pdf==='string'&&uuid.test(s.pdf)&&Number.isInteger(s.num)&&s.num>=1&&s.num<1e6)))throw Error('Tài liệu tham chiếu không hợp lệ')
+    if(!Array.isArray(b.slides)||!b.slides.length||b.slides.length>longest||
+      !b.slides.every(s=>s&&valid(s.w)&&valid(s.h)&&(s.bg===undefined?!!s.pdf:typeof s.bg==='string'&&uuid.test(s.bg))&&(s.pdf===undefined||typeof s.pdf==='string'&&uuid.test(s.pdf)&&Number.isInteger(s.num)&&s.num>=1&&s.num<1e6)))throw Error('Tài liệu tham chiếu không hợp lệ')
     const r=b.reader||{}
-    b.reader={open:r.open!==false,linkedScroll:r.linkedScroll===true,ratio:r.ratio>=25&&r.ratio<=70?+r.ratio:45,...r.side==='right'&&{side:'right'},zoom:r.zoom>=.4&&r.zoom<=5?+r.zoom:1,index:Number.isInteger(r.index)&&b.slides[r.index]?r.index:0,...Number.isFinite(r.at?.x)&&Number.isFinite(r.at?.y)&&{at:{x:r.at.x,y:r.at.y}}}
+    b.reader={open:r.open!==false,linkedScroll:r.linkedScroll===true,ratio:r.ratio>=25&&r.ratio<=70?+r.ratio:45,...r.side==='right'&&{side:'right'},...r.only===true&&{only:true,open:true},...r.upright===true&&{upright:true},...r.contents===true&&{contents:true},zoom:r.zoom>=.4&&r.zoom<=5?+r.zoom:1,index:Number.isInteger(r.index)&&b.slides[r.index]?r.index:0,...Number.isFinite(r.at?.x)&&Number.isFinite(r.at?.y)&&{at:{x:r.at.x,y:r.at.y}}}
   }else delete b.reader
+  if(b.upright!==true)delete b.upright
+  if(b.slides?.some(s=>!s.bg))b.reader.only=b.reader.open=true
   for(let p of b.pages){
     delete p.key;delete p.pics;delete p.away
     if(p.board||!Number.isInteger(p.slide)||!b.slides?.[p.slide])delete p.slide
@@ -347,13 +368,15 @@ export async function restore(file){
     for(const o of p.objs)if(o.img)o.img=map.get(o.img)
     if(p.board)p.objs=p.objs.map(o=>o.kind==='stroke'?pack(o):o)
   }
-  for(const slide of b.slides||[]){slide.bg=map.get(slide.bg);if(slide.pdf)slide.pdf=map.get(slide.pdf)}
+  for(const slide of b.slides||[]){if(slide.bg)slide.bg=map.get(slide.bg);if(slide.pdf)slide.pdf=map.get(slide.pdf)}
   // Goes to the shelf with the book, see main.js
   const {cover,made,pdf}=b;delete b.cover;delete b.made;delete b.pdf
   b.id=uid();b.index=0;b.shelf={...cover&&{cover:clean(cover,b.id)},...made>0&&made<=Date.now()&&{made},...pdf&&{pdf:true}};return b
 }
 // In-memory cache of open PDF documents and extracted page text for crisp zoom, sharp clips and search
 const pdfDocs=new Map(),pdfTexts=new WeakMap()
+// The PDFs that are not looked at any more are let go, with all that was read from them
+export function closePdfs(but=[]){for(const id of [...pdfDocs.keys()])if(!but.includes(id))dropPdf(id)}
 function dropPdf(id){
   const p=pdfDocs.get(id)
   if(p){pdfDocs.delete(id);p.then(d=>d.destroy()).catch(()=>{})}
@@ -370,10 +393,11 @@ function openPdfDoc(id){
   pdfDocs.set(id,p)
   return p
 }
-async function drawPdfPage(id,num,width){
+async function drawPdfPage(id,num,width,make=canvas){
   const doc=await openPdfDoc(id),page=await doc.getPage(num),base=page.getViewport({scale:1})
-  const viewport=page.getViewport({scale:Math.min(3800/Math.max(base.width,base.height),Math.max(400,width)/base.width)}),c=canvas(viewport.width,viewport.height)
-  await page.render({canvas:c,canvasContext:c.getContext('2d'),viewport}).promise
+  const viewport=page.getViewport({scale:Math.min(3800/Math.max(base.width,base.height),Math.max(200,width)/base.width)}),c=make(Math.ceil(viewport.width),Math.ceil(viewport.height))
+  // Drawn in ordinary memory: what the graphics chip draws it keeps for long, up to a gigabyte after many pages
+  await page.render({canvas:c,canvasContext:plainCtx(c),viewport}).promise
   page.cleanup();return c
 }
 export async function renderPdfPage(id,num,width,type='image/jpeg',quality=.9){
@@ -459,6 +483,54 @@ export async function openPdf(file){
       return out
     }
   }
+}
+// Where a link or a line of the contents leads: the number of the page, and how far down it, from 0 to 1
+async function placeIn(doc,dest){
+  const to=typeof dest==='string'?await doc.getDestination(dest):dest
+  if(!Array.isArray(to)||to[0]==null)return null
+  const i=Number.isInteger(to[0])?to[0]:await doc.getPageIndex(to[0]);if(!(i>=0&&i<doc.numPages))return null
+  const kind=to[1]?.name,y=kind==='XYZ'?to[3]:kind==='FitH'||kind==='FitBH'?to[2]:kind==='FitR'?to[5]:null
+  if(!Number.isFinite(y))return {num:i+1,y:0}
+  const page=await doc.getPage(i+1),v=page.getViewport({scale:1}),[,t]=v.convertToViewportPoint(0,y)
+  return {num:i+1,y:Math.max(0,Math.min(1,t/v.height))}
+}
+// Everything in the contents of a PDF, as deep as five levels: [{title,level,num,y}]
+export async function contentsOf(id){
+  const doc=await openPdfDoc(id),out=[]
+  const visit=async(items,level)=>{for(const it of items){
+    if(out.length>=3000)return
+    const at=it.dest?await placeIn(doc,it.dest).catch(()=>null):null
+    out.push({title:String(it.title||'').replace(/\s+/g,' ').trim()||'…',level,...at})
+    if(level<4&&it.items?.length)await visit(it.items,level+1)
+  }}
+  await visit(await doc.getOutline()||[],0);return out.some(c=>c.num)?out:[]
+}
+// The links on a page, with their place on it in parts of its size: [{x,y,w,h,url}] or [{x,y,w,h,num,at}]
+export async function linksOf(id,num){
+  const doc=await openPdfDoc(id),page=await doc.getPage(num),v=page.getViewport({scale:1}),out=[]
+  for(const a of await page.getAnnotations()){
+    if(a.subtype!=='Link'||!a.rect||out.length>=600)continue
+    const [p,q,r,s]=v.convertToViewportRectangle(a.rect),x=Math.min(p,r)/v.width,y=Math.min(q,s)/v.height,w=Math.abs(r-p)/v.width,h=Math.abs(s-q)/v.height
+    if(!(w>0&&h>0))continue
+    if(a.url){if(/^(https?|mailto):/i.test(a.url))out.push({x,y,w,h,url:a.url});continue}
+    const to=a.dest?await placeIn(doc,a.dest).catch(()=>null):null;if(to)out.push({x,y,w,h,num:to.num,at:to.y})
+  }
+  return out
+}
+// A PDF that is only read: nothing is drawn in advance and only the file itself is kept
+export const longest=5000
+export async function openForReading(file,report){
+  // Copied first, as the parser takes the bytes away
+  const raw=await file.arrayBuffer(),original=new Blob([raw],{type:'application/pdf'}),lib=await feature('pdfReader'),task=lib.getDocument({data:new Uint8Array(raw),useWasm:false,isEvalSupported:false,useSystemFonts:true})
+  try{
+    const doc=await task.promise,sizes=[];if(doc.numPages>longest)throw Error('PDF này quá dài để mở')
+    for(let n=1;n<=doc.numPages;n++){
+      if(n%100===0)report(n,doc.numPages)
+      const {width,height}=(await doc.getPage(n)).getViewport({scale:1});if(!(width>0&&height>0))throw Error('Không đọc được PDF này');sizes.push([width,height])
+    }
+    const pdf=add(original)
+    return {origin:{name:file.name.slice(0,200),print:(doc.fingerprints[0]||'')+':'+doc.numPages},slides:sizes.map(([w,h],i)=>({w:1000,h:Math.max(1,Math.round(1000*h/w)),from:i+1,pdf,num:i+1}))}
+  }finally{await task.destroy().catch(()=>{})}
 }
 // The table of contents, two levels deep: [{title,level,first,last}]
 async function chapters(doc){

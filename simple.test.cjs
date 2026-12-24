@@ -130,7 +130,7 @@ const shot=process.argv[2]
     const look=async(k,s)=>{await p.locator('#float [data-c=more]').click();await p.click('#pop [data-c=dress]');await p.click(`#setup [data-kind=${k}]`);if(s)await p.click(`#setup [data-stuff=${s}]`);await K.press('Escape');await wait(120)}
     assert.equal(await make(),'glass');for(const [k,s,want] of [['case','leather','wood'],['case','tin','metal'],['solid',null,'solid'],['glass',null,'glass']]){await look(k,s);assert.equal(await make(),want);await snap('-tabs-'+want)}
     // The point beside the buttons tells whether all is saved, in words when pointed at
-    assert.equal(await p.locator('#title').getAttribute('data-state'),'saved');assert((await box('#status')).width<20);await p.hover('#title');await wait(300);assert((await box('#status')).width>60)
+    assert.equal(await p.locator('#title').getAttribute('data-state'),'saved');assert((await box('#status')).width<20);await p.hover('#title');await wait(300);assert((await box('#status')).width<20,'the light stays a light')
     await p.reload();await ready();assert.equal(await make(),'glass');await p.click('#plain');await wait(300);assert((await box('main')).y>80);assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('.lid')).display),'contents');await done();console.log('hanging ok')
   }
   try{const bad=(await Promise.allSettled([use(),places(),rest(),dress(),hanging(),home()])).concat(await Promise.allSettled([moving()]),await Promise.allSettled([drawer()])).filter(r=>r.reason);for(const r of bad)console.error(r.reason);if(bad.length)throw Error(bad.length+' failed');console.log('Passed the simple view')}finally{await browser.close()}
