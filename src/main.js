@@ -621,7 +621,11 @@ function besideBar(){
 const lies=()=>leaves.some(l=>wide(l.p))
 const ratioOf=p=>Math.min(3,Math.max(1,pageWidth(p)/p.w*devicePixelRatio),4800/p.h,4800/p.w)
 const loaded=p=>!p.away&&(!p.bg||F.img(p.bg))&&p.objs.every(o=>!o.img||F.img(o.img))
-const pinNear=()=>F.pin([pg(),...leaves.filter(l=>l.near).map(l=>l.p)])
+// The page in hand and those in sight keep their pictures. The others near by are drawn already and need them no more
+const pinNear=()=>{
+  const s=stage.getBoundingClientRect(),seen=l=>{const r=l.el.getBoundingClientRect();return r.bottom>s.top&&r.top<s.bottom}
+  F.pin([pg(),...leaves.filter(l=>l.near&&seen(l)).map(l=>l.p)])
+}
 // Of a long notebook only the pages round this one are held in memory, see files.js
 const reachable=5
 async function bring(p){const b=book;await F.fill(b,[p])}
@@ -681,7 +685,7 @@ function syncLeaves(){
 const idleStills=[]
 function shed(l){
   const c=l.still;l.still=l.drawn=null;if(!c)return
-  c.remove();if(idleStills.length<2)idleStills.push(c);else c.width=c.height=0
+  c.remove();if(idleStills.length<1)idleStills.push(c);else c.width=c.height=0
 }
 function still(l,w,h){
   if(!l.still){l.still=idleStills.pop()||document.createElement('canvas');l.el.prepend(l.still)}
@@ -709,7 +713,7 @@ async function paintNext(){
   if(gesture&&gesture.type!=='pan'&&!gesture.grab){setTimeout(paintNext,120);return}
   let l
   for(const item of leaves){
-    if(!item.near||item===seat||l&&Math.abs(l.i-idx)<=Math.abs(item.i-idx))continue
+    if(!item.near||item===seat||l&&Math.abs(l.i-(eye??idx))<=Math.abs(item.i-(eye??idx)))continue
     if(item.drawn!==item.p||Math.abs(item.ratio-ratioOf(item.p))>.01)l=item
   }
   if(!l){painting=false;return}
@@ -718,7 +722,7 @@ async function paintNext(){
   await bring(p).then(()=>prepare(p,r)).catch(console.error)
   if(l.p===p&&!p.away&&l.near&&l!==seat){
     const c=still(l,...pictureOf(p,r))
-    tape.lay(l.el,p);c.scale(r,r);sheet(c,p);l.drawn=p;l.ratio=r;F.evict()
+    tape.lay(l.el,p);c.scale(r,r);sheet(c,p);l.drawn=p;l.ratio=r;pinNear();F.evict(12,45e6)
   }
   requestAnimationFrame(paintNext)
 }
@@ -830,6 +834,13 @@ function activate(i){
   clearTimeout(indexTimer);indexTimer=setTimeout(dirty,700,false)
 }
 // The page in the middle of the view becomes the current one while scrolling
+// Pages that only roll past are not made ready for writing: that copies each of them to the graphics chip, which keeps
+// hundreds of megabytes of them. It waits until the paper is slow or rests; the pen takes the page it comes down on anyway.
+let eye=null,rolled={top:0,at:0},rests=0
+function rolling(){
+  const now=performance.now(),top=stage.scrollTop,ms=now-rolled.at,fast=ms<120&&Math.abs(top-rolled.top)/Math.max(ms,8)>.9
+  rolled={top,at:now};return fast
+}
 function look(){
   looking=0
   // Moving the canvases to another page takes a moment, so that waits until the paper is let go
@@ -838,7 +849,9 @@ function look(){
   const s=stage.getBoundingClientRect(),a=seat.el.getBoundingClientRect()
   if(a.top>=s.top-1&&a.bottom<=s.bottom+1)return
   if((selected||construction)&&a.bottom>s.top+40&&a.top<s.bottom-40)return
-  activate(leafAt(s.top+s.height/2).i)
+  const i=leafAt(s.top+s.height/2).i;eye=i;clearTimeout(rests)
+  if(rolling()){rests=setTimeout(lookSoon,140);return}
+  eye=null;activate(i)
 }
 // Only a downward input may extend the book. Opening, zooming and following a
 // slide can also scroll to the bottom. Keep the paper under the pen in place.

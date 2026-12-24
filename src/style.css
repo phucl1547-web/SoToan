@@ -366,5 +366,5 @@ body.readTab #readerBar [data-c=refCut]{margin-left:auto}
 #mini{position:absolute;top:14px;right:20px;z-index:4;overflow:hidden;border-radius:12px;background:var(--panel);border:.5px solid var(--border);box-shadow:var(--shadow);cursor:pointer;touch-action:none;transition:opacity .22s}#mini canvas{display:block;width:100%;height:100%}
 #mini.melted{opacity:0}.simple #mini{top:56px;right:14px}body.focus #mini{display:none}
 .simple:has(#float[data-side=right][data-spot=start],#float[data-side=top][data-spot=end]) #mini{right:auto;left:14px}
-body.board[data-ground=green] #mini{background:#2f5346;border-color:#ffffff30}body.board[data-ground=black] #mini{background:#2b2f31;border-color:#ffffff30}
+:is(body.board[data-ground=green],body.board[data-ground=black]) #mini{border-color:#ffffff30}
 #mini.idle{visibility:hidden}

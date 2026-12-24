@@ -78,7 +78,8 @@ BẮT ĐẦU
     Trong sổ đó, nút Đọc PDF mở lại bản chỉ đọc ở đúng trang, trong một tab riêng. Bài viết không đổi;
     nhấn Viết lên PDF ở tab đọc để quay về sổ.
   - PDF đặt cạnh trang viết cũng có mục lục và liên kết như vậy, trừ PDF thêm bằng bản cũ.
-• Bản đồ nhỏ ở góc trên cho thấy cả bảng hoặc cả trang, khung xanh là phần đang xem. Bản đồ
+• Bản đồ nhỏ ở góc trên cho thấy cả bảng hoặc cả trang, khung xanh là phần đang xem. Trên bảng,
+  phóng to thì bản đồ cũng gần lại, thu nhỏ thì thấy cả bảng; chỗ chưa vẽ là nền bảng làm mờ. Bản đồ
   chỉ hiện khi trang rộng hơn cửa sổ hoặc khi bảng đã có nét. Nhấn hoặc kéo
   trên bản đồ để tới chỗ khác. Phím N, nút bản đồ hoặc Cài đặt → Chung để bật, tắt.
 • Nút mũi tên lên xuống khóa cuộn ngang: trang chỉ lên xuống, không trôi sang bên. Thu phóng vẫn
