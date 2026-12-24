@@ -100,6 +100,18 @@ test('locked, paper and PDF only go up and down',{hasTouch:true,reducedMotion:'r
   await lock().click();const [f]=await Promise.all([p.waitForEvent('filechooser'),run('besidePdf')]);await f.setFiles({name:'a.pdf',mimeType:'application/pdf',buffer:await paper(12)});await p.locator('.slide').first().waitFor();await wait(500);for(let i=0;i<4;i++)await run('refIn');await wait(300);await p.locator('#slides').evaluate(s=>{s.scrollLeft=120;s.scrollTop=500})
   const pdf=()=>p.evaluate(()=>[document.querySelector('#slides').scrollLeft,document.querySelector('#slides').scrollTop]);await every('PDF','#slides',pdf,true);await p.locator('#slides').evaluate(s=>{s.scrollLeft=120;s.scrollTop=900});await p.click('[data-c=refLock]');await wait(100);await every('PDF','#slides',pdf);assert.equal(await lock().getAttribute('aria-pressed'),'false','the notes are free')
 })
+// A page that fits its view can still be moved aside, unless it is locked
+test('a PDF that is only read moves sideways at its usual size',{width:1200,height:800,wait:600},async({p,run,choose,wait})=>{
+  await p.evaluate(()=>{const k='so-toan:app:v1',v=JSON.parse(localStorage.getItem(k)||'{}');v.pdf='read';localStorage.setItem(k,JSON.stringify(v))});await p.reload();await wait(900);await choose('import','a.pdf',await paper(6));await p.locator('.slide').first().waitFor();await wait(500)
+  const off=()=>p.evaluate(()=>{const s=document.querySelector('#slides').getBoundingClientRect(),q=document.querySelector('.slide').getBoundingClientRect();return Math.round(q.left+q.width/2-s.left-document.querySelector('#slides').clientWidth/2)}),b=await p.locator('#slides').boundingBox(),x=b.x+b.width/2,y=b.y+300
+  const drag=async d=>{await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+d,y-40,{steps:6});await p.mouse.up();await wait(200)}
+  assert(Math.abs(await off())<=1,'in the middle at first');await drag(150);assert(Math.abs(await off()-150)<=3,'by hand '+await off())
+  await p.mouse.move(x,y);await p.mouse.wheel(-60,0);await wait(250);assert(Math.abs(await off()-210)<=3,'two fingers '+await off())
+  await p.click('[data-c=refLock]');const was=await off();await drag(-120);await p.mouse.move(x,y);await p.mouse.wheel(80,40);await wait(250);assert.equal(await off(),was,'locked')
+  await p.click('[data-c=refLock]');await drag(-80);const at=await off();assert(at<was-70,'free again');await wait(900);await p.reload();await p.locator('.slide').first().waitFor();await wait(600);assert(Math.abs(await off()-at)<=2,'there again after a new start '+at+' '+await off())
+  await run('refFit');await wait(200);assert(Math.abs(await off())<=1,'back in the middle');for(const w of [760,1300,900,1200]){await p.setViewportSize({width:w,height:800});await wait(250);assert(Math.abs(await off())<=2,'in the middle of a window of '+w+' '+await off())}
+  await run('refIn');await run('refIn');await run('refOut');await run('refOut');await wait(200);assert(Math.abs(await off())<=1,'and still there after enlarging')
+})
 // A scanned book keeps each page as one JPEG 2000 picture: here a blue square of 64 dots
 test('scanned pages are not white, read or written on',{width:1200,height:800,wait:600},async({p,run,choose,wait})=>{
   const jpx=Buffer.from('/0//UQAvAAAAAABAAAAAQAAAAAAAAAAAAAAAQAAAAEAAAAAAAAAAAAADBwEBBwEBBwEB/1IADAAAAAEBBQQEAAD/XAAjIncedup26na8bwBvAG7iZ0xnTGdkUANQA1BFV9JX0ldh/2QAEQABS2FrYWR1LXY1LjIuMf+QAAoAAAAAADgAAf+Tz+wOCI+dKkbJG8fwDgHNiz5s0FTD7AQIgY7CgICAgICAgICAgICAgICA/9k=','base64')

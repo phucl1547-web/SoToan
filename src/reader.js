@@ -56,16 +56,20 @@ export function createReader({btn,update,dirty,toast,copyClip,toNotebook,canEdit
   }
   // Where on its page the PDF is being read, so that it is there again after another tab, another start of the app or
   // a different width, as the notebook beside it is
-  let kept
+  // `c` is how far the page is from the middle, in widths of the page. Books of before have only x, a part of the whole width
+  let kept,previousWidth=0
+  const middle=()=>(slides.scrollWidth-slides.clientWidth)/2,fits=()=>items[0].offsetWidth<=slides.clientWidth
   function keep(){
-    const el=items[state.index],at={x:slides.scrollLeft/(slides.scrollWidth||1),y:(slides.scrollTop-el.offsetTop+14)/(el.offsetHeight||1)},was=state.at
-    if(!slides.clientHeight||was&&Math.abs(was.x-at.x)+Math.abs(was.y-at.y)<.001)return
+    const el=items[state.index],at={x:0,c:(slides.scrollLeft-middle())/(items[0].offsetWidth||1),y:(slides.scrollTop-el.offsetTop+14)/(el.offsetHeight||1)},was=state.at
+    // With another width the browser has moved the page by itself; stay() puts it right in a moment
+    if(!slides.clientHeight||slides.clientWidth!==previousWidth||was&&Math.abs((was.c??9)-at.c)+Math.abs(was.y-at.y)<.001)return
     state.at=at;clearTimeout(kept);const b=book;kept=setTimeout(()=>{if(b===book)dirty()},600)
   }
   function stay(){
     if(!active())return
-    if(!state.at)return align()
-    const el=items[state.index];slides.scrollLeft=state.at.x*slides.scrollWidth
+    const el=items[state.index],w=el.offsetWidth,at=state.at
+    slides.scrollLeft=middle()+(at?.c??(at&&!fits()?at.x*(w+32)/w-(w-slides.clientWidth)/2/w:0))*w
+    if(!at)return align()
     slides.scrollTop=el.offsetTop-14+state.at.y*el.offsetHeight;target=slides.scrollTop
   }
   function choose(i,fromNote=false,scroll=true){
@@ -186,9 +190,13 @@ export function createReader({btn,update,dirty,toast,copyClip,toNotebook,canEdit
     const same=spot&&spot.cx===cx&&spot.cy===cy&&spot.left===slides.scrollLeft&&spot.top===slides.scrollTop&&items.includes(spot.el)
     const el=same?spot.el:items.find(el=>el.getBoundingClientRect().bottom+8>cy)||items.at(-1),a=el.getBoundingClientRect()
     const x=same?spot.x:limit((cx-a.left)/a.width,0,1),y=same?spot.y:limit((cy-a.top)/a.height,0,1),dx=same?spot.dx:cx-a.left-x*a.width,dy=same?spot.dy:cy-a.top-y*a.height
+    const centred=Math.abs(slides.scrollLeft-middle())<2||!fits()
     state.zoom=limit(v,least,most);size()
-    const b=el.getBoundingClientRect();shift(Math.round(b.left+x*b.width+dx-cx),Math.round(b.top+y*b.height+dy-cy));paint();dirty();sharpenSoon()
-    spot={el,x,y,dx,dy,cx,cy,left:slides.scrollLeft,top:slides.scrollTop}
+    const b=el.getBoundingClientRect();shift(Math.round(b.left+x*b.width+dx-cx),Math.round(b.top+y*b.height+dy-cy))
+    // A page in the middle stays there, and one that fits again goes back to it
+    if(centred&&fits()){slides.scrollLeft=middle();keep()}
+    paint();dirty();sharpenSoon()
+    const c=el.getBoundingClientRect();spot={el,x:limit((cx-c.left)/c.width,0,1),y,dx:cx-c.left-limit((cx-c.left)/c.width,0,1)*c.width,dy,cx,cy,left:slides.scrollLeft,top:slides.scrollTop}
   }
   // Moving it by hand is no reason to follow in the notebook
   function shift(dx,dy){slides.scrollLeft+=dx;slides.scrollTop+=dy;target=slides.scrollTop;keep()}
@@ -246,13 +254,11 @@ export function createReader({btn,update,dirty,toast,copyClip,toNotebook,canEdit
     if(t==='pointerup'&&moved)haul(e)
     release()
   })
-  let previousWidth=0
   new ResizeObserver(()=>{
     if(!active())return
     ratio(state.ratio)
     tail()
-    if(slides.clientWidth!==previousWidth){stay();sharpenSoon()}
-    previousWidth=slides.clientWidth
+    if(slides.clientWidth!==previousWidth){previousWidth=slides.clientWidth;stay();sharpenSoon()}
   }).observe(slides)
 
   // ---- Built-in text search over the original PDF
@@ -465,7 +471,7 @@ export function createReader({btn,update,dirty,toast,copyClip,toNotebook,canEdit
       case 'refAdd':goNote(state.index,true);break
       case 'refIn':enlarge(state.zoom*1.2);break
       case 'refOut':enlarge(state.zoom/1.2);break
-      case 'refFit':enlarge(1);break
+      case 'refFit':enlarge(1);slides.scrollLeft=middle();keep();break
       case 'refSearch':searchBar.hidden?openSearch():closeSearch();break
       case 'refHitPrev':stepHit(-1);break
       case 'refHitNext':stepHit(1);break

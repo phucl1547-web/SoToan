@@ -238,7 +238,9 @@ body.reading #spacer{padding-top:14px}
 #clipBar>span{flex:1}#clipBar button[hidden]{display:none}
 #slides{position:relative;flex:1;min-height:0;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;padding:14px 16px 0;overflow-anchor:none;touch-action:none;user-select:none;-webkit-user-select:none}
 #slides:after{content:"";display:block;height:var(--tail,0px)}
-.slide{position:relative;width:calc(100%*var(--zoom,1));margin:0 auto 16px;box-shadow:var(--shadow);background:white;border-radius:4px;cursor:grab;overflow:hidden}
+/* Half the pane is free at either side, as beside the pages of a notebook, so that a page that fits can be moved too */
+#slides{--full:100%;--wide:calc(var(--full)*var(--zoom,1))}#slides:before{content:"";display:block;height:0;width:calc(max(100%,var(--wide)) + 100%)}
+.slide{position:relative;width:var(--wide);margin:0 0 16px calc(50% + max(0px,(100% - var(--wide))/2));box-shadow:var(--shadow);background:white;border-radius:4px;cursor:grab;overflow:hidden}
 .slide.active{outline:2px solid var(--green);outline-offset:2px}
 .slide img{display:block;width:100%;height:100%;pointer-events:none}
 #slides.held .slide{cursor:grabbing}
@@ -353,7 +355,7 @@ body.readOnly #divider,body.readOnly #writing{visibility:hidden}
 #stage.upright,#slides.upright{overflow-x:hidden}
 #zoom [data-c=upright].on,#readerBar [data-c=refLock].on{color:var(--green)}
 /* A PDF that is only read */
-body.readTab>header{display:none}body.readTab #divider{display:none}body.readTab .slide{width:calc(min(100%,960px)*var(--zoom,1))}#readerBar button[hidden],#swapSides[hidden]{display:none}
+body.readTab>header{display:none}body.readTab #divider{display:none}body.readTab #slides{--full:min(100%,960px)}#readerBar button[hidden],#swapSides[hidden]{display:none}
 body.readTab #readerBar [data-c=refCut]{margin-left:auto}
 .slide canvas{display:block;width:100%;height:100%;pointer-events:none}
 .links{position:absolute;inset:0;pointer-events:none}.pdfLink{position:absolute;display:block;min-width:0;height:auto;margin:0;padding:0;border:0;border-radius:2px;background:none;pointer-events:auto;cursor:pointer}.pdfLink:hover{background:color-mix(in srgb,var(--green) 18%,#0000)}.pdfLink:focus-visible{outline:2px solid var(--green)}#slides:is(.cutting,.held) .pdfLink{pointer-events:none}

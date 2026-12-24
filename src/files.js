@@ -340,7 +340,7 @@ export async function restore(file){
     if(!Array.isArray(b.slides)||!b.slides.length||b.slides.length>longest||
       !b.slides.every(s=>s&&valid(s.w)&&valid(s.h)&&(s.bg===undefined?!!s.pdf:typeof s.bg==='string'&&uuid.test(s.bg))&&(s.pdf===undefined||typeof s.pdf==='string'&&uuid.test(s.pdf)&&Number.isInteger(s.num)&&s.num>=1&&s.num<1e6)))throw Error('Tài liệu tham chiếu không hợp lệ')
     const r=b.reader||{}
-    b.reader={open:r.open!==false,linkedScroll:r.linkedScroll===true,ratio:r.ratio>=25&&r.ratio<=70?+r.ratio:45,...r.side==='right'&&{side:'right'},...r.only===true&&{only:true,open:true},...r.upright===true&&{upright:true},...r.contents===true&&{contents:true},zoom:r.zoom>=.4&&r.zoom<=5?+r.zoom:1,index:Number.isInteger(r.index)&&b.slides[r.index]?r.index:0,...Number.isFinite(r.at?.x)&&Number.isFinite(r.at?.y)&&{at:{x:r.at.x,y:r.at.y}}}
+    b.reader={open:r.open!==false,linkedScroll:r.linkedScroll===true,ratio:r.ratio>=25&&r.ratio<=70?+r.ratio:45,...r.side==='right'&&{side:'right'},...r.only===true&&{only:true,open:true},...r.upright===true&&{upright:true},...r.contents===true&&{contents:true},zoom:r.zoom>=.4&&r.zoom<=5?+r.zoom:1,index:Number.isInteger(r.index)&&b.slides[r.index]?r.index:0,...Number.isFinite(r.at?.x)&&Number.isFinite(r.at?.y)&&{at:{x:r.at.x,y:r.at.y,...Number.isFinite(r.at.c)&&{c:r.at.c}}}}
   }else delete b.reader
   if(b.upright!==true)delete b.upright
   if(b.slides?.some(s=>!s.bg))b.reader.only=b.reader.open=true
