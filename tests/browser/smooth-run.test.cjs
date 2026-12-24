@@ -37,3 +37,25 @@ test('the stroke being written lies on tiles, and then in the page',{deviceScale
   // Put away after a while
   await wait(4300);assert.equal(await p.locator('#paper .wet').count(),0)
 })
+test('a board that moves is pushed along, and is pixel for pixel what a new drawing gives',{width:1000,height:700,deviceScaleFactor:2},async({p,run,wait,ready,books,choose})=>{
+  const {zipSync,strToU8}=require('fflate'),objs=[];for(let i=0;i<900;i++){const x=i%45*60-1200,y=(i/45|0)*90-800,pts=[];for(let k=0;k<20;k++)pts.push([x+k*3,y+16*Math.sin(k/2+i),.6+.5*Math.sin(k)]);objs.push({kind:'stroke',color:['#12313f','#c0392b','#2060cf'][i%3],size:i%7?3:14,smooth:true,marker:i%31===0,pts})}
+  await choose('import','b.sotoan',Buffer.from(zipSync({'book.json':strToU8(JSON.stringify({id:'11111111-2222-4333-8444-555555555555',title:'B',pages:[{w:1000,h:1414,paper:'dots',board:true,objs}]}))})),'application/zip');await wait(1200)
+  // What is seen of the board, whether it lies in one piece or is on its way
+  const grab=n=>p.evaluate(n=>{
+    const s=document.querySelector('#sheet'),c=Object.assign(document.createElement('canvas'),{width:s.width,height:s.height}),g=c.getContext('2d',{willReadFrequently:true}),d=devicePixelRatio,put=(e,x,y)=>{const m=new DOMMatrix(getComputedStyle(e.className==='slid'?e:e.parentNode.className==='slid'?e.parentNode:e).transform);g.drawImage(e,Math.round((m.e+x)*d),Math.round((m.f+y)*d))}
+    const tiles=document.querySelectorAll('.slid canvas');for(const t of tiles)put(t,parseFloat(t.style.left),parseFloat(t.style.top));put(s,0,0);window[n]=g.getImageData(0,0,c.width,c.height).data;return tiles.length},n)
+  const off=(a,b)=>p.evaluate(([a,b])=>{let n=0;for(let i=0;i<window[a].length;i++)if(Math.abs(window[a][i]-window[b][i])>40)n++;return n},[a,b])
+  await p.mouse.move(500,350)
+  for(const [dx,dy] of [[41,0],[0,-47],[-33,61]]){
+    for(let i=0;i<10;i++){await p.mouse.wheel(dx,dy);await wait(16)}
+    assert(await grab('moving')>0,'on tiles');await wait(400);assert.equal(await grab('landed'),0,'in one piece');await p.evaluate(()=>document.querySelector('#sheet').dispatchEvent(new Event('contextrestored')));await wait(200);await grab('anew')
+    for(const k of ['moving','landed']){const n=await off(k,'anew');assert(n<60,k+' '+[dx,dy]+' differs in '+n)}
+  }
+  // The pen comes down while the board still moves: the ink is where the pen is, and stays there
+  await run('pen');await run('#c0392b');await p.mouse.wheel(60,40);await wait(20);await p.mouse.move(400,300);await p.mouse.down();await p.mouse.move(620,300,{steps:8});await p.mouse.up()
+  let cam;for(let i=0;i<40;i++){cam=(await books())[0].pages[0];if(cam.objs.length>900)break;await wait(100)}
+  const o=cam.objs.at(-1),z=await p.evaluate(()=>{const r=document.querySelector('#stage').getBoundingClientRect(),s=document.querySelector('#sheet'),d=s.getContext('2d').getImageData(Math.round((500-r.x)*2)-3,Math.round((300-r.y)*2)-3,6,6).data;return [d[0],d[1],d[2],s.style.transform]})
+  assert(z[0]>150&&z[1]<110,'red under the pen '+z);assert.equal(z[3],'');assert.equal(cam.objs.length,901,'the stroke is kept');assert.equal(o.kind,'stroke')
+  // Enlarged, and sharp once it rests
+  await p.keyboard.down('Control');for(let i=0;i<6;i++){await p.mouse.wheel(0,-60);await wait(16)}await p.keyboard.up('Control');await wait(900);assert.equal(await grab('landed'),0);await p.evaluate(()=>document.querySelector('#sheet').dispatchEvent(new Event('contextrestored')));await wait(250);await grab('anew');assert(await off('landed','anew')<60,'sharp again')
+})

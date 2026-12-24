@@ -8,9 +8,10 @@ import {$,base,blurry,board,book,busy,camTimer,cost,crisp,draft,fetching,gesture
   put,ratio,resting,rev,scale,selected,shown,slicing,stage,view,zoom} from './state.js'
 import {sized} from './panels.js'
 import {dirty} from './history.js'
-import {aim,ctx,draw,overlay,refine,setting,showing} from './canvas.js'
+import {aim,ctx,draw,idle,overlay,refine,setting,showing} from './canvas.js'
 import {flags,flight} from './marks.js'
 import {glows,seatGlow} from './writing.js'
+import {land,leave,slide,sliding,stretch} from './slide.js'
 export const farthest=.003
 export const visible=()=>({x:view.x,y:view.y,w:live.width/ratio,h:live.height/ratio})
 export function camera(x,y,z=zoom){
@@ -66,7 +67,7 @@ function sharpenView(){
     if(blurry&&board()&&p===pg()&&rev===was&&!selected&&view.x===at.x&&view.y===at.y&&zoom===at.zoom&&base.width===w&&base.height===h)return true
     if(blurry&&board()){clearTimeout(crisp);put.crisp=setTimeout(sharpenView,90)}
   },()=>{
-    const b=base.getContext('2d');b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation='copy';b.drawImage(draft,0,0);b.globalCompositeOperation='source-over'
+    leave();const b=base.getContext('2d');b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation='copy';b.drawImage(draft,0,0);b.globalCompositeOperation='source-over'
     clearTimeout(crisp);clearTimeout(resting);put.blurry=false;put.shown=at;put.onPaper=showing();overlay();fetchView()
   })
 }
@@ -74,11 +75,13 @@ function sharpenView(){
 export function mend(a){
   clearTimeout(resting);put.resting=setTimeout(refine,4000)
   if(!board())return fix(base.getContext('2d'),pg(),ratio,a,selected)
-  if(pending)travel()
+  settle()
   if(blurry){put.slicing++;clearTimeout(crisp);put.crisp=setTimeout(sharpenView,90);return}
   const x=Math.max(0,Math.floor((a.x-view.x)*ratio)),y=Math.max(0,Math.floor((a.y-view.y)*ratio))
   paint(x,y,Math.min(base.width,Math.ceil((a.x+a.w-view.x)*ratio))-x,Math.min(base.height,Math.ceil((a.y+a.h-view.y)*ratio))-y)
 }
+// The picture of the board is where the camera is, and can be drawn on
+export function settle(){if(pending)travel();land()}
 // After the camera moved: shift the picture and draw only the strips that came into view
 export function travel(){
   cancelAnimationFrame(pending);put.pending=0
@@ -87,6 +90,15 @@ export function travel(){
   for(const q of glows)seatGlow(q)
   flags();tape.glue(paper,view.x,view.y,scale)
   const k=zoom/shown.zoom,dx=Math.round((shown.x-view.x)*ratio),dy=Math.round((shown.y-view.y)*ratio)
+  if(k===1&&!blurry&&onPaper&&idle()){
+    if(slide(dx,dy)){clearTimeout(resting);put.resting=setTimeout(refine,4000);overlay();return void fetchView()}
+    leave();put.shown=null;return draw()
+  }
+  // While zooming over a lot of ink, stretch the last picture and redraw it once the fingers rest
+  if((blurry||k!==1&&cost>=8)&&idle()&&dx<W&&dy<H&&dx+W*k>0&&dy+H*k>0){
+    stretch(dx,dy,k);put.blurry=true;put.onPaper=null;clearTimeout(crisp);put.crisp=setTimeout(sharpenView,90);return overlay()
+  }
+  if(sliding()){land();return travel()}
   const near=Math.abs(dx)<W&&Math.abs(dy)<H
   if(k===1?!near:cost<8){put.shown=null;return draw()}
   const c=base.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='copy'
@@ -97,7 +109,6 @@ export function travel(){
     if(onPaper)onPaper.key=setting(pg())
     clearTimeout(resting);put.resting=setTimeout(refine,4000)
   }else{put.blurry=true;put.onPaper=null}
-  // While zooming over a lot of ink, stretch the last picture and redraw it once the fingers rest
   if(blurry){clearTimeout(crisp);put.crisp=setTimeout(sharpenView,90)}
   overlay();if(!blurry)fetchView()
 }

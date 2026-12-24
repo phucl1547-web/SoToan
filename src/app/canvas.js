@@ -8,18 +8,19 @@ import {differences,pictures} from '../repaint.js'
 import * as tape from '../tape.js'
 import {base,blurry,board,book,clamp,construction,cost,crisp,doomed,gesture,leaves,live,mode,onPaper,paper,pending,pg,picks,put,ratio,resting,rubber,
   scale,seat,selected,shown,stirred,view,wipe,zoom} from './state.js'
-import {fetchView,mend,paint,pictured,slow,travel,visible} from './camera.js'
+import {fetchView,mend,paint,pictured,settle,slow,visible} from './camera.js'
 import {activate,loaded,refresh} from './leaves.js'
+import {land,leave} from './slide.js'
 import {dryUp} from './wet.js'
 import {xy} from './writing.js'
 import {propose,steadyHand} from './selecting.js'
 // Low latency must never ask for a desynchronized canvas. The browser may hand such a canvas to the screen as a layer that
 // knows no transparency, and as this one lies over the paper the whole page turns black, on Windows as on a Mac. It only
 // takes pen samples as soon as they arrive, and lets the system draw the last bit of ink where it can.
-export function ctx(el){if(el===live)topEmpty=false;const c=el.getContext('2d');aim(c);return c}
+export function ctx(el){if(el===live)topEmpty=false;else if(el===base)land();const c=el.getContext('2d');aim(c);return c}
 // Is the upper canvas empty? Then there is nothing to wipe, and nothing of it to be seen through the glass.
 let topEmpty=false
-const idle=()=>!selected&&!doomed&&(!gesture||gesture.type==='pan'||gesture.type==='ink'&&!gesture.obj.line)
+export const idle=()=>!selected&&!doomed&&(!gesture||gesture.type==='pan'||gesture.type==='ink'&&!gesture.obj.line)
 export const aim=c=>c.setTransform(ratio,0,0,ratio,-view.x*ratio,-view.y*ratio)
 export const setting=p=>[p.board?'board':'page',p.paper,p.rule||1,p.w,p.h,p.bg,p.ground,ratio,base.width,base.height,...p.board?[view.x,view.y,scale]:[]].join()
 export function showing(){
@@ -46,8 +47,8 @@ export function draw(){
   if(!book)return
   put.slicing++
   if(board()){
-    if(blurry||!onPaper||shown?.zoom!==zoom)put.shown=null
-    else if(pending)travel()
+    if(blurry||!onPaper||shown?.zoom!==zoom){leave();put.shown=null}
+    else settle()
     cancelAnimationFrame(pending);clearTimeout(crisp);put.pending=0;put.blurry=false
   }
   const now=showing(),areas=stale(now)

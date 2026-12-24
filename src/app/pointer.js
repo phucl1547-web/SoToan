@@ -8,12 +8,12 @@ import {knock,pat} from '../sound.js'
 import {pane} from '../split.js'
 import {active,stabilizer} from '../stabilizer.js'
 import {blurry,board,book,borrowed,broad,busy,clamp,construction,doomed,figure,gesture,glide,holding,hovering,idx,inks,lastPen,lead,leadSize,leaves,
-  lineStyle,list,merging,mode,nibSize,paper,penOnly,pending,pg,pinch,put,ratio,rotate,rubber,scale,seat,selected,silky,size,sound,stage,steady,
+  lineStyle,list,merging,mode,nibSize,paper,penOnly,pg,pinch,put,ratio,rotate,rubber,scale,seat,selected,silky,size,sound,stage,steady,
   strength,style,tinted,view,volume,zoom} from './state.js'
 import {close,hint,toast} from './panels.js'
 import {changed,dirty} from './history.js'
 import {draw,handlesOf,mark,overlay,press,roomy,stripAt,strips,unroll} from './canvas.js'
-import {arrive,haulTo,scrollView,travel} from './camera.js'
+import {arrive,haulTo,scrollView,settle} from './camera.js'
 import {activate,bring,extendAtEnd,leafAt,magnify,pageWidth,resize,thumb} from './leaves.js'
 import {halves} from './pair.js'
 import {editable} from './books.js'
@@ -152,7 +152,7 @@ export function listen(){
     const had=!!selected
     if(!free){activate(leaf.i);if(pg().away)return}
     else if(blurry)draw()
-    else if(pending)travel()
+    else settle()
     const [x,y]=xy(e),g={id:e.pointerId,touch,x,y,cx:e.clientX,cy:e.clientY,at:e.timeStamp,reach:0}
     if(mode==='space'&&!free&&e.button===0)return beginSpace(g)
     const on=mode!=='select'&&e.button===0&&stripAt(x,y,touch?18:12,mode==='tape')
