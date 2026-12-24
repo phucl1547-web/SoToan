@@ -100,3 +100,15 @@ test('locked, paper and PDF only go up and down',{hasTouch:true,reducedMotion:'r
   await lock().click();const [f]=await Promise.all([p.waitForEvent('filechooser'),run('besidePdf')]);await f.setFiles({name:'a.pdf',mimeType:'application/pdf',buffer:await paper(12)});await p.locator('.slide').first().waitFor();await wait(500);for(let i=0;i<4;i++)await run('refIn');await wait(300);await p.locator('#slides').evaluate(s=>{s.scrollLeft=120;s.scrollTop=500})
   const pdf=()=>p.evaluate(()=>[document.querySelector('#slides').scrollLeft,document.querySelector('#slides').scrollTop]);await every('PDF','#slides',pdf,true);await p.locator('#slides').evaluate(s=>{s.scrollLeft=120;s.scrollTop=900});await p.click('[data-c=refLock]');await wait(100);await every('PDF','#slides',pdf);assert.equal(await lock().getAttribute('aria-pressed'),'false','the notes are free')
 })
+// A scanned book keeps each page as one JPEG 2000 picture: here a blue square of 64 dots
+test('scanned pages are not white, read or written on',{width:1200,height:800,wait:600},async({p,run,choose,wait})=>{
+  const jpx=Buffer.from('/0//UQAvAAAAAABAAAAAQAAAAAAAAAAAAAAAQAAAAEAAAAAAAAAAAAADBwEBBwEBBwEB/1IADAAAAAEBBQQEAAD/XAAjIncedup26na8bwBvAG7iZ0xnTGdkUANQA1BFV9JX0ldh/2QAEQABS2FrYWR1LXY1LjIuMf+QAAoAAAAAADgAAf+Tz+wOCI+dKkbJG8fwDgHNiz5s0FTD7AQIgY7CgICAgICAgICAgICAgICA/9k=','base64')
+  const {PDFDocument}=require('pdf-lib'),d=await PDFDocument.create(),im=d.context.register(d.context.stream(jpx,{Type:'XObject',Subtype:'Image',Width:64,Height:64,ColorSpace:'DeviceRGB',BitsPerComponent:8,Filter:'JPXDecode'}))
+  for(let i=0;i<2;i++){const g=d.addPage([600,800]);g.node.setXObject(require('pdf-lib').PDFName.of('Scan'),im);g.node.set(require('pdf-lib').PDFName.of('Contents'),d.context.register(d.context.stream('q 600 0 0 800 0 0 cm /Scan Do Q')))}
+  const file=Buffer.from(await d.save()),middle=s=>p.locator(s).first().evaluate(c=>{const k=document.createElement('canvas');k.width=k.height=1;const x=k.getContext('2d');x.drawImage(c,c.width/2,c.height/2,1,1,0,0,1,1);return [...x.getImageData(0,0,1,1).data]})
+  const blue=q=>q[2]>q[0]+60&&q[0]<90&&q[3]===255
+  for(const [way,s] of [['read','.slide canvas'],['write','#sheet']]){
+    await p.evaluate(way=>{const k='so-toan:app:v1',v=JSON.parse(localStorage.getItem(k)||'{}');v.pdf=way;localStorage.setItem(k,JSON.stringify(v))},way);await p.reload();await wait(900)
+    await choose('import','scan.pdf',file);await p.locator(s).first().waitFor();await wait(1500);const q=await middle(s);assert(blue(q),way+': the page is '+q)
+  }
+})

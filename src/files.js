@@ -393,7 +393,7 @@ function openPdfDoc(id){
   const p=(async()=>{
     const raw=new Uint8Array(await (await blob(id)).arrayBuffer())
     const pdf=await feature('pdfReader')
-    return pdf.getDocument({data:raw,useWasm:false,isEvalSupported:false,useSystemFonts:true}).promise
+    return pdf.getDocument({data:raw}).promise
   })()
   p.catch(()=>{if(pdfDocs.get(id)===p)pdfDocs.delete(id)})
   pdfDocs.set(id,p)
@@ -466,7 +466,7 @@ export async function openPdf(file){
   // The PDF itself is kept with the book, to stay sharp when enlarged, to be searched and to be exported as it is. A very
   // large one is not: saving and sending the book would suffer from it
   const pdf=await feature('pdfReader'),raw=await file.arrayBuffer(),original=raw.byteLength<=heaviest?new Blob([raw],{type:'application/pdf'}):null
-  const task=pdf.getDocument({data:new Uint8Array(raw),useWasm:false,isEvalSupported:false,useSystemFonts:true})
+  const task=pdf.getDocument({data:new Uint8Array(raw)})
   let doc
   try{doc=await task.promise}catch(e){await task.destroy().catch(()=>{});throw e}
   return {
@@ -527,7 +527,7 @@ export async function linksOf(id,num){
 export const longest=5000
 export async function openForReading(file,report){
   // Copied first, as the parser takes the bytes away
-  const raw=await file.arrayBuffer(),original=new Blob([raw],{type:'application/pdf'}),lib=await feature('pdfReader'),task=lib.getDocument({data:new Uint8Array(raw),useWasm:false,isEvalSupported:false,useSystemFonts:true})
+  const raw=await file.arrayBuffer(),original=new Blob([raw],{type:'application/pdf'}),lib=await feature('pdfReader'),task=lib.getDocument({data:new Uint8Array(raw)})
   try{
     const doc=await task.promise,sizes=[];if(doc.numPages>longest)throw Error('PDF này quá dài để mở')
     for(let n=1;n<=doc.numPages;n++){
