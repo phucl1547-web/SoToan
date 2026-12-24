@@ -39,6 +39,18 @@ const {pathToFileURL}=require('url'),{resolve}=require('path')
       const b=await p.locator('#sheet').boundingBox()
       return p.screenshot({clip:{x:Math.ceil(b.x)+30,y:Math.ceil(b.y)+30,width:470,height:280}})
     }
+    // On a real graphics card a low-latency canvas with rounded corners, or inside something that clips
+    // to rounded corners, hides the page behind solid black while writing. Tests without a window cannot
+    // see that, so look at the styles that cause it.
+    const rounded=()=>p.evaluate(()=>{
+      const bad=[]
+      for(let el=document.querySelector('#live'),e=el;e;e=e.parentElement){
+        const s=getComputedStyle(e)
+        if((e===el||s.overflow!=='visible')&&/[1-9]/.test(s.borderRadius)||s.clipPath!=='none')bad.push(e.id||e.className||e.tagName)
+      }
+      return bad
+    })
+    assert.deepEqual(await rounded(),[],'rounded corners on the ink layer')
     await go(0)
     const before=await shot()
     for(let i=0;i<3;i++){await go(1);await go(0)}
@@ -93,6 +105,9 @@ const {pathToFileURL}=require('url'),{resolve}=require('path')
     await go(1);await go(0)
     assert(ink.equals(await shot()),'ink changed on return to the dense page')
     assert.deepEqual(errors,[])
+    await p.evaluate(()=>document.querySelector('[data-c=plain]').click())
+    await p.waitForFunction(()=>document.body.classList.contains('simple'))
+    assert.deepEqual(await rounded(),[],'rounded corners on the ink layer in the simple view')
     console.log('Passed scrolling and writing with low latency enabled')
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
