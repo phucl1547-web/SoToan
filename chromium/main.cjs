@@ -155,6 +155,13 @@ ipcMain.handle('read-text',async(e,png)=>{
     })
   }finally{reading=false}
 })
+// Copies of the notebooks. The folder is only ever the one chosen in the dialog of macOS
+const backup=require('./backup.cjs')({file:path.join(data,'backup.json'),older:()=>say('Bản trước','Earlier'),ask:async()=>{
+  if(testing)return process.env.SOTOAN_BACKUP||''
+  const r=await dialog.showOpenDialog(win,{properties:['openDirectory','createDirectory'],message:say('Chọn thư mục để giữ bản sao các sổ','Choose a folder for the copies of your notebooks'),buttonLabel:say('Chọn','Choose')})
+  return r.canceled?'':r.filePaths[0]
+}})
+ipcMain.handle('backup',(e,...q)=>win&&e.sender===win.webContents&&!e.senderFrame?.parent&&e.senderFrame.url.startsWith('file:')?backup(...q):false)
 // The page says which language it speaks; that is kept for the questions that come before there is a page
 ipcMain.on('language',(e,v)=>{
   if(!win||e.sender!==win.webContents||e.senderFrame?.parent||(v==='en')===english)return

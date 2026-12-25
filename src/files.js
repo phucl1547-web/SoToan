@@ -1,4 +1,4 @@
-import {zipSync,unzipSync,strToU8,strFromU8} from 'fflate'
+import {Zip,ZipPassThrough,zipSync,unzipSync,strToU8,strFromU8} from 'fflate'
 import {curves} from './math.js'
 import {shapes} from './geo.js'
 import {pack,unpack} from './pack.js'
@@ -92,6 +92,8 @@ const heavy=40000,points=b=>b.pages.reduce((n,p)=>n+p.objs.reduce((m,o)=>m+(o.pt
 const paged=b=>b.split||b.pages.length>long||b.pages.length>1&&points(b)>heavy
 // How long the last save kept the page busy, in milliseconds
 export const effort={last:0}
+// Told after every book that was written
+export const watch={wrote:null}
 const imgs=p=>p.objs&&!p.away?p.objs.map(o=>o.img).filter(Boolean):p.pics||[]
 // By book: what was last written of each page, and the pages changed since it was opened. Those stay in memory,
 // because the undo steps count on what is away being as it was.
@@ -153,7 +155,8 @@ export function trim(bytes){
 }
 export const refs=b=>[...new Set([...b.pages.flatMap(p=>[p.bg,p.pdf,...imgs(p)]),...(b.slides||[]).flatMap(s=>[s.bg,s.pdf])].filter(Boolean))]
 const card=b=>({id:b.id,title:b.title,n:b.pages.length,board:!!b.pages[0].board,at:Date.now()})
-const renew=(tx,b)=>note(tx,b.id,was=>({made:was?.at||Date.now(),...was,gone:undefined,...card(b)}))
+// `wrote` is when something in it changed, `at` also when it was only opened
+const renew=(tx,b,wrote)=>note(tx,b.id,was=>({made:was?.at||Date.now(),...was,gone:undefined,...card(b),...wrote&&{wrote:Date.now()}}))
 // Note that a book was opened, without writing all of it again
 export async function touch(b){
   const tx=(await db).transaction('info','readwrite');renew(tx,b)
@@ -188,11 +191,11 @@ export async function save(b,touched=new Set()){
     }else all.put(b,b.id)
     if(was)for(const [r,key] of was)if(cells?.get(r)!==key)all.delete(b.id+'/'+key)
   }else all.put(b,b.id)
-  renew(tx,b)
+  renew(tx,b,true)
   for(const id of ids)tx.objectStore('img').put(assets.get(id),id)
   effort.last=performance.now()-from
   return new Promise((ok,no)=>{
-    tx.oncomplete=()=>{ids.forEach(id=>{dirty.delete(id);if(b.split)assets.delete(id)});for(const [k,v] of news)ledger(b).was.set(k,v);if(cells!==undefined)ledger(b).cells=cells;ok()}
+    tx.oncomplete=()=>{ids.forEach(id=>{dirty.delete(id);if(b.split)assets.delete(id)});for(const [k,v] of news)ledger(b).was.set(k,v);if(cells!==undefined)ledger(b).cells=cells;watch.wrote?.();ok()}
     tx.onabort=()=>no(tx.error)
   })
 }
@@ -297,6 +300,30 @@ export async function backup(b){
   const files={'book.json':strToU8(JSON.stringify(plain))}
   for(let id of refs(b))files[id]=new Uint8Array(await (await blob(id)).arrayBuffer())
   download(new Blob([zipSync(files,{level:0})]),b.title+'.sotoan')
+}
+// The same file as it is on the disk, in pieces of a few megabytes, without ever having all of it in memory
+export async function* pieces(id){
+  const b=await read(id);if(!b)throw Error('gone')
+  const {cover,made,pdf}=await about(id)||{},out=[];let size=0,failed=null
+  const zip=new Zip((e,d)=>{if(e)failed=e;else{out.push(d);size+=d.length}})
+  const take=()=>{const all=new Uint8Array(size);let i=0;for(const d of out){all.set(d,i);i+=d.length}out.length=size=0;return all}
+  const full=()=>{if(failed)throw failed;return size>3e6}
+  const text=new ZipPassThrough('book.json');zip.add(text);const put=s=>text.push(strToU8(s))
+  const {pages,...head}=b;put(JSON.stringify({...head,cover,made,pdf,split:undefined,runs:undefined}).slice(0,-1)+',"pages":[')
+  for(const [n,q] of pages.entries()){
+    const {key,pics,away,objs,...p}=await peek(b,q);put((n?',':'')+JSON.stringify(p).slice(0,-1)+',"objs":[')
+    for(let i=0;i<objs.length;i+=400){
+      put((i?',':'')+objs.slice(i,i+400).map(o=>JSON.stringify(p.board?unpack(o):o)).join(','))
+      if(full())yield take();else if(i)await new Promise(ok=>setTimeout(ok))
+    }
+    put(']}');if(full())yield take()
+  }
+  text.push(strToU8(']}'),true)
+  for(const id of refs(b)){
+    const f=new ZipPassThrough(id),pic=await blob(id);zip.add(f)
+    for(let i=0;i<pic.size;i+=2e6){f.push(new Uint8Array(await pic.slice(i,i+2e6).arrayBuffer()),i+2e6>=pic.size);if(full())yield take()}
+  }
+  zip.end();if(failed)throw failed;yield take()
 }
 // Figures made of drawn lines carry their own faces and lines, which must refer to points that exist
 const sound=o=>{

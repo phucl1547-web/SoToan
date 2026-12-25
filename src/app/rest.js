@@ -7,6 +7,7 @@ import {freeTiles,readyRound} from './slide.js'
 import {freeWet} from './wet.js'
 const after=3500
 let last=0,timer=0,round=0,soon=450
+export const quiet=()=>performance.now()-last
 const still=()=>!gesture&&!selected&&!blurry&&!pending&&!document.hidden&&performance.now()-last>=soon-50
 function ready(){
   const left=soon-(performance.now()-last);round=0

@@ -5,7 +5,7 @@ import {cats,keepApp,kitsOfBar,shortcuts} from '../setup.js'
 import {rub as scrape} from '../sound.js'
 import {pane} from '../split.js'
 import {accents,colours,roles,themes,uses,wear} from '../theme.js'
-import {$,all,amp,app,board,book,btn,hand,ico,inks,mac,mode,put,setupEl,silky,sound,strength,theme,tools,update,volume} from './state.js'
+import {$,all,amp,app,board,book,btn,hand,escape,ico,inks,mac,mode,put,setupEl,silky,sound,strength,theme,tools,update,volume} from './state.js'
 import {close,toast} from './panels.js'
 import {readyToQuit} from './history.js'
 import {lies,resize} from './leaves.js'
@@ -15,11 +15,27 @@ import {extra,float,floating,hang,highlight,setSimple,simple} from './simple.js'
 import {controls,flag,forceFields,forceWire,steadyFields,steadyWire} from './controls.js'
 import {shelfEl} from './library.js'
 import {voice} from './writing.js'
+import * as safe from './safe.js'
 import {acts,bars} from './start.js'
 // ---- The page of settings: everything that can be set, by subject. It lies over the app and takes no part in writing
 let setupAt='general'
 const seg=(name,all,on)=>`<div class="seg">${Object.entries(all).map(([k,n])=>`<button data-${name}="${k}" class="${k===String(on)?'on':''}">${Array.isArray(n)?n[0]:n}</button>`).join('')}</div>`
 const opt=(name,say,control)=>`<div class="opt"><div><b>${name}</b>${say?`<small>${say}</small>`:''}</div>${control}</div>`
+// Copies in a folder, only in the Mac app
+const press=(k,n)=>`<button data-safe="${k}">${n}</button>`
+function safeBlock(left=0){
+  const {folder,there,at}=safe.state,name=escape(folder.split('/').filter(Boolean).at(-1)||'')
+  if(!folder)return `<b>Tự động sao lưu</b><p>Sổ chỉ nằm trong máy này. Chọn một thư mục, ví dụ trên iCloud Drive hoặc ổ ngoài, để app tự giữ thêm một bản của mọi sổ.</p><div>${press('choose','Chọn thư mục')}</div>`
+  const now=!there?'Không thấy thư mục này. Hãy cắm lại ổ hoặc chọn thư mục khác':safe.busy?'Đang sao lưu…':left?`Còn ${left} sổ chờ sao lưu, app sẽ làm khi bạn nghỉ tay`:at?`Mọi sổ đã có bản sao. Lần cuối: ${new Date(at).toLocaleString(language()==='en'?'en-GB':'vi-VN',{dateStyle:'short',timeStyle:'short'})}`:'Chưa có gì để sao lưu'
+  return `<b>Tự động sao lưu</b><p title="${escape(folder)}">Thư mục: <b>${name}</b></p><p class="${there?'':'lost'}">${now}</p><div>${there?press('now','Sao lưu ngay'):''}${press('choose','Đổi thư mục')}${press('off','Tắt')}</div>`
+}
+async function fillSafe(){
+  const at=$('#safe');if(!at)return
+  const left=await safe.left();if(!at.isConnected)return
+  at.innerHTML=safeBlock(left)
+  for(const b of at.querySelectorAll('button')){b.disabled=safe.busy;b.onclick=()=>b.dataset.safe==='now'?safe.backUp(true):safe.setFolder(b.dataset.safe)}
+}
+addEventListener('safe',fillSafe)
 const pickOf=(name,ids,on)=>`<div class="picks">${ids.map(k=>{const [,ic,n]=k==='marks'?[,'bookmark','Dấu trang']:k==='upright'?[,'move-vertical','Khóa cuộn ngang']:[...tools,...extra,['focus','maximize-2','Trình chiếu'],['import','file-up','Mở tệp'],['export','download','Xuất']].find(t=>t[0]===k);return `<button data-${name}="${k}" class="${on.includes(k)?'on':''}" aria-pressed="${on.includes(k)}">${ico(ic)}<span>${n}</span></button>`}).join('')}</div>`
 const beneath=()=>all('#tabs,header,#desk,#shelf')
 export function openSetup(at=setupAt){
@@ -52,8 +68,9 @@ const pagesOfSetup={
       +opt('Khi mở PDF','Chỉ đọc nhẹ máy hơn. Sau đó vẫn chuyển được thành sổ để viết.',seg('pdf',{ask:'Hỏi',read:'Chỉ đọc',write:'Để viết'},app.pdf))
       +(halves.on?'':opt('Giao diện','Đơn giản chỉ còn một thanh nổi trên trang giấy.',seg('view',{full:'Đầy đủ',simple:'Đơn giản'},simple()?'simple':'full')))
       +'<div class="block">'+flag('melt','Thanh công cụ tan đi khi viết tới','Dừng bút một lúc thì thanh hiện lại')+flag('grow','Tự thêm trang ở cuối sổ','Cuộn quá trang cuối đã viết thì có ngay trang mới')+flag('mini','Bản đồ nhỏ ở góc trên','Cho biết đang xem phần nào của trang hoặc bảng. Phím N')+flag('ahead','Chuẩn bị sẵn quanh bảng vô hạn','Kéo nhanh mượt hơn nhưng tốn thêm bộ nhớ. Nên tắt khi chia sẻ màn hình')+'</div>'
+      +(safe.mac()?`<div id="safe">${safeBlock()}</div>`:'')
       +'<div class="saves"><b>Đèn lưu bài ở góc trên bên phải</b><p><i></i>Xanh: đã lưu trên máy</p><p><i class="saving"></i>Vàng: đang lưu</p><p>Nếu không lưu được, chữ <b>Chưa lưu</b> hiện cạnh đèn. Hãy xuất tệp .sotoan để giữ bài.</p></div>',
-    wire(){every('[data-language]',b=>speak(b.dataset.language));every('[data-pdf]',b=>{put.app={...app,pdf:b.dataset.pdf};keepApp(app);share();fillSetup()});every('[data-start]',b=>{put.app={...app,start:b.dataset.start};keepApp(app);fillSetup()});every('[data-view]',b=>{setSimple(b.dataset.view==='simple');fillSetup()})}
+    wire(){fillSafe();every('[data-language]',b=>speak(b.dataset.language));every('[data-pdf]',b=>{put.app={...app,pdf:b.dataset.pdf};keepApp(app);share();fillSetup()});every('[data-start]',b=>{put.app={...app,start:b.dataset.start};keepApp(app);fillSetup()});every('[data-view]',b=>{setSimple(b.dataset.view==='simple');fillSetup()})}
   },
   look:{
     html:()=>Object.entries(uses).map(([u,[name,why]])=>`<h4>${name}</h4>${why?`<p>${why}</p>`:''}<div class="themes">${Object.entries(themes).filter(([,t])=>t[5].use===u).map(([k,[n,panel,desk,fg,accent,{veil}]])=>`<button data-theme="${k}" title="${n}"><i style="background:${desk};--veil:${veil||'#0000'}"><b style="background:${panel}"></b><s style="background:${accent}"></s><u style="background:${fg}"></u></i>${n}</button>`).join('')}</div>`).join('')+`

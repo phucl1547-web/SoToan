@@ -365,6 +365,7 @@ body.readTab #readerBar [data-c=refCut]{margin-left:auto}
 @container(min-width:640px){.listed>#slides,.listed>#clipBar{margin-left:250px}}
 /* How to open a PDF */
 .asking #ok{display:none}.ways{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 14px}#body .ways button{display:flex;flex-direction:column;align-items:flex-start;gap:5px;height:auto;margin:0;padding:15px;border:1px solid var(--border);border-radius:12px;text-align:left;white-space:normal}#body .ways button:is(:hover,:focus-visible){border-color:var(--green);background:var(--hover)}.ways small{white-space:normal;line-height:1.4}.asking .about{margin:0;color:var(--muted);overflow-wrap:anywhere}
+#safe{padding:14px 2px;font-size:13px;border-bottom:.5px solid var(--border)}#safe>b{font-size:14px;font-weight:600}#safe p{margin:4px 0 0}#safe p.lost{color:var(--red,#c0392b)}#safe div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#safe button{height:34px;padding:0 14px;border-radius:9px;background:var(--soft,#0000000d);font-weight:500}#safe button:disabled{opacity:.5}
 .saves{padding:14px 2px;font-size:13px}.saves p{display:flex;align-items:center;flex-wrap:wrap;gap:4px 9px;margin:7px 0 0;color:var(--muted)}.saves p b{color:var(--fg)}.saves i{width:8px;height:8px;border-radius:50%;background:#35b08c;box-shadow:0 0 0 2.5px #35b08c33}.saves i.saving{background:#efa53a;box-shadow:0 0 0 2.5px #efa53a33}
 #zoom [data-c=mini].on{color:var(--green)}#zoom .sep{height:18px;margin:0 4px}#zoom [data-c=fit]{min-width:50px;font-variant-numeric:tabular-nums}
 /* The small map */

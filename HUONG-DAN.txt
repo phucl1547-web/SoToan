@@ -341,6 +341,9 @@ DỰNG HÌNH
 
 LƯU VÀ CHUYỂN MÁY
 • Đèn ở góc trên bên phải: xanh là đã lưu, vàng là đang lưu. Chưa lưu được thì có chữ báo.
+• App trên Mac tự sao lưu được: Cài đặt → Chung → Tự động sao lưu, chọn một thư mục (ví dụ trên iCloud
+  Drive hoặc ổ ngoài). Khi bạn nghỉ tay, app chép các sổ vừa thay đổi vào đó thành tệp .sotoan, và giữ bản
+  của ngày trước trong thư mục Bản trước. Mở lại bằng Mở tệp. Xóa sổ trong app không xóa bản sao.
 • Chờ trạng thái Đã lưu trên máy. Tự lưu dùng IndexedDB trong hồ sơ Edge
   riêng ở %LOCALAPPDATA%\SoToan\DuLieu. Mở bằng SoToan.exe mỗi lần để dùng
   cùng hồ sơ. Không xóa hồ sơ khi chưa sao lưu. Chỉ mở một cửa sổ để chỉnh sửa.
