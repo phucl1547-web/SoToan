@@ -144,3 +144,13 @@ test('changing the view draws a board once, for its new size',{width:1200,height
     const was=await seen();assert(was.fits,step+' fits');await anew();const now=await seen();assert(was.data===now.data,step+' looks as if drawn anew')
   }
 })
+test('changing the view is one short movement to its end, both ways',{width:1200,height:800,reducedMotion:'no-preference'},async({p,wait,run})=>{
+  await p.evaluate(()=>{const o=document.startViewTransition.bind(document);document.startViewTransition=f=>{const t=o(f);window.V=new Promise(ok=>t.ready.then(()=>{
+    const s=performance.now(),all=document.getAnimations().filter(a=>a.effect?.pseudoElement?.includes('view-transition')),long=Math.max(...all.map(a=>a.effect.getComputedTiming().endTime));let ended=0;for(const a of all)a.finished.then(()=>ended++,()=>{})
+    t.finished.then(()=>ok({took:performance.now()-s,long,all:all.length,ended,still:document.documentElement.className}))}));return t}})
+  for(let i=0;i<4;i++){
+    await run('plain');const v=await p.evaluate(()=>V),to=(i%2?'to full ':'to simple ')+JSON.stringify(v)
+    assert(v.all>4&&v.long<=230,to);assert.equal(v.ended,v.all,'broken off '+to);assert(v.took>=v.long*.9,to);await wait(300)
+    assert.equal(await p.evaluate(()=>document.body.classList.contains('simple')),i%2===0);assert.equal(await p.locator('#dock').isVisible(),i%2===1);assert.equal(await p.locator('#float .strip').isVisible(),i%2===0)
+  }
+})
