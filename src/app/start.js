@@ -11,7 +11,7 @@ import {close,status,toast} from './panels.js'
 import {dirty,flush,historyUI} from './history.js'
 import {scrollView} from './camera.js'
 import {seatBars} from './controls.js'
-import {extendAtEnd,held,magnify,resize,show,sorter} from './leaves.js'
+import {boardFits,extendAtEnd,held,magnify,resize,show,sorter} from './leaves.js'
 import {halves,lit,nthTab,pairOf,sorry,step,tell,zoomKey} from './pair.js'
 import {bookInPlace,fresh,placeOf,resume,showTabs,switchBook,tabsKey} from './books.js'
 import {borrow,brief,cursor,giveBack,letGo,prime,toolKeys} from './tool.js'
@@ -208,7 +208,8 @@ $('#pageBar').innerHTML=row([['paper','grid-2x2','Kiểu giấy',true],['page','
 document.body.classList.toggle('closed',narrow.matches)
 new ResizeObserver(seatBars).observe(stage);new ResizeObserver(seatBars).observe($('#zoom'))
 narrow.onchange=()=>document.body.classList.toggle('closed',narrow.matches)
-new ResizeObserver(()=>{resize();if(simple())float.seat()}).observe(stage)
+// A board that was drawn for this size already, as when the view was changed, is not drawn once more
+new ResizeObserver(()=>{if(!boardFits())resize();if(simple())float.seat()}).observe(stage)
 wear(theme);
 if(pane)document.body.classList.add('pane');
 if(home){shelfEl.hidden=false;document.body.classList.add('shelved')}

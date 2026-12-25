@@ -7,7 +7,7 @@ import {differences,pictures} from '../repaint.js'
 import {pane} from '../split.js'
 import * as tape from '../tape.js'
 import {$,all,app,base,board,book,busy,clamp,construction,cost,covered,gesture,heldAt,history,idx,indexTimer,keys,leaves,live,onPaper,painting,paper,
-  pg,pinch,put,ratio,rev,seat,selected,stage,token,touched,view,wheelScroll,whole,zoom} from './state.js'
+  pg,pinch,put,ratio,rev,seat,selected,shown,stage,token,touched,view,wheelScroll,whole,zoom} from './state.js'
 import {close,hint,sized,toast} from './panels.js'
 import {dirty,record} from './history.js'
 import {ctx,draw,overlay,setting,showing,stickTapes} from './canvas.js'
@@ -173,9 +173,13 @@ function fitCanvas(c,w,h){
   if(c.width===w&&c.height===h)return
   c.width=w;c.height=h;if(c===base)put.onPaper=null
 }
+// The size that the board was last drawn for
+let drawnFor=''
+const stageSize=()=>[stage.clientWidth,stage.clientHeight,devicePixelRatio].join()
+export const boardFits=()=>board()&&!!shown&&drawnFor===stageSize()&&base.width===Math.round(stage.clientWidth*devicePixelRatio)
 function layout(){
   if(board()){
-    const d=devicePixelRatio
+    const d=devicePixelRatio;drawnFor=stageSize()
     if(paper.parentNode!==stage)stage.append(paper)
     fitCanvas(base,Math.round(stage.clientWidth*d),Math.round(stage.clientHeight*d));for(const c of [base,live]){c.style.width=base.width/d+'px';c.style.height=base.height/d+'px'}
     camera(view.x,view.y);draw();return

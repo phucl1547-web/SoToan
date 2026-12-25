@@ -131,3 +131,16 @@ test('pages that fly past are drawn lighter, and sharply as soon as the paper sl
   // Slowly there is nothing light at all, once the pages near by are ready
   await wait(900);for(let i=0;i<30;i++){await p.mouse.wheel(0,12);await wait(30);for(const v of await seen())assert(v>.97,'slow and light: '+v)}
 })
+test('changing the view draws a board once, for its new size',{width:1200,height:800,deviceScaleFactor:2},async({p,wait,choose,run})=>{
+  const {zipSync,strToU8}=require('fflate'),objs=[];for(let i=0;i<200;i++){const x=i%20*60-500,y=(i/20|0)*70-300,pts=[];for(let k=0;k<20;k++)pts.push([x+k*2,y+16*Math.sin(k/2+i),.8]);objs.push({kind:'stroke',color:'#12313f',size:3,smooth:true,pts})}
+  await choose('import','b.sotoan',Buffer.from(zipSync({'book.json':strToU8(JSON.stringify({id:'11111111-2222-4333-8444-555555555556',title:'V',pages:[{w:1000,h:1414,paper:'dots',board:true,objs}]}))})),'application/zip');await wait(1000)
+  await p.evaluate(()=>{window.inks=0;for(const k of ['fill','stroke','drawImage']){const o=CanvasRenderingContext2D.prototype[k];CanvasRenderingContext2D.prototype[k]=function(...a){if(this.canvas.id==='sheet')inks++;return o.apply(this,a)}}})
+  const inks=()=>p.evaluate(()=>{const n=window.inks;window.inks=0;return n}),anew=async()=>{await p.evaluate(()=>document.querySelector('#sheet').dispatchEvent(new Event('contextrestored')));await wait(250);return inks()}
+  const seen=()=>p.evaluate(()=>{const c=document.querySelector('#sheet'),s=document.querySelector('#stage');return {fits:c.width===Math.round(s.clientWidth*devicePixelRatio)&&c.height===Math.round(s.clientHeight*devicePixelRatio),data:Array.from(c.getContext('2d').getImageData(0,0,c.width,c.height).data.filter((v,i)=>i%4===3&&i%28===3)).join('')}})
+  const once=await (await inks(),anew());assert(once>0)
+  for(const step of ['simple','full','smaller window']){
+    if(step==='smaller window')await p.setViewportSize({width:1000,height:700});else await run('plain')
+    await wait(900);const n=await inks();assert(n>0&&n<=once+3,step+' drew '+n+', once is '+once)
+    const was=await seen();assert(was.fits,step+' fits');await anew();const now=await seen();assert(was.data===now.data,step+' looks as if drawn anew')
+  }
+})
