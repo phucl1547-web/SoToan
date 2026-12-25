@@ -148,7 +148,7 @@ GIÁ SÁCH
 GIAO DIỆN
 • Cài đặt → Chung → Ngôn ngữ: Tiếng Việt hoặc English. Ứng dụng mở lại ngay, bài vẫn còn
   nguyên. Tên sổ và chữ bạn đã viết không đổi. Hướng dẫn này chỉ có tiếng Việt.
-• Cài đặt → Màu giao diện. Có 20 giao diện, xếp theo việc: hằng ngày, để đọc, nghiên cứu,
+• Cài đặt → Màu giao diện. Có 28 giao diện, xếp theo việc: hằng ngày, để đọc, nghiên cứu,
   giảng dạy, tập trung. Mỗi giao diện có mặt bàn, kiểu chữ và sáu màu mực riêng. Muốn giữ
   màu mực quen thuộc thì tắt Màu mực theo giao diện. Nét đã viết không đổi màu.
 • Đồ nghề đi kèm, bật tắt được ở cuối trang Màu giao diện:
@@ -156,6 +156,11 @@ GIAO DIỆN
   Nghiên cứu: tên cho màu tô (chú ý, ví dụ, định nghĩa, định lý, hỏi lại).
   Giảng dạy: đèn rọi, khi cầm laser chỉ vùng quanh bút sáng.
   Tập trung: đồng hồ ở góc dưới, nhấn để đếm một phiên 15 đến 60 phút.
+• Phiên học: nhấn đồng hồ rồi chọn số phút. App đầy màn hình, chỉ còn trang giấy và bút,
+  tab và menu giấu đi cho tới hết giờ. Nhấn Esc hai lần để thoát sớm. Đồng hồ dùng được với
+  mọi giao diện: bật ở Đồ nghề đi kèm. Không muốn đầy màn hình thì tắt ở Cài đặt → Chung.
+• Lịch ngày học hiện trên Giá sách sau phiên đầu tiên. Ngày có phiên trọn vẹn được tô màu,
+  thoát sớm vẫn cộng số phút. Nghỉ một ngày không mất chuỗi ngày. Chỉ lưu trên máy này.
 • Chọn thêm màu nhấn, hoặc tự đặt màu thanh công cụ, mặt bàn và chữ.
   Chữ khó đọc trên nền đã chọn sẽ tự đậm hoặc sáng lên.
 • Vài bộ làm giấy dịu bớt chói, chỉ trên màn hình: bài lưu, bản in và máy khác vẫn trắng.

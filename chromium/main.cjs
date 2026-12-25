@@ -140,6 +140,13 @@ ipcMain.on('tidy',e=>{
   if(!e.senderFrame?.url.startsWith('file:')||tidying)return
   tidying=setTimeout(tidy,Math.max(0,tidied+10000-Date.now()))
 })
+// The whole screen while a stretch of work is counted, and back to how it was
+let filled=false
+ipcMain.on('fill',(e,on)=>{
+  if(!win||e.sender!==win.webContents||e.senderFrame?.parent)return
+  if(on===true){if(!win.isFullScreen()){filled=true;win.setFullScreen(true)}}
+  else if(filled){filled=false;win.setFullScreen(false)}
+})
 ipcMain.on('peek',e=>{if(e.senderFrame?.url.startsWith('file:'))peek()})
 // A program of its own reads the picture and ends, so the window goes on meanwhile and nothing stays in memory
 const reader=path.join(__dirname,'readtext'),reads=fs.existsSync(reader)

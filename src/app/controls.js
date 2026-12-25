@@ -132,7 +132,7 @@ export function recolor(v){
   controls();cursor()
 }
 // Settings that are on or off. Their menu stays open, so several can be changed in one go.
-const switches={smooth:()=>silky,pressure:()=>pressure,predict:()=>foresee,fast:()=>fast,touch:()=>!penOnly,straight:()=>straight,catch:()=>catching,scratch:()=>scratch,tapping:()=>tapping,dialing:()=>dialing,zoomDial:()=>zoomDial,waveBack:()=>waveBack,penAfter:()=>penAfter,melt:()=>app.melt,ahead:()=>app.ahead,grow:()=>app.grow,mini:()=>app.mini}
+const switches={smooth:()=>silky,pressure:()=>pressure,predict:()=>foresee,fast:()=>fast,touch:()=>!penOnly,straight:()=>straight,catch:()=>catching,scratch:()=>scratch,tapping:()=>tapping,dialing:()=>dialing,zoomDial:()=>zoomDial,waveBack:()=>waveBack,penAfter:()=>penAfter,melt:()=>app.melt,ahead:()=>app.ahead,grow:()=>app.grow,mini:()=>app.mini,session:()=>app.session,days:()=>app.days}
 export const flag=(id,name,say='')=>`<button data-c="${id}" class="onoff" role="switch" aria-checked="${switches[id]()}"><span>${name}${say?`<small>${say}</small>`:''}</span><i></i></button>`
 export function flip(){
   for(const b of all('#setup .onoff'))b.setAttribute('aria-checked',switches[b.dataset.c]())

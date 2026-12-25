@@ -29,6 +29,7 @@ import {dropHand,handOff,holdHand,zoomer} from './hand.js'
 import {listen as panelsListen} from './panels.js'
 import {listen as historyListen} from './history.js'
 import {listen as canvasListen} from './canvas.js'
+import {leave as leaveSession,listen as clockListen,studying} from './clock.js'
 import {listen as besideListen} from './beside.js'
 import {listen as restListen} from './rest.js'
 import {listen as safeListen} from './safe.js'
@@ -98,7 +99,7 @@ async function start(){
 }
 
 // In this order, as some of them hear the same events
-panelsListen();historyListen();safeListen();pausesListen();besideListen();canvasListen();restListen();leavesListen();pairListen();booksListen();toolListen();simpleListen();settingsListen();marksListen();openingListen();erasingListen();pointerListen();handListen()
+panelsListen();historyListen();safeListen();pausesListen();besideListen();clockListen();canvasListen();restListen();leavesListen();pairListen();booksListen();toolListen();simpleListen();settingsListen();marksListen();openingListen();erasingListen();pointerListen();handListen()
 stage.addEventListener('pointerdown',()=>{if(writing()&&heldAt?.g!==gesture)put.heldAt={g:gesture,left:stage.scrollLeft,top:stage.scrollTop}})
 stage.addEventListener('wheel',e=>{if(writing()&&e.cancelable&&!mod(e))e.preventDefault()},{passive:false})
 stage.addEventListener('scroll',()=>{
@@ -177,6 +178,7 @@ document.onkeydown=e=>{
     if(!pop.hidden)close()
     else if(reader.escape())return
     else if(document.body.classList.contains('focus'))command('focus')
+    else if(studying()&&!selected)leaveSession()
     else letGo()
     return
   }

@@ -15,7 +15,7 @@ function cover(el,w,h,{thumb,...o}){
   draw(el,w,h,{thumb,...o});const copy=document.createElement('canvas');copy.width=el.width;copy.height=el.height;copy.getContext('2d').drawImage(el,0,0)
   drawn.delete(key);drawn.set(key,{el:copy,thumb});if(drawn.size>90)drawn.delete(drawn.keys().next().value)
 }
-export function shelfView(root,{icon,escape,update,ready,picture,open,move,go,resume=()=>''}){
+export function shelfView(root,{icon,escape,update,ready,picture,open,move,go,resume=()=>'',above=()=>''}){
   let books=[],folders=[],gone=[],inside=null,sought='',d=null,last=-1e9
   const pictures=new Map()
   const more=(id,name)=>`<button class="more" data-c="bk-menu-${id}" title="Tùy chọn" aria-label="Tùy chọn cho ${escape(name)}">${icon('ellipsis')}</button>`
@@ -56,7 +56,7 @@ export function shelfView(root,{icon,escape,update,ready,picture,open,move,go,re
     if(!folders.some(f=>f.id===inside))inside=null
     const f=folders.find(f=>f.id===inside),here=books.filter(b=>inside?b.folder===inside:!folders.some(f=>f.id===b.folder)),top=root.querySelector('.boards')?.scrollTop||0
     root.innerHTML=`<div class="crumbs">${f?`<button class="home" data-home title="Về giá sách">${icon('chevron-left')}<span>Giá sách</span></button><h1>${escape(f.title)}</h1>`:'<h1>Giá sách</h1>'}<small>${here.length} quyển</small>${many()?`<label class="seek">${icon('search')}<input type="search" placeholder="Tìm sổ" aria-label="Tìm sổ" value="${escape(sought)}" autocomplete="off" spellcheck="false"></label>`:''}
-      <div class="acts">${gone.length&&!f?`<button data-c="bk-gone" title="Đã xóa gần đây" aria-label="Đã xóa gần đây">${icon('trash-2')}</button>`:''}<button data-c="bk-new" class="primary">${icon('book-plus')}<span>Sổ mới</span></button><button data-c="bk-board">${icon('infinity')}<span>Bảng vô hạn</span></button>${f?'':`<button data-c="bk-folder">${icon('folder-plus')}<span>Thư mục</span></button>`}<button data-c="bk-import">${icon('file-up')}<span>Thêm PDF, tệp sổ</span></button><button data-c="setup" title="Cài đặt" aria-label="Cài đặt">${icon('settings')}</button><button data-c="bk-close" class="resume" title="Mở lại các tab và chỗ đang viết" aria-label="Tiếp tục">${icon('book-open')}<span><b>Tiếp tục</b><small>${escape(resume())}</small></span></button></div></div>
+      <div class="acts">${gone.length&&!f?`<button data-c="bk-gone" title="Đã xóa gần đây" aria-label="Đã xóa gần đây">${icon('trash-2')}</button>`:''}<button data-c="bk-new" class="primary">${icon('book-plus')}<span>Sổ mới</span></button><button data-c="bk-board">${icon('infinity')}<span>Bảng vô hạn</span></button>${f?'':`<button data-c="bk-folder">${icon('folder-plus')}<span>Thư mục</span></button>`}<button data-c="bk-import">${icon('file-up')}<span>Thêm PDF, tệp sổ</span></button><button data-c="setup" title="Cài đặt" aria-label="Cài đặt">${icon('settings')}</button><button data-c="bk-close" class="resume" title="Mở lại các tab và chỗ đang viết" aria-label="Tiếp tục">${icon('book-open')}<span><b>Tiếp tục</b><small>${escape(resume())}</small></span></button></div></div>${f?'':above()}
       <div class="boards"><div class="grid2"></div></div>`
     fill(here,f);root.querySelector('.boards').scrollTop=all?top:0
   }

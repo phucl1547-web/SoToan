@@ -6,6 +6,7 @@ import {rub as scrape} from '../sound.js'
 import {pane} from '../split.js'
 import {accents,colors,colours,gifts,inksOf,roles,themes,uses,wear} from '../theme.js'
 import {unpack} from './gifts.js'
+import {stay,studying} from './clock.js'
 import {$,all,amp,app,board,book,btn,hand,escape,ico,inks,mac,mode,put,setupEl,silky,sound,strength,theme,tools,update,volume,color,leadColor} from './state.js'
 import {close,toast} from './panels.js'
 import {readyToQuit} from './history.js'
@@ -42,6 +43,7 @@ addEventListener('safe',fillSafe)
 const pickOf=(name,ids,on)=>`<div class="picks">${ids.map(k=>{const [,ic,n]=k==='marks'?[,'bookmark','Dấu trang']:k==='upright'?[,'move-vertical','Khóa cuộn ngang']:[...tools,...extra,['focus','maximize-2','Trình chiếu'],['import','file-up','Mở tệp'],['export','download','Xuất']].find(t=>t[0]===k);return `<button data-${name}="${k}" class="${on.includes(k)?'on':''}" aria-pressed="${on.includes(k)}">${ico(ic)}<span>${n}</span></button>`}).join('')}</div>`
 const beneath=()=>all('#tabs,header,#desk,#shelf')
 export function openSetup(at=setupAt){
+  if(studying())return stay()
   if(pane)return tell({do:'cat-'+at})
   const was=!setupEl.hidden;close();setupAt=at;setupEl.hidden=false;for(const e of beneath())e.inert=true
   fillSetup(true);if(!was){window.focus();appear($('#setup .card'))}
@@ -71,6 +73,7 @@ const pagesOfSetup={
       +opt('Khi mở PDF','Chỉ đọc nhẹ máy hơn. Sau đó vẫn chuyển được thành sổ để viết.',seg('pdf',{ask:'Hỏi',read:'Chỉ đọc',write:'Để viết'},app.pdf))
       +(halves.on?'':opt('Giao diện','Đơn giản chỉ còn một thanh nổi trên trang giấy.',seg('view',{full:'Đầy đủ',simple:'Đơn giản'},simple()?'simple':'full')))
       +'<div class="block">'+flag('melt','Thanh công cụ tan đi khi viết tới','Dừng bút một lúc thì thanh hiện lại')+flag('grow','Tự thêm trang ở cuối sổ','Cuộn quá trang cuối đã viết thì có ngay trang mới')+flag('mini','Bản đồ nhỏ ở góc trên','Cho biết đang xem phần nào của trang hoặc bảng. Phím N')+flag('ahead','Chuẩn bị sẵn quanh bảng vô hạn','Kéo nhanh mượt hơn nhưng tốn thêm bộ nhớ. Nên tắt khi chia sẻ màn hình')+'</div>'
+      +'<h4>Đồng hồ tập trung</h4><div class="block">'+flag('session','Chỉ còn trang giấy khi đếm giờ','Đầy màn hình, giấu tab, trang và menu cho tới hết giờ. Nhấn Esc hai lần để thoát')+flag('days','Lịch ngày học trên giá sách','Tô màu mỗi ngày có ít nhất một phiên trọn vẹn. Chỉ lưu ngày và số phút trên máy này')+'</div>'
       +(safe.mac()?`<div id="safe">${safeBlock()}</div>`:'')
       +'<div class="saves"><b>Đèn lưu bài ở góc trên bên phải</b><p><i></i>Xanh: đã lưu trên máy</p><p><i class="saving"></i>Vàng: đang lưu</p><p>Nếu không lưu được, chữ <b>Chưa lưu</b> hiện cạnh đèn. Hãy xuất tệp .sotoan để giữ bài.</p></div>'+`<div class="plainly" id="stalls">${stalls()}</div>`,
     wire(){fillSafe();every('[data-stalls]',async b=>{if(b.dataset.stalls==='clear')pauses.clear();else{try{await navigator.clipboard.writeText(pauses.text());toast('Đã sao chép nhật ký',1800)}catch{toast('Không sao chép được')}}fillSetup()});every('[data-language]',b=>speak(b.dataset.language));every('[data-pdf]',b=>{put.app={...app,pdf:b.dataset.pdf};keepApp(app);share();fillSetup()});every('[data-start]',b=>{put.app={...app,start:b.dataset.start};keepApp(app);fillSetup()});every('[data-view]',b=>{setSimple(b.dataset.view==='simple');fillSetup()})}

@@ -1,4 +1,5 @@
 // The shelf, covers and new books
+import {calendar} from './days.js'
 import {ages,clean,draw as drawCover,dyes,spines,styles,wearOf} from '../covers.js'
 import * as F from '../files.js'
 import {appear} from '../motion.js'
@@ -24,7 +25,7 @@ function workspace(){
   const p=pairOf(book.id),name=id=>tabs.find(t=>t.id===id)?.title||'',names=p?(p.side==='left'?[p.id,p.main]:[p.main,p.id]).map(name).join(' | '):book.title
   return names+(tabs.length>1?` · ${tabs.length} tab`:'')
 }
-export const shelf=shelfView(shelfEl,{icon:ico,escape,update,ready:()=>!busy&&!covered(),picture:firstPage,resume:workspace,
+export const shelf=shelfView(shelfEl,{icon:ico,escape,update,ready:()=>!busy&&!covered(),picture:firstPage,resume:workspace,above:calendar,
   open:id=>job(async()=>{await reach(id);closeShelf()},''),
   move:(id,folder)=>arrange(()=>F.mark(id,{folder}),folder?'Đã chuyển vào '+shelf.find(folder).title:'Đã đưa ra giá sách')})
 export const reloadShelf=async()=>{if(!shelfEl.hidden)shelf.show(...await F.shelfItems())}

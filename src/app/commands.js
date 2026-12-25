@@ -1,5 +1,5 @@
 // What every button does, by its data-c
-import {clock} from './gifts.js'
+import {clock,stay,studying} from './clock.js'
 import {did} from './pauses.js'
 import {leave} from './slide.js'
 import * as F from '../files.js'
@@ -35,6 +35,8 @@ import {constructionHint,finishPlane,renameGeoPoints,undoGeoPart} from './constr
 import {clearPage,lowLatency,smoothPage} from './writing.js'
 import {spinHint} from './spacing-gesture.js'
 import {combine,offer,split} from './selecting.js'
+// What leads away from the notebook, and waits while a stretch of work is counted
+const elsewhere=/^(open|tab|shut|cat|beside|bk)-|^(openTab|reopen|splitView|swapSides|besidePdf|sideNew|sideBoard|sidePdf|shelf|library|new|newBoard|import|setup|settings|theme|dress|plain|focus|reading|refClose)$/
 export async function command(id,el){
   if(busy||!book||gesture)return
   did(id)
@@ -42,6 +44,7 @@ export async function command(id,el){
   if(el?.matches('.onoff'))queueMicrotask(flip)
   else if(!(/^(plus|minus|fit)$/.test(id)&&el&&pop.contains(el)))close()
   if(pane&&ours.test(id))return tell({do:id})
+  if(studying()&&elsewhere.test(id))return stay()
   if(id.startsWith('cat-'))return Object.hasOwn(cats,id.slice(4))&&openSetup(id.slice(4))
   if(id==='setupClose')return closeSetup()
   if(id==='splitView')return quickSplit()
@@ -131,6 +134,8 @@ export async function command(id,el){
     case 'clock':clock('',el);break
     case 'mini':put.app={...app,mini:!app.mini};keepApp(app);share();controls();if(app.mini)teach('mini','Bản đồ hiện ra khi phóng to trang, hoặc khi bảng đã có nét',3200);break
     case 'ahead':put.app={...app,ahead:!app.ahead};keepApp(app);share();if(!app.ahead)leave();break
+    case 'session':put.app={...app,session:!app.session};keepApp(app);break
+    case 'days':put.app={...app,days:!app.days};keepApp(app);break
     case 'grow':put.app={...app,grow:!app.grow};keepApp(app);share();break
     case 'pressure':put.pressure=!pressure;savePen();toast(pressure?'Đã bật lực nhấn':'Nét đều');break
     case 'touch':put.penOnly=!penOnly;savePen();toast(penOnly?'Dùng ngón tay để di chuyển':'Có thể viết bằng ngón tay');break
