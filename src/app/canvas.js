@@ -17,9 +17,16 @@ import {propose,steadyHand} from './selecting.js'
 // Low latency must never ask for a desynchronized canvas. The browser may hand such a canvas to the screen as a layer that
 // knows no transparency, and as this one lies over the paper the whole page turns black, on Windows as on a Mac. It only
 // takes pen samples as soon as they arrive, and lets the system draw the last bit of ink where it can.
-export function ctx(el){if(el===live)topEmpty=false;else if(el===base)land();const c=el.getContext('2d');aim(c);return c}
+export function ctx(el){if(el===live){topEmpty=false;raise()}else if(el===base)land();const c=el.getContext('2d');aim(c);return c}
 // Is the upper canvas empty? Then there is nothing to wipe, and nothing of it to be seen through the glass.
-let topEmpty=false
+let topEmpty=true,lowering=0
+// It is as large as the lower one, some 20 MB or more, and empty most of the time. So it only has its size while something
+// is on it and for a moment after
+function raise(){
+  clearTimeout(lowering);if(live.width===base.width&&live.height===base.height)return
+  live.width=base.width;live.height=base.height
+}
+function lower(){clearTimeout(lowering);lowering=setTimeout(()=>{if(topEmpty)live.width=live.height=1},3000)}
 export const idle=()=>!selected&&!doomed&&(!gesture||gesture.type==='pan'||gesture.type==='ink'&&!gesture.obj.line)
 export const aim=c=>c.setTransform(ratio,0,0,ratio,-view.x*ratio,-view.y*ratio)
 export const setting=p=>[p.board?'board':'page',p.paper,p.rule||1,p.w,p.h,p.bg,p.ground,ratio,base.width,base.height,...p.board?[view.x,view.y,scale]:[]].join()
@@ -156,10 +163,10 @@ export function overlay(){
     c.save();c.beginPath();for(const p of gesture.loop)c.lineTo(...p)
     c.fillStyle=mark()+'1c';c.fill();c.lineWidth=1.8/scale;c.strokeStyle=mark();c.lineJoin=c.lineCap='round';c.setLineDash([6/scale,5/scale]);c.stroke();c.restore()
   }
-  topEmpty=idle()
+  topEmpty=idle();if(topEmpty)lower()
 }
 
 // What this module waits for
 export function listen(){
-  base.addEventListener('contextrestored',restored)
+  live.width=live.height=1;base.addEventListener('contextrestored',restored)
 }

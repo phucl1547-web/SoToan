@@ -102,9 +102,15 @@ function giveBack(c){
   if(!c)return
   c.remove();if(idleStills.length<1)idleStills.push(c);else c.width=c.height=0
 }
+export const freeStills=()=>{for(const c of idleStills.splice(0))c.width=c.height=0}
+// Emptied, and only made anew if the size is another one: that would take new memory before the old is given back
+function blank(c,w,h){
+  const g=c.getContext('2d');if(c.width===w&&c.height===h)g.reset();else{c.width=w;c.height=h}
+  return g
+}
 function still(l,w,h){
   if(!l.still){l.still=idleStills.pop()||document.createElement('canvas');l.el.prepend(l.still)}
-  l.still.width=w;l.still.height=h;exact(l.still,l.p);return l.still.getContext('2d')
+  const g=blank(l.still,w,h);exact(l.still,l.p);return g
 }
 // A page is seldom a whole number of pixels high. Squeezed into its frame, a picture one pixel taller would be blended
 // from line to line, and the ink would look soft in some parts of the page and sharp in others. So a picture made for
@@ -115,6 +121,8 @@ function exact(c,p){
   const [css,[w,h]]=natural(p),on=c.width===w&&c.height===h
   c.style.width=on?css[0]+'px':'';c.style.height=on?css[1]+'px':''
 }
+// The upper canvas lies just over the lower one, whatever size it has itself
+const above=()=>{live.style.width=base.style.width;live.style.height=base.style.height}
 // Leave a still picture behind before the editing canvases move to another page
 function stash(){
   if(!seat)return
@@ -140,7 +148,7 @@ async function paintNext(){
 // A page full of ink takes longer to draw than a frame lasts. So it is drawn a piece at a time beside the page, between
 // the frames, and only shown when it is finished. If anything changes meanwhile it is left, and begun again.
 function drawAside(l,p,r){
-  const [w,h]=pictureOf(p,r),c=idleStills.pop()||document.createElement('canvas'),was=rev,g=(c.width=w,c.height=h,c.getContext('2d'))
+  const [w,h]=pictureOf(p,r),c=idleStills.pop()||document.createElement('canvas'),was=rev,g=blank(c,w,h)
   const size=Math.max(256,Math.ceil(Math.sqrt(w*h/48))),todo=[];for(let y=0;y<h;y+=size)for(let x=0;x<w;x+=size)todo.push({x:x/r,y:y/r,w:Math.min(size,w-x)/r,h:Math.min(size,h-y)/r})
   // Whatever wants the page drawn anew sets `drawn` to null, also in between
   l.drawn=c
@@ -163,7 +171,7 @@ function layout(){
   if(board()){
     const d=devicePixelRatio
     if(paper.parentNode!==stage)stage.append(paper)
-    for(const c of [base,live]){fitCanvas(c,Math.round(stage.clientWidth*d),Math.round(stage.clientHeight*d));c.style.width=c.width/d+'px';c.style.height=c.height/d+'px'}
+    fitCanvas(base,Math.round(stage.clientWidth*d),Math.round(stage.clientHeight*d));for(const c of [base,live]){c.style.width=base.width/d+'px';c.style.height=base.height/d+'px'}
     camera(view.x,view.y);draw();return
   }
   const p=pg(),w=pageWidth(p),l=leaves[idx]
@@ -172,7 +180,7 @@ function layout(){
   // Strips that hide answers were laid on this page before, and they stay on top of the paper
   if(seat!==l){l.el.insertBefore(paper,l.el.querySelector('.tapes'));put.seat=l}
   put.draft=null
-  for(const c of [base,live]){fitCanvas(c,...pictureOf(p,ratio));exact(c,p)}
+  fitCanvas(base,...pictureOf(p,ratio));exact(base,p);above()
   for(const q of leaves)if(q.still)exact(q.still,q.p)
   sized(Math.round(zoom*100)+'%')
   if(!selected&&l.drawn===p&&l.still.width===base.width&&l.still.height===base.height){
@@ -219,7 +227,8 @@ function relayout(){
   clearTimeout(smooths);put.slicing++
   if(cost<1.5||!onPaper||onPaper.key!==setting(pg())||seat!==leaves[idx])return layout()
   const w=pageWidth();put.scale=w/pg().w;spreadOut();sized(Math.round(zoom*100)+'%')
-  for(const c of [base,live,...leaves.map(l=>l.still)])if(c)exact(c,c===base||c===live?pg():c.parentNode.leaf.p)
+  for(const c of [base,...leaves.map(l=>l.still)])if(c)exact(c,c===base?pg():c.parentNode.leaf.p)
+  above()
   overlay();smooths=setTimeout(resettle,140)
 }
 function resettle(){

@@ -125,6 +125,21 @@ ipcMain.on('buttons',(e,shown,simple)=>{
   if(!win||e.sender!==win.webContents||e.senderFrame?.parent)return
   placed=[shown===true,simple===true];seatButtons()
 })
+// When nobody has moved for a while the page asks for this. The graphics process keeps what it drew earlier in case it is
+// of use again, more than a hundred megabytes after scrolling or changing the view. Told that memory is short, it lets go
+// of what is not on the screen
+let tidied=0,tidying=0
+function tidy(){
+  tidying=0;if(!win||win.isDestroyed())return
+  const d=win.webContents.debugger;if(d.isAttached())return
+  tidied=Date.now()
+  try{d.attach('1.3')}catch{return}
+  d.sendCommand('Memory.simulatePressureNotification',{level:'moderate'}).catch(()=>{}).finally(()=>{try{d.detach()}catch{}})
+}
+ipcMain.on('tidy',e=>{
+  if(!e.senderFrame?.url.startsWith('file:')||tidying)return
+  tidying=setTimeout(tidy,Math.max(0,tidied+10000-Date.now()))
+})
 ipcMain.on('peek',e=>{if(e.senderFrame?.url.startsWith('file:'))peek()})
 // A program of its own reads the picture and ends, so the window goes on meanwhile and nothing stays in memory
 const reader=path.join(__dirname,'readtext'),reads=fs.existsSync(reader)

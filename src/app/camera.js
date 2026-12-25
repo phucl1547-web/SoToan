@@ -4,7 +4,7 @@ import {miniMap} from '../minimap.js'
 import {extent,footprint,meets,region,several,sheet,strips as shut} from '../render.js'
 import {each,within} from '../runs.js'
 import * as tape from '../tape.js'
-import {$,base,blurry,board,book,busy,camTimer,cost,crisp,draft,fetching,gesture,hauling,leash,leaves,list,live,mod,movedAt,onPaper,paper,pending,pg,
+import {$,base,blurry,board,book,busy,camTimer,cost,crisp,draft,fetching,gesture,hauling,leash,leaves,list,mod,movedAt,onPaper,paper,pending,pg,
   put,ratio,resting,rev,scale,selected,shown,slicing,stage,view,zoom} from './state.js'
 import {sized} from './panels.js'
 import {dirty} from './history.js'
@@ -13,7 +13,7 @@ import {flags,flight} from './marks.js'
 import {glows,seatGlow} from './writing.js'
 import {land,leave,slide,sliding,stretch} from './slide.js'
 export const farthest=.003
-export const visible=()=>({x:view.x,y:view.y,w:live.width/ratio,h:live.height/ratio})
+export const visible=()=>({x:view.x,y:view.y,w:base.width/ratio,h:base.height/ratio})
 export function camera(x,y,z=zoom){
   put.movedAt=performance.now()
   put.zoom=put.scale=z;put.ratio=z*devicePixelRatio

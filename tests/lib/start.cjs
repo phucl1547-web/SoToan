@@ -5,9 +5,9 @@
 // If the test fails, what was on its pages is left in test-results/ as a picture and a list of messages.
 const {chromium}=require('playwright'),fs=require('fs'),os=require('os'),{join}=require('path'),launch=chromium.launch,left=process.env.LEFT,pages=new Map()
 let files,got=0;process.on('exit',()=>files&&fs.rmSync(files,{recursive:true,force:true}))
-// What lies above the page, as one picture as large as #live: the stroke being written is on tiles of its own
+// What lies above the page, as one picture as large as the page: the stroke being written is on tiles of its own
 const upper=()=>{window.upper=()=>{
-  const l=document.querySelector('#live'),c=document.createElement('canvas');c.width=l.width;c.height=l.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(l,0,0)
+  const l=document.querySelector('#live'),b=document.querySelector('#sheet'),c=document.createElement('canvas');c.width=b.width;c.height=b.height;const g=c.getContext('2d',{willReadFrequently:true});if(l.width===b.width)g.drawImage(l,0,0)
   for(const t of document.querySelectorAll('.wet')){const k=t.width/parseFloat(t.style.width);g.drawImage(t,Math.round(parseFloat(t.style.left)*k),Math.round(parseFloat(t.style.top)*k))}
   return c}}
 const ready=()=>{try{sessionStorage.getItem('so-toan:running')||sessionStorage.setItem('so-toan:running','1');localStorage.getItem('so-toan:app:v1')||localStorage.setItem('so-toan:app:v1',JSON.stringify({pdf:'write',mini:false,bar:['space','select','pan','pen','fountain','pencil','marker','erase','line','shapes','graph','formula','text','img','laser','focus','import','export']}))}catch{}}

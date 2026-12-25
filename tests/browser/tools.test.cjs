@@ -135,3 +135,16 @@ test('a deleted book is kept for a month, and only then taken from the disk',{},
   await p.evaluate(async()=>{const get=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}),db=await get(indexedDB.open('SoToanOffline')),s=db.transaction('info','readwrite').objectStore('info');for(const b of await get(s.getAll()))if(b.gone)s.put({...b,gone:Date.now()-(b.title==='Cũ'?31:29)*864e5},b.id);await new Promise(r=>s.transaction.oncomplete=r);db.close()})
   await p.reload();await ready();await wait(10500);assert.deepEqual(await titles(),all.filter(t=>t!=='Cũ'));await run('shelf');await run('bk-gone');assert.match(await p.locator('.goneList').innerText(),/Gần đây[^]*Còn 1 ngày/)
 })
+test('memory is given back when nobody moves',{prepare:()=>{window.tidied=0;window.sotoanMac={tidy(){tidied++}}},deviceScaleFactor:2,wait:300},async({p,run,drag,wait})=>{
+  const look=()=>p.evaluate(()=>{const l=document.querySelector('#live'),s=document.querySelector('#sheet'),a=l.getBoundingClientRect(),b=s.getBoundingClientRect();return {w:l.width,want:s.width,off:Math.max(...['x','y','width','height'].map(k=>Math.abs(a[k]-b[k])))}})
+  for(const kind of ['page','board']){
+    if(kind==='board'){await run('newBoard');if(await p.locator('dialog[open] #ok').count())await p.click('#ok');await wait(600)}
+    await run('pen');await drag([420,300],[560,330],[600,300]);await wait(3400);let l=await look();assert.equal(l.w,1,kind+': the upper canvas is put away');assert(l.off<.01,'and still lies over the paper '+l.off)
+    // It is there at once when something is selected, and the ink that is selected is on it
+    await run('select');await drag([380,250],[660,250],[660,380],[380,380],[380,250]);await wait(150);l=await look();assert.equal(l.w,l.want,kind+': as large as the paper');assert(l.off<.01)
+    assert(await p.evaluate(()=>{const c=document.querySelector('#live');return c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v>200)}),kind+': something is drawn on it')
+    await p.keyboard.press('Escape');await run('pen')
+  }
+  // Told once after every movement, and then nothing goes on
+  await p.mouse.move(500,400);await wait(4200);const n=await p.evaluate(()=>tidied);assert(n>0);await wait(4500);assert.equal(await p.evaluate(()=>tidied),n,'quiet')
+})

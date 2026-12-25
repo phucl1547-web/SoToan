@@ -1,7 +1,7 @@
-// The few things the page can ask of the Mac: to hide the window while a key is held, and which words are in a picture. The
+// The few things the page can ask of the Mac: to hide the window while a key is held, to give back memory, and which words are in a picture. The
 // second is only there if the helper for it was built
 const {contextBridge,ipcRenderer}=require('electron')
-contextBridge.exposeInMainWorld('sotoanMac',{peek:()=>ipcRenderer.send('peek'),...process.argv.includes('--reads-text')?{readText:png=>ipcRenderer.invoke('read-text',png)}:{}})
+contextBridge.exposeInMainWorld('sotoanMac',{peek:()=>ipcRenderer.send('peek'),tidy:()=>ipcRenderer.send('tidy'),...process.argv.includes('--reads-text')?{readText:png=>ipcRenderer.invoke('read-text',png)}:{}})
 // The page leaves room for the buttons of the window (.inset), except in full screen (.full), and says when its tabs step aside
 if(window===window.top){
   const root=()=>document.documentElement

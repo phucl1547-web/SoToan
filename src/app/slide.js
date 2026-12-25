@@ -5,12 +5,14 @@
 import {region} from '../render.js'
 import {base,board,onPaper,paper,pg,put,ratio,scale,shown,view,zoom} from './state.js'
 import {setting} from './canvas.js'
-const side=512,spare=[],holder=Object.assign(document.createElement('div'),{className:'slid'})
+const side=512,few=6,spare=[],holder=Object.assign(document.createElement('div'),{className:'slid'})
 let now=null,timer=0
 export const sliding=()=>!!now
 const fresh=()=>{const el=document.createElement('canvas');el.width=el.height=side;el.getContext('2d').fillRect(0,0,1,1);return el}
 // The first tiles are made in quiet moments, one at a time, until it returns false
-export const stock=()=>board()&&!now&&spare.length<10&&!!spare.push(fresh())
+export const stock=()=>board()&&!now&&spare.length<few&&!!spare.push(fresh())
+// Those of a long movement are given back when it is over
+export function freeTiles(){if(!now)for(const el of spare.splice(few))el.width=el.height=0}
 function fill(key,i,j){
   const el=spare.pop()||fresh(),c=el.getContext('2d'),r=ratio,x=now.x+i*side/r,y=now.y+j*side/r,d=devicePixelRatio
   c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,side,side);c.save();c.setTransform(r,0,0,r,-x*r,-y*r);region(c,pg(),{x,y,w:side/r,h:side/r,ratio:r,scale});c.restore()
