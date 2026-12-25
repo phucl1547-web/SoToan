@@ -41,8 +41,9 @@ export function slide(dx,dy){
   // With the time that is left, one that is about to come
   const ahead=[];if(u)for(let j=b;j<f;j++)ahead.push([u<0?e:a-1,j]);if(v)for(let i=a;i<e;i++)ahead.push([i,v<0?f:b-1])
   for(const [i,j] of ahead){if(performance.now()-t>3)break;if(need(i,j)){fill(i+','+j,i,j);break}}
-  const far=app.ahead?wide:1
-  for(const [k,q] of now.tiles)if(q.i<a-far||q.i>=e+far||q.j<b-far||q.j>=f+far){q.el.remove();now.tiles.delete(k);putBy(q.el)}
+  // What was left behind is given up once it is a quarter of a tile out of sight, so that a hand that wavers draws nothing twice
+  const far=app.ahead?wide*side:side,slack=app.ahead?far:side/4,l=u<0?slack:far,r=u>0?slack:far,o=v<0?slack:far,n=v>0?slack:far
+  for(const [k,q] of now.tiles){const x=q.i*side+dx,y=q.j*side+dy;if(x+side<=-l||x>=W+r||y+side<=-o||y>=H+n){q.el.remove();now.tiles.delete(k);putBy(q.el)}}
   push(dx,dy,1);clearTimeout(timer);timer=setTimeout(land,170);return true
 }
 // If it is wished for in the settings: while the board rests, what lies round the window is drawn as well, one tile at a

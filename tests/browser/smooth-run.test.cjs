@@ -51,6 +51,11 @@ test('a board that moves is pushed along, and is pixel for pixel what a new draw
     assert(await grab('moving')>0,'on tiles');await wait(400);assert.equal(await grab('landed'),0,'in one piece');await p.evaluate(()=>document.querySelector('#sheet').dispatchEvent(new Event('contextrestored')));await wait(200);await grab('anew')
     for(const k of ['moving','landed']){const n=await off(k,'anew');assert(n<60,k+' '+[dx,dy]+' differs in '+n)}
   }
+  // On a long way only what is in sight and what comes next is kept, and turning back finds all of it again
+  for(let i=0;i<40;i++){await p.mouse.wheel(60,45);await wait(12)}
+  const kept=await p.locator('.slid canvas').count();assert(kept>=12&&kept<=30,'tiles kept on the way '+kept)
+  for(let i=0;i<14;i++){await p.mouse.wheel(-60,-45);await wait(12)}
+  assert(await grab('moving')>0);await wait(400);await p.evaluate(()=>document.querySelector('#sheet').dispatchEvent(new Event('contextrestored')));await wait(200);await grab('anew');{const n=await off('moving','anew');assert(n<60,'after turning back differs in '+n)}
   // The pen comes down while the board still moves: the ink is where the pen is, and stays there
   await run('pen');await run('#c0392b');await p.mouse.wheel(60,40);await wait(20);await p.mouse.move(400,300);await p.mouse.down();await p.mouse.move(620,300,{steps:8});await p.mouse.up()
   let cam;for(let i=0;i<40;i++){cam=(await books()).find(b=>b.title==='B').pages[0];if(cam.objs.length>900)break;await wait(100)}
