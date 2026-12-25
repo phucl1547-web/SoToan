@@ -86,7 +86,7 @@ export async function remove(id){
 // A long notebook is kept page by page: its own record holds only what the pages look like, and what is written on
 // each lies beside it under `book/page`. So a stroke writes one page instead of all of them, and only the pages
 // round the one being read have to be in memory. The others are `away`, with nothing on them that could be changed.
-const long=20,nothing=Object.freeze([]),bigBoard=2000,under=id=>IDBKeyRange.bound(id+'/',id+'/\uffff')
+export const long=20,nothing=Object.freeze([]),bigBoard=2000,under=id=>IDBKeyRange.bound(id+'/',id+'/\uffff')
 // A shorter notebook that is full of ink is kept the same way: copying all of it after every pause would be felt
 const heavy=40000,points=b=>b.pages.reduce((n,p)=>n+p.objs.reduce((m,o)=>m+(o.pts?.length||0),0),0)
 const paged=b=>b.split||b.pages.length>long||b.pages.length>1&&points(b)>heavy
@@ -324,6 +324,7 @@ export function checked(o,strict=false){
   if(o.tags!==undefined&&!(Array.isArray(o.tags)&&o.tags.length===3&&o.tags.every(t=>typeof t==='string'&&t.length<=16)))throw Error('Hình không hợp lệ')
   if(o.angle!==undefined&&!Number.isFinite(o.angle)||o.pen!==undefined&&!valid(o.pen))throw Error('Đối tượng không hợp lệ')
   if(o.lead!==undefined&&!(o.lead>=0&&o.lead<=1))throw Error('Đối tượng không hợp lệ')
+  if(o.even!==undefined&&o.even!==true)delete o.even
   return o
 }
 export async function restore(file){

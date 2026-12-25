@@ -1,5 +1,5 @@
-// A graphite pencil: an even, dense line that is easy to read, with a fine grain and a soft edge. Pressing harder
-// makes it darker, and only a little wider. The grain belongs to the page, so a part of a stroke can be drawn again
+// A graphite pencil: an even line with a fine grain and a soft edge. Pressing harder makes it darker, from a breath of
+// grey to dense lead, and never wider (`even`). Strokes from before that also grew a little wider, and stay as they were. The grain belongs to the page, so a part of a stroke can be drawn again
 // without a seam.
 const side=384,unit=.34,steps=14
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v))
@@ -57,12 +57,14 @@ function grain(c,color,back,level,edge){
 // The grains a pencil of this colour can need, one at a time: call it in quiet moments until it returns false, and
 // the first strokes need not wait for any of them. The middle ones first, the hand seldom presses very lightly.
 export function sharpen(c,lead,color,back='#ffffff'){
+  const darkness=pressed
   if(!tooth)return press(),true
   const top=darkness(lead,2),low=darkness(lead,.32),mid=darkness(lead,1)
   for(const l of Array.from({length:top-low+1},(_,i)=>low+i).sort((a,b)=>Math.abs(a-mid)-Math.abs(b-mid)))
     for(const edge of [1,0])if(!worn.has(color+back+l+edge))return grain(c,color,back,l,edge),true
   return false
 }
+const pressed=(lead,w)=>Math.round(steps*clamp(.53+.33*lead+.7*(w-1),.2,1))
 const darkness=(lead,w)=>Math.round(steps*clamp(.53+.33*lead+(.2+.14*lead)*(w-1),.24,1))
 // A hard lead is grey however much of it there is
 export const shade=(color,lead)=>mix(color,'#ffffff',.42-.3*clamp(lead,0,1))
@@ -72,7 +74,7 @@ export const hardness=v=>names[Math.min(names.length-1,Math.floor(v/100*names.le
 // A hard lead and a light hand let more of the background through
 export function graphite(c,o,p,from,end,to,color=o.color,back='#ffffff'){
   const lead=clamp(o.lead,0,1)
-  const wide=w=>Math.round(o.size*(.84+.24*w)*8)/8,level=w=>darkness(lead,w)
+  const wide=w=>Math.round(o.size*(.84+.24*(o.even?1:w))*8)/8,level=w=>(o.even?pressed:darkness)(lead,w)
   if(p.length===1){
     const w=wide(p[0][2]||1),l=level(p[0][2]||1)
     for(const [r,edge] of [[w/2,1],[w*.36,0]]){c.fillStyle=grain(c,color,back,l,edge);c.beginPath();c.arc(p[0][0],p[0][1],r,0,7);c.fill()}

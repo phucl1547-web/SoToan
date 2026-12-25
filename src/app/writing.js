@@ -16,7 +16,7 @@ import {modal,toast} from './panels.js'
 import {changed,record} from './history.js'
 import {ctx,mark,overlay} from './canvas.js'
 import {setMode} from './tool.js'
-import {dryUp,onWet} from './wet.js'
+import {onWet} from './wet.js'
 export const touches=new Map()
 export function xy(e,r=(board()?stage:paper).getBoundingClientRect()){return [(e.clientX-r.left)/scale+view.x,(e.clientY-r.top)/scale+view.y]}
 // From the force a pen reports to the weight of the line. Amplifying it moves light and heavy further apart
@@ -70,7 +70,7 @@ export function retract(g){
   g.wet=null
   const o=g.obj
   // These are cleared as a whole by whatever is drawn next
-  if(o.marker||o.line)return
+  if(o.line)return
   const run=o.dash&&measure(o,g.run,dry(g)),again=[]
   // Bounds of complete blocks are stable once all their segments are dry.
   // Revisit every intersecting block, including earlier loops of this stroke.
@@ -83,14 +83,14 @@ export function retract(g){
     const b=area(o.pts,i-1,i,o.size+rimmed(o))
     if(b[2]>r[0]&&b[0]<r[2]&&b[3]>r[1]&&b[1]<r[3])again.push(i)
   }
-  onWet(r,c=>{if(o.pts.length===1)ink(c,o);for(const i of again)ink(c,o,i,i+1,run)},true)
+  onWet(r,c=>{if(o.pts.length===1)ink(c,o);for(const i of again)ink(c,o,i,i+1,run)},true,...sheer(o))
 }
+// How the tiles of a highlight lie over the page: its colour is drawn in full, a piece at a time like any ink
+const sheer=o=>!o.marker?[]:o.merge?[dark()?'lighten':'darken']:[dark()?'':'multiply','0.38']
 // A part of the stroke that will not change any more, or the tail that still does
 export function moisten(o,from=0,to=Infinity,run=null){
   const n=Math.min(to,o.pts.length)
-  // A highlight lets the page through, so its pieces may not overlap: all of it is drawn at once
-  if(o.marker){dryUp();return onWet(area(o.pts,0,n-1,o.size),c=>ink(c,o),false,o.merge?dark()?'lighten':'darken':'')}
-  onWet(area(o.pts,Math.max(0,from-1),n-1,o.size+rimmed(o)),c=>ink(c,o,from,to,run))
+  onWet(area(o.pts,Math.max(0,from-1),n-1,o.size+rimmed(o)),c=>ink(c,o,from,to,run),false,...sheer(o))
 }
 function extend(g,ahead=true){
   const o=g.obj,end=o.pts.at(-1)
@@ -100,7 +100,6 @@ function extend(g,ahead=true){
   try{
     for(const [x,y] of next)pts.push([x,y,end[2]])
     if(o.line){overlay();ink(ctx(live),o)}
-    else if(o.marker)moisten(o)
     else if(from<pts.length)moisten(o,from,Infinity,o.dash&&measure(o,g.run,from))
     else return
     g.wet=area(pts,Math.min(from,pts.length)-1,pts.length-1,o.size+rimmed(o))
@@ -224,7 +223,7 @@ export function write(g,e,batch){
       }},580)
     }
     hear(g,e);soften(g)
-    if(!o.marker&&dry(g)>was)moisten(o,was,dry(g),o.dash&&measure(o,g.run,dry(g)))
+    if(dry(g)>was)moisten(o,was,dry(g),o.dash&&measure(o,g.run,dry(g)))
     extend(g)
   }
   g.painted=performance.now()

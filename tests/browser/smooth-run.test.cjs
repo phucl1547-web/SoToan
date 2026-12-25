@@ -53,7 +53,7 @@ test('a board that moves is pushed along, and is pixel for pixel what a new draw
   }
   // The pen comes down while the board still moves: the ink is where the pen is, and stays there
   await run('pen');await run('#c0392b');await p.mouse.wheel(60,40);await wait(20);await p.mouse.move(400,300);await p.mouse.down();await p.mouse.move(620,300,{steps:8});await p.mouse.up()
-  let cam;for(let i=0;i<40;i++){cam=(await books())[0].pages[0];if(cam.objs.length>900)break;await wait(100)}
+  let cam;for(let i=0;i<40;i++){cam=(await books()).find(b=>b.title==='B').pages[0];if(cam.objs.length>900)break;await wait(100)}
   const o=cam.objs.at(-1),z=await p.evaluate(()=>{const r=document.querySelector('#stage').getBoundingClientRect(),s=document.querySelector('#sheet'),d=s.getContext('2d').getImageData(Math.round((500-r.x)*2)-3,Math.round((300-r.y)*2)-3,6,6).data;return [d[0],d[1],d[2],s.style.transform]})
   assert(z[0]>150&&z[1]<110,'red under the pen '+z);assert.equal(z[3],'');assert.equal(cam.objs.length,901,'the stroke is kept');assert.equal(o.kind,'stroke')
   // Enlarged, and sharp once it rests
@@ -70,4 +70,48 @@ test('a page drawn in pieces beside the others is whole, and is what the page in
   await p.evaluate(()=>document.querySelector('#sheet').dispatchEvent(new Event('contextrestored')));await wait(400)
   const off=await p.evaluate(()=>{const s=document.querySelector('#sheet'),l=s.closest('.leaf'),d=document.createElement('canvas');d.width=s.width;d.height=s.height;const g=d.getContext('2d',{willReadFrequently:true});g.drawImage(s,0,0);const a=g.getImageData(0,0,d.width,d.height).data,b=window.aside;if(b.width!==d.width||b.height!==d.height)return 'other size';let n=0,ink=0;for(let i=0;i<a.length;i+=4){if(Math.abs(a[i]-b.data[i])>40||Math.abs(a[i+2]-b.data[i+2])>40)n++;if(a[i]<120)ink++}return {second:[...document.querySelectorAll('.leaf')].indexOf(l)===1,n,ink}})
   assert(off.second&&off.ink>20000&&off.n<60,'the same picture '+JSON.stringify(off))
+})
+test('a highlight is drawn a piece at a time, and looks the same as when it is done',{deviceScaleFactor:2,wait:300},async({p,run,box,wait})=>{
+  await run('add');await wait(400)
+  const s=await box('#paper'),clip={x:s.x+100,y:s.y+80,width:600,height:320},shot=async()=>(await p.screenshot({clip})).toString('base64')
+  // The furthest that a pixel is off, and how many are by more than can be seen
+  const apart=(a,b)=>p.evaluate(async([a,b])=>{const px=async v=>{const im=await createImageBitmap(await (await fetch('data:image/png;base64,'+v)).blob()),c=new OffscreenCanvas(im.width,im.height).getContext('2d');c.drawImage(im,0,0);return c.getImageData(0,0,im.width,im.height).data},x=await px(a),y=await px(b);let far=0,inked=0;for(let i=0;i<x.length;i+=4){const d=Math.max(...[0,1,2].map(k=>Math.abs(x[i+k]-y[i+k])));if(d>24)far++;if(Math.min(y[i],y[i+1],y[i+2])<235)inked++}return {far,inked}},[a,b])
+  await run('pen');await p.mouse.move(s.x+140,s.y+180);await p.mouse.down();await p.mouse.move(s.x+640,s.y+220,{steps:9});await p.mouse.up();await run('marker')
+  for(const how of ['one','other']){
+    if(how==='other')await run('merging')
+    // Across the line of ink and across itself
+    await p.mouse.move(s.x+150,s.y+140);await p.mouse.down();for(const [x,y] of [[620,150],[600,260],[320,280],[300,120],[420,330]])await p.mouse.move(s.x+x,s.y+y,{steps:14});await wait(160)
+    const wet=await shot()
+    const last=wet;await p.mouse.up();await wait(200);await p.mouse.move(s.x+20,s.y+700);const q=await apart(last,await shot());assert(q.inked>30000,'there is a highlight '+q.inked);assert(q.far<q.inked*.004,how+': '+JSON.stringify(q));await run('undo');await wait(150)
+  }
+  // However long it gets, only its end is drawn again
+  await p.evaluate(()=>{window.drawn=0;const f=CanvasRenderingContext2D.prototype.bezierCurveTo;CanvasRenderingContext2D.prototype.bezierCurveTo=function(...a){drawn++;return f.apply(this,a)}})
+  await p.mouse.move(s.x+120,s.y+100);await p.mouse.down();for(let j=0;j<5;j++){const y=s.y+100+j*90,[a,b]=j%2?[640,120]:[120,640];await p.mouse.move(s.x+a,y,{steps:8});await p.mouse.move(s.x+b,y,{steps:60})}
+  await wait(100);await p.evaluate(()=>{drawn=0});for(let i=1;i<=10;i++)await p.mouse.move(s.x+640-i*9,s.y+520);const drawn=await p.evaluate(()=>drawn);await p.mouse.up();assert(drawn>0&&drawn<10*110,'of some 340 pieces, for each of ten samples '+drawn/10)
+})
+test('undo and redo bring back exactly what there was, whatever was done',{wait:300},async({p,run,drag,wait,books,ready})=>{
+  let seed=11;const any=k=>(seed=seed*16807%2147483647)%k,now=async()=>{await ready();await wait(80);await ready();return JSON.stringify((await books()).filter(b=>b.pages).map(b=>b.pages.map(q=>[q.paper,q.w,q.objs])))}
+  const past=[await now()];await run('pen')
+  for(let i=0;i<14;i++){
+    const x=150+any(500),y=150+any(300),k=any(6)
+    if(k===0)await run('add');else if(k===1){await run('erase');await drag([x,y],[x+90,y+40])}else if(k===2){await run('duplicate')}else{await run(['pen','marker','pencil'][any(3)]);await drag([x,y],[x+80,y+50],[x+140,y])}
+    await wait(60);const s=await now();if(s!==past.at(-1))past.push(s)
+  }
+  assert(past.length>8,'steps '+past.length)
+  for(const round of [1,2]){
+    for(let i=past.length-2;i>=0;i--){await run('undo');assert.equal(await now(),past[i],`round ${round}, back to ${i}`)}
+    for(let i=1;i<past.length;i++){await run('redo');assert.equal(await now(),past[i],`round ${round}, forth to ${i}`)}
+  }
+})
+test('round the board is prepared only if it is wished for, again after a new drawing, and changes no picture',{width:1000,height:700,deviceScaleFactor:2},async({p,run,wait,ready,choose})=>{
+  const {zipSync,strToU8}=require('fflate');await choose('import','b.sotoan',Buffer.from(zipSync({'book.json':strToU8(JSON.stringify({id:'11111111-2222-4333-8444-555555555555',title:'B',pages:[{w:1000,h:1414,paper:'white',board:true,objs:[]}]}))})),'application/zip');await wait(900)
+  await run('pen');for(let i=0;i<5;i++){await p.mouse.move(150+i*140,200);await p.mouse.down();await p.mouse.move(230+i*140,420,{steps:6});await p.mouse.up()}
+  const tiles=()=>p.evaluate(()=>document.querySelectorAll('.slid canvas').length),nudge=async()=>{await p.mouse.wheel(3,0);await wait(60);await p.mouse.wheel(-3,0)}
+  await run('pan');await nudge();await wait(2500);assert.equal(await tiles(),0,'not asked for')
+  await run('ahead');await nudge();await p.waitForFunction(()=>document.querySelectorAll('.slid canvas').length>20)
+  await wait(4500);await p.waitForFunction(()=>document.querySelectorAll('.slid canvas').length>20,null,{timeout:3000})
+  const dark=()=>p.evaluate(()=>{const c=document.querySelector('#paper canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0,x=0;for(let i=0;i<d.length;i+=4)if(d[i]<90){n++;x+=i/4%c.width}return [n,x/n|0]})
+  for(const [x,y] of [[260,0],[-260,120],[0,-120]]){await p.mouse.wheel(x,y);await wait(40)}await wait(400)
+  const a=await dark();await run('ahead');assert.equal(await tiles(),0,'given back at once');await p.evaluate(()=>dispatchEvent(new Event('resize')));await wait(500);const b=await dark()
+  assert(a[0]>2000&&Math.abs(a[0]-b[0])<a[0]*.02&&Math.abs(a[1]-b[1])<3,JSON.stringify([a,b]))
 })

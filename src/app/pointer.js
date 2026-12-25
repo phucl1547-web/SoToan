@@ -180,7 +180,7 @@ export function listen(){
     if(high&&merging)obj.merge=true
     if(laser){obj.bare=true;obj.rim='#ff9fb0'}
     if(mode==='fountain')obj.nib=true
-    if(mode==='pencil')obj.lead=lead/100
+    if(mode==='pencil'){obj.lead=lead/100;obj.even=true}
     const dash=laser||high||obj.nib||mode==='pencil'?'solid':obj.line?lineStyle:style
     if(dash!=='solid')obj.dash=dash
     if(obj.line&&ends[figure])obj.tip=ends[figure]

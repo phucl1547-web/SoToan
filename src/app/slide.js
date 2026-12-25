@@ -3,14 +3,15 @@
 // lies beside it on tiles, each drawn once. When the board rests, or anything is about to change on it, `land` puts all of it
 // together at its place, pixel for pixel, and whatever draws on the board finds it as it always is.
 import {region} from '../render.js'
-import {base,board,onPaper,paper,pg,put,ratio,scale,shown,view,zoom} from './state.js'
+import {app,base,board,onPaper,paper,pg,put,ratio,scale,shown,view,zoom} from './state.js'
 import {setting} from './canvas.js'
-const side=512,few=6,spare=[],holder=Object.assign(document.createElement('div'),{className:'slid'})
-let now=null,timer=0
+const side=512,few=6,wide=2,spare=[],holder=Object.assign(document.createElement('div'),{className:'slid'})
+let now=null,timer=0,again=0,calm=null
 export const sliding=()=>!!now
 const fresh=()=>{const el=document.createElement('canvas');el.width=el.height=side;el.getContext('2d').fillRect(0,0,1,1);return el}
 // The first tiles are made in quiet moments, one at a time, until it returns false
 export const stock=()=>board()&&!now&&spare.length<few&&!!spare.push(fresh())
+const putBy=el=>{if(spare.length<(app.ahead?64:24))spare.push(el);else el.width=el.height=0}
 // Those of a long movement are given back when it is over
 export function freeTiles(){if(!now)for(const el of spare.splice(few))el.width=el.height=0}
 function fill(key,i,j){
@@ -40,14 +41,29 @@ export function slide(dx,dy){
   // With the time that is left, one that is about to come
   const ahead=[];if(u)for(let j=b;j<f;j++)ahead.push([u<0?e:a-1,j]);if(v)for(let i=a;i<e;i++)ahead.push([i,v<0?f:b-1])
   for(const [i,j] of ahead){if(performance.now()-t>3)break;if(need(i,j)){fill(i+','+j,i,j);break}}
-  for(const [k,q] of now.tiles)if(q.i<a-1||q.i>e||q.j<b-1||q.j>f){q.el.remove();now.tiles.delete(k);if(spare.length<24)spare.push(q.el)}
+  const far=app.ahead?wide:1
+  for(const [k,q] of now.tiles)if(q.i<a-far||q.i>=e+far||q.j<b-far||q.j>=f+far){q.el.remove();now.tiles.delete(k);putBy(q.el)}
   push(dx,dy,1);clearTimeout(timer);timer=setTimeout(land,170);return true
+}
+// If it is wished for in the settings: while the board rests, what lies round the window is drawn as well, one tile at a
+// time in quiet moments, so that a quick movement finds it there. That takes some 100 MB more
+export function readyRound(still){
+  calm=still;if(!app.ahead||now||!board()||!shown||!onPaper||!still())return
+  const W=base.width,H=base.height,todo=[];begin()
+  for(let j=-wide;j<Math.ceil(H/side)+wide;j++)for(let i=-wide;i<Math.ceil(W/side)+wide;i++)if(!(i>=0&&j>=0&&(i+1)*side<=W&&(j+1)*side<=H))todo.push([i,j])
+  const mid=([i,j])=>Math.max(-i*side,(i+1)*side-W,-j*side,(j+1)*side-H);todo.sort((a,b)=>mid(a)-mid(b))
+  const mine=now,later=f=>window.requestIdleCallback?requestIdleCallback(f):setTimeout(f,30)
+  later(function next(){
+    if(now!==mine||now.at||!still()||!todo.length)return
+    const [i,j]=todo.shift();if(!now.tiles.has(i+','+j))fill(i+','+j,i,j);later(next)
+  })
 }
 // Everything at its place again
 export function land(){
   if(!now)return
   if(!shown||!board())return leave()
-  const {dx,dy,k,at,tiles}=now,c=base.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='copy';c.drawImage(base,dx,dy,base.width*k,base.height*k);c.globalCompositeOperation='source-over'
+  const {dx,dy,k,at,tiles}=now;if(!at)return leave()
+  const c=base.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='copy';c.drawImage(base,dx,dy,base.width*k,base.height*k);c.globalCompositeOperation='source-over'
   for(const {el,i,j} of tiles.values()){const l=i*side*k+dx,t=j*side*k+dy,s=side*k;if(l<base.width&&t<base.height&&l+s>0&&t+s>0)c.drawImage(el,l,t,s,s)}
   leave();if(at)put.shown=at
   if(onPaper&&shown.zoom===zoom)onPaper.key=setting(pg())
@@ -55,6 +71,8 @@ export function land(){
 // Without a use for the picture
 export function leave(){
   if(!now)return
-  clearTimeout(timer);for(const {el} of now.tiles.values()){el.remove();if(spare.length<24)spare.push(el)}
+  clearTimeout(timer);for(const {el} of now.tiles.values()){el.remove();putBy(el)}
+  // The board was drawn anew while nobody moved: what was prepared round it no longer holds
+  if(app.ahead&&calm&&!now.at){clearTimeout(again);again=setTimeout(()=>readyRound(calm),700)}
   now=null;base.style.transform=holder.style.transform=base.style.willChange=holder.style.willChange=base.style.transformOrigin=holder.style.transformOrigin=''
 }

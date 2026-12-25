@@ -28,13 +28,13 @@ function tile(i,j){
 }
 // `draw` is called for every tile that the box l, t, r, b in units of the page touches, with a canvas on which the page has
 // its place. With `anew` the box is emptied first, in whole pixels, so that no soft seam is left, and nothing is drawn outside.
-// A highlight that merges is laid over the page by the browser, in the way named by `blend`.
-export function onWet([l,t,r,b],draw,anew=false,blend=''){
+// A highlight lets the page through. The browser sees to that, with `blend` or with `veil`, so that its pieces may overlap.
+export function onWet([l,t,r,b],draw,anew=false,blend='',veil=''){
   const x=Math.max(0,Math.floor((l-view.x)*ratio)),y=Math.max(0,Math.floor((t-view.y)*ratio)),u=Math.min(base.width,Math.ceil((r-view.x)*ratio)),v=Math.min(base.height,Math.ceil((b-view.y)*ratio))
   for(let j=Math.floor(y/side);j*side<v;j++)for(let i=Math.floor(x/side);i*side<u;i++){
     if(anew&&!tiles.has(i+','+j))continue
-    const q=tile(i,j),c=q.c;q.inked=true;if(q.el.style.mixBlendMode!==blend)q.el.style.mixBlendMode=blend
-    c.loose=!blend;c.save()
+    const q=tile(i,j),c=q.c;q.inked=true;if(q.el.style.mixBlendMode!==blend)q.el.style.mixBlendMode=blend;if(q.el.style.opacity!==veil)q.el.style.opacity=veil
+    c.loose=!blend;c.flat=!!veil;c.save()
     if(anew){c.setTransform(1,0,0,1,-q.x,-q.y);c.clearRect(x,y,u-x,v-y);c.beginPath();c.rect(x,y,u-x,v-y);c.clip()}
     c.setTransform(ratio,0,0,ratio,-view.x*ratio-q.x,-view.y*ratio-q.y);draw(c);c.restore()
   }

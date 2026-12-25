@@ -171,17 +171,17 @@ export function ink(c,o,start=0,end=Infinity,run=null,ease=0){
   // Multiplying would leave nothing to see on a dark board
   // Highlights that merge keep the darker of the two where they meet, or the lighter one on a dark board, so going
   // over something again leaves it as it is, and ink below stays crisp. That needs the paper below: on a canvas of
-  // its own (`loose`) such a stroke is only see-through.
+  // its own (`loose`) such a stroke is only see-through. While it is written the browser does that (`flat`).
   if(o.merge&&!c.loose){c.strokeStyle=c.fillStyle=stain(o.color);c.globalCompositeOperation=dark()?'lighten':'darken'}
-  else if(o.marker){c.globalAlpha=.38;if(!dark())c.globalCompositeOperation='multiply'}
+  else if(o.marker&&!c.flat){c.globalAlpha=.38;if(!dark())c.globalCompositeOperation='multiply'}
   if(o.lead!==undefined)graphite(c,o,p,from,end,to,tone(o.color),base())
   else if(p.length===1){c.beginPath();c.arc(p[0][0],p[0][1],o.size/2,0,7);c.fill()}
   else if(o.tip){
     const [a,b]=tips(c,o,p[0],p.at(-1))
     c.beginPath();c.lineWidth=o.size;c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()
   }else if(o.marker||o.line){
-    c.beginPath();c.lineWidth=o.size;c.moveTo(p[0][0],p[0][1])
-    for(let i=1;i<p.length;i++)to(i)
+    c.beginPath();c.lineWidth=o.size;c.moveTo(p[from-1][0],p[from-1][1])
+    for(let i=from;i<Math.min(p.length,end);i++)to(i)
     c.stroke()
   }else if(o.nib)quill(c,o,p,from,end)
   else{

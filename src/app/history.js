@@ -1,5 +1,6 @@
 // Saving, undo and redo
 import * as F from '../files.js'
+import {runs} from '../runs.js'
 import {bounds,meets} from '../render.js'
 import {$,all,board,book,busy,future,gesture,history,idx,leaves,list,pg,put,rev,saveTimer,saved,saving,stage,stirred,thumbTimer,title,token,touched,
   turning} from './state.js'
@@ -56,7 +57,20 @@ export async function readyToQuit(){
   }
   return false
 }
-function snapshot(){return {slides:book.slides,reader:book.reader,pages:book.pages.map(F.copyOf),idx}}
+// What a step of undo keeps of a page: what lies on it, in the stretches of runs.js. Those in which nothing changed are the
+// very same ones from step to step, and so is a whole page, so ninety steps take little more room than one
+const packed=p=>{const {objs,...q}=p;return {...q,runs:p.away?[]:objs.length>400?runs(p).map(r=>r.objs):[[...objs]]}}
+const opened=q=>{const {runs,...p}=q;return {...p,objs:q.away?F.nothing:runs.flat()}}
+function unchanged(q,p){
+  const a=Object.keys(p),b=Object.keys(q);if(a.length!==b.length||a.some(k=>k!=='objs'&&p[k]!==q[k]))return false
+  if(p.away)return true
+  let i=0;for(const r of q.runs)for(const o of r)if(o!==p.objs[i++])return false
+  return i===p.objs.length
+}
+function snapshot(){
+  const last=(history.at(-1)||future.at(-1))?.pages||[],byKey=new Map(last.map(q=>[q.key,q]))
+  return {slides:book.slides,reader:book.reader,idx,pages:book.pages.map((p,i)=>{const q=p.key?byKey.get(p.key):last[i];return q&&unchanged(q,p)?q:packed(p)})}
+}
 export function record(){
   history.push(snapshot());if(history.length>90)history.shift()
   put.future=[];historyUI()
@@ -70,7 +84,7 @@ export function historyUI(){
 export function historyStep(back){
   const a=back?history:future,b=back?future:history
   if(!a.length)return
-  b.push(snapshot());let prev=a.pop()
+  b.push(snapshot());const kept=a.pop(),prev={...kept,pages:kept.pages.map(opened)}
   const was=board()&&list()
   if(onlyInk(prev)&&(was||inSight(idx))){
     pg().objs=[...prev.pages[idx].objs];put.doomed=put.aimed=null;put.selected=null;put.construction='';put.picks=[];put.glide=0;hint('')

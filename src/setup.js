@@ -6,9 +6,9 @@ export const kitsOfBar=[['space'],['select','pan'],['pen','fountain','pencil','m
 const seldom=['space','graph','laser','import','tape','clearPage']
 export const usualBar=kitsOfBar.flat().filter(k=>!seldom.includes(k))
 export function recallApp(){
-  const v={start:'shelf',pdf:'ask',melt:true,grow:true,mini:true,bar:usualBar}
+  const v={start:'shelf',pdf:'ask',melt:true,grow:true,mini:true,ahead:false,bar:usualBar}
   try{
-    const s=JSON.parse(localStorage.getItem(appKey));if(s?.start==='last')v.start='last';if(['read','write'].includes(s?.pdf))v.pdf=s.pdf;if(s?.melt===false)v.melt=false;if(s?.grow===false)v.grow=false;if(s?.mini===false)v.mini=false
+    const s=JSON.parse(localStorage.getItem(appKey));if(s?.start==='last')v.start='last';if(['read','write'].includes(s?.pdf))v.pdf=s.pdf;if(s?.melt===false)v.melt=false;if(s?.grow===false)v.grow=false;if(s?.mini===false)v.mini=false;if(s?.ahead===true)v.ahead=true
     if(Array.isArray(s?.bar))v.bar=kitsOfBar.flat().filter(k=>s.bar.includes(k))
   }catch{}
   return v

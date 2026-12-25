@@ -26,9 +26,11 @@ const shot=process.argv[2]
   const grain=async()=>{
     const {p,click,objs,stroke,slide,wait,ready,snap,done}=await open();await p.keyboard.press('p');assert.equal(await p.locator('nav .on').getAttribute('data-c'),'pencil')
     const light=await stroke(120,.15),mid=await stroke(200,.45),hard=await stroke(280,.95);for(const r of [light,mid,hard])assert(r.jump<r.inked*.01,JSON.stringify(r));assert(light.dark*1.25<mid.dark&&mid.dark*1.2<hard.dark,[light.dark,mid.dark,hard.dark].join())
+    // As wide however hard it is pressed
+    {const wide=[light,mid,hard].map(r=>r.inked);assert(Math.max(...wide)<Math.min(...wide)*1.08,'as wide '+wide)}
     // Even and easy to read: along its middle the line has a fine grain but no white gaps, and it is darker when pressed
     const middle=y=>p.evaluate(y=>{const c=document.querySelector('#sheet'),k=c.width/1000,g=c.getContext('2d');const v0=[];for(let i=0;i<=600;i++){const t=6+i/14,x=100+700*t/60,v=y+12*Math.sin(t/6),d=g.getImageData(Math.round(x*k),Math.round(v*k),1,1).data;v0.push(d[0])}const m=v0.reduce((a,b)=>a+b)/v0.length;return {m,top:Math.max(...v0),rough:Math.sqrt(v0.reduce((a,b)=>a+(b-m)**2,0)/v0.length)}},y)
-    const a=await middle(120),b=await middle(280);for(const q of [a,b])assert(q.top<q.m+75&&q.rough>1.5&&q.rough<24,JSON.stringify([a,b]));assert(b.m<a.m-25&&a.top<215,JSON.stringify([a,b]))
+    const a=await middle(120),b=await middle(280);for(const q of [a,b])assert(q.top<q.m+75&&q.rough>1.5&&q.rough<24,JSON.stringify([a,b]));assert(b.m<a.m-80&&a.top<228,JSON.stringify([a,b]))
     // Lightness of the lead
     await slide('#lead',5);assert.equal(await p.locator('#leadName').innerText(),'4H');const pale=await stroke(360,.45);await slide('#lead',100);assert.equal(await p.locator('#leadName').innerText(),'6B');const deep=await stroke(440,.45);assert(pale.dark*1.3<deep.dark,`${pale.dark} ${deep.dark}`);await snap('-grain')
     const all=await objs();assert.deepEqual(all.map(o=>o.lead),[.55,.55,.55,.05,1]);assert(all.every(o=>!o.nib&&!o.dash))

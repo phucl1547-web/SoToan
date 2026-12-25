@@ -82,6 +82,8 @@ BẮT ĐẦU
   phóng to thì bản đồ cũng gần lại, thu nhỏ thì thấy cả bảng; chỗ chưa vẽ là nền bảng làm mờ. Bản đồ
   chỉ hiện khi trang rộng hơn cửa sổ hoặc khi bảng đã có nét. Nhấn hoặc kéo
   trên bản đồ để tới chỗ khác. Phím N, nút bản đồ hoặc Cài đặt → Chung để bật, tắt.
+• Chuẩn bị sẵn quanh bảng vô hạn (Cài đặt → Chung, lúc đầu tắt): khi bạn dừng tay, app vẽ trước phần
+  quanh màn hình để kéo nhanh mượt hơn. Tốn thêm khoảng 100 MB bộ nhớ, nên tắt khi chia sẻ màn hình.
 • Nút mũi tên lên xuống khóa cuộn ngang: trang chỉ lên xuống, không trôi sang bên. Thu phóng vẫn
   như thường. Mỗi sổ nhớ khóa của mình; PDF bên cạnh có khóa riêng trên thanh của nó.
 • Mở tệp → PDF tạo một sổ riêng. Viết trực tiếp lên trang đề, tệp gốc
@@ -162,7 +164,7 @@ VIẾT
   chỉnh độ chênh, kéo về 0 thì nét đều, kéo quá nửa thì chênh thật mạnh để viết tiêu đề. Bút máy nhớ độ dày riêng. App mở lên với
   loại bút dùng gần nhất.
 • Bút chì (cạnh Bút máy, phím P) cho nét đều, dễ đọc, có hạt mịn như chì thật: nhấn nhẹ
-  thì nhạt, nhấn mạnh thì đậm dần. Thanh Độ đậm chỉnh ruột chì từ 4H tới 6B. Mỗi
+  thì nhạt, nhấn mạnh thì đậm dần, còn nét vẫn to như nhau. Thanh Độ đậm chỉnh ruột chì từ 4H tới 6B. Mỗi
   loại bút có tiếng ma sát riêng: viết nhanh thì tiếng cao hơn, nhấn mạnh thì to hơn. Trên
   bảng phấn xanh hoặc đen là tiếng phấn: chạm bảng kêu cạch, kéo đi thì xoẹt. Tắt bằng nút
   loa, chỉnh âm lượng trong Cài đặt → Bút. Chuột không có lực nhấn nên tiếng chỉ đổi theo tốc độ. Bản Sổ Toán cũ mở sổ có

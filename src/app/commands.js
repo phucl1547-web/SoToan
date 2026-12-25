@@ -1,4 +1,5 @@
 // What every button does, by its data-c
+import {leave} from './slide.js'
 import * as F from '../files.js'
 import {commands,decorCommands,makeGeo} from '../geo.js'
 import {dark} from '../ground.js'
@@ -124,6 +125,7 @@ export async function command(id,el){
     case 'steady':openSetup('steady');break
     case 'melt':put.app={...app,melt:!app.melt};keepApp(app);share();break
     case 'mini':put.app={...app,mini:!app.mini};keepApp(app);share();controls();if(app.mini)teach('mini','Bản đồ hiện ra khi phóng to trang, hoặc khi bảng đã có nét',3200);break
+    case 'ahead':put.app={...app,ahead:!app.ahead};keepApp(app);share();if(!app.ahead)leave();break
     case 'grow':put.app={...app,grow:!app.grow};keepApp(app);share();break
     case 'pressure':put.pressure=!pressure;savePen();toast(pressure?'Đã bật lực nhấn':'Nét đều');break
     case 'touch':put.penOnly=!penOnly;savePen();toast(penOnly?'Dùng ngón tay để di chuyển':'Có thể viết bằng ngón tay');break
