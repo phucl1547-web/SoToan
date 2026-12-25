@@ -11,7 +11,7 @@ import {smooth} from '../smooth.js'
 import {averaging,preprocessors,ranges,recommended,stabilize} from '../stabilizer.js'
 import {$,all,amp,app,board,book,broad,btn,busy,catching,clamp,color,colors,construction,dialing,dock,fast,flair,foresee,hand,ico,inks,lead,leadSize,
   leaves,limits,lineStyle,list,markers,merging,mode,nibSize,only,onlyColor,papers,penAfter,penOnly,pg,picks,pressure,put,rotate,row,rubber,rubbers,
-  scratch,selected,sep,silky,size,sound,stage,steady,straight,strength,style,styleRow,tapping,tinted,tools,update,waveBack,wipe,writer,zoomDial} from './state.js'
+  scratch,selected,sep,silky,size,sound,stage,steady,straight,strength,style,styleRow,tapping,tinted,tools,update,waveBack,wipe,writer,zoomDial,theme} from './state.js'
 import {close,popup,toast} from './panels.js'
 import {changed,dirty,record,thumbSoon} from './history.js'
 import {draw,overlay} from './canvas.js'
@@ -29,6 +29,8 @@ import {forceOf,weigh,wipeAll} from './writing.js'
 import {offer} from './selecting.js'
 import {erasable} from './erasing.js'
 import {dress} from './start.js'
+import {stand} from './beside.js'
+import {meanings} from '../theme.js'
 export function controls(){
   stage.classList.toggle('upright',upright());mini.show(app.mini&&!!book&&!reader.only&&stage.clientWidth>380);mini.move()
   for(const b of all('[data-c=mini]:not(.onoff)')){b.classList.toggle('on',app.mini);b.setAttribute('aria-pressed',app.mini)}
@@ -64,8 +66,10 @@ export function controls(){
     html+='<small>Kéo để che, chạm để mở</small>'+sep+row([['bare','eye','Mở hết',true],['shut','eye-off','Che hết',true]])
   }else if(inks(mode)){
     let high=mode==='marker',v=tinted(),wide=high?broad:mode==='fountain'?nibSize:mode==='pencil'?leadSize:size
+    const named=high&&theme.gifts?.includes('names')
     for(const k of high?markers:mode==='pencil'?['#3b3f45',...colors.slice(1)]:colors)
-      html+=`<button class="swatch ${v===k?'on':''}" data-c="${k}" aria-label="Màu ${k}" style="--col:${tone(k)};background:${tone(k)}">${v===k?ico('check'):''}</button>`
+      html+=`<button class="swatch ${v===k?'on':''}" data-c="${k}" aria-label="Màu ${k}" ${named&&k?`title="${meanings[markers.indexOf(k)]}"`:''} style="--col:${tone(k)};background:${tone(k)}">${v===k?ico('check'):''}</button>`
+    if(named&&markers.includes(v))html+=`<small id="means">${meanings[markers.indexOf(v)]}</small>`
     html+=`<input id="paint" type="color" title="Màu khác" value="${tone(v)}">${sep}<input type="range" min="${high?8:1}" max="${high?60:14}" step="0.5" value="${wide}" id="thick" title="Độ dày"><small id="width">${wide}</small>`+(high?sep+btn('merging','blend','Gộp chỗ chồng nhau',true,merging)+sep:mode==='fountain'?`${sep}<small>Thanh đậm</small><input type="range" min="0" max="200" step="5" value="${flair}" id="flair" title="Độ chênh giữa nét thanh và nét đậm. Quá nửa là để viết tiêu đề">${sep}`:mode==='pencil'?`${sep}<small>Độ đậm</small><input type="range" min="0" max="100" value="${lead}" id="lead" title="Độ đậm nhạt của ruột chì"><small id="leadName">${hardness(lead)}</small>${sep}`+'':sep+styleRow(mode==='line'?lineStyle:style)+sep)+btn('sound',sound?'volume-2':'volume-x',sound?'Tắt tiếng bút':'Bật tiếng bút')+btn('settings','settings-2','Cài đặt bút',simple())
   }else if(mode==='erase'){
     html+=row(Object.entries(rubbers).map(([k,[i,n]])=>['rub-'+k,i,n,true,rubber===k]))
@@ -250,6 +254,7 @@ export function seatBars(){
   const h=home.getBoundingClientRect(),s=stage.getBoundingClientRect(),pens=innerWidth<=1150?560:700,gap=12,left=s.left-h.left,right=h.right-s.right
   const beside=w+20+gap,stacked=s.width<pens+beside+gap,spare=s.width-beside-pens
   document.body.classList.toggle('stacked',stacked)
+  document.body.style.setProperty('--paper-l',left+'px')
   document.body.style.setProperty('--free-l',left+(stacked?gap:Math.max(gap,Math.min(beside,spare)))+'px')
   document.body.style.setProperty('--free-r',right+(stacked?gap:beside)+'px')
   trimDock()
@@ -257,5 +262,6 @@ export function seatBars(){
 // Too long for its place, the panel keeps only the icons of what is not chosen, rather than being cut off
 export function trimDock(){
   if(simple())return
-  dock.classList.remove('tight');if(dock.scrollWidth>dock.clientWidth+1)dock.classList.add('tight')
+  if(selected)dock.classList.add('by');dock.classList.remove('tight');if(dock.scrollWidth>dock.clientWidth+1)dock.classList.add('tight')
+  stand()
 }

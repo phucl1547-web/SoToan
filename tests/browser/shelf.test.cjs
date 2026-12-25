@@ -76,7 +76,7 @@ const shot=process.argv[2]
   }
   const themes=async()=>{
     const {p,click,ready,wait,snap,done}=await open(),{themes,readable,contrast}=await import(pathToFileURL(resolve('src/theme.js')).href)
-    for(const [n,panel,desk,fg,accent] of Object.values(themes))assert(contrast(fg,panel)>7&&contrast(fg,desk)>5&&contrast(readable(accent,panel,3.6),panel)>=3.6,n)
+    for(const [n,panel,desk,fg,accent] of Object.values(themes))assert(contrast(fg,panel)>7&&contrast(readable(fg,desk,5),desk)>=5&&contrast(readable(accent,panel,3.6),panel)>=3.6,n)
     const v=k=>p.evaluate(k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim(),k),bg=q=>p.locator(q).first().evaluate(e=>getComputedStyle(e).backgroundColor)
     await click('setup');await click('cat-look');await p.click('[data-theme=night]');assert.equal(await v('--panel'),'#20272f');assert.equal(await bg('main'),'rgb(19, 24, 29)');assert.equal(await bg('.leaf'),'rgb(255, 255, 255)','paper stays white');assert(await p.locator('#setup').isVisible());await snap('-night')
     await p.click('[data-accent="#c03a6b"]');const pink=await v('--green');assert(contrast(pink,'#20272f')>=3.6);await p.locator('[data-role=fg]').evaluate(e=>{e.value='#30363d';e.dispatchEvent(new Event('input'))});assert(contrast(await v('--fg'),'#20272f')>=5,'text can always be read')

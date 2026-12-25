@@ -1,4 +1,5 @@
 // What every button does, by its data-c
+import {clock} from './gifts.js'
 import {did} from './pauses.js'
 import {leave} from './slide.js'
 import * as F from '../files.js'
@@ -81,6 +82,7 @@ export async function command(id,el){
     if(g.solid)hint('Kéo đỉnh để chỉnh (giữ Shift để khóa trục). Chọn Xoay để xoay khối.');return
   }
   if(id==='select')teach('select','Khoanh quanh phần cần chọn, hoặc nhấn vào một đối tượng')
+  if(id.startsWith('clock-')){close();clock(id.slice(6));return}
   if(id.startsWith('rub-')){put.rubber=id.slice(4);put.doomed=null;savePen();controls();cursor();overlay();return}
   if(id.startsWith('only-')){put.onlyColor=id.slice(5);controls();return}
   if(id.startsWith('fig-'))return chooseFigure(id.slice(4))
@@ -126,6 +128,7 @@ export async function command(id,el){
     case 'settings':openSetup('pen');break
     case 'steady':openSetup('steady');break
     case 'melt':put.app={...app,melt:!app.melt};keepApp(app);share();break
+    case 'clock':clock('',el);break
     case 'mini':put.app={...app,mini:!app.mini};keepApp(app);share();controls();if(app.mini)teach('mini','Bản đồ hiện ra khi phóng to trang, hoặc khi bảng đã có nét',3200);break
     case 'ahead':put.app={...app,ahead:!app.ahead};keepApp(app);share();if(!app.ahead)leave();break
     case 'grow':put.app={...app,grow:!app.grow};keepApp(app);share();break

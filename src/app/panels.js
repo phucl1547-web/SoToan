@@ -51,7 +51,7 @@ function hangUp(el){
   const rest=bars.filter(e=>e!==own&&!(own?.id==='tabs'&&e.matches('header'))).map(e=>e.getBoundingClientRect())
   pop.style.maxHeight='none'
   const w=pop.offsetWidth,h=pop.offsetHeight,cx=b.left+b.width/2,cy=b.top+b.height/2,low=cy>innerHeight/2
-  const away={left:'right',right:'left',top:'below',bottom:'above'}[float.at.side],first=simple()&&el.closest('#float,#dock')?away:low?'above':'below'
+  const away={left:'right',right:'left',top:'below',bottom:'above'}[float.at.side],first=simple()&&el.closest('#float,#dock:not(.by)')?away:low?'above':'below'
   const sides=[first,...['below','above','right','left'].filter(s=>s!==first)]
   const tries=sides.map((side,i)=>{
     const across=side==='left'||side==='right'

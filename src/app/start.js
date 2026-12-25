@@ -5,6 +5,7 @@ import {blank,samples} from '../render.js'
 import {kitsOfBar} from '../setup.js'
 import {pane,recallPairs} from '../split.js'
 import {wear} from '../theme.js'
+import {unpack} from './gifts.js'
 import {$,app,board,book,borrowed,btn,busy,covered,dialog,due,fast,gesture,heldAt,leash,mac,mod,pairs,pg,pop,put,row,selected,sep,setupEl,stage,tabs,
   theme,title,tools,update,wheelScroll,zoom} from './state.js'
 import {close,status,toast} from './panels.js'
@@ -28,6 +29,7 @@ import {dropHand,handOff,holdHand,zoomer} from './hand.js'
 import {listen as panelsListen} from './panels.js'
 import {listen as historyListen} from './history.js'
 import {listen as canvasListen} from './canvas.js'
+import {listen as besideListen} from './beside.js'
 import {listen as restListen} from './rest.js'
 import {listen as safeListen} from './safe.js'
 import {listen as pausesListen} from './pauses.js'
@@ -96,7 +98,7 @@ async function start(){
 }
 
 // In this order, as some of them hear the same events
-panelsListen();historyListen();safeListen();pausesListen();canvasListen();restListen();leavesListen();pairListen();booksListen();toolListen();simpleListen();settingsListen();marksListen();openingListen();erasingListen();pointerListen();handListen()
+panelsListen();historyListen();safeListen();pausesListen();besideListen();canvasListen();restListen();leavesListen();pairListen();booksListen();toolListen();simpleListen();settingsListen();marksListen();openingListen();erasingListen();pointerListen();handListen()
 stage.addEventListener('pointerdown',()=>{if(writing()&&heldAt?.g!==gesture)put.heldAt={g:gesture,left:stage.scrollLeft,top:stage.scrollTop}})
 stage.addEventListener('wheel',e=>{if(writing()&&e.cancelable&&!mod(e))e.preventDefault()},{passive:false})
 stage.addEventListener('scroll',()=>{
@@ -210,7 +212,7 @@ new ResizeObserver(seatBars).observe(stage);new ResizeObserver(seatBars).observe
 narrow.onchange=()=>document.body.classList.toggle('closed',narrow.matches)
 // A board that was drawn for this size already, as when the view was changed, is not drawn once more
 new ResizeObserver(()=>{if(!boardFits())resize();if(simple())float.seat()}).observe(stage)
-wear(theme);
+wear(theme);unpack();
 if(pane)document.body.classList.add('pane');
 if(home){shelfEl.hidden=false;document.body.classList.add('shelved')}
 view2();

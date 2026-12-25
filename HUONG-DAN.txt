@@ -148,8 +148,15 @@ GIÁ SÁCH
 GIAO DIỆN
 • Cài đặt → Chung → Ngôn ngữ: Tiếng Việt hoặc English. Ứng dụng mở lại ngay, bài vẫn còn
   nguyên. Tên sổ và chữ bạn đã viết không đổi. Hướng dẫn này chỉ có tiếng Việt.
-• Cài đặt → Màu giao diện. Có 19 bộ màu, xếp theo việc: hằng ngày, để đọc, nghiên cứu,
-  giảng dạy, tập trung. Chọn thêm màu nhấn, hoặc tự đặt màu thanh công cụ, mặt bàn và chữ.
+• Cài đặt → Màu giao diện. Có 20 giao diện, xếp theo việc: hằng ngày, để đọc, nghiên cứu,
+  giảng dạy, tập trung. Mỗi giao diện có mặt bàn, kiểu chữ và sáu màu mực riêng. Muốn giữ
+  màu mực quen thuộc thì tắt Màu mực theo giao diện. Nét đã viết không đổi màu.
+• Đồ nghề đi kèm, bật tắt được ở cuối trang Màu giao diện:
+  Để đọc: thước đọc, sáng dòng đang trỏ khi cầm bàn tay hoặc đọc PDF.
+  Nghiên cứu: tên cho màu tô (chú ý, ví dụ, định nghĩa, định lý, hỏi lại).
+  Giảng dạy: đèn rọi, khi cầm laser chỉ vùng quanh bút sáng.
+  Tập trung: đồng hồ ở góc dưới, nhấn để đếm một phiên 15 đến 60 phút.
+• Chọn thêm màu nhấn, hoặc tự đặt màu thanh công cụ, mặt bàn và chữ.
   Chữ khó đọc trên nền đã chọn sẽ tự đậm hoặc sáng lên.
 • Vài bộ làm giấy dịu bớt chói, chỉ trên màn hình: bài lưu, bản in và máy khác vẫn trắng.
   Tắt ở công tắc Giấy dịu theo giao diện.
@@ -228,6 +235,8 @@ VIẾT
   - Nhấn nhanh là chấm mực như thường, kể cả đè lên hình hay nét. Đang giữ mà đưa bút đi
     là viết. Giữ lâu hơn một giây thì mở vòng màu (xem dưới).
   - Tắt được ở Cài đặt → Cử chỉ → Nhấn giữ để chọn.
+• Chọn nét hoặc hình thì thanh tùy chọn hiện ngay dưới phần đã chọn (hết chỗ thì ở trên), và
+  tránh ra trong lúc kéo.
 • Chọn xong về bút: bật ở Cài đặt → Cử chỉ, hoặc ở thanh dưới khi đang cầm công cụ Chọn. Khoanh
   hay nhấn chọn được rồi thì tự cầm lại bút; phần đã chọn vẫn kéo, xoay được.
 • Vẫy để cầm lại bút: đang cầm công cụ khác, không nhấn gì, vẫy nhanh bút hoặc chuột qua lại

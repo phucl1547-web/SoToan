@@ -6,6 +6,7 @@ import {blank} from '../render.js'
 import {appKey,recallApp} from '../setup.js'
 import {guestLine,keepPairs,pane,splitter} from '../split.js'
 import {recall,wear} from '../theme.js'
+import {unpack} from './gifts.js'
 import {$,board,book,busy,covered,fast,gesture,idx,mode,modes,pairs,penPreferences,prefsKey,put,rev,saved,selected,stage,tabs,theme,turning,wanted,
   zoom} from './state.js'
 import {close,said,status,toast} from './panels.js'
@@ -101,7 +102,7 @@ function take({mode:m,kept}){
   try{
     common.forEach((k,i)=>{if(typeof kept?.[i]==='string')localStorage.setItem(k,kept[i])})
     ;({color:put.color,marker:put.marker,size:put.size,nibSize:put.nibSize,flair:put.flair,leadColor:put.leadColor,leadSize:put.leadSize,lead:put.lead,sound:put.sound,volume:put.volume,amp:put.amp,hand:put.hand,writer:put.writer,broad:put.broad,penOnly:put.penOnly,pressure:put.pressure,straight:put.straight,foresee:put.foresee,catching:put.catching,scratch:put.scratch,tapping:put.tapping,dialing:put.dialing,zoomDial:put.zoomDial,waveBack:put.waveBack,penAfter:put.penAfter,merging:put.merging,silky:put.silky,strength:put.strength,steady:put.steady,fast:put.fast,style:put.style,lineStyle:put.lineStyle,figure:put.figure,rubber:put.rubber,wipe:put.wipe}=penPreferences())
-    put.app=recallApp();put.theme=recall();wear(theme);const {on,...at}=recallFloat();Object.assign(float.at,at)
+    put.app=recallApp();put.theme=recall();wear(theme);unpack();const {on,...at}=recallFloat();Object.assign(float.at,at)
     if(fast!==quick)lowLatency()
     hang()
     const known=modes.includes(m)||m==='space'&&!!book&&!board()

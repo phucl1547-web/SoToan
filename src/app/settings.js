@@ -4,13 +4,14 @@ import {appear} from '../motion.js'
 import {cats,keepApp,kitsOfBar,shortcuts} from '../setup.js'
 import {rub as scrape} from '../sound.js'
 import {pane} from '../split.js'
-import {accents,colours,roles,themes,uses,wear} from '../theme.js'
-import {$,all,amp,app,board,book,btn,hand,escape,ico,inks,mac,mode,put,setupEl,silky,sound,strength,theme,tools,update,volume} from './state.js'
+import {accents,colors,colours,gifts,inksOf,roles,themes,uses,wear} from '../theme.js'
+import {unpack} from './gifts.js'
+import {$,all,amp,app,board,book,btn,hand,escape,ico,inks,mac,mode,put,setupEl,silky,sound,strength,theme,tools,update,volume,color,leadColor} from './state.js'
 import {close,toast} from './panels.js'
 import {readyToQuit} from './history.js'
 import {lies,resize} from './leaves.js'
 import {halves,share,tell} from './pair.js'
-import {savePen} from './tool.js'
+import {savePen,cursor} from './tool.js'
 import {extra,float,floating,hang,highlight,setSimple,simple} from './simple.js'
 import {controls,flag,forceFields,forceWire,steadyFields,steadyWire} from './controls.js'
 import {shelfEl} from './library.js'
@@ -75,7 +76,9 @@ const pagesOfSetup={
     wire(){fillSafe();every('[data-stalls]',async b=>{if(b.dataset.stalls==='clear')pauses.clear();else{try{await navigator.clipboard.writeText(pauses.text());toast('Đã sao chép nhật ký',1800)}catch{toast('Không sao chép được')}}fillSetup()});every('[data-language]',b=>speak(b.dataset.language));every('[data-pdf]',b=>{put.app={...app,pdf:b.dataset.pdf};keepApp(app);share();fillSetup()});every('[data-start]',b=>{put.app={...app,start:b.dataset.start};keepApp(app);fillSetup()});every('[data-view]',b=>{setSimple(b.dataset.view==='simple');fillSetup()})}
   },
   look:{
-    html:()=>Object.entries(uses).map(([u,[name,why]])=>`<h4>${name}</h4>${why?`<p>${why}</p>`:''}<div class="themes">${Object.entries(themes).filter(([,t])=>t[5].use===u).map(([k,[n,panel,desk,fg,accent,{veil}]])=>`<button data-theme="${k}" title="${n}"><i style="background:${desk};--veil:${veil||'#0000'}"><b style="background:${panel}"></b><s style="background:${accent}"></s><u style="background:${fg}"></u></i>${n}</button>`).join('')}</div>`).join('')+`
+    html:()=>Object.entries(uses).map(([u,[name,why]])=>`<h4>${name}</h4>${why?`<p>${why}</p>`:''}<div class="themes">${Object.entries(themes).filter(([,t])=>t[5].use===u).map(([k,[n,panel,desk,fg,accent,{veil,art,face}]])=>`<button data-theme="${k}" title="${n}" style="${escape(face?`font-family:${face}`:'')}"><i style="background:${art?art+',':''}${desk};--veil:${veil||'#0000'}"><b style="background:${panel}"></b><s style="background:${accent}"></s><u style="background:${fg}"></u><em>${inksOf({id:k}).slice(0,5).map(c=>`<q style="background:${c}"></q>`).join('')}</em></i>${n}</button>`).join('')}</div>`).join('')+`
+    <h4>Đồ nghề đi kèm</h4><p>Chọn một giao diện thì món của nó tự bật. Bật tắt thêm tùy ý.</p>
+    <div class="block">${Object.entries(gifts).map(([k,[n,why]])=>`<button class="onoff" role="switch" data-gift="${k}"><span>${n}<small>${why}</small></span><i></i></button>`).join('')}<button id="inked" class="onoff" role="switch"><span>Màu mực theo giao diện<small>Sáu màu bút hợp với từng giao diện. Nét đã viết không đổi màu</small></span><i></i></button></div>
     <div class="block"><button id="veiled" class="onoff" role="switch"><span>Giấy dịu theo giao diện<small>Chỉ trên màn hình. Tệp lưu, bản in và bản xuất vẫn trắng</small></span><i></i></button></div>
     <div class="smoothing palette"><label>Màu nhấn</label><div class="dyes">${accents.map(v=>`<button data-accent="${v}" style="background:${v}" title="Màu nhấn ${v}" aria-label="Màu nhấn ${v}"></button>`).join('')}</div>
     <div class="roles">${Object.entries(roles).map(([k,n])=>`<label>${n}<input type="color" data-role="${k}"></label>`).join('')}</div></div>
@@ -86,9 +89,18 @@ const pagesOfSetup={
         for(const b of all('[data-accent]'))b.classList.toggle('on',b.dataset.accent===c.accent);for(const i of all('[data-role]'))i.value=c[i.dataset.role]
         $('#best').disabled=!Object.keys(theme.own).length
         const v=$('#veiled');v.disabled=!themes[theme.id][5].veil;v.classList.toggle('on',!v.disabled&&!theme.white);v.setAttribute('aria-checked',!v.disabled&&!theme.white)
-      },set=t=>{put.theme=t;wear(theme);share();mark()}
-      every('[data-theme]',b=>set({...theme,id:b.dataset.theme,own:{}}));every('[data-accent]',b=>set({...theme,own:{...theme.own,accent:b.dataset.accent}}))
+      
+        for(const b of all('[data-gift]'))flip(b,theme.gifts.includes(b.dataset.gift));flip($('#inked'),!theme.plain)
+      },flip=(b,on)=>{b.classList.toggle('on',on);b.setAttribute('aria-checked',on)}
+      // A pen that holds one of the old inks takes the new one of that kind
+      const set=t=>{
+        const before=[...colors];put.theme=t;wear(theme);unpack()
+        const now=v=>{const i=before.indexOf(v);return i<0?v:colors[i]}
+        put.color=now(color);if(leadColor!=='#3b3f45')put.leadColor=now(leadColor);savePen();controls();cursor();share();mark()
+      }
+      every('[data-theme]',b=>set({...theme,id:b.dataset.theme,own:{},gifts:uses[themes[b.dataset.theme][5].use].slice(2)}));every('[data-accent]',b=>set({...theme,own:{...theme.own,accent:b.dataset.accent}}))
       for(const i of all('[data-role]'))i.oninput=()=>set({...theme,own:{...theme.own,[i.dataset.role]:i.value}})
+      every('[data-gift]',b=>{const k=b.dataset.gift;set({...theme,gifts:theme.gifts.includes(k)?theme.gifts.filter(g=>g!==k):[...theme.gifts,k]})});$('#inked').onclick=()=>set({...theme,plain:!theme.plain})
       $('#best').onclick=()=>set({...theme,own:{}});$('#veiled').onclick=()=>set({...theme,white:!theme.white});mark()
     }
   },

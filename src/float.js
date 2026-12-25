@@ -16,7 +16,7 @@ export function recall(){
     if(Array.isArray(s?.tools))at.tools=kits.flat().filter(t=>s.tools.includes(t)||t==='marks'&&!s.marks||t==='upright'&&!s.upright)}catch{}
   return at
 }
-export function floatBar(root,panel,room,{lifted,placed,avoid,at}){
+export function floatBar(root,panel,room,{lifted,placed,beside,at}){
   const calm=matchMedia('(prefers-reduced-motion:reduce)'),bar=root.querySelector('.strip'),tab=root.querySelector('.flare'),ghost=root.nextElementSibling
   let open=false,pinned=false,timer=0,d=null,last=-1e9
   const save=()=>{try{localStorage.setItem(key,JSON.stringify({...at,marks:true,upright:true}))}catch{}}
@@ -36,16 +36,11 @@ export function floatBar(root,panel,room,{lifted,placed,avoid,at}){
     tab.style.setProperty('--mid',mid+'px')
     if(getComputedStyle(panel).display==='none')return
     const w=panel.offsetWidth,h=panel.offsetHeight;if(at.look==='glass')grind('lens2',w,h,{radius:20,rim:20,bend:42,frost:9})
+    // What is selected brings its own, which stands beside it on the paper
+    if(beside())return
     const gap=at.look==='case'?32:20,fit=(v,l,r)=>Math.max(l,Math.min(r,v))
     let u=x-w/2,v=y-h/2
     if(at.side==='left')u=b.right+gap;else if(at.side==='right')u=b.left-gap-w;else if(at.side==='top')v=b.bottom+gap;else v=b.top-gap-h
-    // What is selected should stay in view, so step aside along the bar if the panel would lie on it
-    const o=avoid?.()
-    if(o){
-      const over=(x,y)=>Math.max(0,Math.min(x+w,o.right)-Math.max(x,o.left))*Math.max(0,Math.min(y+h,o.bottom)-Math.max(y,o.top))
-      const tries=upright()?[[u,v],[u,m.top+50],[u,m.bottom-h-8]]:[[u,v],[m.left+8,v],[m.right-w-8,v]]
-      ;[u,v]=tries.map(([x,y])=>[fit(x,m.left+8,m.right-w-8),fit(y,m.top+50,m.bottom-h-8)]).reduce((a,b)=>over(...b)<over(...a)*.7?b:a)
-    }
     panel.style.left=fit(u,m.left+8,m.right-w-8)-m.left+'px';panel.style.top=fit(v,m.top+50,m.bottom-h-8)-m.top+'px'
   }
   // The filter is fitted to the size of the bar

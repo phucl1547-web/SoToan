@@ -4,10 +4,8 @@ import {floatBar,kits,recall as recallFloat} from '../float.js'
 import {drawn,grind,thing} from '../gear.js'
 import {tone} from '../ground.js'
 import {still as calm,glider} from '../motion.js'
-import {bounds} from '../render.js'
 import {pane} from '../split.js'
-import {$,all,app,board,book,btn,color,dock,figure,gesture,ico,inks,leadColor,marker,mode,paper,pg,put,row,scale,selected,sep,stage,theirHalf,tools,
-  update,view,writer,writes} from './state.js'
+import {$,all,app,board,book,btn,color,dock,figure,gesture,ico,inks,leadColor,marker,mode,pg,put,row,selected,sep,stage,theirHalf,tools,update,writer,writes} from './state.js'
 import {close,popup} from './panels.js'
 import {historyUI} from './history.js'
 import {upright} from './camera.js'
@@ -15,14 +13,12 @@ import {current,holdPage,lies,resize} from './leaves.js'
 import {halves,tell,theirGround} from './pair.js'
 import {controls} from './controls.js'
 import {chosen} from './inserts.js'
+import {stand} from './beside.js'
 import {notesItem,splitButton} from './reading.js'
 import {wipeAll} from './writing.js'
 import {lockName} from './start.js'
 // ---- The simple view: one floating bar with the tools used most
-export const float=floatBar($('#float'),dock,$('#writing'),{at:recallFloat(),lifted:close,placed:()=>{highlight(true);if(book&&!board()&&lies())resize()},avoid:()=>{
-  if(!selected)return null
-  const b=bounds(selected),r=(board()?stage:paper).getBoundingClientRect(),x=r.left+(b.x-view.x)*scale,y=r.top+(b.y-view.y)*scale;return {left:x,top:y,right:x+b.w*scale,bottom:y+b.h*scale}
-}}),simple=()=>float.at.on||!!pane||halves.on
+export const float=floatBar($('#float'),dock,$('#writing'),{at:recallFloat(),lifted:close,placed:()=>{highlight(true);if(book&&!board()&&lies())resize()},beside:stand}),simple=()=>float.at.on||!!pane||halves.on
 export const adjustable=m=>inks(m)||m==='erase'||m==='tape'
 export function floating(){
   if(!simple())return

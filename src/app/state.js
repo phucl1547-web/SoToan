@@ -4,7 +4,8 @@
 import {palette} from '../figures.js'
 import {recallApp} from '../setup.js'
 import {restore} from '../stabilizer.js'
-import {recall} from '../theme.js'
+import {colors,markers,recall} from '../theme.js'
+export {colors,markers}
 import {ArrowDown,ArrowLeftRight,ArrowUp,Blend,BookMarked,BookOpen,BookPlus,Bookmark,BookmarkPlus,Brush,BrushCleaning,ChartSpline,Check,CheckCheck,
   ChevronDown,ChevronLeft,ChevronRight,CircleDashed,Columns2,Copy,Dot,Download,Ellipsis,Infinity as Endless,Eraser,Eye,EyeOff,Feather,FileDown,
   FilePlus,FileText,FileUp,FlipHorizontal2,Focus,Folder,FolderInput,FolderOpen,FolderPlus,Gauge,Grid2x2,GripVertical,Hand,Highlighter,Image,ImagePlus,
@@ -26,9 +27,7 @@ export const stage=$('#stage'),paper=$('#paper'),dock=$('#dock'),pop=$('#pop'),d
 export let live=$('#live')
 export const setupEl=$('#setup'),covered=()=>dialog.open||!setupEl.hidden
 export let app=recallApp()
-export const colors=['#183750','#2060cf','#dc473e','#087664','#904ac4','#ef961e']
 export const tools=[['select','lasso-select','Chọn'],['pan','hand','Di chuyển'],['pen','pen','Bút'],['fountain','pen-tool','Bút máy'],['pencil','graphite','Bút chì'],['marker','highlighter','Tô sáng'],['erase','eraser','Tẩy'],['line','slash','Đường và hình'],['shapes','shapes','Hình học'],['graph','chart-spline','Đồ thị'],['formula','sigma','Công thức'],['text','type','Chữ'],['img','image-plus','Ảnh'],['laser','mouse-pointer-click','Laser'],['tape','eye-off','Băng che đáp án']]
-export const markers=['#ffda40','#66eda2','#67d4ff','#ffa9cd','#f99a42']
 export const modes=tools.map(t=>t[0]),papers={dots:'Chấm',grid:'Ô vuông',lines:'Kẻ ngang',white:'Trắng'}
 export let book,idx=0,mode='pen'
 // Mac keyboards use Command where Windows uses Ctrl

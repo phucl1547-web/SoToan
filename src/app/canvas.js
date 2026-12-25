@@ -10,6 +10,7 @@ import {base,blurry,board,book,clamp,construction,cost,crisp,doomed,gesture,leav
   scale,seat,selected,shown,stirred,view,wipe,zoom} from './state.js'
 import {fetchView,mend,paint,pictured,settle,slow,visible} from './camera.js'
 import {activate,loaded,refresh} from './leaves.js'
+import {follow} from './beside.js'
 import {land,leave} from './slide.js'
 import {dryUp} from './wet.js'
 import {xy} from './writing.js'
@@ -149,7 +150,7 @@ export function overlay(){
     c.beginPath();c.arc(x,y,7/scale,0,7);c.fillStyle=dark()?'#12332b':'white';c.fill();c.stroke()
     c.translate(u,v);c.scale(1/scale,1/scale);c.beginPath();c.arc(0,0,10,0,7);c.fill();c.stroke()
     c.beginPath();c.arc(0,0,5,-.6,4.1);c.stroke();c.beginPath();c.moveTo(6.9,-5.2);c.lineTo(5.9,.4);c.lineTo(1.4,-3);c.closePath();c.fillStyle=mark();c.fill()
-    c.restore();c.restore()
+    c.restore();c.restore();follow()
   }
   if(doomed){
     // What a tap would take away
