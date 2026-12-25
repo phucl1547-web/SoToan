@@ -15,6 +15,8 @@ test('contents, links, search and regions, but no pen; made into a book later',{
   for(const k of ['b','e','Control+z','Delete','v'])await p.keyboard.press(k);await wait(100);assert.deepEqual(await p.evaluate(()=>[document.querySelector('#stage').checkVisibility({visibilityProperty:true}),document.querySelector('#pop').hidden]),[false,true])
   // Contents
   await p.click('[data-c=refContents]');await p.locator('#contents button').first().waitFor();assert.deepEqual(await p.locator('#contents button').allInnerTexts(),['Mo dau','Chuong 1','Muc 1.1','Phu luc'])
+  // One under the other from the top, all of them to be seen
+  {const b=await p.evaluate(()=>{const n=document.querySelector('#contents').getBoundingClientRect();return [...document.querySelectorAll('#contents button')].map(e=>{const r=e.getBoundingClientRect();return [r.left-n.left,r.top-n.top,n.right-r.right]})});assert(b[0][1]<20,'starts at the top '+b[0][1]);for(const [i,[l,t,r]] of b.entries())assert(l>=0&&l<20&&r>=0&&(!i||t>b[i-1][1]+20),'entry '+i+' at '+[l,t,r])}
   await p.locator('#contents button',{hasText:'Phu luc'}).click();await wait(500);assert.equal(await at(),25);assert.equal(await p.locator('#contents .on').innerText(),'Phu luc')
   await p.click('[data-c=refBack]');await wait(300);assert.equal(await at(),1);assert(!await p.locator('[data-c=refBack]').isVisible());await p.click('[data-c=refContents]');await wait(200)
   // Links on the page: in the document to the very spot, or out of it

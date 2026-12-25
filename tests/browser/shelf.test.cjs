@@ -48,8 +48,11 @@ const shot=process.argv[2]
     await menu('Đại số B','cover');await p.click('[data-kind=page]');await p.selectOption('#age','old');await snap('-cover');await p.click('#ok');await wait(500);b=await info('Đại số B');assert.equal(b.cover.style,'page');assert.equal(b.cover.age,'old');assert.match(b.thumb.src,/^data:image\/jpeg/)
     // The folder goes, its books stay
     await menu('Học kỳ 1','drop');await wait(400);same(await names(),['Giải tích','XSTK','Đại số B','Sổ tay Toán học'])
-    // Deleting asks first; the open book gives way to another
-    const open1=await p.locator('.tab.on').getAttribute('data-id');await menu('XSTK','drop');await p.click('#cancel');assert(await info('XSTK'));await menu('XSTK','drop');await p.click('#ok');await wait(600)
+    // A deleted book can be taken back at once, or for a month; the open book gives way to another
+    const open1=await p.locator('.tab.on').getAttribute('data-id');await menu('XSTK','drop');await wait(600);assert(!(await names()).includes('XSTK'));assert((await info('XSTK')).gone);await p.locator('#toast button').click();await wait(400);assert((await names()).includes('XSTK'));assert(!(await info('XSTK')).gone)
+    await menu('XSTK','drop');await wait(600);await click('bk-gone');assert.match(await p.locator('.goneList li').innerText(),/XSTK[^]*30 ngày/);await p.click('.goneList [data-back]');await wait(300);assert.match(await p.locator('.goneList').innerText(),/Không có/);await p.click('#ok');assert((await names()).includes('XSTK'));await menu('XSTK','drop');await wait(600)
+    // For good only at the second press
+    await click('bk-gone');await p.click('.goneList [data-wipe]');await wait(200);assert(await info('XSTK'));await p.click('.goneList [data-wipe]');await wait(500);await p.click('#ok')
     assert.equal(await info('XSTK'),undefined);assert.equal((await db('books')).length,3);assert.notEqual(await p.locator('.tab.on').getAttribute('data-id'),open1);await item('Đại số B').locator('.face').click();await p.waitForSelector('#shelf',{state:'hidden'});await ready();assert.equal(await p.locator('.tab.on').innerText(),'Đại số B')
     await p.reload();await ready();await shelf();assert.equal((await names()).length,3);await done();console.log('books ok')
   }

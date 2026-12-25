@@ -139,7 +139,9 @@ GIÁ SÁCH
 • Vết thời gian: sau tuần đầu, bìa bắt đầu ngả màu, sờn mép, có nếp gấp, đốm ố, có quyển
   dính vệt cốc cà phê. Khoảng nửa năm thì thấy rõ. Có thể chọn Luôn như mới hoặc Cũ sẵn.
   Chỉ bìa cũ đi, trang viết không đổi. Sổ có từ trước tính tuổi từ lần mở gần nhất.
-• Xóa sổ trong nút … là xóa hẳn khỏi máy, không hoàn tác được.
+• Xóa sổ trong nút …: nhấn Hoàn tác ngay lúc đó để lấy lại. Sổ đã xóa được giữ 30 ngày trong
+  Đã xóa gần đây (nút thùng rác trên giá sách), rồi mới xóa hẳn khỏi máy.
+• Tìm sổ: khi có từ 8 quyển, giá sách có ô tìm (Ctrl + F), gõ có dấu hay không dấu đều được.
 
 GIAO DIỆN
 • Cài đặt → Chung → Ngôn ngữ: Tiếng Việt hoặc English. Ứng dụng mở lại ngay, bài vẫn còn

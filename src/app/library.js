@@ -32,6 +32,8 @@ async function arrange(change,say){await change();await reloadShelf();if(say)toa
 export async function openShelf(){
   if(gesture)return
   if(board()&&keepCamera())dirty()
+  // What was said about the paper has nothing to say here
+  if(!$('#toast button'))$('#toast').hidden=true
   await flush();shelf.forget(book.id);shelfEl.hidden=false;document.body.classList.add('shelved');appear(shelfEl,null,'rise')
   // It opens where it was left, at the shelf or in a folder
   await reloadShelf()
@@ -110,13 +112,33 @@ async function discard(id){
     if(next)await reach(next);else await switchBook(fresh('Sổ mới',[blank()]))
     if(id===book.id)throw Error('Chưa chuyển được sang sổ khác, hãy thử lại')
   }
-  put.tabs=tabs.filter(t=>t.id!==id);rooms.delete(id);showTabs();await F.remove(id)
+  put.tabs=tabs.filter(t=>t.id!==id);rooms.delete(id);showTabs();await F.mark(id,{gone:Date.now()})
+}
+async function takeBack(id){await F.mark(id,{gone:undefined});await reloadShelf()}
+// What was deleted in the last month
+function goneBooks(){
+  modal('Đã xóa gần đây',`<p>Sổ đã xóa được giữ lại ${F.kept} ngày rồi mới xóa hẳn khỏi máy.</p><ul class="goneList"></ul>`,()=>{},'Xong')
+  const list=$('#body .goneList')
+  const fill=()=>{
+    list.innerHTML=shelf.gone.map(b=>`<li data-id="${b.id}"><div><b>${escape(b.title)}</b><small>${b.board?'Bảng vô hạn':b.n+' trang'} · Còn ${F.daysLeft(b)} ngày</small></div><button type="button" data-back>Khôi phục</button><button type="button" data-wipe class="danger">Xóa hẳn</button></li>`).join('')||'<li class="none">Không có sổ nào</li>'
+  }
+  list.onclick=async e=>{
+    const b=e.target.closest('button'),id=b?.closest('li').dataset.id;if(!id||list.dataset.busy)return
+    // For good only at the second press
+    if(b.matches('[data-wipe]')&&!b.dataset.sure){for(const q of list.querySelectorAll('[data-sure]')){delete q.dataset.sure;q.textContent='Xóa hẳn'}b.dataset.sure=1;b.textContent='Nhấn lần nữa';return}
+    list.dataset.busy=1
+    try{if(b.matches('[data-back]'))await takeBack(id);else{await F.remove(id);await reloadShelf()}fill()}
+    catch(err){$('#error').textContent=err.message}finally{delete list.dataset.busy}
+  }
+  fill()
 }
 export async function shelfCommand(what){
   const [,act,id='']=/^([a-z]+)-?(.*)$/.exec(what),it=id&&shelf.find(id),spot=()=>shelfEl.querySelector(`[data-c="bk-menu-${id}"]`)
   if(act==='new'||act==='board')return newBook(act==='board')
   if(act==='import')return pick('.pdf,.sotoan',true)
   if(act==='close')return resume()
+  if(act==='gone')return goneBooks()
+  if(act==='back')return job(async()=>{await takeBack(id);toast('Đã khôi phục sổ',1800)},'')
   if(act==='folder'){
     modal('Tạo thư mục','<label>Tên thư mục</label><input maxlength="60" id="name" placeholder="Hình học lớp 11">',async()=>{
       const f=await F.addFolder($('#name').value.trim()||'Thư mục mới');if(id)await F.mark(id,{folder:f.id});await reloadShelf()},'Tạo');return
@@ -135,6 +157,6 @@ export async function shelfCommand(what){
     modal(it.board?'Trang trí bảng':'Trang trí bìa',m.html,async()=>{await F.mark(id,{cover:m.get()});if(m.picked())await groundTo(id,groundOf(m.get().slate));await reloadShelf()},'Lưu');dialog.className='wide';m.wire()
   }else if(act==='drop'){
     if(dir)return arrange(()=>F.dropFolder(id),'Đã bỏ thư mục, các sổ trở về giá sách')
-    modal('Xóa sổ này?',`<p>“${escape(it.title)}” sẽ bị xóa hẳn khỏi máy, không hoàn tác được. Nếu còn cần, hãy mở sổ và tải tệp .sotoan trước.</p>`,async()=>{await discard(id);await reloadShelf()},'Xóa hẳn')
+    return job(async()=>{await discard(id);await reloadShelf();toast('Đã xóa “'+it.title+'”',7000,'bk-back-'+id)},'')
   }
 }

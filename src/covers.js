@@ -1,5 +1,6 @@
 // Covers of notebooks, drawn. Everything irregular comes from the id of the book, so each one looks and ages
 // in its own way and is the same every time.
+import {fitted} from './lettering.js'
 import {face,slates} from './slate.js'
 export const styles={cloth:'Vải',plain:'Trơn',leather:'Da',school:'Vở học sinh',marble:'Vân đá',stripes:'Kẻ sọc',dots:'Chấm bi',geo:'Hình học',page:'Trang đầu'}
 export const spines={flat:'Gáy liền',tape:'Gáy vải',coil:'Lò xo'}
@@ -62,26 +63,15 @@ const textures={
     if(thumb){const k=w/thumb.width;c.imageSmoothingQuality='high';c.drawImage(thumb,0,0,w,thumb.height*k)}
   }
 }
-function lines(c,text,width,most){
-  const out=[];let row=''
-  for(let word of text.split(/\s+/)){
-    while(c.measureText(word).width>width&&word.length>1){let n=word.length;while(n>1&&c.measureText(word.slice(0,n)).width>width)n--;if(row){out.push(row);row=''}out.push(word.slice(0,n));word=word.slice(n)}
-    if(row&&c.measureText(row+' '+word).width>width){out.push(row);row=word}else row=row?row+' '+word:word
-  }
-  if(row)out.push(row)
-  if(out.length>most){out.length=most;while(c.measureText(out[most-1]+'…').width>width)out[most-1]=out[most-1].slice(0,-1);out[most-1]+='…'}
-  return out
-}
 function name(c,w,h,{style,color,title,wear}){
   const left=w*.12,room=w-left,mid=left+room/2;c.globalAlpha=1;c.textAlign='center';c.textBaseline='middle'
   if(style==='page'){
     // A strip with the name, so that the first page stays in view
-    c.font='600 11px "Segoe UI",system-ui,sans-serif';const rows=lines(c,title,room-14,2),H=rows.length*14+10
+    const {rows}=fitted(c,title,room-14,[[11.5,14,2]]),H=rows.length*14+10
     c.fillStyle=color;c.fillRect(0,h-H-8,w,H);c.fillStyle=lum(color)>.62?'#22303a':'#fff';rows.forEach((q,i)=>c.fillText(q,mid,h-H-8+12+i*14));return
   }
-  const boxed=['school','marble','stripes','dots'].includes(style),serif=style!=='school'
-  c.font=`600 ${boxed?12.5:15}px ${serif?'Georgia,"Times New Roman",serif':'"Segoe UI",system-ui,sans-serif'}`
-  const gap=boxed?15.5:19,rows=lines(c,title,room-(boxed?36:30),boxed?2:3),H=Math.max(boxed?44:0,rows.length*gap+(boxed?18:0)),top=h*(style==='geo'?.13:boxed?.2:.24)
+  const boxed=['school','marble','stripes','dots'].includes(style)
+  const {rows,gap}=fitted(c,title,room-(boxed?32:30),boxed?[[12.5,15.5,2],[11,13.5,3]]:[[15,19,3],[13,16.5,4]]),H=Math.max(boxed?44:0,rows.length*gap+(boxed?18:0)),top=h*(style==='geo'?.13:boxed?.2:.24)
   if(boxed){
     c.fillStyle=mix('#ffffff','#e4cfa2',.12+.6*wear);c.beginPath();c.roundRect(left+10,top,room-20,H,style==='school'?5:2);c.fill()
     c.strokeStyle=mix(color,'#000000',.2);c.lineWidth=1;c.beginPath();c.roundRect(left+12.5,top+2.5,room-25,H-5,style==='school'?3:1);c.stroke();c.fillStyle='#26343d'

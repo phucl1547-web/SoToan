@@ -5,7 +5,8 @@ import {$,all,busy,clamp,dialog,dock,pop,put,submit,toastTimer,update} from './s
 import {halves,tell} from './pair.js'
 import {float,simple} from './simple.js'
 import {shelfEl} from './library.js'
-export function toast(s,ms=2600,undo=false){const t=$('#toast');t.hidden=false;t.textContent=s;if(undo)t.insertAdjacentHTML('beforeend','<button data-c="restore">Hoàn tác</button>');clearTimeout(toastTimer);if(ms)put.toastTimer=setTimeout(()=>t.hidden=true,ms)}
+// `undo` offers to take back the last step in the book, or is the command that takes back something else
+export function toast(s,ms=2600,undo=false){const t=$('#toast');t.hidden=false;t.textContent=s;if(undo)t.insertAdjacentHTML('beforeend',`<button data-c="${undo===true?'restore':undo}">Hoàn tác</button>`);clearTimeout(toastTimer);if(ms)put.toastTimer=setTimeout(()=>t.hidden=true,ms)}
 // How large the paper is, wherever that is written
 export function sized(s){for(const b of all('[data-c=fit]'))b.textContent=s}
 // How something is used is told the first times only

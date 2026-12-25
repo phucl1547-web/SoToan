@@ -44,6 +44,8 @@ tools/           lint, the dev build, helpers for the console
 | Pages of a notebook, the list at the side | `leaves.js` |
 | The stroke that is being written, on small tiles over the page | `wet.js` |
 | The board while it moves: its picture is pushed along and put together when it rests | `slide.js` |
+| How names are written on covers, books and boards alike | `../lettering.js` |
+| Deleted books: kept a month, then swept | `library.js`, `sweepGone` in `../files.js` |
 | Pen, mouse and touch on the paper | `pointer.js`, then `writing.js` (ink), `erasing.js`, `selecting.js`, `spacing-gesture.js` |
 | Holding H, the wheel of sizes, gliding | `hand.js` |
 | Switching tools | `tool.js` |

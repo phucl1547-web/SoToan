@@ -37,12 +37,16 @@ async function query(table,op,key){
 // What the shelf knows about each book (cover, folder, when it was made) lies in the small `info` records, next
 // to the folders themselves, so nothing large is read or written to show or arrange it
 const records=async()=>(await query('info','getAll')).sort((a,b)=>b.at-a.at)
-const notebooks=rows=>rows.filter(b=>b.kind!=='folder')
+const notebooks=rows=>rows.filter(b=>b.kind!=='folder'&&!b.gone)
 export const books=async()=>notebooks(await records())
 export async function shelfItems(){
   const rows=await records()
-  return [notebooks(rows),rows.filter(b=>b.kind==='folder').sort((a,b)=>a.title.localeCompare(b.title,'vi'))]
+  return [notebooks(rows),rows.filter(b=>b.kind==='folder').sort((a,b)=>a.title.localeCompare(b.title,'vi')),rows.filter(b=>b.gone).sort((a,b)=>b.gone-a.gone)]
 }
+// A deleted book stays on the disk for a month, only marked as gone, and can be taken back. Then it goes for good
+export const kept=30
+export const daysLeft=b=>Math.max(1,Math.ceil(kept-(Date.now()-b.gone)/864e5))
+export async function sweepGone(){for(const b of await records())if(b.gone&&Date.now()-b.gone>kept*864e5)await remove(b.id)}
 export const about=id=>query('info','get',id)
 const finished=tx=>new Promise((ok,no)=>{tx.oncomplete=()=>ok();tx.onabort=()=>no(tx.error)})
 // Change what is known about a book or folder, inside a transaction, keeping everything else
@@ -149,7 +153,7 @@ export function trim(bytes){
 }
 export const refs=b=>[...new Set([...b.pages.flatMap(p=>[p.bg,p.pdf,...imgs(p)]),...(b.slides||[]).flatMap(s=>[s.bg,s.pdf])].filter(Boolean))]
 const card=b=>({id:b.id,title:b.title,n:b.pages.length,board:!!b.pages[0].board,at:Date.now()})
-const renew=(tx,b)=>note(tx,b.id,was=>({made:was?.at||Date.now(),...was,...card(b)}))
+const renew=(tx,b)=>note(tx,b.id,was=>({made:was?.at||Date.now(),...was,gone:undefined,...card(b)}))
 // Note that a book was opened, without writing all of it again
 export async function touch(b){
   const tx=(await db).transaction('info','readwrite');renew(tx,b)

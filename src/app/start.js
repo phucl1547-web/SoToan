@@ -18,7 +18,7 @@ import {borrow,brief,cursor,giveBack,letGo,prime,toolKeys} from './tool.js'
 import {float,hang,lightLeaves,simple,view2} from './simple.js'
 import {closeSetup,openSetup} from './settings.js'
 import {flight} from './marks.js'
-import {closeShelf,reloadShelf,shelfEl} from './library.js'
+import {closeShelf,reloadShelf,shelf,shelfEl} from './library.js'
 import {hasPdf,readItem,reader} from './reading.js'
 import {command} from './commands.js'
 import {searchBookPdf} from './exporting.js'
@@ -87,7 +87,7 @@ async function start(){
       $('button').onclick=()=>location.reload()
       return
     }
-    await init();openHome()
+    await init();openHome();setTimeout(()=>F.sweepGone().catch(console.error),9000)
     await new Promise(()=>{})
   })
 }
@@ -137,7 +137,7 @@ document.onkeydown=e=>{
   if(zoomed){e.preventDefault();if(pane)tell({zoom:zoomed});else zoomKey(zoomed);return}
   if(!setupEl.hidden){if(e.key==='Escape'&&!dialog.open){e.preventDefault();closeSetup()}return}
   if(mod(e)&&e.key===','&&!covered()&&!gesture&&!busy){e.preventDefault();return pane?tell({do:'setup'}):openSetup()}
-  if(!shelfEl.hidden){if(e.key==='Escape'&&!covered()){e.preventDefault();if(pop.hidden)resume();else close()}return}
+  if(!shelfEl.hidden){if(mod(e)&&e.key.toLowerCase()==='f'&&!covered()){e.preventDefault();return shelf.seek()}if(e.key==='Escape'&&!covered()){e.preventDefault();if(pop.hidden)resume();else close()}return}
   if((e.ctrlKey&&e.key==='Tab'||mod(e)&&e.key.toLowerCase()==='w')&&(pane||tabs.length>1)&&!covered()){
     e.preventDefault();if(gesture||busy||sorter.busy())return
     title.blur();if(pane)return tell(e.key==='Tab'?{step:e.shiftKey?-1:1}:{do:'shut-'+book.id})

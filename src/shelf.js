@@ -2,6 +2,8 @@
 // what was asked for; main.js does the work.
 import {draw,wearOf,clean} from './covers.js'
 const ago=at=>{const d=Math.floor((Date.now()-at)/864e5);return d<1?'Hôm nay':d<2?'Hôm qua':d<30?d+' ngày trước':d<365?Math.floor(d/30)+' tháng trước':Math.floor(d/365)+' năm trước'}
+// Written without its marks a name is found too: “dao ham” finds “Đạo hàm”
+export const plainly=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase()
 export const look=(b,thumb)=>{const cover=clean(b.cover,b.id,b.pdf?'pdf':'');return {...cover,id:b.id,title:b.title,board:b.board,wear:wearOf(cover,b.made||b.at),thumb}}
 // Covers with chalk or leather take a while to draw. Each is kept, so the shelf is there at once the next time
 const drawn=new Map()
@@ -14,7 +16,7 @@ function cover(el,w,h,{thumb,...o}){
   drawn.delete(key);drawn.set(key,{el:copy,thumb});if(drawn.size>90)drawn.delete(drawn.keys().next().value)
 }
 export function shelfView(root,{icon,escape,update,ready,picture,open,move,go,resume=()=>''}){
-  let books=[],folders=[],inside=null,d=null,last=-1e9
+  let books=[],folders=[],gone=[],inside=null,sought='',d=null,last=-1e9
   const pictures=new Map()
   const more=(id,name)=>`<button class="more" data-c="bk-menu-${id}" title="Tùy chọn" aria-label="Tùy chọn cho ${escape(name)}">${icon('ellipsis')}</button>`
   const book=b=>`<div class="item book" data-id="${b.id}"><button class="face" title="${escape(b.title)}" aria-label="Mở ${escape(b.title)}"><canvas></canvas></button><div class="tag"><b>${escape(b.title)}</b><small>${b.board?'Bảng vô hạn':b.n+' trang'}${b.pdf?' · PDF':''} · ${ago(b.at)}</small></div>${more(b.id,b.title)}</div>`
@@ -46,15 +48,25 @@ export function shelfView(root,{icon,escape,update,ready,picture,open,move,go,re
     const go=()=>{const t=performance.now();while(first.length&&performance.now()-t<5){const [el,...rest]=first.shift();if(el.isConnected)paint(el,...rest)}if(first.length)requestAnimationFrame(()=>{if(mine===round)go()})}
     go()
   }
-  function show(all,some){
-    if(all){books=all;folders=some}
+  // With only a few books there is nothing to search
+  const many=()=>books.length>7
+  function show(all,some,past){
+    if(all){books=all;folders=some;gone=past||[]}
+    if(!many())sought=''
     if(!folders.some(f=>f.id===inside))inside=null
     const f=folders.find(f=>f.id===inside),here=books.filter(b=>inside?b.folder===inside:!folders.some(f=>f.id===b.folder)),top=root.querySelector('.boards')?.scrollTop||0
-    root.innerHTML=`<div class="crumbs">${f?`<button class="home" data-home title="Về giá sách">${icon('chevron-left')}<span>Giá sách</span></button><h1>${escape(f.title)}</h1>`:'<h1>Giá sách</h1>'}<small>${here.length} quyển</small>
-      <div class="acts"><button data-c="bk-new" class="primary">${icon('book-plus')}<span>Sổ mới</span></button><button data-c="bk-board">${icon('infinity')}<span>Bảng vô hạn</span></button>${f?'':`<button data-c="bk-folder">${icon('folder-plus')}<span>Thư mục</span></button>`}<button data-c="bk-import">${icon('file-up')}<span>Thêm PDF, tệp sổ</span></button><button data-c="setup" title="Cài đặt" aria-label="Cài đặt">${icon('settings')}</button><button data-c="bk-close" class="resume" title="Mở lại các tab và chỗ đang viết" aria-label="Tiếp tục">${icon('book-open')}<span><b>Tiếp tục</b><small>${escape(resume())}</small></span></button></div></div>
-      <div class="boards"><div class="grid2">${inside?'':folders.map(folder).join('')}${here.map(book).join('')}<div class="item add"><button class="face" data-c="bk-new" aria-label="Tạo sổ mới">${icon('plus')}</button><div class="tag"><b>${here.length?'Sổ mới':f?'Thư mục còn trống':'Tạo quyển đầu tiên'}</b></div></div></div></div>`
-    update();root.querySelector('.boards').scrollTop=all?top:0
-    const by=new Map(books.map(b=>[b.id,b]))
+    root.innerHTML=`<div class="crumbs">${f?`<button class="home" data-home title="Về giá sách">${icon('chevron-left')}<span>Giá sách</span></button><h1>${escape(f.title)}</h1>`:'<h1>Giá sách</h1>'}<small>${here.length} quyển</small>${many()?`<label class="seek">${icon('search')}<input type="search" placeholder="Tìm sổ" aria-label="Tìm sổ" value="${escape(sought)}" autocomplete="off" spellcheck="false"></label>`:''}
+      <div class="acts">${gone.length&&!f?`<button data-c="bk-gone" title="Đã xóa gần đây" aria-label="Đã xóa gần đây">${icon('trash-2')}</button>`:''}<button data-c="bk-new" class="primary">${icon('book-plus')}<span>Sổ mới</span></button><button data-c="bk-board">${icon('infinity')}<span>Bảng vô hạn</span></button>${f?'':`<button data-c="bk-folder">${icon('folder-plus')}<span>Thư mục</span></button>`}<button data-c="bk-import">${icon('file-up')}<span>Thêm PDF, tệp sổ</span></button><button data-c="setup" title="Cài đặt" aria-label="Cài đặt">${icon('settings')}</button><button data-c="bk-close" class="resume" title="Mở lại các tab và chỗ đang viết" aria-label="Tiếp tục">${icon('book-open')}<span><b>Tiếp tục</b><small>${escape(resume())}</small></span></button></div></div>
+      <div class="boards"><div class="grid2"></div></div>`
+    fill(here,f);root.querySelector('.boards').scrollTop=all?top:0
+  }
+  // The books alone, so that the search keeps what is being typed
+  function fill(here,f){
+    const words=plainly(sought).split(/\s+/).filter(Boolean),found=words.length?books.filter(b=>{const t=plainly(b.title);return words.every(w=>t.includes(w))}):null
+    root.querySelector('.crumbs>small').textContent=(found||here).length+' quyển'
+    root.querySelector('.grid2').innerHTML=found?found.map(book).join('')||'<p class="none">Không có quyển nào tên như vậy</p>'
+      :`${inside?'':folders.map(folder).join('')}${here.map(book).join('')}<div class="item add"><button class="face" data-c="bk-new" aria-label="Tạo sổ mới">${icon('plus')}</button><div class="tag"><b>${here.length?'Sổ mới':f?'Thư mục còn trống':'Tạo quyển đầu tiên'}</b></div></div>`
+    update();const by=new Map(books.map(b=>[b.id,b]))
     paintAll([...[...root.querySelectorAll('.book')].map(el=>[el.querySelector('canvas'),by.get(el.dataset.id),132,176]),
       ...[...root.querySelectorAll('[data-of]')].map(el=>[el,by.get(el.dataset.of),74,99])])
   }
@@ -65,7 +77,16 @@ export function shelfView(root,{icon,escape,update,ready,picture,open,move,go,re
     const el=e.target.closest('.item');if(!el||!e.target.closest('.face'))return
     if(el.dataset.folder)enter(el.dataset.folder);else if(el.dataset.id)open(el.dataset.id)
   },true)
-  function enter(id){inside=id;show();go?.(id)}
+  root.addEventListener('input',e=>{
+    if(!e.target.closest('.seek'))return
+    sought=e.target.value;const f=folders.find(f=>f.id===inside);fill(books.filter(b=>inside?b.folder===inside:!folders.some(f=>f.id===b.folder)),f);root.querySelector('.boards').scrollTop=0
+  })
+  root.addEventListener('keydown',e=>{
+    if(!e.target.closest('.seek'))return
+    if(e.key==='Escape'&&sought){e.preventDefault();e.stopPropagation();e.target.value='';e.target.dispatchEvent(new Event('input',{bubbles:true}))}
+    else if(e.key==='Enter'&&sought&&!e.isComposing){const el=root.querySelector('.book');if(el){sought='';open(el.dataset.id)}}
+  })
+  function enter(id){inside=id;sought='';show();go?.(id)}
   // A book is dragged onto a folder, or onto the way back to the shelf. Fingers scroll and use the menu instead
   root.addEventListener('pointerdown',e=>{
     // Only the click that ends a drag is no click. This is the start of another one
@@ -92,5 +113,5 @@ export function shelfView(root,{icon,escape,update,ready,picture,open,move,go,re
     if(e.type==='pointerup'&&to)move(el.dataset.id,to.dataset.folder||null)
   }
   for(const t of ['pointerup','pointercancel','lostpointercapture'])root.addEventListener(t,end)
-  return {show,enter,get inside(){return inside},forget:id=>pictures.delete(id),find:id=>books.find(b=>b.id===id)||folders.find(f=>f.id===id),get folders(){return folders}}
+  return {show,enter,seek(){const i=root.querySelector('.seek input');i?.focus();i?.select()},get gone(){return gone},get inside(){return inside},forget:id=>pictures.delete(id),find:id=>books.find(b=>b.id===id)||folders.find(f=>f.id===id),get folders(){return folders}}
 }

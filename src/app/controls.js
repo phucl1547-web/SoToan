@@ -80,7 +80,7 @@ export function controls(){
   }else html+=btn(...tools.find(t=>t[0]===writer),true)+(mode==='select'?btn('penAfter',penAfter?'check':'minus','Chọn xong về bút',true,penAfter):'')+sep+row([...board()?[]:[['prev','chevron-left','Trang trước'],['next','chevron-right','Trang sau']],['settings','settings-2','Cài đặt bút']])
   const tall=simple()&&float.open&&dock.offsetHeight
   dock.innerHTML=html;update()
-  if(simple()){float.seat();if(tall&&dock.offsetHeight!==tall&&!calm())dock.animate([{height:tall+'px'},{height:dock.offsetHeight+'px'}],{duration:200,easing:'cubic-bezier(.3,1,.4,1)'})}
+  if(simple()){float.seat();if(tall&&dock.offsetHeight!==tall&&!calm())dock.animate([{height:tall+'px'},{height:dock.offsetHeight+'px'}],{duration:200,easing:'cubic-bezier(.3,1,.4,1)'})}else trimDock()
   highlight()
   if($('#wipe')){$('#wipe').oninput=e=>{put.wipe=+e.target.value;$('#width').textContent=wipe;cursor()};$('#wipe').onchange=savePen}
   if($('#only'))$('#only').onchange=e=>{put.only=e.target.value;controls()}
@@ -252,4 +252,10 @@ export function seatBars(){
   document.body.classList.toggle('stacked',stacked)
   document.body.style.setProperty('--free-l',left+(stacked?gap:Math.max(gap,Math.min(beside,spare)))+'px')
   document.body.style.setProperty('--free-r',right+(stacked?gap:beside)+'px')
+  trimDock()
+}
+// Too long for its place, the panel keeps only the icons of what is not chosen, rather than being cut off
+export function trimDock(){
+  if(simple())return
+  dock.classList.remove('tight');if(dock.scrollWidth>dock.clientWidth+1)dock.classList.add('tight')
 }

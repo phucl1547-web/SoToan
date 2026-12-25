@@ -43,7 +43,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pat
   // Scrolled through quickly, every page shows
   for(let i=0;i<40;i++){await p.mouse.move(700,500);await p.mouse.wheel(0,1400);await wait(15)}await wait(900);assert((await dark()).length>0)
   // Gone with all its pages
-  await p.evaluate(()=>document.querySelector('[data-c=shelf]').click());await wait(300);await p.locator(`[data-c="bk-menu-${id}"]`).click();await p.locator(`[data-c="bk-drop-${id}"]`).click();await p.click('#ok');await wait(500)
+  await p.evaluate(()=>document.querySelector('[data-c=shelf]').click());await wait(300);await p.locator(`[data-c="bk-menu-${id}"]`).click();await p.locator(`[data-c="bk-drop-${id}"]`).click();await wait(500);await p.click('[data-c="bk-gone"]');await p.click(`.goneList [data-id="${id}"] [data-wipe]`);await p.click(`.goneList [data-id="${id}"] [data-wipe]`);await p.waitForSelector(`.goneList [data-id="${id}"]`,{state:'detached'});await p.click('#ok');await wait(300)
   assert.equal(await p.evaluate(async id=>{const db=await new Promise(r=>indexedDB.open('SoToanOffline').onsuccess=e=>r(e.target.result));const n=await new Promise(r=>db.transaction('books').objectStore('books').getAllKeys(IDBKeyRange.bound(id,id+'/\uffff')).onsuccess=e=>r(e.target.result.length));db.close();return n},id),0)
   assert.deepEqual(errors,[]);await browser.close();console.log('far ok')
 })().catch(e=>{console.error(e);process.exit(1)})

@@ -1,4 +1,5 @@
 // An endless board on the shelf: not a book but a chalkboard or a whiteboard, hung in its frame
+import {fitted} from './lettering.js'
 import {paper} from './pencil.js'
 export const slates={
   green:{name:'Bảng xanh',base:'#2f5145',frame:'#8b5e38',chalk:true},
@@ -33,9 +34,8 @@ export function face(c,w,h,{slate='green',frame,title='',wear=0,small=false,r}){
   c.globalAlpha=1;for(const [a,b,d,e,v] of [[0,0,w,1.5,'#ffffff50'],[0,0,1.5,h,'#ffffff40'],[0,h-6,w,3,'#0000004a'],[w-4,0,2,h,'#00000038']]){c.fillStyle=v;c.fillRect(a,b,d,e)}
   c.save();const W=w-2-2*m,H=h-3-2*m;c.translate(m,m);c.fillStyle=mix(base,'#000000',.4);c.fillRect(-1.2,-1.2,W+2.4,H+2.4);c.beginPath();c.rect(0,0,W,H);c.clip();c.fillStyle=base;c.fillRect(0,0,W,H);smears(c,W,H,r,night)
   if(!small){
-    c.fillStyle=ink;c.textAlign='center';c.textBaseline='middle';c.font='600 16px "Chalkboard SE","Bradley Hand","Segoe Print","Comic Sans MS",cursive'
-    const rows=[];let row='';for(const q of title.split(/\s+/)){if(row&&c.measureText(row+' '+q).width>W-16){rows.push(row);row=q}else row=row?row+' '+q:q}rows.push(row);if(rows.length>3){rows.length=3;rows[2]+='…'}
-    rows.forEach((q,i)=>c.fillText(q,W/2,H*.27+(i-(rows.length-1)/2)*20,W-12))
+    c.fillStyle=ink;c.textAlign='center';c.textBaseline='middle';const {rows,gap}=fitted(c,title,W-16,[[15,19,3],[13,16.5,4]])
+    rows.forEach((q,i)=>c.fillText(q,W/2,H*.27+(i-(rows.length-1)/2)*gap))
     // Axes and a curve
     const X=W*.5,Y=H*.68;c.lineWidth=1.9;c.lineCap=c.lineJoin='round';c.strokeStyle=night?chalk(c,ink):ink
     c.beginPath();c.moveTo(X-W*.36,Y+H*.13);c.lineTo(X+W*.36,Y+H*.13);c.moveTo(X-W*.27,Y+H*.17);c.lineTo(X-W*.27,Y-H*.15);c.stroke()

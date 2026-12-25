@@ -106,9 +106,32 @@ test('the bars at the bottom of the full view never lie over each other',{width:
     return !z?'no zoom bar':z.right>innerWidth||z.left<w.left?'zoom bar outside':!d?'':d.left<w.left-1||d.right>w.right+1?'panel outside':d.left<z.right&&z.left<d.right&&d.top<z.bottom&&z.top<d.bottom?'over each other':''})
   const top=()=>p.evaluate(()=>document.querySelector('#zoom').getBoundingClientRect().top)
   const widths=async(name,tools=['pen','marker','erase','line','pan'])=>{for(const w of [1500,1280,1100,1000,920,850,760,420]){await p.setViewportSize({width:w,height:760});await wait(60);const tops=new Set();for(const t of tools){if(t)await run(t);await wait(40);assert.equal(await look(),'',`${name}, ${w} wide, ${t}`);tops.add(await top())}assert.equal(tops.size,1,'the zoom bar stays when the tool changes')}await p.setViewportSize({width:1280,height:760});await wait(100)}
+  // Nothing of the eraser's panel is cut off
+  await run('erase');for(const w of [1500,1280,1100]){await p.setViewportSize({width:w,height:760});await wait(100);assert(await p.evaluate(()=>{const d=document.querySelector('#dock');return d.scrollWidth<=d.clientWidth+1}),'cut off, '+w)}
   await widths('pages');await run('sidebar');await widths('without the list');await run('sidebar')
   // Zooming does not push the panel about
   await run('pen');const x=async()=>(await p.locator('#dock').boundingBox()).x,x0=await x();await p.click('#zoom [data-c=minus]');await wait(400);assert.equal(await x(),x0)
   await drag([400,300],[520,340]);await run('select');await drag([360,260],[360,400],[600,400],[600,260],[360,260]);await wait(300);assert(await p.locator('#dock [data-c=remove]').count(),'selected');await widths('something selected',[''])
   await p.keyboard.press('Escape');await choose('besidePdf','a.pdf',await pdf(3));await p.locator('.slide canvas').first().waitFor();await wait(500);for(const w of [1500,1280,1000,850]){await p.setViewportSize({width:w,height:760});await wait(120);await run('pen');await wait(60);assert.equal(await look(),'','beside a PDF, '+w)}
+})
+test('the shelf finds a book by its name, with or without the marks',{},async({p,run,wait,ready})=>{
+  const names=()=>p.locator('#shelf .item:not(.add) .tag b').allInnerTexts()
+  for(const n of ['Đạo hàm','Tích phân','Hình học','Xác suất','Đại số','Số phức','Đạo đức'].map(n=>n+' 12')){await run('bk-new');await p.waitForSelector('#name');await p.fill('#name',n);await p.click('#ok');await p.waitForSelector('dialog',{state:'hidden'});await ready()}
+  await run('shelf');await p.waitForSelector('.seek input');assert.equal((await names()).length,8)
+  await p.keyboard.press('ControlOrMeta+f');await p.keyboard.type('dao');assert.deepEqual((await names()).sort(),['Đạo hàm 12','Đạo đức 12']);assert.equal(await p.locator('.crumbs>small').innerText(),'2 quyển')
+  await p.keyboard.type('zz');assert.match(await p.locator('.grid2').innerText(),/Không có quyển nào/)
+  // Escape empties the search first, and leads back to the paper after that
+  await p.keyboard.press('Escape');assert.equal((await names()).length,8);assert(await p.locator('#shelf').isVisible())
+  await p.keyboard.type('hinh 12');await p.keyboard.press('Enter');await p.waitForSelector('#shelf',{state:'hidden'});assert.equal(await p.locator('.tab.on').innerText(),'Hình học 12')
+})
+test('at the top of a page, the paper stays there when the window changes',{width:1200,height:800},async({p,wait})=>{
+  const top=()=>p.evaluate(()=>document.querySelector('#stage').scrollTop)
+  assert.equal(await top(),0);for(const [width,height] of [[760,700],[1200,800],[1000,500],[1200,800]]){await p.setViewportSize({width,height});await wait(350);assert.equal(await top(),0,'at '+width)}
+})
+test('a deleted book is kept for a month, and only then taken from the disk',{},async({p,run,wait,ready,books})=>{
+  for(const n of ['Cũ','Gần đây','Còn dùng']){await run('bk-new');await p.waitForSelector('#name');await p.fill('#name',n);await p.click('#ok');await p.waitForSelector('dialog',{state:'hidden'});await ready()}
+  await run('shelf');for(const n of ['Cũ','Gần đây']){const it=p.locator('#shelf .item',{hasText:n}).first();await it.hover();await it.locator('.more').click();await p.locator('#pop [data-c^=bk-drop]').click();await p.waitForFunction(n=>![...document.querySelectorAll('#shelf .tag b')].some(b=>b.textContent===n),n)}
+  const titles=async()=>(await books()).filter(b=>b.pages).map(b=>b.title).sort(),all=await titles();assert(all.includes('Cũ')&&all.includes('Gần đây'),'still on the disk')
+  await p.evaluate(async()=>{const get=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}),db=await get(indexedDB.open('SoToanOffline')),s=db.transaction('info','readwrite').objectStore('info');for(const b of await get(s.getAll()))if(b.gone)s.put({...b,gone:Date.now()-(b.title==='Cũ'?31:29)*864e5},b.id);await new Promise(r=>s.transaction.oncomplete=r);db.close()})
+  await p.reload();await ready();await wait(10500);assert.deepEqual(await titles(),all.filter(t=>t!=='Cũ'));await run('shelf');await run('bk-gone');assert.match(await p.locator('.goneList').innerText(),/Gần đây[^]*Còn 1 ngày/)
 })

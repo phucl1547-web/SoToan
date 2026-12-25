@@ -51,9 +51,9 @@ async function jobs(){
   // The longest first, so that none is left over at the end
   todo.sort((a,b)=>(took[b.name]??(b.unit?0:20))-(took[a.name]??(a.unit?0:20)))
   const quiet=todo.filter(j=>alone.includes(j.name));todo=todo.filter(j=>!quiet.includes(j))
-  await Promise.all(Array.from({length:wide},async(_,i)=>{while(todo.length){const j=todo.shift();if(!(await run(j,i)).ok)again.push(j)}}))
-  for(const j of quiet)if(!(await run(j,0)).ok)again.push(j)
-  while(again.length){const j=again[0],r=await run(j,0,true);again.shift();if(r.ok)shaky.push(j.name);else{bad.push(j.name);console.log(`FAIL  ${j.name}\n${r.said.slice(-2500)}`)}}
+  await Promise.all(Array.from({length:wide},async(_,i)=>{while(todo.length){const j=todo.shift();const r=await run(j,i);if(!r.ok){j.said=r.said.slice(-1200);again.push(j)}}}))
+  for(const j of quiet){const r=await run(j,0);if(!r.ok){j.said=r.said.slice(-1200);again.push(j)}}
+  while(again.length){const j=again[0],r=await run(j,0,true);again.shift();if(r.ok){shaky.push(j.name);console.log(`      The first try of ${j.name} said:\n${j.said}`)}else{bad.push(j.name);console.log(`FAIL  ${j.name}\n${r.said.slice(-2500)}`)}}
   clearTimeout(stop);write();await Promise.all(servers.filter(Boolean).map(s=>s.close()))
   if(shaky.length)console.log('\nPassed only on the second try: '+shaky.join(', '))
   console.log(`\n${total-bad.length} of ${total} passed in ${seconds(began)} s`+(bad.length?'. Failed: '+bad.join(', ')+'\nPictures and messages: test-results/. Only these again: npm test -- --failed':''));process.exit(bad.length?1:0)

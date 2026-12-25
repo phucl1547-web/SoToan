@@ -232,7 +232,10 @@ function resettle(){
     if(book&&seat&&!board()){clearTimeout(smooths);smooths=setTimeout(resettle,140)}
   },()=>{l.drawn=p;l.ratio=r;layout()})
 }
-export function resize(){if(gesture?.type==='space')endGesture(true);if(board())layout();else if(book&&seat)anchored(relayout)}
+export function resize(){if(gesture?.type==='space')endGesture(true);if(board())layout();else if(book&&seat){
+  // At the very top it stays there, or the first lines would slip under the tabs
+  const top=stage.scrollTop<3;anchored(relayout);if(top)stage.scrollTop=0
+}}
 let pivot=null
 export function magnify(v,cx,cy){
   arrive()
