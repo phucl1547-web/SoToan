@@ -115,3 +115,14 @@ test('round the board is prepared only if it is wished for, again after a new dr
   const a=await dark();await run('ahead');assert.equal(await tiles(),0,'given back at once');await p.evaluate(()=>dispatchEvent(new Event('resize')));await wait(500);const b=await dark()
   assert(a[0]>2000&&Math.abs(a[0]-b[0])<a[0]*.02&&Math.abs(a[1]-b[1])<3,JSON.stringify([a,b]))
 })
+test('pages that fly past are drawn lighter, and sharply as soon as the paper slows down',{width:1300,height:850,deviceScaleFactor:2},async({p,run,wait,choose})=>{
+  const {zipSync,strToU8}=require('fflate'),pages=[];for(let n=0;n<24;n++){const objs=[];for(let i=0;i<120;i++){const pts=[];for(let k=0;k<16;k++)pts.push([80+i%15*56+k*2.4,80+(i/15|0)*150+15*Math.sin(k/2+i),.7]);objs.push({kind:'stroke',color:'#12313f',size:3,smooth:true,pts})}pages.push({w:1000,h:1414,paper:'grid',objs})}
+  await choose('import','n.sotoan',Buffer.from(zipSync({'book.json':strToU8(JSON.stringify({id:'11111111-2222-4333-8444-555555555555',title:'N',pages}))})),'application/zip');await wait(1500)
+  // How sharp the pictures of the pages in sight are: 1 is a pixel of the picture for each of the screen
+  const seen=()=>p.evaluate(()=>{const s=document.querySelector('#stage').getBoundingClientRect(),out=[];for(const l of document.querySelectorAll('.leaf')){const r=l.getBoundingClientRect();if(r.bottom<=s.top+4||r.top>=s.bottom-4)continue;const c=l.querySelector('#paper')?document.querySelector('#sheet'):l.querySelector(':scope>canvas');out.push(c?+(c.width/r.width/devicePixelRatio).toFixed(2):0)}return out})
+  await p.mouse.move(700,450);const light=[];for(let i=0;i<45;i++){await p.mouse.wheel(0,140);await wait(12);light.push(...await seen())}
+  assert(light.some(v=>v>.4&&v<.6),'lighter on the way: '+[...new Set(light)]);assert(light.filter(v=>v===0).length<light.length*.35,'hardly ever empty')
+  const t=Date.now();await p.waitForFunction(()=>{const s=document.querySelector('#stage').getBoundingClientRect();return [...document.querySelectorAll('.leaf')].filter(l=>{const r=l.getBoundingClientRect();return r.bottom>s.top+4&&r.top<s.bottom-4}).every(l=>{const c=l.querySelector('#paper')?document.querySelector('#sheet'):l.querySelector(':scope>canvas');return c&&Math.abs(c.width/l.getBoundingClientRect().width/devicePixelRatio-1)<.02})},null,{timeout:3000,polling:16});console.log('sharp after',Date.now()-t,'ms')
+  // Slowly there is nothing light at all, once the pages near by are ready
+  await wait(900);for(let i=0;i<30;i++){await p.mouse.wheel(0,12);await wait(30);for(const v of await seen())assert(v>.97,'slow and light: '+v)}
+})

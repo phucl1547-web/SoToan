@@ -130,6 +130,11 @@ function stash(){
   if(seat.p!==whole||!seat.near){seat.drawn=null;return}
   still(seat,base.width,base.height).drawImage(base,0,0);seat.drawn=seat.p;seat.ratio=ratio
 }
+// Pages that fly past are drawn half as sharp, which takes a quarter of the memory and of the work. As soon as the paper
+// is slow enough to read anything they are drawn as they should be
+let swift=-1e9,sharpenPages=0
+const flying=()=>performance.now()-swift<130,passing=p=>Math.max(1,ratioOf(p)/2)
+const fine=l=>l.drawn===l.p&&(Math.abs(l.ratio-ratioOf(l.p))<=.01||flying()&&l.ratio>=passing(l.p)-.01)
 export function refresh(ms=0){if(!painting){put.painting=true;setTimeout(paintNext,ms)}}
 async function paintNext(){
   // Never compete with the pen
@@ -137,23 +142,24 @@ async function paintNext(){
   let l
   for(const item of leaves){
     if(!item.near||item===seat||l&&Math.abs(l.i-(eye??idx))<=Math.abs(item.i-(eye??idx)))continue
-    if(item.drawn!==item.p||Math.abs(item.ratio-ratioOf(item.p))>.01)l=item
+    if(!fine(item))l=item
   }
   if(!l){put.painting=false;return}
   const p=l.p
-  const r=ratioOf(p)
+  const r=flying()?passing(p):ratioOf(p)
   await bring(p).then(()=>prepare(p,r)).catch(console.error)
   if(l.p===p&&!p.away&&l.near&&l!==seat)drawAside(l,p,r);else requestAnimationFrame(paintNext)
 }
 // A page full of ink takes longer to draw than a frame lasts. So it is drawn a piece at a time beside the page, between
 // the frames, and only shown when it is finished. If anything changes meanwhile it is left, and begun again.
 function drawAside(l,p,r){
+  const full=ratioOf(p)
   const [w,h]=pictureOf(p,r),c=idleStills.pop()||document.createElement('canvas'),was=rev,g=blank(c,w,h)
   const size=Math.max(256,Math.ceil(Math.sqrt(w*h/48))),todo=[];for(let y=0;y<h;y+=size)for(let x=0;x<w;x+=size)todo.push({x:x/r,y:y/r,w:Math.min(size,w-x)/r,h:Math.min(size,h-y)/r})
   // Whatever wants the page drawn anew sets `drawn` to null, also in between
   l.drawn=c
   const step=()=>{
-    const same=l.drawn===c&&l.p===p&&l.near&&l!==seat&&rev===was&&loaded(p)&&Math.abs(ratioOf(p)-r)<=.01
+    const same=l.drawn===c&&l.p===p&&l.near&&l!==seat&&rev===was&&loaded(p)&&Math.abs(ratioOf(p)-full)<=.01
     if(!same||gesture&&gesture.type!=='pan'&&!gesture.grab){if(l.drawn===c)l.drawn=null;giveBack(c);return void requestAnimationFrame(paintNext)}
     const t=performance.now();do fix(g,p,r,todo.shift());while(todo.length&&performance.now()-t<slice)
     if(todo.length)return void requestAnimationFrame(step)
@@ -278,7 +284,8 @@ export function activate(i){
 // hundreds of megabytes of them. It waits until the paper is slow or rests; the pen takes the page it comes down on anyway.
 let eye=null,rolled={top:0,at:0},rests=0
 function rolling(){
-  const now=performance.now(),top=stage.scrollTop,ms=now-rolled.at,fast=ms<120&&Math.abs(top-rolled.top)/Math.max(ms,8)>.9
+  const now=performance.now(),top=stage.scrollTop,ms=now-rolled.at,speed=ms<120?Math.abs(top-rolled.top)/Math.max(ms,8):0,fast=speed>.9
+  if(speed>1.6){swift=now;clearTimeout(sharpenPages);sharpenPages=setTimeout(refresh,150)}
   rolled={top,at:now};return fast
 }
 function look(){
