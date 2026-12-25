@@ -126,3 +126,21 @@ test('scanned pages are not white, read or written on',{width:1200,height:800,wa
     await choose('import','scan.pdf',file);await p.locator(s).first().waitFor();await wait(1500);const q=await middle(s);assert(blue(q),way+': the page is '+q)
   }
 })
+test('every switch in the settings can be pressed, with a page, a PDF that is only read, or the shelf in front',{width:1200,height:900,wait:600},async({p,run,wait})=>{
+  const flip=async where=>{
+    await run('setup');await p.locator('#setup').waitFor();const cats=await p.evaluate(()=>[...document.querySelectorAll('#setup [data-c^=cat-]')].map(b=>b.dataset.c));assert(cats.length>2);let n=0
+    for(const cat of cats){
+      await p.locator(`#setup [data-c="${cat}"]`).click();await wait(80)
+      for(const id of await p.evaluate(()=>[...document.querySelectorAll('#setup .onoff[data-c]')].filter(b=>b.getClientRects().length).map(b=>b.dataset.c))){
+        const b=p.locator(`#setup .onoff[data-c="${id}"]`),was=await b.getAttribute('aria-checked')
+        for(const want of [was==='true'?'false':'true',was]){await b.click();await wait(40);assert.equal(await b.getAttribute('aria-checked'),want,`${id} ${where}`)}
+        n++
+      }
+    }
+    assert(n>=4,'switches seen '+n);assert(await p.locator('#setup').isVisible());await run('setupClose');await wait(150);return n
+  }
+  const n=await flip('with a page')
+  await p.evaluate(()=>{const k='so-toan:app:v1',v=JSON.parse(localStorage.getItem(k)||'{}');v.pdf='read';localStorage.setItem(k,JSON.stringify(v))});await p.reload();await wait(700)
+  const [f]=await Promise.all([p.waitForEvent('filechooser'),run('import')]);await f.setFiles({name:'a.pdf',mimeType:'application/pdf',buffer:await paper()});await p.locator('.slide').first().waitFor();await wait(500)
+  assert.equal(await flip('with a PDF'),n);await run('shelf');await p.locator('#shelf .item').first().waitFor();await wait(300);assert.equal(await flip('with the shelf'),n)
+})
