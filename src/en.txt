@@ -922,3 +922,9 @@ Có sổ chưa sao lưu được. Hãy xem thư mục còn chỗ trống và cho
 Đã sao lưu xong => Backup finished
 Mọi sổ đều đã có bản sao mới nhất => Every notebook already has an up-to-date copy
 Đang sao lưu, hãy chờ một chút => Backing up, wait a moment
+Nhật ký khựng => Pause log
+Đã ghi § lần app khựng lại. Chỉ có thời gian và tên công cụ, không có nội dung bài, và chỉ nằm trên máy này. => § pause~s recorded. Only times and names of tools are kept, never what you write, and only on this computer.
+Chưa ghi lần khựng nào. => No pause has been recorded.
+Xóa nhật ký => Clear the log
+Đã sao chép nhật ký => Log copied
+Không sao chép được => Could not copy

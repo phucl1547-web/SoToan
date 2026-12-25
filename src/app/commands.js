@@ -1,4 +1,5 @@
 // What every button does, by its data-c
+import {did} from './pauses.js'
 import {leave} from './slide.js'
 import * as F from '../files.js'
 import {commands,decorCommands,makeGeo} from '../geo.js'
@@ -35,6 +36,7 @@ import {spinHint} from './spacing-gesture.js'
 import {combine,offer,split} from './selecting.js'
 export async function command(id,el){
   if(busy||!book||gesture)return
+  did(id)
   // The menu stays for the next step of the size
   if(el?.matches('.onoff'))queueMicrotask(flip)
   else if(!(/^(plus|minus|fit)$/.test(id)&&el&&pop.contains(el)))close()

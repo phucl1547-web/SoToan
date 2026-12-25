@@ -114,3 +114,7 @@ A new button takes three steps:
    Every case begins with a fresh app and fails on any error on the page. `tests/lib/app.cjs` lists what it is given.
 
 Before a commit: `npm run lint`, `npm run build:web`, `npm test`. After a change in `chromium/`, also `npm run build` and `npm run test:chromium`. Change `HUONG-DAN.txt` when people will notice the difference.
+
+## A pause that someone reports
+
+`src/app/pauses.js` keeps the last 60 frames over 100 ms and pens that waited as long. They copy it in Cài đặt → Chung → Nhật ký khựng. `script` is our own code, with the place in the built `main.js`; a long `took` with little `script` and `layout` means the page waited for the graphics process or for the rest of the computer.

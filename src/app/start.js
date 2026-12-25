@@ -30,6 +30,7 @@ import {listen as historyListen} from './history.js'
 import {listen as canvasListen} from './canvas.js'
 import {listen as restListen} from './rest.js'
 import {listen as safeListen} from './safe.js'
+import {listen as pausesListen} from './pauses.js'
 import {listen as leavesListen} from './leaves.js'
 import {listen as pairListen} from './pair.js'
 import {listen as booksListen} from './books.js'
@@ -95,7 +96,7 @@ async function start(){
 }
 
 // In this order, as some of them hear the same events
-panelsListen();historyListen();safeListen();canvasListen();restListen();leavesListen();pairListen();booksListen();toolListen();simpleListen();settingsListen();marksListen();openingListen();erasingListen();pointerListen();handListen()
+panelsListen();historyListen();safeListen();pausesListen();canvasListen();restListen();leavesListen();pairListen();booksListen();toolListen();simpleListen();settingsListen();marksListen();openingListen();erasingListen();pointerListen();handListen()
 stage.addEventListener('pointerdown',()=>{if(writing()&&heldAt?.g!==gesture)put.heldAt={g:gesture,left:stage.scrollLeft,top:stage.scrollTop}})
 stage.addEventListener('wheel',e=>{if(writing()&&e.cancelable&&!mod(e))e.preventDefault()},{passive:false})
 stage.addEventListener('scroll',()=>{

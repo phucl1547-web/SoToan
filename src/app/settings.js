@@ -16,12 +16,14 @@ import {controls,flag,forceFields,forceWire,steadyFields,steadyWire} from './con
 import {shelfEl} from './library.js'
 import {voice} from './writing.js'
 import * as safe from './safe.js'
+import * as pauses from './pauses.js'
 import {acts,bars} from './start.js'
 // ---- The page of settings: everything that can be set, by subject. It lies over the app and takes no part in writing
 let setupAt='general'
 const seg=(name,all,on)=>`<div class="seg">${Object.entries(all).map(([k,n])=>`<button data-${name}="${k}" class="${k===String(on)?'on':''}">${Array.isArray(n)?n[0]:n}</button>`).join('')}</div>`
 const opt=(name,say,control)=>`<div class="opt"><div><b>${name}</b>${say?`<small>${say}</small>`:''}</div>${control}</div>`
 // Copies in a folder, only in the Mac app
+const stalls=()=>`<b>Nhật ký khựng</b><p>${pauses.count()?`Đã ghi ${pauses.count()} lần app khựng lại. Chỉ có thời gian và tên công cụ, không có nội dung bài, và chỉ nằm trên máy này.`:'Chưa ghi lần khựng nào.'}</p>${pauses.count()?'<div><button data-stalls="copy">Sao chép</button><button data-stalls="clear">Xóa nhật ký</button></div>':''}`
 const press=(k,n)=>`<button data-safe="${k}">${n}</button>`
 function safeBlock(left=0){
   const {folder,there,at}=safe.state,name=escape(folder.split('/').filter(Boolean).at(-1)||'')
@@ -69,8 +71,8 @@ const pagesOfSetup={
       +(halves.on?'':opt('Giao diện','Đơn giản chỉ còn một thanh nổi trên trang giấy.',seg('view',{full:'Đầy đủ',simple:'Đơn giản'},simple()?'simple':'full')))
       +'<div class="block">'+flag('melt','Thanh công cụ tan đi khi viết tới','Dừng bút một lúc thì thanh hiện lại')+flag('grow','Tự thêm trang ở cuối sổ','Cuộn quá trang cuối đã viết thì có ngay trang mới')+flag('mini','Bản đồ nhỏ ở góc trên','Cho biết đang xem phần nào của trang hoặc bảng. Phím N')+flag('ahead','Chuẩn bị sẵn quanh bảng vô hạn','Kéo nhanh mượt hơn nhưng tốn thêm bộ nhớ. Nên tắt khi chia sẻ màn hình')+'</div>'
       +(safe.mac()?`<div id="safe">${safeBlock()}</div>`:'')
-      +'<div class="saves"><b>Đèn lưu bài ở góc trên bên phải</b><p><i></i>Xanh: đã lưu trên máy</p><p><i class="saving"></i>Vàng: đang lưu</p><p>Nếu không lưu được, chữ <b>Chưa lưu</b> hiện cạnh đèn. Hãy xuất tệp .sotoan để giữ bài.</p></div>',
-    wire(){fillSafe();every('[data-language]',b=>speak(b.dataset.language));every('[data-pdf]',b=>{put.app={...app,pdf:b.dataset.pdf};keepApp(app);share();fillSetup()});every('[data-start]',b=>{put.app={...app,start:b.dataset.start};keepApp(app);fillSetup()});every('[data-view]',b=>{setSimple(b.dataset.view==='simple');fillSetup()})}
+      +'<div class="saves"><b>Đèn lưu bài ở góc trên bên phải</b><p><i></i>Xanh: đã lưu trên máy</p><p><i class="saving"></i>Vàng: đang lưu</p><p>Nếu không lưu được, chữ <b>Chưa lưu</b> hiện cạnh đèn. Hãy xuất tệp .sotoan để giữ bài.</p></div>'+`<div class="plainly" id="stalls">${stalls()}</div>`,
+    wire(){fillSafe();every('[data-stalls]',async b=>{if(b.dataset.stalls==='clear')pauses.clear();else{try{await navigator.clipboard.writeText(pauses.text());toast('Đã sao chép nhật ký',1800)}catch{toast('Không sao chép được')}}fillSetup()});every('[data-language]',b=>speak(b.dataset.language));every('[data-pdf]',b=>{put.app={...app,pdf:b.dataset.pdf};keepApp(app);share();fillSetup()});every('[data-start]',b=>{put.app={...app,start:b.dataset.start};keepApp(app);fillSetup()});every('[data-view]',b=>{setSimple(b.dataset.view==='simple');fillSetup()})}
   },
   look:{
     html:()=>Object.entries(uses).map(([u,[name,why]])=>`<h4>${name}</h4>${why?`<p>${why}</p>`:''}<div class="themes">${Object.entries(themes).filter(([,t])=>t[5].use===u).map(([k,[n,panel,desk,fg,accent,{veil}]])=>`<button data-theme="${k}" title="${n}"><i style="background:${desk};--veil:${veil||'#0000'}"><b style="background:${panel}"></b><s style="background:${accent}"></s><u style="background:${fg}"></u></i>${n}</button>`).join('')}</div>`).join('')+`
