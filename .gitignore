@@ -1,6 +1,8 @@
 node_modules/
 # Kết quả dựng: npm ci, rồi .\build.ps1 (Windows) hoặc npm run build (Mac)
-/app/
+/app/*
+# Trừ các gói mô phỏng đã dựng: dựng lại rất lâu nên để sẵn trong kho mã
+!/app/labs/
 /SoToan.app/
 /SoToan Nhanh.app/
 /chromium/*.app/

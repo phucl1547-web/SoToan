@@ -1,0 +1,22 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src data: blob:; worker-src blob:">
+<title>Thí nghiệm</title></head><body style="background-color:black">
+<script>
+// The empty frame every simulation runs in. It is sandboxed: it cannot read files, the notebook or the web. Sổ Toán hands
+// it the packs of one simulation, once, together with the port that all later talk goes through.
+(()=>{
+  let begun=false
+  addEventListener('message',async e=>{
+    const m=e.data
+    if(begun||e.source!==parent||!m||m.lab!==1||m.kind!=='load'||typeof m.session!=='string'||!Array.isArray(m.packs)||!e.ports[0])return
+    begun=true;window.labLine={port:e.ports[0],session:m.session}
+    for(const pack of m.packs){
+      if(!(pack instanceof Blob))return
+      const s=document.createElement('script'),url=URL.createObjectURL(pack)
+      await new Promise((done,no)=>{s.onload=done;s.onerror=no;s.src=url;document.head.append(s)})
+      URL.revokeObjectURL(url);s.remove()
+    }
+  })
+  parent.postMessage({lab:1,kind:'hello'},'*')
+})()
+</script></body></html>
