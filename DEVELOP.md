@@ -41,7 +41,7 @@ tools/           lint, the dev build, helpers for the console
 | What a button does | `commands.js`: every command by the `data-c` of its button |
 | Shared variables, colours, names of tools | `state.js` |
 | Saving, undo | `history.js` |
-| Handwriting that is tidied by itself after a rest | `auto-beautify.js` waits, asks and puts it on the page; `../tidyserve.js` is the thread, `../autowriting.js` decides what is a word |
+| Handwriting that is tidied by itself after a rest | `auto-beautify.js` waits, asks and puts it on the page; `../tidyserve.js` is the thread, `../autowriting.js` decides what is a word, `../straighten.js` moves its letters |
 | How the page being edited is drawn | `canvas.js` |
 | The infinite board, the small map | `camera.js` |
 | Pages of a notebook, the list at the side | `leaves.js` |

@@ -1,14 +1,15 @@
 // What of the ink may be tidied by itself: it is sorted into words, formulas, drawings and what is not sure, and only words
 // are given to beautify.js. Nothing here knows letters, only sizes, places and shapes, so in doubt all of it stays as it is.
 // A stroke marked `fixed` is there already: it counts when the others are judged, but is never changed.
-import {prepareWriting} from './beautify.js'
+import {lean,level as shared,lines,manner,moves,place,plainly,smooth} from './straighten.js'
 
+// How far each level goes: 1 is all the way to the line, the height and the gaps of the word. `slant` is a part of that, and the way the words beside it lean
 export const levels={
-  light:  {amount:.30,smooth:true, baseline:false,size:false,slant:false,spacing:false},
-  natural:{amount:.45,smooth:true, baseline:true, size:true, slant:true, spacing:false},
-  strong: {amount:.60,smooth:true, baseline:true, size:true, slant:true, spacing:true}}
+  light:  {amount:.8,smooth:true, baseline:false,size:false,slant:0,  spacing:false},
+  natural:{amount:.7,smooth:true, baseline:true, size:true, slant:1, spacing:false},
+  strong: {amount:1, smooth:true, baseline:true, size:true, slant:1, spacing:true}}
 
-const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),only={baseline:false,size:false,slant:0,spacing:false}
 
 function quantile(values,f=.5){
   if(!values.length)return 0
@@ -165,6 +166,9 @@ function armMaxDev(coarse,a,b){
   }
   return m/len
 }
+
+// The arms of a k look like <, but they hang on its stem
+const onStem=(f,all,H)=>all.some(s=>s!==f&&s.h>=1.25*f.h&&s.h>=1.2*H&&s.w<=.3*s.h&&Math.abs(f.l-s.cx)<=.17*H&&f.t>=s.t+.12*H&&f.t<=s.b-.3*H&&Math.abs(f.b-s.b)<=.35*H)
 
 function isAngleSign(f,H){
   if(f.isStraight||f.h<.38*H||f.w<.28*H)return false
@@ -573,7 +577,7 @@ function matchMarkToWord(mark,letters,H,slope=0){
     }
     // Role C: below dot (dấu nặng).
     if(m.w<=.28*H&&m.h<=.28*H&&
-      m.t>=a.b-.12*H&&m.t<=a.b+.35*H&&
+      m.t>=a.b-.12*H&&m.t<=a.b+.52*H&&
       m.cx>=a.l-.14*H&&m.cx<=a.r+.14*H){
       const dx=Math.max(0,a.l-m.cx,m.cx-a.r)
       const dy=Math.max(0,m.t-a.b)
@@ -591,7 +595,7 @@ function matchMarkToWord(mark,letters,H,slope=0){
     }
     // Role D: horn (râu/móc of ơ, ư) tucked at top-right shoulder of a.
     if(m.w<=.38*H&&m.h<=.52*H&&!(m.isHoriz&&m.w>=.32*H)&&
-      m.l>=a.cx-.05*H&&m.l<=a.r+.12*H&&m.cx<=a.r+.19*H&&
+      m.l>=a.cx-.05*H&&m.l<=a.r+.16*H&&m.cx<=a.r+.24*H&&
       m.t>=a.t-.45*H&&m.b>=a.t-.10*H&&m.b<=a.t+.32*H){
       const dx=Math.max(0,a.l-m.cx,m.cx-a.r)
       scores.push({a,role:'horn',dx,dcx:Math.abs(m.cx-a.cx),score:dx*3+.2*Math.abs(m.t-a.t)})
@@ -615,18 +619,6 @@ function matchMarkToWord(mark,letters,H,slope=0){
     if(own&&own.dx<=.17*H&&own.score<=best.score+.25*H)return {letter:own.a,role:own.role,certain:true,score:own.score}
   }
   return {letter:best.a,role:best.role,certain,score:best.score}
-}
-
-// How far the long downstrokes of a word lean, as dx/dy
-function slopeOf(letters,H){
-  const v=[]
-  for(const a of letters)for(const {coarse} of a.body)for(let i=1,p=coarse[0];i<coarse.length;i++){
-    const dx=coarse[i][0]-p[0],dy=coarse[i][1]-p[1]
-    if(Math.abs(dy)<.4*H&&Math.abs(dx)<.4*H)continue
-    if(Math.abs(dy)>=.4*H&&Math.abs(dx)<.6*Math.abs(dy))v.push(dx/dy)
-    p=coarse[i]
-  }
-  return v.length>1?clamp(quantile(v),-.4,.4):0
 }
 
 // Detect + (crossing straight horiz + vert) inside a stroke list.
@@ -698,13 +690,35 @@ function hasFloatingMinus(strokes,letters,H){
 // Detect superscripts, subscripts, stacked limits, or multi-level layout within a cluster.
 function checkLevels(letters,allStrokes,H){
   if(!letters.length)return null
+  // A word with a tone or a hat, which sin with its dot is not, written untidily: a letter off the line is no index if the next ones are back on it, or
+  // if it is as large as the others
+  const marked=letters.length>=3&&letters.some(a=>a.marks.some(m=>m.role==='below'||m.role==='above'&&Math.max(m.s.w,m.s.h)>.2*H)),lows=marked?letters.map(a=>a.h).sort((a,b)=>a-b):[]
+  const astray=i=>{
+    if(!marked||!i)return false
+    const line=quantile(letters.slice(0,i).map(a=>a.h<1.45*H?a.b:Math.min(a.b,a.t+1.8*H))),h=letters[i].h
+    if(i===letters.length-1)return h>=.94*lows[Math.floor((lows.length-1)/3)]&&letters[i].b-line<.26*H&&line-letters[i].b<.36*H
+    // sin²x: the 2 is small and well above the line
+    if(h<.8*H||Math.abs(letters[i].b-line)>.42*H)return false
+    return letters.slice(i+1).some(a=>Math.abs(a.b-line)<=.2*H||a.h>=1.45*H&&Math.abs(a.t-line+H)<=.25*H)
+  }
   const bottoms=letters.map(a=>a.b)
   const baseB=quantile(bottoms,.5)
+
+  // A small word that hangs below the letters before it: v đầu, P ngoài as they are written in physics
+  const standing=a=>a.h>=1.45*H&&a.t>baseB-1.35*H?null:a.b
+  for(let i=1;i<=Math.min(2,letters.length-2);i++){
+    const first=letters.slice(0,i),rest=letters.slice(i),fa=first.map(standing).filter(v=>v!==null),fb=rest.map(standing).filter(v=>v!==null)
+    if(!fa.length||fb.length<2)continue
+    const small=quantile(rest.map(a=>a.h),.34),large=Math.min(...first.map(a=>a.h))
+    if(large<1.28*small)continue
+    if(Math.min(...fb)-Math.max(...fa)>=.16*small&&quantile(fb)-Math.max(...fa)>=.26*small)return 'subscript'
+  }
 
   // Check every letter body against baseline and x-height (for 3+ letter words where median is reliable).
   if(letters.length>=3){
     for(let i=0;i<letters.length;i++){
       const a=letters[i],prev=letters[i-1]
+      if(astray(i))continue
       if(baseB-a.b>=.36*H&&a.h<=1.18*H){
         if(prev&&a.cx>prev.r+.02*H)return 'superscript'
         return 'superscript'
@@ -719,6 +733,7 @@ function checkLevels(letters,allStrokes,H){
   // Pairwise adjacent checks work even for 2-letter clusters like x², X², a₁, A₁.
   for(let i=1;i<letters.length;i++){
     const prev=letters[i-1],cur=letters[i]
+    if(astray(i))continue
     // Superscript: cur sits elevated to the right of prev, and is not a normal ascender after a descender.
     const descPlusLower=prev.h>1.25*cur.h&&Math.abs(cur.t-prev.t)<=.22*H&&cur.h>=.58*prev.h
     const descPlusAsc=prev.h>1.28*H&&cur.h>1.28*H
@@ -933,6 +948,8 @@ function analyze(strokes){
             if(Math.max(0,a.l-m.cx,m.cx-a.r)<=.18*lineH){l=Math.min(l,m.l);r=Math.max(r,m.r)}
           }
         }
+        // The horn of ơ and ư stands out to the right, and the next letter keeps clear of it
+        for(const m of smalls)if(!m.isHoriz&&m.w<=.38*lineH&&m.h<=.52*lineH&&m.l>=a.cx&&m.l<=a.r+.12*lineH&&Math.abs(m.cy-a.t)<=.34*lineH)r=Math.max(r,Math.min(m.r,a.r+.3*lineH))
         return {l,r}
       })
 
@@ -966,7 +983,7 @@ function analyze(strokes){
           ]
           const wordH=estimateH(wordLetters.flatMap(a=>a.body))||lineH
           lineClusters.push({
-            lineId:lId,lineH,H:wordH,slope:slopeOf(wordLetters,wordH),letters:wordLetters,
+            lineId:lId,lineH,H:wordH,slope:lean(wordLetters,wordH),letters:wordLetters,
             strokes:wordStrokes,unattached:[],box:unionBox(wordStrokes)
           })
         }
@@ -974,6 +991,10 @@ function analyze(strokes){
     }
     for(const id of preUsedBar)usedSmallInit.add(id)
   }
+
+  // A word without a stem, like có, leans as the words around it do
+  const leans=lineClusters.map(c=>c.slope).filter(v=>v!==null),common=leans.length?quantile(leans):0
+  for(const c of lineClusters)c.slope??=common
 
   // Step 4: Group standalone small-stroke operators (=, isolated bars, stray marks)
   // and attach Vietnamese marks to word clusters.
@@ -1098,7 +1119,7 @@ function analyze(strokes){
       kind='formula';why='equals';isOp=c.letters.length<=1
     }else if(hasPlus(c.strokes,H)){
       kind='formula';why='plus';isOp=c.letters.length<=1
-    }else if(c.strokes.some(s=>isAngleSign(s,H))){
+    }else if(c.strokes.some(s=>isAngleSign(s,H)&&!onStem(s,c.strokes,H))){
       kind='formula';why='inequality';isOp=c.letters.length<=1
     }else if(isStandaloneCross(c.strokes,H)){
       kind='formula';why='cross';isOp=true
@@ -1198,7 +1219,9 @@ function analyze(strokes){
 
   // A few letters without a mark are only a word among words: right beside one that surely is, and no formula near on the line
   const sure=classifiedLine.filter(c=>c.kind==='word'&&!doubtful(c)),beside=(a,b,far)=>Math.min(a.box.b,b.box.b)-Math.max(a.box.t,b.box.t)>.2*a.H&&Math.max(0,a.box.l-b.box.r,b.box.l-a.box.r)<far*a.H
-  for(const c of classifiedLine)if(c.kind==='word'&&doubtful(c)&&(!level(c.letters,c.H)||!sure.some(o=>beside(c,o,2.6))||result.some(o=>o!==c&&o.box&&(o.kind==='formula'||o.kind==='drawing')&&beside(c,o,3.4)))){c.kind='unsure';c.why='too short to tell'}
+  const short=classifiedLine.filter(c=>c.kind==='word'&&doubtful(c)&&level(c.letters,c.H)&&!result.some(o=>o!==c&&o.box&&(o.kind==='formula'||o.kind==='drawing')&&beside(c,o,3.4)))
+  for(let round=0;round<2;round++){const found=short.filter(c=>!sure.includes(c)&&sure.some(o=>beside(c,o,2.6)));sure.push(...found)}
+  for(const c of classifiedLine)if(c.kind==='word'&&doubtful(c)&&!sure.includes(c)){c.kind='unsure';c.why='too short to tell'}
 
   result.sort((a,b)=>a.strokes[0]-b.strokes[0])
   return {feats,clusters:result,H0}
@@ -1229,82 +1252,21 @@ function lettersClearlyApart(letters,H){
   return true
 }
 
-// Validate beautify output for one word; reject the whole word if anything is off.
-function checkWordResult(wordPts,outPts,cluster){
-  if(!Array.isArray(outPts)||outPts.length!==wordPts.length)return false
-  const H=cluster.H,maxAllowed=.32*H
-  const idxMap=new Map(cluster.strokes.map((origId,k)=>[origId,k]))
-
-  for(let k=0;k<wordPts.length;k++){
-    const orig=wordPts[k],next=outPts[k]
-    if(!Array.isArray(next)||next.length!==orig.length)return false
-    for(let j=0;j<orig.length;j++){
-      const p=orig[j],q=next[j]
-      if(!Array.isArray(q)||q.length!==3)return false
-      if(!Number.isFinite(q[0])||!Number.isFinite(q[1])||q[2]!==p[2])return false
-      if(Math.hypot(q[0]-p[0],q[1]-p[1])>maxAllowed)return false
-    }
+// A letter is moved as a whole, so it cannot come apart. What can go wrong is between letters: a mark that comes to stand
+// over another letter, letters that run into each other, and something that travels too far
+function checkWordResult(before,after,c){
+  const at=new Map(c.strokes.map((id,k)=>[id,k]))
+  for(let k=0;k<before.length;k++)for(let j=0;j<before[k].length;j++){
+    const p=before[k][j],q=after[k][j]
+    if(!Number.isFinite(q[0])||!Number.isFinite(q[1])||Math.hypot(q[0]-p[0],q[1]-p[1])>.95*c.H)return false
   }
-
-  // Compute before/after boxes for every letter body and attached mark.
-  const bodyBefore=[],bodyAfter=[]
-  for(const a of cluster.letters){
-    const b0=unionBox(a.body.map(s=>boxOf(wordPts[idxMap.get(s.id)])))
-    const b1=unionBox(a.body.map(s=>boxOf(outPts[idxMap.get(s.id)])))
-    bodyBefore.push(b0);bodyAfter.push(b1)
-    // Keep multi-stroke letters intact.
-    if(a.body.length>1){
-      for(let i=1;i<a.body.length;i++){
-        const k0=idxMap.get(a.body[0].id),ki=idxMap.get(a.body[i].id)
-        const s0a=boxOf(wordPts[k0]),sia=boxOf(wordPts[ki])
-        const s0b=boxOf(outPts[k0]),sib=boxOf(outPts[ki])
-        const drift=Math.hypot((sib.cx-s0b.cx)-(sia.cx-s0a.cx),(sib.cy-s0b.cy)-(sia.cy-s0a.cy))
-        if(drift>.15*H)return false
-      }
-    }
-  }
-
-  for(let li=0;li<cluster.letters.length;li++){
-    const a=cluster.letters[li],a0=bodyBefore[li],a1=bodyAfter[li]
-    const aboveAfter=[]
-    for(const {s,role} of a.marks){
-      const k=idxMap.get(s.id)
-      const m0=boxOf(wordPts[k]),m1=boxOf(outPts[k])
-      const drift=Math.hypot((m1.cx-a1.cx)-(m0.cx-a0.cx),(m1.cy-a1.cy)-(m0.cy-a0.cy))
-      if(drift>.18*H)return false
-      if(role==='above'){
-        if(m1.cy>=a1.t+.20*H)return false
-        if(m0.b<=a0.t&&m1.b>a1.t+.06*H)return false
-        if(Math.abs((a1.t-m1.b)-(a0.t-m0.b))>.14*H)return false
-        aboveAfter.push({m0,m1})
-      }else if(role==='below'){
-        if(m1.t<=a1.b-.10*H)return false
-        if(m0.t>=a0.b&&m1.t<a1.b-.04*H)return false
-        if(Math.abs((m1.t-a1.b)-(m0.t-a0.b))>.14*H)return false
-      }else if(role==='horn'){
-        if(m1.cx<a1.cx||drift>.14*H)return false
-      }else if(role==='bar'){
-        if(m1.l>a1.r+.18*H||m1.r<a1.l-.18*H||m1.cy<a1.t-.15*H||m1.cy>a1.b+.12*H)return false
-        if(drift>.14*H)return false
-      }
-      // Mark must not end up over another letter.
-      const dxOwn=Math.max(0,a1.l-m1.cx,m1.cx-a1.r)
-      for(let oj=0;oj<cluster.letters.length;oj++){
-        if(oj===li)continue
-        const b1=bodyAfter[oj],b0=bodyBefore[oj]
-        const dxOther=Math.max(0,b1.l-m1.cx,m1.cx-b1.r)
-        if(dxOther===0&&dxOwn>0)return false
-        if(m0.cx<b0.l&&m1.cx>=b1.l&&m1.cx<=b1.r)return false
-        if(m0.cx>b0.r&&m1.cx>=b1.l&&m1.cx<=b1.r)return false
-      }
-    }
-    // Preserve vertical stacking order of stacked marks (e.g. ế, ẫ).
-    for(let i=0;i<aboveAfter.length;i++){
-      for(let j=i+1;j<aboveAfter.length;j++){
-        const x=aboveAfter[i],y=aboveAfter[j]
-        if(x.m0.cy<y.m0.cy-.04*H&&x.m1.cy>=y.m1.cy)return false
-        if(y.m0.cy<x.m0.cy-.04*H&&y.m1.cy>=x.m1.cy)return false
-      }
+  const body=(a,pts)=>unionBox(a.body.map(s=>boxOf(pts[at.get(s.id)]))),old=c.letters.map(a=>body(a,before)),now=c.letters.map(a=>body(a,after))
+  for(let i=1;i<now.length;i++)if(old[i].l-old[i-1].r>=.02*c.H&&now[i].l-now[i-1].r<.01*c.H)return false
+  for(const [i,a] of c.letters.entries())for(const {s} of a.marks){
+    const k=at.get(s.id),m0=boxOf(before[k]),m1=boxOf(after[k]),own=Math.max(0,now[i].l-m1.cx,m1.cx-now[i].r)
+    for(let o=0;o<now.length;o++){
+      if(o===i||m1.cx<now[o].l||m1.cx>now[o].r)continue
+      if(own>0||m0.cx<old[o].l||m0.cx>old[o].r)return false
     }
   }
   return true
@@ -1319,20 +1281,23 @@ export function tidy(strokes,level='natural'){
   const out=strokes.map(()=>null)
   const tentative=new Map() // cluster -> {outPts, newBox}
 
+  const stands=new Map() // the line and height of each word, once for all
+  const wordy=list.filter(c=>c.kind==='word'&&c.letters.length&&!c.numberOnly)
+  for(const c of wordy){const own=lines(c.letters,c.H);if(own)stands.set(c,own)}
+  // Once more, now that the height of the writing around is known
+  const height=c=>{const l=wordy.filter(o=>stands.has(o)&&(o.lineId===c.lineId||Math.abs(o.box.cy-c.box.cy)<6*c.H)&&Math.abs(Math.log(o.H/c.H))<.5).map(o=>stands.get(o).x);return l.length>2?quantile(l):0}
+  for(const [c,x] of wordy.filter(c=>stands.has(c)).map(c=>[c,height(c)])){const own=x&&lines(c.letters,c.H,x)||stands.get(c);stands.set(c,{...own,lean:lean(c.letters,c.H)})}
+  const usual=manner([...stands].map(([c,own])=>({letters:c.letters,own})))
   for(const c of list){
     if(c.kind!=='word'||!c.letters.length)continue
-    // A number, and a few letters that could be a name with an index: smoothed, but never moved or resized
-    const opts=c.numberOnly||doubtful(c)
-      ?{...levels.light}
-      :{
-        amount:baseOpts.amount,smooth:baseOpts.smooth,
-        baseline:baseOpts.baseline,size:baseOpts.size,
-        slant:baseOpts.slant,
-        spacing:baseOpts.spacing&&!c.strokes.some(id=>strokes[id].fixed)&&lettersClearlyApart(c.letters,c.H)
-      }
-    const wordPts=c.strokes.map(id=>strokes[id].pts)
     if(c.strokes.every(id=>strokes[id].fixed))continue
-    const make=prepareWriting(wordPts)
+    const own=stands.get(c),gentle=doubtful(c),some=c.strokes.some(id=>strokes[id].fixed)
+    // The line goes on from the words beside it, up to two on each side
+    const near=[...stands].filter(([o])=>o!==c&&o.lineId===c.lineId).map(([o,k])=>({...k,gap:Math.max(o.box.l-c.box.r,c.box.l-o.box.r),left:o.box.cx<c.box.cx,fixed:o.strokes.every(id=>strokes[id].fixed)})).filter(o=>o.gap<4*c.H).sort((a,b)=>a.gap-b.gap)
+    const to=own&&shared(own,[...near.filter(o=>o.left).slice(0,2),...near.filter(o=>!o.left).slice(0,2)])
+    // A number, and a few letters that may be a formula, are smoothed and otherwise left alone
+    const opts=c.numberOnly||!own||gentle&&!plainly(c.letters,to)?{...baseOpts,...only}:{...baseOpts,spacing:baseOpts.spacing&&!gentle&&!some&&lettersClearlyApart(c.letters,c.H)}
+    const wordPts=c.strokes.map(id=>strokes[id].pts)
     let outPts=null
     // A letter of which a part is there already stays as it is, with all its marks
     const stay=new Set()
@@ -1340,10 +1305,17 @@ export function tidy(strokes,level='natural'){
       const ids=[...a.body,...a.marks.map(m=>m.s)].map(s=>s.id)
       if(ids.some(id=>strokes[id].fixed))for(const id of ids)stay.add(c.strokes.indexOf(id))
     }
-    // Would something travel too far, then without setting it upright, and if need be only smoothed
-    for(const o of [opts,{...opts,slant:false},{...opts,...levels.light,amount:opts.amount}]){
-      const now=make(o).map((pts,k)=>stay.has(k)?wordPts[k]:pts)
-      if(checkWordResult(wordPts,now,c)){outPts=now;break}
+    const index=new Map(c.strokes.map((id,k)=>[id,k])),soft=wordPts.slice()
+    for(const a of c.letters)for(const s of a.body){const k=index.get(s.id);soft[k]=smooth(wordPts[k],own?own.x:c.H,opts.amount)}
+    const make=o=>{
+      const out=soft.slice()
+      if(own&&(o.baseline||o.size||o.slant||o.spacing))for(const [i,m] of moves(c.letters,own,to,o,{lean:own.lean===null?0:clamp(own.lean-to.lean,-.3,.3)*o.slant,gentle,usual}).entries())for(const s of [...c.letters[i].body,...c.letters[i].marks.map(m=>m.s)]){const k=index.get(s.id);out[k]=place(m,soft[k])}
+      return out.map((pts,k)=>stay.has(k)?wordPts[k]:pts)
+    }
+    // Would something go wrong, then without evening the gaps, without setting it upright, at the size it has, and if need be only smoothed
+    for(const o of [opts,{...opts,spacing:false},{...opts,spacing:false,slant:0},{...opts,spacing:false,slant:0,size:false},{...opts,...only}]){
+      const now=make(o)
+      if(o.baseline||o.size||o.slant||o.spacing?checkWordResult(wordPts,now,c):now.every(l=>l.every(([x,y])=>Number.isFinite(x)&&Number.isFinite(y)))){outPts=now;break}
     }
     if(!outPts)continue
     tentative.set(c,{outPts,newBox:unionBox(outPts.map(boxOf))})

@@ -51,6 +51,14 @@ function assertValidOutput(strokes,res){
   }
 }
 
+// x' = ax+by+c and y' = dx+ey+f that fit best how a stroke went from one place to another
+function movement(from,to){
+  const n=from.length,mx=from.reduce((s,p)=>s+p[0],0)/n,my=from.reduce((s,p)=>s+p[1],0)/n
+  let xx=1e-6,xy=0,yy=1e-6;for(const [x,y] of from){xx+=(x-mx)**2;xy+=(x-mx)*(y-my);yy+=(y-my)**2}
+  const fit=k=>{let u=0,v=0;const m=to.reduce((s,p)=>s+p[k],0)/n;from.forEach(([x,y],i)=>{u+=(x-mx)*(to[i][k]-m);v+=(y-my)*(to[i][k]-m)});const d=xx*yy-xy*xy,a=(u*yy-v*xy)/d,b=(v*xx-u*xy)/d;return ([x,y])=>m+a*(x-mx)+b*(y-my)}
+  const f=fit(0),g=fit(1);return p=>[f(p),g(p)]
+}
+
 function assertUntouched(strokes,label){
   for(const lvl of LEVELS){
     const copy=structuredClone(strokes)
@@ -84,64 +92,43 @@ function toBoxes(strokes){
   })
 }
 
-// 1. Words really change at each level: feet closer, sizes closer, less shaking.
-check('12+ Vietnamese words visibly tidy at light, natural and strong across seeds',()=>{
-  const phrases=[
-    'Điện thế',
-    'cường độ dòng điện',
-    'Ta có',
-    'nghiệm',
-    'phương trình',
-    'được',
-    'tiếng Việt',
-    'dẫn giữa mặt'
-  ]
-  for(const seed of [1,2,3]){
-    let feetBetterNat=0,feetBetterStr=0,sizeBetterNat=0,sizeBetterStr=0,totalWords=0
-    for(const phrase of phrases){
-      const strokes=write(phrase,{h:40,wobble:1,jitter:1,slant:.12,seed})
-      const cls=clusters(strokes)
-      const wordClusters=cls.filter(c=>c.kind==='word')
-      assert.ok(wordClusters.length>=phrase.split(' ').length,`expected words in "${phrase}"`)
-      for(const lvl of LEVELS){
-        const copy=structuredClone(strokes)
-        const res=tidy(strokes,lvl)
-        assert.deepEqual(strokes,copy,'input must not be mutated')
-        assertValidOutput(strokes,res)
-        assert.ok(res.some(x=>x!==null),`"${phrase}" seed=${seed} (${lvl}) did not change`)
-        const after=applied(strokes,res)
-        // Less shaking at all three levels.
-        const rBefore=strokes.reduce((a,s)=>a+roughness(s.pts),0)
-        const rAfter=after.reduce((a,pts)=>a+roughness(pts),0)
-        assert.ok(rAfter<rBefore,`"${phrase}" seed=${seed} (${lvl}): roughness did not decrease (${rBefore} -> ${rAfter})`)
-      }
-      // Measure feet and sizes per word on natural and strong.
-      const resNat=tidy(strokes,'natural'),resStr=tidy(strokes,'strong')
-      const afterNat=applied(strokes,resNat),afterStr=applied(strokes,resStr)
-      for(const wc of wordClusters){
-        // Body strokes only (exclude marks and hanging descenders when measuring baseline feet).
-        const bodyIds=wc.strokes.filter(i=>boxOf(strokes[i].pts).h>=22)
-        if(bodyIds.length<2)continue
-        totalWords++
-        const nonDesc=bodyIds.filter(i=>boxOf(strokes[i].pts).b<=212)
-        const footIds=nonDesc.length>=2?nonDesc:bodyIds
-        const f0=mad(footIds.map(i=>boxOf(strokes[i].pts).b))
-        const fn=mad(footIds.map(i=>boxOf(afterNat[i]).b))
-        const fs=mad(footIds.map(i=>boxOf(afterStr[i]).b))
-        if(fn<f0)feetBetterNat++
-        if(fs<f0)feetBetterStr++
-        const s0=mad(bodyIds.map(i=>boxOf(strokes[i].pts).h))
-        const sn=mad(bodyIds.map(i=>boxOf(afterNat[i]).h))
-        const ss=mad(bodyIds.map(i=>boxOf(afterStr[i]).h))
-        if(sn<s0)sizeBetterNat++
-        if(ss<s0)sizeBetterStr++
-      }
+// 1. Words visibly change: measured against the same words from a hand that does not tremble. A letter that stood off the
+// line or was too large has to come back most of the way, more so at the strong level.
+check('words come clearly closer to an even hand at natural and strong, and shake less at all levels',()=>{
+  const phrases=['Điện thế','cường độ dòng điện','Ta có','nghiệm','phương trình','được','tiếng Việt','dẫn giữa mặt']
+  const off={none:[0,0],light:[0,0],natural:[0,0],strong:[0,0]};let words=0,changed=0
+  for(const seed of [1,2,3,4,5,6])for(const phrase of phrases){
+    const o={h:40,slant:.12,seed},strokes=write(phrase,{...o,wobble:1,jitter:1}),even=write(phrase,{...o,wobble:0,jitter:0})
+    assert.equal(strokes.length,even.length)
+    const cls=clusters(strokes).filter(c=>c.kind==='word')
+    assert.ok(cls.length>=phrase.split(' ').length,`expected words in "${phrase}"`)
+    const seen={none:strokes.map(s=>s.pts)}
+    for(const lvl of LEVELS){
+      const copy=structuredClone(strokes),res=tidy(strokes,lvl)
+      assert.deepEqual(strokes,copy,'input must not be mutated');assertValidOutput(strokes,res)
+      assert.ok(res.some(x=>x!==null),`"${phrase}" seed=${seed} (${lvl}) did not change`)
+      const after=seen[lvl]=applied(strokes,res),rough=l=>l.reduce((a,pts)=>a+roughness(pts),0)
+      assert.ok(rough(after)<.75*rough(seen.none),`"${phrase}" seed=${seed} (${lvl}): still shaking, ${rough(seen.none).toFixed(0)} -> ${rough(after).toFixed(0)}`)
     }
-    assert.ok(totalWords>=12,'must measure at least 12 words')
-    assert.ok(feetBetterNat>=totalWords*.85,`natural baseline improved too few words: ${feetBetterNat}/${totalWords}`)
-    assert.ok(feetBetterStr>=totalWords*.85,`strong baseline improved too few words: ${feetBetterStr}/${totalWords}`)
-    assert.ok(sizeBetterNat>=totalWords*.80,`natural size improved too few words: ${sizeBetterNat}/${totalWords}`)
-    assert.ok(sizeBetterStr>=totalWords*.80,`strong size improved too few words: ${sizeBetterStr}/${totalWords}`)
+    for(const c of cls){
+      const ids=c.strokes.filter(i=>boxOf(even[i].pts).h>=22);if(ids.length<2)continue
+      words++
+      const was=[]
+      for(const [lvl,pts] of Object.entries(seen)){
+        // Feet against where an even hand has them, heights as a share of what they would be
+        const foot=mad(ids.map(i=>boxOf(pts[i]).b-boxOf(even[i].pts).b)),size=mad(ids.map(i=>boxOf(pts[i]).h/boxOf(even[i].pts).h))
+        off[lvl][0]+=foot;off[lvl][1]+=size;was.push(foot/40+size)
+      }
+      if(was[3]<was[0])changed++
+    }
+  }
+  const part=(lvl,k)=>off[lvl][k]/off.none[k]
+  console.log(`  ${words} words; left of the unevenness, line/height: natural ${part('natural',0).toFixed(2)}/${part('natural',1).toFixed(2)}, strong ${part('strong',0).toFixed(2)}/${part('strong',1).toFixed(2)}`)
+  assert.ok(words>=60&&changed>=words*.9,`better in ${changed} of ${words} words`)
+  for(const [k,natural,strong] of [[0,.55,.42],[1,.85,.8]]){
+    assert.ok(part('natural',k)<natural,`natural leaves ${part('natural',k)}`)
+    assert.ok(part('strong',k)<strong,`strong leaves ${part('strong',k)}`)
+    assert.ok(part('strong',k)<part('natural',k),'strong goes further than natural')
   }
 })
 
@@ -158,7 +145,7 @@ check('Vietnamese marks stay with their letters, including late marks and ế �
           assert.ok(res.some(x=>x!==null),`"${w}" late=${late} seed=${seed} (${lvl}) should be tidied`)
           const after=applied(strokes,res)
           // Every mark stroke (h < 20) stays close to its nearest body stroke and on the same side.
-          const bodies=strokes.map((s,i)=>({i,b0:boxOf(s.pts),b1:boxOf(after[i])})).filter(o=>o.b0.h>=22)
+          const bodies=strokes.map((s,i)=>({i,b0:boxOf(s.pts),b1:boxOf(after[i])})).filter(o=>o.b0.h>=22).map(o=>({...o,how:movement(strokes[o.i].pts,after[o.i])}))
           const marks=strokes.map((s,i)=>({i,b0:boxOf(s.pts),b1:boxOf(after[i])})).filter(o=>o.b0.h<22)
           for(const m of marks){
             // Find original owner body.
@@ -168,11 +155,10 @@ check('Vietnamese marks stay with their letters, including late marks and ế �
               const d=dx*3+Math.hypot(m.b0.cx-b.b0.cx,m.b0.cy-b.b0.cy)*.2
               if(d<best){best=d;owner=b}
             }
-            const drift=Math.hypot(
-              (m.b1.cx-owner.b1.cx)-(m.b0.cx-owner.b0.cx),
-              (m.b1.cy-owner.b1.cy)-(m.b0.cy-owner.b0.cy)
-            )
-            assert.ok(drift<8,`"${w}" late=${late} (${lvl}): mark ${m.i} drifted ${drift.toFixed(2)}`)
+            // Moved, sized and leaned just as its letter was, which for a horn may also be the one before
+            const near=bodies.map(b=>[Math.max(0,b.b0.l-m.b0.cx,m.b0.cx-b.b0.r),b]).sort((x,y)=>x[0]-y[0]).slice(0,2)
+            const off=Math.min(...near.map(([,b])=>Math.max(...strokes[m.i].pts.map((p,k)=>{const q=b.how(p);return Math.hypot(q[0]-after[m.i][k][0],q[1]-after[m.i][k][1])}))))
+            assert.ok(off<3,`"${w}" late=${late} (${lvl}): mark ${m.i} came ${off.toFixed(2)} off its letter`)
             if(m.b0.b<=owner.b0.t)assert.ok(m.b1.cy<owner.b1.t+4,'above mark dropped into body')
             if(m.b0.t>=owner.b0.b)assert.ok(m.b1.t>owner.b1.b-2,'below mark rose into body')
           }
@@ -278,6 +264,34 @@ check('size outliers and isolated strokes stay untouched',()=>{
   }
   assertUntouched(write('a',{h:40,jitter:1,seed:1}),'single letter')
   assertUntouched([{pts:[[100,100,.5]],from:1000,to:1050,size:2}],'single point dot')
+})
+
+// Below them it looks as if they were words: a word as an index, and a letter of a word that is only off the line
+check('v with a word as its index stays, an untidy word does not pass for one with an index',()=>{
+  for(const seed of [1,2,3,4]){
+    const v=write('v',{x:80,y:200,h:40,wobble:.4,jitter:.5,seed}),r=Math.max(...v.flatMap(s=>s.pts.map(p=>p[0])))
+    assertUntouched([...v,...write('đầu',{x:r+3,y:216,h:22,wobble:.3,jitter:.4,seed:seed+9})],`v đầu ${seed}`)
+    const word=write('trình',{h:40,jitter:.5,seed});word.at(-1).pts.forEach(p=>{p[1]+=9})
+    assert.ok(clusters(word).every(c=>c.kind==='word'),`trình with a low last letter ${seed}: ${JSON.stringify(clusters(word))}`)
+  }
+})
+
+check('the 2 of sin²x stays where it is, the dot of the i makes no word with a tone of it',()=>{
+  const right=l=>Math.max(...l.flatMap(s=>s.pts.map(p=>p[0])))
+  for(const seed of [1,2,3,4,5]){
+    const o={h:40,wobble:.4,jitter:.5,seed},f=write('sin',{...o,x:80,y:200}),e=write('2',{...o,x:right(f)+3,y:172,h:20}),x=write('x',{...o,x:right(e)+5,y:200}),all=[...f,...e,...x]
+    for(const lvl of LEVELS){const res=tidy(all,lvl);for(let i=f.length;i<f.length+e.length;i++)assert.equal(res[i],null,`sin²x seed ${seed} ${lvl}: ${JSON.stringify(clusters(all))}`)}
+  }
+})
+
+check('short words between words are tidied as well, k is not taken for <',()=>{
+  let short=0,all=0
+  for(const seed of [1,2,3,4,5,6]){
+    const s=write('phương trình cho ta giá trị',{h:40,wobble:.6,jitter:.5,seed}),got=clusters(s).filter(c=>c.why==='too short to tell').length,out=tidy(s,'strong')
+    all+=2;short+=2-got
+    assert.ok(out.filter(Boolean).length>=s.length*.6,`only ${out.filter(Boolean).length} of ${s.length} strokes`)
+  }
+  assert.ok(short>=all*.8,`${short} of ${all} short words`)
 })
 
 // 4. Mixed line, two lines, odd order, doubled points, one-point stroke, empty, broken data.

@@ -205,11 +205,11 @@ VIẾT
   viết và giữ góc gấp. Khi viết ký hiệu nhỏ, thử 30–45%. Nếu tay rung nhiều,
   thử 70–85%. Thanh này chỉ áp dụng cho nét mới.
 • Tự làm đẹp sau khi viết (tắt sẵn): vào Cài đặt → Bút để bật. Bạn cứ viết như thường, mực
-  hiện ngay. Khi bút nghỉ khoảng 0,7 giây, chữ vừa viết được chỉnh nhẹ tại chỗ.
-  - Nhẹ chỉ làm mượt nét. Tự nhiên chỉnh thêm cho chữ trong từ thẳng hàng, đều cỡ, bớt nghiêng.
-    Nâng cao thêm đều khoảng cách giữa các chữ.
+  hiện ngay. Khi bút nghỉ khoảng 0,7 giây, chữ vừa viết được chỉnh tại chỗ.
+  - Nhẹ chỉ làm mượt nét, chữ đứng nguyên chỗ. Tự nhiên kéo chữ về gần thẳng hàng, đều cỡ và cùng độ nghiêng,
+    vẫn ra nét tay của bạn. Nâng cao kéo thẳng hàng và đều cỡ hẳn, chữ cách đều nhau.
   - Công thức, phân số, số mũ, bảng, hình vẽ và chữ app không chắc thì giữ nguyên. Số và cụm vài
-    chữ cái không dấu chỉ được làm mượt. Chữ có sẵn trong sổ, chữ dán hoặc nhập vào cũng không
+    chữ cái dễ nhầm với công thức chỉ được làm mượt. Chữ có sẵn trong sổ, chữ dán hoặc nhập vào cũng không
     bị chỉnh.
   - Lấy lại nét gốc: Ctrl + Z ngay lúc đó. Về sau thì dùng Chọn khoanh chữ rồi nhấn Khôi phục
     nét gốc. Vẫn chỉnh tay thêm được bằng Làm đẹp chữ.
