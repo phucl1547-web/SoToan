@@ -122,12 +122,25 @@
     if(/^(webgl|experimental-webgl)/.test(kind)){gl.add(this);how={...how,preserveDrawingBuffer:true}}
     return ask.call(this,kind,how)
   }
+  // Then PhET's own drawing has to be told as well. It counts on the browser to wipe the canvas before every frame, and does
+  // so itself only where it knows that the last one is kept: rabbits, gas particles and photons left a trail of old copies
+  // Its code is there once runWebpack has run, and the canvases are made after that
+  const begin=phet.chipper.runWebpack
+  phet.chipper.runWebpack=()=>{
+    const r=begin.call(phet.chipper),Block=phet.scenery?.WebGLBlock?.prototype,draw=Block?.update
+    // At every drawing, not when one is made: they are used again for other screens, past anything done at the start
+    if(draw)Block.update=function(){this.preserveDrawingBuffer=true;return draw.call(this)}
+    return r
+  }
   const able={
     state:()=>({screen:chosen()?screens().indexOf(chosen()):-1,frozen}),
     screen:({to})=>{const s=screens()[to];if(s)sim().selectedScreenProperty.value=s},
     pause:()=>freeze(true),resume:()=>freeze(false),reset:again,read,snapshot:keep,restore:back,picture,
     dispose:()=>{freeze(true);try{for(const c of document.querySelectorAll('canvas'))if(isGL(c))(c.getContext('webgl2')||c.getContext('webgl'))?.getExtension('WEBGL_lose_context')?.loseContext()}catch{};setTimeout(()=>port.close(),50)}
   }
+  // A canvas that changes its size is empty. The three-dimensional ones are drawn by the simulation's clock, so while that
+  // stands still they would stay so: it goes on once, by no time at all
+  addEventListener('resize',()=>{if(frozen&&window.THREE)setTimeout(()=>{const s=sim();if(!frozen||!s)return;s.activeProperty.value=true;try{s.stepSimulation(0)}finally{s.activeProperty.value=false}},60)})
   const tell=(kind,what)=>port.postMessage({lab:V,session,kind,...what})
   const say=e=>String(e?.message||e).slice(0,300)
   addEventListener('error',e=>tell('error',{text:say(e.error||e.message)}))

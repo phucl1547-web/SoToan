@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import {join,resolve} from 'node:path'
 import {root} from './common.mjs'
 const out=resolve(process.argv[2]||join(root,'app/labs')),read=f=>JSON.parse(fs.readFileSync(f,'utf8'))
-const cat=read(join(root,'labs/catalog.json')),packed=read(join(out,'packed.json')),curves=read(join(root,'labs/curves.json')),ours=read(join(root,'labs/vi.json')),bySlug=new Map(packed.sims.map(s=>[s.slug,s])),parts=read(join(root,'labs/parts.json')),whole=new Map(cat.sims.map(s=>[s.slug,s]))
+const cat=read(join(root,'labs/catalog.json')),packed=read(join(out,'packed.json')),curves=read(join(root,'labs/curves.json')),ours=read(join(root,'labs/vi.json')),bySlug=new Map(packed.sims.map(s=>[s.slug,s])),parts=read(join(root,'labs/parts.json')),whole=new Map(cat.sims.map(s=>[s.slug,s])),{levels}=read(join(root,'labs/levels.json'))
 const html=cat.sims.filter(s=>s.id[0]==='H'),old=cat.sims.filter(s=>s.id[0]!=='H'),sims=[]
 // Our own name for it where the translation is not what schools here say; PhET's stays findable
 const nameOf=s=>{const title=ours[`${s.slug.toUpperCase().replace(/-/g,'_')}/${s.slug}.title`]||s.name;if(title!==s.name)s.also=[...s.also||[],s.name];return title}
@@ -31,6 +31,8 @@ for(const s of old){
 Object.assign(packed.sums,own.sums)
 // English for what a table of measurements says, only what differs
 const namesFile=join(root,'labs/names.en.json'),names=fs.existsSync(namesFile)?Object.fromEntries(Object.entries(read(namesFile)).filter(([k,v])=>k!==v)):{}
+// Which schools each is for
+for(const s of sims){if(!/^m?h?c?$/.test(levels[s.slug]||'-'))throw Error('No level in labs/levels.json: '+s.slug);s.level=levels[s.slug]}
 const used=new Set(sims.flatMap(s=>s.packs)),sums=Object.fromEntries(Object.entries(packed.sums).filter(([k])=>used.has(k)))
 fs.writeFileSync(join(out,'index.js'),`labIndex(${JSON.stringify({v:1,date:cat.source.date,sims,sums,names})})\n`)
 console.log(`${sims.length} mô phỏng (${sims.filter(s=>s.own).length} viết mới), ${used.size} gói, ${(fs.statSync(join(out,'index.js')).size/1024).toFixed(0)} KB danh mục; chưa có gói: ${html.filter(s=>!bySlug.has(parts[s.slug]?.of||s.slug)).map(s=>s.id+' '+s.slug).join(', ')||'không'}`)

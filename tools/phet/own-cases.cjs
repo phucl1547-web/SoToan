@@ -53,7 +53,7 @@ async function pages(d,s,t){
       if(!mine?.ends)t.ok(`screen ${i+1}: goes on after the pause`,JSON.stringify(await d.ask('snapshot'))!==b)
     }
     // Tab goes over everything there is to use
-    await d.ask('reset');await d.p.locator('iframe').first().focus();await f.evaluate(()=>{const e=document.querySelector('nav button')||document.querySelector('.grip,button');e?.focus();window.first=e});const names=new Set;for(let q=0;q<45;q++){await d.p.keyboard.press('Tab');const n=await f.evaluate(()=>{const a=document.activeElement;return a&&a!==document.body?(a.closest('.grip,label,button,select')?.className||'')+a.tagName+(a.getAttribute('aria-label')||a.closest('label')?.textContent||a.textContent).slice(0,50):null});if(n===null)break;names.add(n)}names.add('first')
+    await d.ask('reset');await d.p.locator('iframe').first().focus();await rest(150);await f.evaluate(()=>{const e=document.querySelector('nav button')||document.querySelector('.grip,button');e?.focus();window.first=e});const names=new Set;for(let q=0;q<45;q++){await d.p.keyboard.press('Tab');const n=await f.evaluate(()=>{const a=document.activeElement;return a&&a!==document.body?(a.closest('.grip,label,button,select')?.className||'')+a.tagName+(a.getAttribute('aria-label')||a.closest('label')?.textContent||a.textContent).slice(0,50):null});if(n===null)break;names.add(n)}names.add('first')
     const want=await f.evaluate(()=>[...document.querySelectorAll('.grip,button:not(:disabled),select,input[type=range],input[type=checkbox]')].filter(e=>e.offsetParent).length);t.ok(`screen ${i+1}: Tab reaches its controls`,names.size>=Math.min(want,40)*.8,`${names.size} of ${want}: ${[...names].join(' / ').slice(0,700)}`)
   }
   await c.pages?.(d,t)

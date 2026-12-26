@@ -23,6 +23,11 @@ part('255 ID, không trùng, đủ các đợt',()=>{
   const h=cat.sims.filter(s=>s.id[0]==='H');assert.equal(new Set(h.map(s=>s.slug)).size,h.length,'HTML5 slugs are unique')
   for(const s of cat.sims)if(s.like&&s.like!=='—')assert(h.some(x=>x.id===s.like),`${s.id} names ${s.like}`)
 })
+part('mỗi mô phỏng thuộc ít nhất một cấp học',()=>{
+  const {levels}=read('labs/levels.json'),known=new Set(cat.sims.flatMap(s=>[s.slug,s.now,s.own]));assert.equal(Object.keys(levels).length,184)
+  for(const [slug,l] of Object.entries(levels)){assert(known.has(slug),slug);assert.match(l,/^(?=.)m?h?c?$/,slug)}
+  for(const k of 'mhc')assert(Object.values(levels).filter(l=>l.includes(k)).length>50,k)
+})
 part('mỗi bản HTML5 có commit nguồn và giấy phép',()=>{
   const h=cat.sims.filter(s=>s.id[0]==='H')
   for(const s of h.filter(s=>s.sha)){assert.match(s.sha,/^[0-9a-f]{40}$/,s.id);assert(s.licence&&s.licence!=='X',s.id);const l=lock.sims[s.slug];assert.equal(l?.sha,s.sha,s.slug);assert.equal(l.id,s.id)}

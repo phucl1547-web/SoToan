@@ -4,7 +4,7 @@
 import fs from 'node:fs'
 import {join,dirname} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {gzipSync} from 'node:zlib'
+import {gunzipSync,gzipSync} from 'node:zlib'
 import {createHash} from 'node:crypto'
 import {createRequire} from 'node:module'
 import vm from 'node:vm'
@@ -15,7 +15,9 @@ fs.mkdirSync(join(out,'p'),{recursive:true})
 const sums={};let total=0
 function write(name,code){
   const text=esbuild.transformSync(code,{minify:true,target:'chrome126',legalComments:'none'}).code,zip=gzipSync(text,{level:9});total+=zip.length
-  sums[name]=createHash('sha256').update(zip).digest('hex').slice(0,16);fs.writeFileSync(join(out,'p',name+'.js'),`labPack(${JSON.stringify(name)},"${zip.toString('base64')}")`)
+  // The same text zips to other bytes on another system. What says the same as before is left alone
+  const at=join(out,'p',name+'.js'),was=fs.existsSync(at)&&Buffer.from(fs.readFileSync(at,'utf8').match(/,"([^"]*)"\)$/)?.[1]||'','base64');let same=false;try{same=!!was&&gunzipSync(was).toString()===text}catch{}
+  sums[name]=createHash('sha256').update(same?was:zip).digest('hex').slice(0,16);if(!same)fs.writeFileSync(join(out,'p',name+'.js'),`labPack(${JSON.stringify(name)},"${zip.toString('base64')}")`)
 }
 const kit=fs.readFileSync(join(from,'kit.js'),'utf8'),sims=[];write('own-kit',kit)
 for(const file of fs.readdirSync(from).filter(f=>f.endsWith('.js')&&!/^(kit|lib-.*)\.js$/.test(f)).sort()){

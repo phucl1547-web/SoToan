@@ -378,8 +378,9 @@ MÁY TÍNH
 
 PHÒNG THÍ NGHIỆM
 • Nhấn Thí nghiệm (biểu tượng bình tam giác), trong giao diện đơn giản thì ở nút …. Tìm theo
-  tên, không cần gõ dấu, hoặc lọc theo môn và chủ đề. Nhấn ngôi sao để giữ bài hay dùng
-  lên đầu. Mọi thí nghiệm nằm sẵn trên máy, không cần mạng.
+  tên, không cần gõ dấu, hoặc lọc theo môn, chủ đề và cấp học: trung học cơ sở, trung học
+  phổ thông, đại học. Một bài có thể thuộc nhiều cấp, và cấp đã chọn được nhớ cho lần sau.
+  Nhấn ngôi sao để giữ bài hay dùng lên đầu. Mọi thí nghiệm nằm sẵn trên máy, không cần mạng.
 • Thí nghiệm đứng cạnh trang viết. Kéo vạch giữa để chỉnh tỉ lệ. Nút … có Đổi bên, Để nổi
   trên trang và danh sách các màn của bài. Khi đang mở PDF hoặc chia đôi hai sổ, thí nghiệm
   tự nổi lên trên, kéo thanh tiêu đề để dời. Màn hình hẹp có hai thẻ Thí nghiệm và Sổ.

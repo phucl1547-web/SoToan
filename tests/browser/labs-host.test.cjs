@@ -9,7 +9,24 @@ const assert=require('node:assert/strict'),{PDFDocument}=require('pdf-lib')
     const first=async q=>{await p.fill('#labQuery',q);return p.locator('.labCard b').first().textContent()} // innerText is empty until a card has been drawn once
     for(const [q,want] of [['dinh luat om','Định luật Ohm'],['nem xien','Chuyển động ném xiên'],['projectile motion','Chuyển động ném xiên'],['mat do','Khối lượng riêng'],['lo xo','Con lắc lò xo'],['H173','Thang đo pH']])assert((await first(q)).startsWith(want),`tìm “${q}” ra ${await first(q)}`)
     await p.fill('#labQuery','khong co gi ca');assert.match(await p.locator('#labCards').innerText(),/Không tìm thấy/);await p.fill('#labQuery','');await l('star-ph-scale').click();await l('subject-fav').click();assert.equal(await p.locator('.labCard').count(),1);await l('subject-Hóa').click();const n=await p.locator('.labCard').count();assert(n>10&&n<whole/2,'lọc theo môn: '+n+' / '+whole)
-    await p.reload();await t.saved();await c('lab').click();await l('subject-fav').click();assert.equal(await p.locator('.labCard').count(),1,'nhớ yêu thích');clean(t);return 'tìm không dấu, tên trường học, yêu thích'
+    // By school. What is for two of them is found under both, and the choice is remembered
+    await l('subject-').click();const of=async k=>{await l('level-'+k).click();return p.locator('.labCard .star').evaluateAll(b=>b.map(x=>x.dataset.l.slice(5)))},[m,h,u]=[await of('m'),await of('h'),await of('c')]
+    assert(m.includes('fractions-intro')&&!h.includes('fractions-intro')&&!u.includes('fractions-intro'));assert(u.includes('quantum-tunneling')&&!h.includes('quantum-tunneling'));assert(h.includes('collision-lab')&&u.includes('collision-lab')&&!m.includes('collision-lab'));assert.equal(new Set([...m,...h,...u]).size,whole,'bài nào cũng có cấp học')
+    assert.equal(await p.locator('[data-l^=level-][aria-pressed=true]').count(),1);await t.shot('host-level')
+    await p.reload();await t.saved();await c('lab').click();assert.equal(await l('level-c').getAttribute('aria-pressed'),'true','nhớ cấp học');await l('level-').click();await l('subject-fav').click();assert.equal(await p.locator('.labCard').count(),1,'nhớ yêu thích');clean(t);return 'tìm không dấu, tên trường học, yêu thích, cấp học'
+  }
+  // Rabbits once left a trail: the canvas has to be wiped before each frame, although its last one is kept for pictures
+  const wiped=async()=>{
+    const t=await open(),{p}=t;await t.lab('natural-selection');const f=p.frames().filter(f=>f!==p.mainFrame()).at(-1)
+    const n=await f.evaluate(async()=>{
+      let clears=0,draws=0;const G=WebGLRenderingContext.prototype;for(const k of ['clear','drawElements','drawArrays']){const was=G[k];G[k]=function(...a){k==='clear'?clears++:draws++;return was.apply(this,a)}}
+      const s=phet.joist.sim;s.selectedScreenProperty.value=s.simScreens[0];await new Promise(r=>setTimeout(r,400));s.simScreens[0].model.addAMate();clears=draws=0;await new Promise(r=>setTimeout(r,2500));return {clears,draws}
+    });assert(n.draws>10&&n.clears>=n.draws*.3&&n.clears>10,'xóa trước mỗi khung hình: '+JSON.stringify(n));
+    // Other screens take over the canvases of the ones before. There the arrows of a magnetic field piled up, and showed it as strong far away as near by
+    await t.l('list').click();await t.lab('faradays-electromagnetic-lab');const g=p.frames().filter(f=>f!==p.mainFrame()).at(-1),bad=await g.evaluate(async()=>{
+      const s=phet.joist.sim,P=phet.scenery.WebGLBlock.prototype,was=P.update,out=new Set;let n=0,on=-1;P.update=function(){const r=was.call(this);n++;if(!this.preserveDrawingBuffer)out.add(on);return r}
+      for(on=0;on<s.simScreens.length;on++){s.selectedScreenProperty.value=s.simScreens[on];await new Promise(r=>setTimeout(r,500))}return {bad:[...out],n}
+    });assert(bad.n>20&&!bad.bad.length,'màn dùng lại khung vẽ: '+JSON.stringify(bad));clean(t);return 'không để lại vệt, cả khi đổi màn'
   }
   const standing=async()=>{
     const t=await open(),{p,l,c}=t,whole=(await box(t,'#stage')).width;await t.lab('ohms-law');assert.equal(await mode(t),'side');let a=await box(t,'#lab'),b=await box(t,'#stage');assert(Math.abs(a.width-b.width)<30&&a.x<b.x,'chia đôi, thí nghiệm bên trái')
@@ -67,7 +84,7 @@ const assert=require('node:assert/strict'),{PDFDocument}=require('pdf-lib')
     await p.click('#openTab');await p.click('#pop [data-c=newBoard]');await p.click('#ok');await t.wait(700);await t.lab('ohms-law');await put(2);await t.shot('host-board')
     const [a]=(await t.objects()).filter(o=>o.lab).slice(-1);assert(a.w>150&&a.h>90,'hình trên bảng đủ lớn');await go('pen');await t.stroke();await p.keyboard.press('Control+z');await p.keyboard.press('Control+z');await t.until(async()=>(await t.objects()).filter(o=>o.lab).length===1,'hoàn tác trên bảng');clean(t);return 'giao diện đơn giản và bảng vô hạn: chèn, viết, hoàn tác'
   }
-  const all={finding,standing,thinking,sharing,views,closed},only=process.argv[3]?.split(',')||Object.keys(all),got=[]
+  const all={finding,wiped,standing,thinking,sharing,views,closed},only=process.argv[3]?.split(',')||Object.keys(all),got=[]
   for(let i=0;i<only.length;i+=3)got.push(...await Promise.allSettled(only.slice(i,i+3).map(k=>all[k]())))
   for(const g of got)console.log(g.status==='fulfilled'?'✓ '+g.value:'✗ '+String(g.reason.stack||g.reason).slice(0,700))
   await browser.close();if(got.some(g=>g.status!=='fulfilled'))process.exit(1)

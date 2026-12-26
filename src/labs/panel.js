@@ -5,6 +5,8 @@ import {png,readings} from './protocol.js'
 import {card,table,graph,number} from './cards.js'
 import {encode} from '../encode.js'
 const key='so-toan:labs:v1',named={Lý:'Vật lí',Hóa:'Hóa học',Sinh:'Sinh học',Đất:'Trái Đất và vũ trụ',Toán:'Toán'},subjects=Object.keys(named)
+// The schools a simulation is for, from labs/levels.json. Many are for more than one
+const levels={m:['THCS','Trung học cơ sở'],h:['THPT','Trung học phổ thông'],c:['ĐH','Đại học']}
 // The list names its topics in Vietnamese; the build puts the English on the right side
 const topicNames={'Cơ học, dao động và năng lượng':'Cơ học, dao động và năng lượng','Nguyên tử, hạt nhân và lượng tử':'Nguyên tử, hạt nhân và lượng tử','Điện và từ':'Điện và từ','Hóa học và cấu tạo vật chất':'Hóa học và cấu tạo vật chất','Đại số, hàm số và hình học':'Đại số, hàm số và hình học','Sinh học, môi trường và thiên văn':'Sinh học, môi trường và thiên văn','Sóng, ánh sáng và cảm nhận':'Sóng, ánh sáng và cảm nhận','Số học và phân số':'Số học và phân số','Chất lưu, nhiệt và trạng thái vật chất':'Chất lưu, nhiệt và trạng thái vật chất','Tỉ lệ, dữ liệu và xác suất':'Tỉ lệ, dữ liệu và xác suất'},topicName=t=>topicNames[t]||t||''
 // The app in English shows the English names; simulations of our own speak Vietnamese only
@@ -13,12 +15,12 @@ const fold=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').repl
 
 export function labs({btn,ico,update,toast,escape,job,put,taken,covered,laidOut}){
   const $=s=>document.querySelector(s),el=$('#lab'),grip=$('#labGrip'),tabs=$('#labTabs'),body=document.body,narrow=matchMedia('(max-width:760px)')
-  const kept={fav:[],recent:[],side:'left',part:50,as:'side',at:null};recall()
+  const kept={fav:[],recent:[],level:'',side:'left',part:50,as:'side',at:null};recall()
   let list=null,sim=null,lab=null,info=null,shown='',query='',subject='',topic='',rows=[],step=0,still=null,face='lab',busy=false,paused=false,opening=0,thumbs={}
   globalThis.labThumbs=o=>{thumbs=o}
   function recall(){try{const s=JSON.parse(localStorage.getItem(key));if(!s)return
     const ids=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'&&/^[a-z0-9-]{1,80}$/.test(x)).slice(0,200):[]
-    kept.fav=ids(s.fav);kept.recent=ids(s.recent).slice(0,12);if(s.side==='right')kept.side='right';if(s.part>=25&&s.part<=75)kept.part=+s.part;if(s.as==='float')kept.as='float'
+    kept.fav=ids(s.fav);kept.recent=ids(s.recent).slice(0,12);if(Object.hasOwn(levels,s.level))kept.level=s.level;if(s.side==='right')kept.side='right';if(s.part>=25&&s.part<=75)kept.part=+s.part;if(s.as==='float')kept.as='float'
     if(s.at&&[s.at.x,s.at.y,s.at.w,s.at.h].every(Number.isFinite))kept.at={x:s.at.x,y:s.at.y,w:s.at.w,h:s.at.h}
   }catch{}}
   const keep=()=>{try{localStorage.setItem(key,JSON.stringify(kept))}catch{}}
@@ -51,13 +53,14 @@ export function labs({btn,ico,update,toast,escape,job,put,taken,covered,laidOut}
     const q=fold(query).trim().split(/\s+/).filter(Boolean),all=list.sims
     let out=subject==='fav'?all.filter(starred):subject==='recent'?kept.recent.map(s=>all.find(x=>x.slug===s)).filter(Boolean):all.filter(s=>!subject||s.subjects.includes(subject))
     if(topic)out=out.filter(s=>s.topic===topic)
+    if(kept.level)out=out.filter(s=>s.level?.includes(kept.level))
     if(!q.length)return out
     // First what bears these words as a name, then what has words that begin so, then what only contains them
     const all_=q.join(' '),begins=(t,w)=>(' '+t).includes(' '+w)
-    const score=s=>{const name=fold(s.title),other=s.names??=fold([s.en,s.vi,...s.also||[]].join(' | ')),rest=s.words??=fold([s.title,s.en,s.vi,...s.also||[],s.topic,topicName(s.topic),s.id,...s.subjects.map(x=>named[x])].join(' '));return q.every(w=>rest.includes(w))?(begins(name,all_)?16:0)+(begins(other,all_)?8:0)+(q.every(w=>begins(name,w))?4:0)+(q.every(w=>begins(rest,w))?2:0)+(q.every(w=>name.includes(w))?1:0):-1}
+    const score=s=>{const name=fold(s.title),other=s.names??=fold([s.en,s.vi,...s.also||[]].join(' | ')),rest=s.words??=fold([s.title,s.en,s.vi,...s.also||[],s.topic,topicName(s.topic),s.id,...s.subjects.map(x=>named[x]),...[...s.level||''].flatMap(k=>levels[k])].join(' '));return q.every(w=>rest.includes(w))?(begins(name,all_)?16:0)+(begins(other,all_)?8:0)+(q.every(w=>begins(name,w))?4:0)+(q.every(w=>begins(rest,w))?2:0)+(q.every(w=>name.includes(w))?1:0):-1}
     return out.map(s=>[score(s),s]).filter(x=>x[0]>=0).sort((a,b)=>b[0]-a[0]).map(x=>x[1])
   }
-  const tile=s=>`<div class="labCard"><button data-l="open-${s.slug}" title="${escape(s.title)}">${thumbs[s.slug]?`<img src="${thumbs[s.slug]}" alt="" loading="lazy">`:`<span class="none">${ico('flask-conical')}</span>`}<b>${escape(s.title)}</b><small>${escape(topicName(s.topic))}</small></button><button class="star" data-l="star-${s.slug}" aria-pressed="${starred(s)}" title="${starred(s)?'Bỏ yêu thích':'Yêu thích'}" aria-label="${starred(s)?'Bỏ yêu thích':'Yêu thích'} ${escape(s.title)}">${ico('star')}</button></div>`
+  const tile=s=>`<div class="labCard"><button data-l="open-${s.slug}" title="${escape(s.title)}">${thumbs[s.slug]?`<img src="${thumbs[s.slug]}" alt="" loading="lazy">`:`<span class="none">${ico('flask-conical')}</span>`}<b>${escape(s.title)}</b><small>${escape(topicName(s.topic))}</small><small class="for">${[...s.level||''].map(k=>levels[k][0]).join(' · ')}</small></button><button class="star" data-l="star-${s.slug}" aria-pressed="${starred(s)}" title="${starred(s)?'Bỏ yêu thích':'Yêu thích'}" aria-label="${starred(s)?'Bỏ yêu thích':'Yêu thích'} ${escape(s.title)}">${ico('star')}</button></div>`
   function fill(){
     const at=$('#labCards');if(!at)return
     const got=found();at.innerHTML=got.length?got.map(tile).join(''):`<p>${subject==='fav'?'Chưa có thí nghiệm nào được gắn sao.':subject==='recent'?'Chưa mở thí nghiệm nào.':'Không tìm thấy thí nghiệm nào. Thử tên khác, tiếng Anh cũng được.'}</p>`
@@ -67,7 +70,7 @@ export function labs({btn,ico,update,toast,escape,job,put,taken,covered,laidOut}
     if(still)leave();shown='list';el.classList.add('choosing')
     const chip=(k,n)=>`<button data-l="subject-${k}" aria-pressed="${subject===k}">${n}</button>`,topics=[...new Set(list.sims.map(s=>s.topic))]
     $('#labBar').innerHTML=(sim?b('back','arrow-left','Về '+escape(sim.title)):`<i data-i="flask-conical"></i>`)+`<strong>Thí nghiệm</strong><span class="gap"></span>`+tail()
-    $('#labList').innerHTML=`<div class="labFind"><input id="labQuery" type="search" placeholder="Tìm, không cần dấu: nem xien, mach dien…" aria-label="Tìm thí nghiệm" value="${escape(query)}"><div class="chips">${chip('','Tất cả')}${chip('fav','★ Yêu thích')}${chip('recent','Gần đây')}${subjects.map(s=>chip(s,named[s])).join('')}</div><label><select id="labTopic" aria-label="Chuyên đề"><option value="">Mọi chuyên đề</option>${topics.map(t=>`<option value="${escape(t)}"${t===topic?' selected':''}>${escape(topicName(t))}</option>`).join('')}</select><small id="labCount"></small></label></div><div id="labCards"></div><p class="labNote">Phần lớn điều chỉnh từ mô phỏng của <a href="https://phet.colorado.edu" target="_blank" rel="noopener">PhET Interactive Simulations, University of Colorado Boulder</a>, một số do Sổ Toán viết mới. Không phải sản phẩm của PhET.</p>`
+    $('#labList').innerHTML=`<div class="labFind"><input id="labQuery" type="search" placeholder="Tìm, không cần dấu: nem xien, mach dien…" aria-label="Tìm thí nghiệm" value="${escape(query)}"><div class="chips">${chip('','Tất cả')}${chip('fav','★ Yêu thích')}${chip('recent','Gần đây')}${subjects.map(s=>chip(s,named[s])).join('')}</div><div class="chips" role="group" aria-label="Cấp học">${[['','Mọi cấp học'],...Object.entries(levels).map(([k,v])=>[k,v[1]])].map(([k,n])=>`<button data-l="level-${k}" aria-pressed="${kept.level===k}">${n}</button>`).join('')}</div><label><select id="labTopic" aria-label="Chuyên đề"><option value="">Mọi chuyên đề</option>${topics.map(t=>`<option value="${escape(t)}"${t===topic?' selected':''}>${escape(topicName(t))}</option>`).join('')}</select><small id="labCount"></small></label></div><div id="labCards"></div><p class="labNote">Phần lớn điều chỉnh từ mô phỏng của <a href="https://phet.colorado.edu" target="_blank" rel="noopener">PhET Interactive Simulations, University of Colorado Boulder</a>, một số do Sổ Toán viết mới. Không phải sản phẩm của PhET.</p>`
     fill();rest();if(!narrow.matches)$('#labQuery').focus({preventScroll:true})
   }
   // Older simulations that are like this one: some can be opened too
@@ -157,7 +160,8 @@ export function labs({btn,ico,update,toast,escape,job,put,taken,covered,laidOut}
     const [what,...more]=id.split('-'),arg=more.join('-')
     if(what==='open'){const s=list.sims.find(s=>s.slug===arg);return s&&run(s)}
     if(what==='star'){kept.fav=kept.fav.includes(arg)?kept.fav.filter(s=>s!==arg):[...kept.fav,arg];keep();if(shown==='list'){fill();$(`[data-l="star-${arg}"]`)?.focus()}else paint();return}
-    if(what==='subject'){subject=arg;for(const c of el.querySelectorAll('.chips button'))c.setAttribute('aria-pressed',c.dataset.l==='subject-'+arg);return fill()}
+    if(what==='subject'){subject=arg;for(const c of el.querySelectorAll('[data-l^=subject-]'))c.setAttribute('aria-pressed',c.dataset.l==='subject-'+arg);return fill()}
+    if(what==='level'){kept.level=Object.hasOwn(levels,arg)?arg:'';keep();for(const c of el.querySelectorAll('[data-l^=level-]'))c.setAttribute('aria-pressed',c.dataset.l==='level-'+arg);return fill()}
     if(what==='list')return showList()
     if(what==='back'){shown='sim';el.classList.remove('choosing');$('#labList').innerHTML='';paint();return rest()}
     if(what==='again')return run(sim)

@@ -133,6 +133,12 @@ npm run labs
 
 Lệnh tải mã PhET đúng các commit trong `labs/sources.lock.json` vào `labs/.work`, dựng gói vào `app/labs`, mở thử từng mô phỏng rồi kiểm danh mục. Chạy lại thì làm tiếp từ phần đã có. Thêm tên để chỉ dựng vài bài, ví dụ `npm run labs -- ohms-law`. Trạng thái từng bài nằm trong `labs/progress.json`. `labs/compare.json` ghi bản cũ nào được bản nào thay, và `labs/CON-THIEU.md` liệt kê các khác biệt nhỏ còn lại.
 
+Sửa nhỏ thì không cần dựng lại tất cả, cũng không cần 6 GB:
+
+- Sửa `src/labs/adapter.js`, mô phỏng trong `labs/own`, danh mục hay cấp học (`labs/levels.json`): `node tools/phet/repack.mjs`.
+- Sửa mã của PhET trong `labs/patches.mjs`, số liệu trong `labs/fields.json` hay chữ trong `labs/vi.json`: `npm install --no-save @swc/core@1.10.1`, `node tools/phet/mend.mjs`, rồi `node tools/phet/repack.mjs`.
+- Bấm và kéo thử từng màn hình rồi xem hình có bị nhoè, sót hay lỗi không: chép `app/labs` ra chỗ khác, chạy `node tools/phet/repack.mjs <bản chép> --keep`, rồi `node tools/phet/play.cjs <bản chép> <thư mục kết quả> 1/1 <tên>`.
+
 ## Kiểm thử
 
 Các bài kiểm thử giao diện dùng Playwright và Microsoft Edge. Sau `npm ci`, chạy trong thư mục dự án:

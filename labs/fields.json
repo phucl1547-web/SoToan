@@ -4173,10 +4173,17 @@
    "digits": 0
   },
   {
-   "times": 3.168808781e-08,
-   "path": "halfLifeProperty",
+   "when": "inYearsProperty",
+   "path": "halfLifeYearsProperty",
    "name": "Chu kì bán rã",
    "unit": "năm",
+   "digits": 1
+  },
+  {
+   "when": "inSecondsProperty",
+   "path": "halfLifeProperty",
+   "name": "Chu kì bán rã",
+   "unit": "s",
    "digits": 1
   }
  ],
