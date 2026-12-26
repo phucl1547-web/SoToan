@@ -9,7 +9,7 @@
 const {spawn}=require('child_process'),fs=require('fs'),{join,basename}=require('path')
 const root=join(__dirname,'..'),out=join(root,'test-results'),memory=join(out,'last.json'),limit=300000,began=Date.now()
 const args=process.argv.slice(2),flag=f=>args.includes('--'+f),pick=args.filter(a=>!a.startsWith('--')),wide=flag('show')?1:+(process.env.WORKERS||4)
-const alone=['latency'] // The time a stroke takes to appear needs a quiet machine
+const alone=['latency','labs-pen'] // The time a stroke takes to appear needs a quiet machine
 const name=f=>basename(f).replace(/\.test\.[cm]js$/,''),seconds=t=>Math.round((Date.now()-t)/1000)
 const past=(()=>{try{return JSON.parse(fs.readFileSync(memory))}catch{return {took:{},failed:[]}}})()
 const files=['unit','browser'].flatMap(d=>fs.readdirSync(join(__dirname,d)).filter(f=>/\.test\.[cm]js$/.test(f)).map(f=>({unit:d==='unit',file:join('tests',d,f),name:name(f)})))

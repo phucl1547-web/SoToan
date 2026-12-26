@@ -17,6 +17,7 @@ import {cursor} from './tool.js'
 import {controls,faces,sizes} from './controls.js'
 import {job,pick} from './opening.js'
 import {dress} from './start.js'
+import {lab} from './lab.js'
 // ---- The shelf
 export const shelfEl=$('#shelf')
 // What lies under the shelf: the book or the two that were in use, and how many tabs are open
@@ -35,11 +36,11 @@ export async function openShelf(){
   if(board()&&keepCamera())dirty()
   // What was said about the paper has nothing to say here
   if(!$('#toast button'))$('#toast').hidden=true
-  await flush();shelf.forget(book.id);shelfEl.hidden=false;document.body.classList.add('shelved');appear(shelfEl,null,'rise')
+  await flush();shelf.forget(book.id);shelfEl.hidden=false;document.body.classList.add('shelved');if(lab.open)lab.arrange();appear(shelfEl,null,'rise')
   // It opens where it was left, at the shelf or in a folder
   await reloadShelf()
 }
-export function closeShelf(){close();shelfEl.hidden=true;shelfEl.innerHTML='';document.body.classList.remove('shelved')}
+export function closeShelf(){close();shelfEl.hidden=true;shelfEl.innerHTML='';document.body.classList.remove('shelved');if(lab.open)lab.arrange()}
 // A small picture of the first page, kept until the book is opened again
 async function firstPage(b){
   let src=b.id!==book.id&&b.thumb?.at===b.at?b.thumb.src:null

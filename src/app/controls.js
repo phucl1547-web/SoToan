@@ -53,6 +53,7 @@ export function controls(){
     if(o.type==='sketch')html+=btn('split','ungroup','Tách nét',true)
     if(offer(o))html+=btn('join','triangle','Tạo hình',true)
     if(['formula','graph','text'].includes(o.kind))html+=btn('edit','pen-line','Sửa',true)
+    if(o.lab)html+=btn('labOpen','flask-conical','Mở lại thí nghiệm',true)
     if(reads()&&readable(o))html+=btn('toText','type','Chuyển thành chữ',true)
     if(o.kind==='group')html+=`<small>Đã chọn ${o.items.length}</small>`
     const tinted=paintable(o),strokes=stylable(o)

@@ -1,0 +1,966 @@
+{
+ "note": "Public PhET source, each repository at the commit it is built from. Made by tools/phet/fetch.mjs --lock.",
+ "sims": {
+  "ohms-law": {
+   "id": "H172",
+   "slug": "ohms-law",
+   "sha": "0984c22e65a6a0b96c84b1360413580cd58ff1d0",
+   "stated": "G"
+  },
+  "projectile-motion": {
+   "id": "H203",
+   "slug": "projectile-motion",
+   "sha": "72794fc16be76870f7431b31388cbb634107753c",
+   "stated": "G"
+  },
+  "graphing-lines": {
+   "id": "H165",
+   "slug": "graphing-lines",
+   "sha": "98abd0e557f89219089a1cb022bc5037f8a119c5",
+   "stated": "G"
+  },
+  "ph-scale": {
+   "id": "H173",
+   "slug": "ph-scale",
+   "sha": "84adf32e782a512e3604f9f7f832ce8a751864b7",
+   "stated": "G"
+  },
+  "natural-selection": {
+   "id": "H239",
+   "slug": "natural-selection",
+   "sha": "1472fecc9ac30909fa4faf9a174d1e3f010f3716",
+   "stated": "G"
+  },
+  "gravity-and-orbits": {
+   "id": "H191",
+   "slug": "gravity-and-orbits",
+   "sha": "80a01fa226c925e6ae3739da50755da8f9f127d9",
+   "stated": "G"
+  },
+  "balancing-act": {
+   "id": "H153",
+   "slug": "balancing-act",
+   "sha": "c8fe1f4f655fdb6d2929f7c15a98b8d19c665a9c",
+   "stated": "G"
+  },
+  "forces-and-motion-basics": {
+   "id": "H162",
+   "slug": "forces-and-motion-basics",
+   "sha": "50d708bb5b2226dbfcc0b1080957360d0e1c24fd",
+   "stated": "G"
+  },
+  "friction": {
+   "id": "H164",
+   "slug": "friction",
+   "sha": "8548fab765869f9e05f9b9af167c395c5fe13e25",
+   "stated": "G"
+  },
+  "collision-lab": {
+   "id": "H237",
+   "slug": "collision-lab",
+   "sha": "2d4a2a29d695ae56e18d38f3f22bec9771d9491b",
+   "stated": "G"
+  },
+  "hookes-law": {
+   "id": "H178",
+   "slug": "hookes-law",
+   "sha": "2594acd495befbdacdf91a6711002783c2b3291f",
+   "stated": "G"
+  },
+  "masses-and-springs-basics": {
+   "id": "H226",
+   "slug": "masses-and-springs-basics",
+   "sha": "43b0f049588cc92b448ba698eabb9778a56c7720",
+   "stated": "G"
+  },
+  "masses-and-springs": {
+   "id": "H217",
+   "slug": "masses-and-springs",
+   "sha": "baa8be74d620a679f0797fb3d5996a1a8ef0e093",
+   "stated": "G"
+  },
+  "pendulum-lab": {
+   "id": "H204",
+   "slug": "pendulum-lab",
+   "sha": "456c39ca2363c318eaf1e3852088807ea11ca6f7",
+   "stated": "G"
+  },
+  "energy-skate-park-basics": {
+   "id": "H160",
+   "slug": "energy-skate-park-basics",
+   "sha": "83530257d32a8f7498c93b68de1469357a240317",
+   "stated": "G"
+  },
+  "energy-skate-park": {
+   "id": "H238",
+   "slug": "energy-skate-park",
+   "sha": "69e6580520149f81c9cab09562bbf300be9f07c3",
+   "stated": "!"
+  },
+  "energy-forms-and-changes": {
+   "id": "H224",
+   "slug": "energy-forms-and-changes",
+   "sha": "046215892bf2fc33e76135981e27aaf6c857cbf0",
+   "stated": "!"
+  },
+  "vector-addition": {
+   "id": "H233",
+   "slug": "vector-addition",
+   "sha": "06059e4f58fe5f93767ffc416711b2e6c9624310",
+   "stated": "G"
+  },
+  "vector-addition-equations": {
+   "id": "H234",
+   "slug": "vector-addition-equations",
+   "sha": "ac6c2282401b9e75879d3af2a3464df91c43304f",
+   "stated": "G"
+  },
+  "projectile-data-lab": {
+   "id": "H263",
+   "slug": "projectile-data-lab",
+   "sha": "5e69cd0a188643e39b3568c2ee2ce846a74b85b1",
+   "stated": "G"
+  },
+  "balloons-and-static-electricity": {
+   "id": "H155",
+   "slug": "balloons-and-static-electricity",
+   "sha": "6c927bc098c196f9754688c4b54f61a4b919490e",
+   "stated": "G"
+  },
+  "john-travoltage": {
+   "id": "H167",
+   "slug": "john-travoltage",
+   "sha": "820c5d159a9e5a819115fc1018ba710643fa2a52",
+   "stated": "G"
+  },
+  "charges-and-fields": {
+   "id": "H188",
+   "slug": "charges-and-fields",
+   "sha": "c9c4e17b5ac5de547b0d8c9452b55eb983e6a88f",
+   "stated": "G"
+  },
+  "coulombs-law": {
+   "id": "H219",
+   "slug": "coulombs-law",
+   "sha": "58d0334ec900e0056b8b10f158c1343aaa7ff646",
+   "stated": "G"
+  },
+  "resistance-in-a-wire": {
+   "id": "H175",
+   "slug": "resistance-in-a-wire",
+   "sha": "21e4daec5ed2e0d7cec29b662ef258fd38bb72ec",
+   "stated": "G"
+  },
+  "capacitor-lab-basics": {
+   "id": "H207",
+   "slug": "capacitor-lab-basics",
+   "sha": "ff156089f8745610ff762923bb94f533bb04fae2",
+   "stated": "G"
+  },
+  "circuit-construction-kit-dc": {
+   "id": "H205",
+   "slug": "circuit-construction-kit-dc",
+   "sha": "3630c8846ff8c82a645924d0c8d441c342a6b6c0",
+   "stated": "G"
+  },
+  "circuit-construction-kit-dc-virtual-lab": {
+   "id": "H206",
+   "slug": "circuit-construction-kit-dc-virtual-lab",
+   "sha": "7c462a05bf5f87b7cc6c68c2bbd8a7cced57c294",
+   "stated": "G"
+  },
+  "circuit-construction-kit-ac": {
+   "id": "H248",
+   "slug": "circuit-construction-kit-ac",
+   "sha": "5b2b9a61e1044d83fdac3436c96c9dbc1801d4a3",
+   "stated": "G"
+  },
+  "circuit-construction-kit-ac-virtual-lab": {
+   "id": "H249",
+   "slug": "circuit-construction-kit-ac-virtual-lab",
+   "sha": "804bdc66a955328df7111cb0eb6796fb107ee493",
+   "stated": "G"
+  },
+  "magnet-and-compass": {
+   "id": "H266",
+   "slug": "magnet-and-compass",
+   "sha": "88c5c127c5719e4273dca3767d5daddafa1bd930",
+   "stated": "G"
+  },
+  "magnets-and-electromagnets": {
+   "id": "H267",
+   "slug": "magnets-and-electromagnets",
+   "sha": "69648a149fa86df698ee89e9c15ae03f4e5a7ea4",
+   "stated": "G"
+  },
+  "faradays-law": {
+   "id": "H161",
+   "slug": "faradays-law",
+   "sha": "67dbd62c1ead5d97076e0ed0194683057ae33135",
+   "stated": "G"
+  },
+  "faradays-electromagnetic-lab": {
+   "id": "H265",
+   "slug": "faradays-electromagnetic-lab",
+   "sha": "8390b87d5585af09f917d18fb7d045c80f0b91db",
+   "stated": "G"
+  },
+  "generator": {
+   "id": "H268",
+   "slug": "generator",
+   "sha": "843761693c869c96efe608ea5894a9a423324b2c",
+   "stated": "G"
+  },
+  "wave-on-a-string": {
+   "id": "H177",
+   "slug": "wave-on-a-string",
+   "sha": "7e7a0de08a3caac90dd9cdbc5a88ba0f4b77e61a",
+   "stated": "G"
+  },
+  "waves-intro": {
+   "id": "H231",
+   "slug": "waves-intro",
+   "sha": "f19c540ce5bebc1c54e7015e9c9e001768ffcccb",
+   "stated": "G"
+  },
+  "wave-interference": {
+   "id": "H225",
+   "slug": "wave-interference",
+   "sha": "5443da094116592a549b45eb362a90600a87e4f5",
+   "stated": "!"
+  },
+  "fourier-making-waves": {
+   "id": "H245",
+   "slug": "fourier-making-waves",
+   "sha": "b737ea1316b942a9d15132210c74dd6b78098200",
+   "stated": "G"
+  },
+  "bending-light": {
+   "id": "H180",
+   "slug": "bending-light",
+   "sha": "fc3a9de5031d9d95333404edf880338f2e803ed9",
+   "stated": "G"
+  },
+  "geometric-optics-basics": {
+   "id": "H255",
+   "slug": "geometric-optics-basics",
+   "sha": "febc19f448f2849dbb559e1440db83dd4af483d5",
+   "stated": "G"
+  },
+  "geometric-optics": {
+   "id": "H246",
+   "slug": "geometric-optics",
+   "sha": "ff7aa5721d9c3e3cff5a6a19871f0a23bd07070d",
+   "stated": "G"
+  },
+  "color-vision": {
+   "id": "H158",
+   "slug": "color-vision",
+   "sha": "9212aa9f9a45ae6699bc53326e239e7fc9f52ee9",
+   "stated": "G"
+  },
+  "molecules-and-light": {
+   "id": "H169",
+   "slug": "molecules-and-light",
+   "sha": "75f2b60589788ca1c61e9799f5fa5717700c0dba",
+   "stated": "G"
+  },
+  "blackbody-spectrum": {
+   "id": "H227",
+   "slug": "blackbody-spectrum",
+   "sha": "77df87e3fda970475b2838a74418ab17b9a111cf",
+   "stated": "G"
+  },
+  "density": {
+   "id": "H250",
+   "slug": "density",
+   "sha": "36ceb9fce06cb29739c388fc9883b42e79a4babc",
+   "stated": "G"
+  },
+  "buoyancy-basics": {
+   "id": "H270",
+   "slug": "buoyancy-basics",
+   "sha": "2bd70aaf4231e54ee14139e1ea93a89ef845f7f3",
+   "stated": "G"
+  },
+  "buoyancy": {
+   "id": "H269",
+   "slug": "buoyancy",
+   "sha": "161d0b993543399c8af0b1b854c0f3c1b188eb4c",
+   "stated": "G"
+  },
+  "under-pressure": {
+   "id": "H176",
+   "slug": "under-pressure",
+   "sha": "af59ce38e3da13bbba385e28b2706dc8bd3fb581",
+   "stated": "G"
+  },
+  "gas-properties": {
+   "id": "H228",
+   "slug": "gas-properties",
+   "sha": "22fbbe16630fcfa94f236152159f71903e22faf0",
+   "stated": "G"
+  },
+  "gases-intro": {
+   "id": "H230",
+   "slug": "gases-intro",
+   "sha": "39cf1c98566de25ca6f42cd8230be64b200dae85",
+   "stated": "G"
+  },
+  "diffusion": {
+   "id": "H229",
+   "slug": "diffusion",
+   "sha": "da55ec3bc93927a2410f7976fab17f91c7a95867",
+   "stated": "G"
+  },
+  "states-of-matter-basics": {
+   "id": "H194",
+   "slug": "states-of-matter-basics",
+   "sha": "d2b60cee62e7538acfe3a3327a517b01313651e7",
+   "stated": "G"
+  },
+  "states-of-matter": {
+   "id": "H193",
+   "slug": "states-of-matter",
+   "sha": "9380195ad45c4b2cd5c2a09a220c4a2b011b4c8c",
+   "stated": "G"
+  },
+  "acid-base-solutions": {
+   "id": "H152",
+   "slug": "acid-base-solutions",
+   "sha": "0b9e5c9254d50a6647e6dd468d88c88bad7b7ebe",
+   "stated": "G"
+  },
+  "ph-scale-basics": {
+   "id": "H150",
+   "slug": "ph-scale-basics",
+   "sha": "b52ffd86bc031f4924262a8835aa234ef0ef6e44",
+   "stated": "G"
+  },
+  "concentration": {
+   "id": "H159",
+   "slug": "concentration",
+   "sha": "da86373a85a703a4caed9e8cddd58cce7f13cf28",
+   "stated": "G"
+  },
+  "molarity": {
+   "id": "H168",
+   "slug": "molarity",
+   "sha": "4141a37c0510da54794d18df76de55c4ecf33269",
+   "stated": "G"
+  },
+  "beers-law-lab": {
+   "id": "H156",
+   "slug": "beers-law-lab",
+   "sha": "df9701f6658a11862a37350d2adb88988b46292d",
+   "stated": "G"
+  },
+  "balancing-chemical-equations": {
+   "id": "H154",
+   "slug": "balancing-chemical-equations",
+   "sha": "b196a7d66dd2f6ed4c7b477fd93d7f447c4bf5a4",
+   "stated": "G"
+  },
+  "reactants-products-and-leftovers": {
+   "id": "H174",
+   "slug": "reactants-products-and-leftovers",
+   "sha": "e8238cb08a0756fc9af6d4ea135d8481c1608657",
+   "stated": "G"
+  },
+  "build-an-atom": {
+   "id": "H157",
+   "slug": "build-an-atom",
+   "sha": "1b64dfb6ec6883931b97b98adcbe7a98c15409d4",
+   "stated": "G"
+  },
+  "isotopes-and-atomic-mass": {
+   "id": "H183",
+   "slug": "isotopes-and-atomic-mass",
+   "sha": "40adb563a2af3a3b3baef9eeef9b646794cbca39",
+   "stated": "G"
+  },
+  "atomic-interactions": {
+   "id": "H189",
+   "slug": "atomic-interactions",
+   "sha": "8fa3937f09f2d1425caee6946226c78ddb89d452",
+   "stated": "G"
+  },
+  "build-a-molecule": {
+   "id": "H240",
+   "slug": "build-a-molecule",
+   "sha": "23ea5bd5da66b15bb610c44ca024bd8f06f56cbf",
+   "stated": "G"
+  },
+  "molecule-shapes-basics": {
+   "id": "H171",
+   "slug": "molecule-shapes-basics",
+   "sha": "31a32c55852f090ff26e50b79563e775673923c6",
+   "stated": "G"
+  },
+  "molecule-shapes": {
+   "id": "H170",
+   "slug": "molecule-shapes",
+   "sha": "1aee7cee7bcbea4276a6a416ff943acac13e9506",
+   "stated": "G"
+  },
+  "molecule-polarity": {
+   "id": "H202",
+   "slug": "molecule-polarity",
+   "sha": "14d66bee4abe9f8557fef47d6681195c1d7f49fd",
+   "stated": "G"
+  },
+  "gene-expression-essentials": {
+   "id": "H208",
+   "slug": "gene-expression-essentials",
+   "sha": "88bc7c4250f0cabd9e8239538846f0c891892c20",
+   "stated": "G"
+  },
+  "membrane-transport": {
+   "id": "H275",
+   "slug": "membrane-transport",
+   "sha": "13fe354c2a8d2dbf2e4455ca33e7dee99facae96",
+   "stated": "G"
+  },
+  "neuron": {
+   "id": "H182",
+   "slug": "neuron",
+   "sha": "4bb976d69b5da9ec10157f8344f3cbab979d9aff",
+   "stated": "G"
+  },
+  "greenhouse-effect": {
+   "id": "H244",
+   "slug": "greenhouse-effect",
+   "sha": "878e71224926851724d34a5c5317e6ceb7169c03",
+   "stated": "G"
+  },
+  "gravity-force-lab": {
+   "id": "H166",
+   "slug": "gravity-force-lab",
+   "sha": "8af9be7f080002cbdb6ece18a2c26bb6054ece3f",
+   "stated": "G"
+  },
+  "gravity-force-lab-basics": {
+   "id": "H232",
+   "slug": "gravity-force-lab-basics",
+   "sha": "d403cf99472854afd702fc286cc5e367e36e7350",
+   "stated": "G"
+  },
+  "keplers-laws": {
+   "id": "H260",
+   "slug": "keplers-laws",
+   "sha": "3f58a974029d91c6d2f3e1856bb342d3c1b70eb2",
+   "stated": "G"
+  },
+  "my-solar-system": {
+   "id": "H256",
+   "slug": "my-solar-system",
+   "sha": "4483528f898181d1390d0c06a9bf66a01fd7568c",
+   "stated": "G"
+  },
+  "number-play": {
+   "id": "H252",
+   "slug": "number-play",
+   "sha": "37ff178435473ec41532cd538ddc817cd8aa7acc",
+   "stated": "G"
+  },
+  "number-compare": {
+   "id": "H258",
+   "slug": "number-compare",
+   "sha": "47afa9868a3ec6a03db5f9d81729b0d0f41f4cb3",
+   "stated": "G"
+  },
+  "number-pairs": {
+   "id": "H273",
+   "slug": "number-pairs",
+   "sha": "706e2edc3bec527d150fd6c9ffa78797d37ae407",
+   "stated": "G"
+  },
+  "make-a-ten": {
+   "id": "H195",
+   "slug": "make-a-ten",
+   "sha": "3c01c429db76228f1d5b05646003cffa61f5ea01",
+   "stated": "G"
+  },
+  "arithmetic": {
+   "id": "H179",
+   "slug": "arithmetic",
+   "sha": "37566202fe29272e31235c03c14a1d7692d0c412",
+   "stated": "G"
+  },
+  "number-line-integers": {
+   "id": "H236",
+   "slug": "number-line-integers",
+   "sha": "39501d3c066dd92ad152c8f84bc01a4aa205cb2c",
+   "stated": "G"
+  },
+  "number-line-distance": {
+   "id": "H243",
+   "slug": "number-line-distance",
+   "sha": "e3600dbd2c9a28b6c239af6d2054c096f2cd6d78",
+   "stated": "G"
+  },
+  "number-line-operations": {
+   "id": "H241",
+   "slug": "number-line-operations",
+   "sha": "35463e980ae3dc5e7492834f817ea76000afc229",
+   "stated": "G"
+  },
+  "fractions-intro": {
+   "id": "H222",
+   "slug": "fractions-intro",
+   "sha": "2885a338d6f76d86d53544e80b1386925a0adfaa",
+   "stated": "M"
+  },
+  "build-a-fraction": {
+   "id": "H220",
+   "slug": "build-a-fraction",
+   "sha": "4467fff1d3c93d806a03a6c179a72ff7699df1e8",
+   "stated": "M"
+  },
+  "fraction-matcher": {
+   "id": "H163",
+   "slug": "fraction-matcher",
+   "sha": "763826a82db01d9f5be2ff637ef5c55aa91d99bc",
+   "stated": "M"
+  },
+  "fractions-equality": {
+   "id": "H221",
+   "slug": "fractions-equality",
+   "sha": "48d07e79121b480dbb18f7360ad325196206ac91",
+   "stated": "M"
+  },
+  "fractions-mixed-numbers": {
+   "id": "H223",
+   "slug": "fractions-mixed-numbers",
+   "sha": "e7624537579cf31e8ffc894c625ac9458fd7aaaa",
+   "stated": "M"
+  },
+  "area-builder": {
+   "id": "H149",
+   "slug": "area-builder",
+   "sha": "2d2a9a451342dbd7609aa39c57c402684f257160",
+   "stated": "G"
+  },
+  "area-model-introduction": {
+   "id": "H210",
+   "slug": "area-model-introduction",
+   "sha": "c292abf7e624d0ee190b832a8010d30d1c9b8cb8",
+   "stated": "G"
+  },
+  "area-model-multiplication": {
+   "id": "H211",
+   "slug": "area-model-multiplication",
+   "sha": "120888d1c7134bf291c80f20a9e5b0960e4473c2",
+   "stated": "G"
+  },
+  "area-model-decimals": {
+   "id": "H212",
+   "slug": "area-model-decimals",
+   "sha": "7d4f4b7d0024a3e95fb4cb0ec7ee6e6fab2be80c",
+   "stated": "G"
+  },
+  "area-model-algebra": {
+   "id": "H213",
+   "slug": "area-model-algebra",
+   "sha": "8d5250d30bf1ad952b21ee48a9f1b52749044a0b",
+   "stated": "G"
+  },
+  "equality-explorer-basics": {
+   "id": "H215",
+   "slug": "equality-explorer-basics",
+   "sha": "6ee9c1b175b472ec6ba279f3bf1111bb81873786",
+   "stated": "G"
+  },
+  "equality-explorer": {
+   "id": "H214",
+   "slug": "equality-explorer",
+   "sha": "710777e10fd6a58546d8548b386328730b3fa7fc",
+   "stated": "G"
+  },
+  "equality-explorer-two-variables": {
+   "id": "H216",
+   "slug": "equality-explorer-two-variables",
+   "sha": "7ad36af0a5a31a4c1d6e9a9635910be47e0715d6",
+   "stated": "G"
+  },
+  "expression-exchange": {
+   "id": "H201",
+   "slug": "expression-exchange",
+   "sha": "e48d6715c10934bb8a2bf06b18d4dfba6043f754",
+   "stated": "G"
+  },
+  "function-builder-basics": {
+   "id": "H199",
+   "slug": "function-builder-basics",
+   "sha": "8ac9c18d102c3cdd752c057c6519f49c9c9ca8b0",
+   "stated": "G"
+  },
+  "function-builder": {
+   "id": "H184",
+   "slug": "function-builder",
+   "sha": "6c3c834fb7808c19c37e59f17f66a3967bab5303",
+   "stated": "G"
+  },
+  "graphing-slope-intercept": {
+   "id": "H200",
+   "slug": "graphing-slope-intercept",
+   "sha": "de12d92abe5d507ed8f66f34bb1adfb598d13277",
+   "stated": "G"
+  },
+  "graphing-quadratics": {
+   "id": "H218",
+   "slug": "graphing-quadratics",
+   "sha": "709b383759e887b6e2edb040bfbb987dc3632e05",
+   "stated": "!"
+  },
+  "calculus-grapher": {
+   "id": "H259",
+   "slug": "calculus-grapher",
+   "sha": "dee5d5e4613e6650587df28664ecd4abf0766db5",
+   "stated": "G"
+  },
+  "trig-tour": {
+   "id": "H181",
+   "slug": "trig-tour",
+   "sha": "0249a31e9eb21656de7d4767626f477ac5eeb4b3",
+   "stated": "G"
+  },
+  "quadrilateral": {
+   "id": "H261",
+   "slug": "quadrilateral",
+   "sha": "113749d438f7a4e29ba74e7601423750f90fef13",
+   "stated": "G"
+  },
+  "unit-rates": {
+   "id": "H197",
+   "slug": "unit-rates",
+   "sha": "954e0f1351b85ebf380068dc839a1fe17b09e404",
+   "stated": "G"
+  },
+  "proportion-playground": {
+   "id": "H198",
+   "slug": "proportion-playground",
+   "sha": "73c86df14a9b55917a1f040a81d4e246f28b15ff",
+   "stated": "G"
+  },
+  "ratio-and-proportion": {
+   "id": "H242",
+   "slug": "ratio-and-proportion",
+   "sha": "91e62c3c550f11556e180f61eb75d40f72f4e01c",
+   "stated": "G"
+  },
+  "mean-share-and-balance": {
+   "id": "H254",
+   "slug": "mean-share-and-balance",
+   "sha": "99154802f155dd63fede67ddfb9e9f91f06d7265",
+   "stated": "G"
+  },
+  "center-and-variability": {
+   "id": "H251",
+   "slug": "center-and-variability",
+   "sha": "5b01358d860d484249210dda9dc3cf5e168f1589",
+   "stated": "G"
+  },
+  "least-squares-regression": {
+   "id": "H151",
+   "slug": "least-squares-regression",
+   "sha": "32ac471c6c3576e5641bd1eb5813002daa4c9ed3",
+   "stated": "G"
+  },
+  "curve-fitting": {
+   "id": "H235",
+   "slug": "curve-fitting",
+   "sha": "4bf80061379be7d48a46c9e48e34b0e05e59f573",
+   "stated": "G"
+  },
+  "plinko-probability": {
+   "id": "H190",
+   "slug": "plinko-probability",
+   "sha": "cd0d20a973262507b6106d42077006d964f50d90",
+   "stated": "G"
+  },
+  "projectile-sampling-distributions": {
+   "id": "H264",
+   "slug": "projectile-sampling-distributions",
+   "sha": "ce2977775abb324623a3e775fbf51dac4ff6762b",
+   "stated": "G"
+  },
+  "build-a-nucleus": {
+   "id": "H253",
+   "slug": "build-a-nucleus",
+   "sha": "b4150e7849c8d261c0d114a048f0fbca7a5a1153",
+   "stated": "G"
+  },
+  "alpha-decay": {
+   "id": "H1277",
+   "slug": "alpha-decay",
+   "sha": "b46611b35e8eb8bbc6dbc33d4d5c61c6b895fbf6",
+   "stated": "G"
+  },
+  "beta-decay": {
+   "id": "H1278",
+   "slug": "beta-decay",
+   "sha": "5daf2ee4ce670034655b9163f9996efea94a71fa",
+   "stated": "G"
+  },
+  "rutherford-scattering": {
+   "id": "H187",
+   "slug": "rutherford-scattering",
+   "sha": "78f2b9f6dd6ee9c396fe4157129b98384d56c1c3",
+   "stated": "G"
+  },
+  "models-of-the-hydrogen-atom": {
+   "id": "H271",
+   "slug": "models-of-the-hydrogen-atom",
+   "sha": "7efc79fa1ab84144735a389670ccd76f9c7d51f8",
+   "stated": "G"
+  },
+  "photoelectric-effect": {
+   "id": "H1284",
+   "slug": "photoelectric-effect",
+   "sha": "c4526a36993b7dd40eecc330282fa0f80dda4cbf",
+   "stated": "G"
+  },
+  "quantum-wave-interference": {
+   "id": "H1276",
+   "slug": "quantum-wave-interference",
+   "sha": "123db9d5955de12e1c117dbea1514fefa5e74e98",
+   "stated": "G"
+  },
+  "quantum-coin-toss": {
+   "id": "H274",
+   "slug": "quantum-coin-toss",
+   "sha": "a2f64813a4befe7d6e434c3e307e2cb05e9fbc0a",
+   "stated": "G"
+  },
+  "quantum-measurement": {
+   "id": "H272",
+   "slug": "quantum-measurement",
+   "sha": "8fbf6cfa04d85c4d19ad6b99d0bd15a9797f1959",
+   "stated": "G"
+  },
+  "quantum-bound-states": {
+   "id": "H1279",
+   "slug": "quantum-bound-states",
+   "sha": "6940e3ad526957187164fdcba668c8c1983136f5",
+   "stated": "G"
+  },
+  "particle-in-a-box": {
+   "id": "H1283",
+   "slug": "particle-in-a-box",
+   "sha": null,
+   "stated": "X"
+  },
+  "bound-state-superposition": {
+   "id": "H1281",
+   "slug": "bound-state-superposition",
+   "sha": null,
+   "stated": "X"
+  },
+  "double-wells-and-covalent-bonds": {
+   "id": "H1282",
+   "slug": "double-wells-and-covalent-bonds",
+   "sha": null,
+   "stated": "X"
+  },
+  "band-structure": {
+   "id": "H1280",
+   "slug": "band-structure",
+   "sha": null,
+   "stated": "X"
+  },
+  "fluid-pressure-and-flow": {
+   "id": "J137",
+   "slug": "fluid-pressure-and-flow",
+   "sha": "cfc45e3a2bf21a7659631d69bf8d246a277377f9",
+   "stated": "G"
+  },
+  "sound-waves": {
+   "id": "J52",
+   "slug": "sound-waves",
+   "sha": "0106bab730bf41b6f1da46dade29500b99e619db",
+   "stated": "G"
+  },
+  "normal-modes": {
+   "id": "F136",
+   "slug": "normal-modes",
+   "sha": "6d4bad99bdae493c35ea38d8945122d2063b29c5",
+   "stated": "G"
+  }
+ },
+ "shared": {
+  "area-model-common": {
+   "sha": "008821614c76deefef7f5cc87f40f8eb007f320f",
+   "date": "2026-04-17T17:32:22-05:00"
+  },
+  "assert": {
+   "sha": "51cb1f03d29ea7ba229d27533e544e789d5a2a31",
+   "date": "2026-03-30T18:47:11-06:00"
+  },
+  "axon": {
+   "sha": "8d158fa9163dcb4bc1635bb9cce60bcea2a931c1",
+   "date": "2026-07-01T17:58:12-06:00"
+  },
+  "babel": {
+   "sha": "92b67519df093498c4cb96c1396119c57d79ff6e",
+   "date": "2026-12-24T20:10:23-07:00"
+  },
+  "bamboo": {
+   "sha": "a06240c45fe39c98accf6825d6454365618415c3",
+   "date": "2026-04-06T14:54:50-06:00"
+  },
+  "brand": {
+   "sha": "3748f9717bb6c13642cccd8c76894472f81f721d",
+   "date": "2026-03-30T18:47:11-06:00"
+  },
+  "chipper": {
+   "sha": "5fe611969b5b60b1f58dc5b4d83cb79d4d001c69",
+   "date": "2026-07-07T11:52:48-06:00"
+  },
+  "circuit-construction-kit-common": {
+   "sha": "94b429a68a279b2ad41e1031c809bb24b3ce5b4a",
+   "date": "2026-05-19T08:52:51-06:00"
+  },
+  "counting-common": {
+   "sha": "0fb1d5a5505c50d7982997f2684c1eac13f693cc",
+   "date": "2026-07-06T11:16:06-06:00"
+  },
+  "density-buoyancy-common": {
+   "sha": "0c835c642c0603531c3b9f0844fcb8b196abe003",
+   "date": "2026-04-20T10:39:02-06:00"
+  },
+  "dot": {
+   "sha": "a425976d5f68b74dd99c3cdb5c5388fb88d69282",
+   "date": "2026-06-16T08:39:52-06:00"
+  },
+  "fluid-pressure-and-flow": {
+   "sha": "cfc45e3a2bf21a7659631d69bf8d246a277377f9",
+   "date": "2026-03-30T18:47:11-06:00"
+  },
+  "fractions-common": {
+   "sha": "0ef02769ab934e1af7c1e39b3d9232be39b4c081",
+   "date": "2026-05-06T17:00:08-06:00"
+  },
+  "griddle": {
+   "sha": "a2b35ff18d44bcaade1f6be46b2a5fecbc7c573e",
+   "date": "2026-03-30T18:47:11-06:00"
+  },
+  "inverse-square-law-common": {
+   "sha": "4364bfd4fda14da57ae272459768a4beff12dff1",
+   "date": "2026-03-30T18:47:11-06:00"
+  },
+  "joist": {
+   "sha": "b5e2959d6c74684bd6caf0b4ef09681414ede697",
+   "date": "2026-07-01T13:15:29-06:00"
+  },
+  "kite": {
+   "sha": "b7686ed3ecbae95ae93bdbe16b8eec7141e2a013",
+   "date": "2026-03-30T18:47:11-06:00"
+  },
+  "mobius": {
+   "sha": "953876f0f77a64d848d2f6736141d9aae84c02fc",
+   "date": "2026-03-30T18:47:11-06:00"
+  },
+  "nitroglycerin": {
+   "sha": "f33ae3c7e6764963dac543f0fa184cbc58804d61",
+   "date": "2026-03-30T18:47:11-06:00"
+  },
+  "nuclear-decay-common": {
+   "sha": "7cd6f84e239e0843702b5719fd95df4bbaefdb8f",
+   "date": "2026-07-07T16:36:17-06:00"
+  },
+  "number-line-common": {
+   "sha": "f34f6967300e8d75531e4626b3498f4a82da052e",
+   "date": "2026-03-30T18:47:11-06:00"
+  },
+  "number-suite-common": {
+   "sha": "880d657385417d689cf997f10ebf8665b3effc82",
+   "date": "2026-07-06T11:16:12-06:00"
+  },
+  "perennial": {
+   "sha": "6d2af9e6a44c18f9589d56b07076db731394f176",
+   "date": "2026-07-07T11:52:51-06:00"
+  },
+  "phet-core": {
+   "sha": "32a5205cb8820e4fb8cee3507d65475cab4345f4",
+   "date": "2026-03-30T18:47:11-06:00"
+  },
+  "phet-info": {
+   "sha": "a39cfbf7fa7332c502c51eb8d2cc248484da4a58",
+   "date": "2026-07-07T11:52:54-06:00"
+  },
+  "phetcommon": {
+   "sha": "92defd570c6cbfe33eb8fb29946d7a12086e8102",
+   "date": "2026-03-30T18:47:11-06:00"
+  },
+  "phetmarks": {
+   "sha": "d81ab55544421e540366ae32579e3d8bba8ee261",
+   "date": "2026-05-07T10:34:10-06:00"
+  },
+  "query-string-machine": {
+   "sha": "26dc5594df5bcdcb115ea78143e5d969869f1398",
+   "date": "2026-03-30T18:47:11-06:00"
+  },
+  "scenery": {
+   "sha": "dc92335e32692bdf456d5325cee11a0adb134254",
+   "date": "2026-06-29T16:36:32-06:00"
+  },
+  "scenery-phet": {
+   "sha": "13a8f59bbd63c1d8aed1cfd9e9ddc73080117ec7",
+   "date": "2026-07-07T08:00:53-06:00"
+  },
+  "sherpa": {
+   "sha": "4e16850c22c1666a029739137df9c07c64a9b448",
+   "date": "2026-06-28",
+   "why": "Later commits removed the licence texts of the third-party code"
+  },
+  "shred": {
+   "sha": "4b24d2aff4ee9dcc2e63f509a30d6f6a5f84acf1",
+   "date": "2026-07-06T17:57:51-06:00"
+  },
+  "soccer-common": {
+   "sha": "563f16efd02590efe2f7859186cabbf22df29ae7",
+   "date": "2026-03-30T18:47:11-06:00"
+  },
+  "solar-system-common": {
+   "sha": "8e0fb37fe07e75fdc4e8ca35df7cfacae8cc33d0",
+   "date": "2026-03-30T18:47:11-06:00"
+  },
+  "sun": {
+   "sha": "28067b9eaba4778ea98fcaaa7fd69aaf1838a835",
+   "date": "2026-06-17T16:20:11-06:00"
+  },
+  "tambo": {
+   "sha": "dfc44bd1de84a52c0c08fb5c768f59cc176e6b63",
+   "date": "2026-04-30T11:25:54-06:00"
+  },
+  "tandem": {
+   "sha": "ca94f06207b6893c21d557f8caef50eca8b15691",
+   "date": "2026-05-23T08:00:40-06:00"
+  },
+  "tangible": {
+   "sha": "d68561513ef8833beff1689b3bd64f0f560422fb",
+   "date": "2026-03-30T18:47:11-06:00"
+  },
+  "tappi": {
+   "sha": "cf3abd9380010e50339b40599856d4981b3aa335",
+   "date": "2026-03-30T18:47:11-06:00"
+  },
+  "twixt": {
+   "sha": "8a83e0017b1388c7fd36419ed78200693d3bc944",
+   "date": "2026-03-30T18:47:11-06:00"
+  },
+  "utterance-queue": {
+   "sha": "a1043edf202165df9cf93da6a24ad56b9ca578d6",
+   "date": "2026-03-30T18:47:11-06:00"
+  },
+  "vegas": {
+   "sha": "6d98ce799fac93d5a4519b00f38933fa45e028e5",
+   "date": "2026-03-30T18:47:11-06:00"
+  },
+  "vibe": {
+   "sha": "b513bb4e0e8b5b1c01f11575138e667dbbe18071",
+   "date": "2026-03-30T18:47:11-06:00"
+  }
+ }
+}

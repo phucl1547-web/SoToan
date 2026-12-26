@@ -9,7 +9,7 @@ execFileSync('/usr/bin/ditto',[dist,out])
 const inside=(...p)=>join(out,'Contents',...p),res=(...p)=>inside('Resources',...p)
 fs.rmSync(res('default_app.asar'),{force:true});fs.rmSync(res('electron.icns'),{force:true})
 fs.copyFileSync(join(__dirname,'..','src/mac/Logo.icns'),res('Logo.icns'))
-fs.mkdirSync(res('app'));for(const f of ['main.cjs','preload.cjs','backup.cjs'])fs.copyFileSync(join(__dirname,f),res('app',f));fs.cpSync(web,res('app/app'),{recursive:true,filter:f=>!f.endsWith('.DS_Store')})
+fs.mkdirSync(res('app'));for(const f of ['main.cjs','preload.cjs','backup.cjs'])fs.copyFileSync(join(__dirname,f),res('app',f));for(const f of require('../tools/app-files.cjs').appFiles(web)){const to=res('app/app',f);fs.mkdirSync(join(to,'..'),{recursive:true});fs.copyFileSync(join(web,f),to)}
 const {name,productName,version,main}=require('./package.json');fs.writeFileSync(res('app/package.json'),JSON.stringify({name,productName,version,main}))
 // Handwriting to text. Without Apple's command line tools the app is made without it
 try{execFileSync('/usr/bin/xcrun',['swiftc','-O','-target',(process.arch==='arm64'?'arm64':'x86_64')+'-apple-macos12.0',join(__dirname,'readtext.swift'),'-o',res('app/readtext')],{stdio:['ignore','ignore','inherit']})}

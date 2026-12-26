@@ -1,0 +1,132 @@
+{
+ "F58": {
+  "holds": true,
+  "note": "Thước đo được thay bằng điểm kéo dọc theo đường cong, đọc thẳng bước sóng và cường độ tại điểm đó (blackbody-spectrum/js/blackbody-spectrum/view/GraphValuesPointNode.js). Vẫn đo được trên đồ thị, nên khác biệt này nhỏ."
+ },
+ "F67": {
+  "holds": true,
+  "note": "Hai lò xo cạnh nhau vẫn so sánh được độ cứng. Lò xo thứ ba và hai mức tua chậm là khác biệt nhỏ, đã ghi ở phần thiếu."
+ },
+ "F68": {
+  "holds": true,
+  "note": "Hai tùy chọn về đơn vị tự đặt và độ chính xác là khác biệt nhỏ, đã ghi ở phần thiếu."
+ },
+ "F73": {
+  "holds": true,
+  "note": "Bản cũ chỉ có một màn: ba thanh chỉnh điện trở suất, chiều dài, tiết diện và số đo điện trở. Bản mới có đủ, và phép thử của H175 kiểm quan hệ giữa chúng."
+ },
+ "F101": {
+  "holds": true,
+  "note": "Mã nằm ở kho dùng chung density-buoyancy-common: BlockSet.SAME_MASS, SAME_VOLUME, SAME_DENSITY, MysteryBlockSet, MaterialControl, DensityTableNode."
+ },
+ "F103": {
+  "holds": true,
+  "note": "Mã nằm ở density-buoyancy-common/js/buoyancy: BuoyancyExploreModel, BuoyancyCompareModel, BuoyancyLabModel, FluidDensityPanel, FluidSelectionPanel."
+ },
+ "J7": {
+  "holds": true,
+  "note": "Mã nằm ở circuit-construction-kit-common/js/model: ACVoltage, Capacitor, Inductor, Fuse, Switch, LightBulb, Resistor, SeriesAmmeter, Voltmeter."
+ },
+ "J24": {
+  "holds": true,
+  "also": [
+   "rutherford-scattering"
+  ],
+  "note": "Phần hạt alpha và tán xạ Rutherford nằm ở mô phỏng riêng rutherford-scattering, có cả nguyên tử Rutherford lẫn mô hình bánh pudding. Cường độ chùm là khác biệt nhỏ."
+ },
+ "J39": {
+  "holds": true,
+  "note": "Có tùy chọn giữ số photon thay cho cường độ: photonModeProperty trong Preferences (photoelectric-effect/js/common/view/PhotonModeControl.ts). Cả hai lượt so trước đều sót.",
+  "there": [
+   "Number of Photons"
+  ]
+ },
+ "J110": {
+  "holds": true,
+  "note": "Methane chọn được: greenhouse-effect/js/micro/view/MoleculeSelectionPanel.ts dùng PhotonTarget.SINGLE_CH4_MOLECULE."
+ },
+ "J119": {
+  "holds": true,
+  "note": "Claude đối chiếu lại toàn bộ chuỗi của bản cũ. Tệp có ký tự lạ ở cuối nên Antigravity không mở được."
+ },
+ "J126": {
+  "holds": true,
+  "note": "Bản cơ bản gọi StatesScreen và PhaseChangesScreen(false) của states-of-matter. Đồ thị thế tương tác, trọng lực và đường kính nguyên tử thuộc bản đầy đủ, đã đối chiếu ở dòng của bản đó."
+ },
+ "J128": {
+  "holds": true,
+  "note": "Mã nằm ở energy-skate-park: FrictionSlider, MassSlider, PieChartNode, EnergyBarGraph, EnergySkateParkGridNode, TrackToolboxPanel. Không gian, lực đẩy và độ nảy thuộc bản đầy đủ J15."
+ },
+ "J138": {
+  "holds": true,
+  "note": "Mã nằm ở fluid-pressure-and-flow/js/under-pressure: SquarePoolModel, TrapezoidPoolModel, ChamberPoolModel, MysteryPoolModel, FaucetModel, MassModel, AtmosphereControlNode, UnderPressureRuler, và BarometerNode, UnitsControlPanel ở common."
+ },
+ "J139": {
+  "holds": true,
+  "note": "Mã nằm ở fractions-common/js/matching: MatchingLevel, MatchingChallenge, MatchPiece, MatchChartNode."
+ },
+ "J141": {
+  "holds": true,
+  "note": "Mã nằm ở fractions-common/js/building và js/game: ShapeGroup, NumberGroup, ShapeStack, NumberStack cùng các cấp độ."
+ },
+ "J4": {
+  "covered": [
+   "quantum-bound-states",
+   "bound-states"
+  ],
+  "note": "Mật độ trung bình của dải và chuỗi giếng Coulomb chỉnh được khoảng cách nằm ở màn Nhiều giếng của bài viết mới bound-states (J6)."
+ },
+ "J5": {
+  "covered": [
+   "quantum-bound-states",
+   "bound-states"
+  ],
+  "note": "Hai giếng Coulomb có tay kéo khoảng cách nằm ở màn Hai giếng của bài viết mới bound-states (J6)."
+ },
+ "J140": {
+  "covered": [
+   "fractions-intro",
+   "fractions-equality"
+  ],
+  "note": "Màn Equality Lab nay là mô phỏng riêng fractions-equality."
+ },
+ "J8": {
+  "holds": true,
+  "note": "Mã nằm ở circuit-construction-kit-common/js: Battery, Resistor, LightBulb, Switch, Fuse, SourceResistanceControl, WireResistivityControl, SchematicType, SeriesAmmeterNode, VoltmeterNode, CurrentChartNode, VoltageChartNode."
+ },
+ "J98": {
+  "holds": true,
+  "note": "Mã nằm ở circuit-construction-kit-common/js: Battery, Resistor, LightBulb, Switch, Fuse, SourceResistanceControl, WireResistivityControl, SchematicType, SeriesAmmeterNode, VoltmeterNode, CurrentChartNode, VoltageChartNode. Hai bản phòng ảo đều bỏ ampe kế không tiếp xúc (showNoncontactAmmeters: false)."
+ },
+ "J99": {
+  "holds": true,
+  "note": "Mã nằm ở circuit-construction-kit-common/js: Battery, Resistor, LightBulb, Switch, Fuse, SourceResistanceControl, WireResistivityControl, SchematicType, SeriesAmmeterNode, VoltmeterNode, CurrentChartNode, VoltageChartNode, ACVoltage, Capacitor, Inductor. Hai bản phòng ảo đều bỏ ampe kế không tiếp xúc (showNoncontactAmmeters: false)."
+ },
+ "J9": {
+  "holds": true,
+  "note": "Bóng trắng hoặc đơn sắc là lightTypeProperty, bật tắt kính lọc là filterVisibleProperty (color-vision/js/singlebulb/model/SingleBulbModel.js)."
+ },
+ "J81": {
+  "holds": true,
+  "note": "Mã nằm ở states-of-matter/js/atomic-interactions/view: InteractivePotentialGraph, ForcesAccordionBox, AtomicInteractionsControlPanel."
+ },
+ "J82": {
+  "holds": true,
+  "note": "Thanh chỉnh trọng lực của bản Java chỉ được gọi từ StatesOfMaterDeveloperControlsDialog, hộp thoại của người lập trình, nên học sinh chưa từng có nó. Kiểm trong states-of-matter_all.jar.",
+  "there": [
+   "Gravity Control"
+  ]
+ },
+ "J86": {
+  "holds": true,
+  "note": "Các chữ Object Size và Sun-Planet System không được lớp nào trong tệp jar của bản Java dùng, và nó chỉ có một mô-đun ForceLawsModule. Thước, lực và khối lượng nằm ở inverse-square-law-common."
+ },
+ "J125": {
+  "holds": true,
+  "note": "Claude so, chưa có người đọc thứ hai. Khác biệt duy nhất là dòng chữ về góc bị ép."
+ },
+ "J52": {
+  "holds": true,
+  "note": "Claude so, chưa có người đọc thứ hai. Phép thử trong labs/cases/b2.cjs chạy bước sóng, tốc độ âm, hút không khí, hai loa và vị trí người nghe."
+ }
+}

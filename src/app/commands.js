@@ -5,6 +5,7 @@ import {leave} from './slide.js'
 import * as F from '../files.js'
 import {commands,decorCommands,makeGeo} from '../geo.js'
 import {dark} from '../ground.js'
+import {clean as cleanLab} from '../labs/cards.js'
 import {swap} from '../motion.js'
 import {wide} from '../orient.js'
 import {parts,render,renderOverlay,transform} from '../render.js'
@@ -27,6 +28,8 @@ import {editMark,goHome,goMark,markMenu,marksButton,toggleMark,writeMark} from '
 import {controls,flip,paperMenu,recolor,restyle} from './controls.js'
 import {turnBook,turnPages} from './turning.js'
 import {newBook,openShelf,shelfCommand} from './library.js'
+import {lab} from './lab.js'
+import {reckoner} from './calc.js'
 import {chooseFigure,editor,figureMenu,shapeMenu,toText} from './inserts.js'
 import {chooseBesidePdf,chooseMore,newBeside,notePage,notesItem,pdfBeside,quickSplit,reader,swapSides,toggleReading} from './reading.js'
 import {job,ours,pick,readPdf,whileReading} from './opening.js'
@@ -47,6 +50,7 @@ export async function command(id,el){
   if(studying()&&elsewhere.test(id))return stay()
   if(id.startsWith('cat-'))return Object.hasOwn(cats,id.slice(4))&&openSetup(id.slice(4))
   if(id==='setupClose')return closeSetup()
+  if(id==='calc')return reckoner.show()
   if(id==='splitView')return quickSplit()
   if(id==='swapSides')return swapSides()
   if(id==='besidePdf')return chooseBesidePdf()
@@ -78,6 +82,8 @@ export async function command(id,el){
   if(id.startsWith('style-'))return restyle(id.slice(6))
   if(['graph','formula','text'].includes(id))return editor(id)
   if(id==='img')return pick('image/png,image/jpeg,image/webp')
+  if(id==='lab')return lab.show()
+  if(id==='labOpen'){const l=cleanLab(selected?.lab);return l&&(pane?tell({lab:l}):lab.show(l))}
   if(id==='shapes'||id==='two'||id==='three')return shapeMenu($('[data-c=shapes]'),id!=='two')
   if(id.startsWith('shape-')){
     const t=id.slice(6),g=makeGeo(t,0,0,Math.min(405,pg().h*.74),color)
@@ -156,7 +162,7 @@ export async function command(id,el){
     case 'smoothPage':smoothPage();break
     case 'focus':document.body.classList.toggle('focus');controls();requestAnimationFrame(resize);break
     case 'leaves':leaf();break
-    case 'sidebar':document.body.classList.toggle(reader.active()?'showPages':'closed');break
+    case 'sidebar':document.body.classList.toggle(reader.active()||document.body.dataset.lab==='side'?'showPages':'closed');break
     case 'append':put.idx=book.pages.length-1
     case 'add':record();book.pages.splice(idx+1,0,notePage(pg()));show(idx+1);dirty();break
     case 'page':

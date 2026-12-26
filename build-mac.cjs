@@ -17,11 +17,13 @@ add(app+'Info.plist',swap(text('src/mac/Info.plist'),[['<string>Sổ Toán</stri
 add(app+'PkgInfo',Buffer.from('APPL????'))
 add(app+'MacOS/SoToan',swap(text('src/mac/launcher.sh'),[['Application Support/SoToan"','Application Support/SoToan Nhanh"'],['with title \\"Sổ Toán\\"','with title \\"Sổ Toán Nhanh\\"']]),0o755)
 add(app+'Resources/Logo.icns',fs.readFileSync('src/mac/Logo.icns'))
-for(const f of fs.readdirSync('app'))add(app+'Resources/app/'+f,f==='index.html'?swap(fs.readFileSync('app/'+f),[['<title>Sổ Toán</title>','<title>Sổ Toán Nhanh</title>']]):fs.readFileSync('app/'+f))
+const {appFiles,checkZip}=require('./tools/app-files.cjs')
+for(const f of appFiles())add(app+'Resources/app/'+f,f==='index.html'?swap(fs.readFileSync('app/'+f),[['<title>Sổ Toán</title>','<title>Sổ Toán Nhanh</title>']]):fs.readFileSync('app/'+f))
 if(zip){
   add('HUONG-DAN-MAC.txt',text('HUONG-DAN-MAC.txt'))
   const packed=Object.entries(out).map(([name,[data,mode]])=>['SoToan/'+name,[new Uint8Array(data),{os:3,attrs:(0o100000|mode)*65536}]])
   fs.writeFileSync('SoToan-Mac.zip',require('fflate').zipSync(Object.fromEntries(packed),{level:9}))
+  checkZip('SoToan-Mac.zip',Object.fromEntries(packed.map(([name,[data]])=>[name,data])))
   console.log('SoToan-Mac.zip')
 }else if(process.platform!=='win32'){
   fs.rmSync(bundle,{recursive:true,force:true})

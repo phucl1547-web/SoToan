@@ -1,0 +1,25 @@
+{
+ "projectile-motion": {
+  "expr": "[tan({Góc}*pi/180)]x-[{g}/(2*({Tốc độ đầu}*cos({Góc}*pi/180))^2)]x^2",
+  "needs": [
+   {
+    "name": "Độ cao đầu",
+    "value": 0,
+    "says": "Đồ thị này chỉ đúng khi bắn từ mặt đất. Hãy đặt độ cao đầu bằng 0."
+   },
+   {
+    "name": "Cản không khí",
+    "value": "tắt",
+    "says": "Có cản không khí thì quỹ đạo không phải parabol. Hãy tắt cản không khí rồi ghi lại số liệu."
+   }
+  ],
+  "x": [
+   0,
+   "Tầm xa"
+  ],
+  "y": [
+   0,
+   "Độ cao lớn nhất"
+  ]
+ }
+}

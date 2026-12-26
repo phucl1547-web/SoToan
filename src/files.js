@@ -1,3 +1,4 @@
+import {clean as labCard} from './labs/cards.js'
 import {Zip,ZipPassThrough,zipSync,unzipSync,strToU8,strFromU8} from 'fflate'
 import {curves} from './math.js'
 import {shapes} from './geo.js'
@@ -5,10 +6,11 @@ import {pack,unpack} from './pack.js'
 import {clean} from './covers.js'
 import {grounds} from './ground.js'
 import {runs,prime} from './runs.js'
+import {encode} from './encode.js'
 
 // Share one load across previews and repeated clicks. A failed load can be retried.
 const loading=new Map()
-function feature(name){
+export function feature(name){
   if(!loading.has(name))loading.set(name,new Promise((ok,no)=>{
     const script=document.createElement('script')
     script.src=name+'.js'
@@ -20,7 +22,7 @@ function feature(name){
 }
 export const uid=()=>crypto.randomUUID()
 export const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:Math.round(w),height:Math.round(h)})
-export const encode=(c,type='image/png',quality=.94)=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('Không tạo được ảnh')),type,quality))
+export {encode}
 export function download(blob,name){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name.replace(/[<>:"/\\|?*]/g,'-');a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),60000)
@@ -351,6 +353,8 @@ export function checked(o,strict=false){
   if(o.tags!==undefined&&!(Array.isArray(o.tags)&&o.tags.length===3&&o.tags.every(t=>typeof t==='string'&&t.length<=16)))throw Error('Hình không hợp lệ')
   if(o.angle!==undefined&&!Number.isFinite(o.angle)||o.pen!==undefined&&!valid(o.pen))throw Error('Đối tượng không hợp lệ')
   if(o.lead!==undefined&&!(o.lead>=0&&o.lead<=1))throw Error('Đối tượng không hợp lệ')
+  // What a picture says about the experiment it came from: only what is understood stays, the picture always does
+  if(o.lab!==undefined){const l=o.kind==='image'?labCard(o.lab):null;if(l)o.lab=l;else delete o.lab}
   if(o.even!==undefined&&o.even!==true)delete o.even
   return o
 }
@@ -676,6 +680,8 @@ export async function formula(source,color){
   const svg=node.querySelector('svg')
   if(!svg||svg.querySelector('[data-mml-node="merror"]'))throw Error('Công thức LaTeX không hợp lệ')
   svg.style.color=color;svg.setAttribute('xmlns','http://www.w3.org/2000/svg')
+  // The lines of a table are drawn by the page's style, which a picture leaves behind
+  for(const l of svg.querySelectorAll('rect[data-frame],line[data-line]')){l.setAttribute('fill','none');l.setAttribute('stroke-width','70')}
   return svg
 }
 export async function formulaImage(svg){

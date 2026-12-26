@@ -40,7 +40,7 @@ function source(code,change){
   }
   walk(ac.parse(code,{sourceType:'module',ecmaVersion:'latest'}));return text(0,code.length)
 }
-const files=(dir='src')=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(f=>f.isDirectory()?files(join(dir,f.name)):/\.js$/.test(f.name)?[join(dir,f.name)]:[])
+const files=(dir='src')=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(f=>f.isDirectory()?files(join(dir,f.name)):/\.js$/.test(f.name)&&!['language.js','accents.js'].includes(f.name)?[join(dir,f.name)]:[])
 // Every text there is, with the files it is in
 function all(){
   const found=new Map(),add=f=>key=>{found.has(key)||found.set(key,new Set());found.get(key).add(f)}

@@ -1,7 +1,7 @@
 // Handwriting to typed text. The Mac app reads the words with what macOS has built in, see chromium/readtext.swift; nowhere
 // else is there anything to read with, and nothing is offered there. Nothing of this runs before it is asked for.
 import {parts,bounds,renderArea,textObj} from './render.js'
-import {canvas} from './files.js'
+import {canvas,encode} from './files.js'
 import {pack,points} from './pack.js'
 export const reads=()=>!!globalThis.sotoanMac?.readText
 const written=q=>q.kind==='stroke'&&!q.marker
@@ -17,7 +17,7 @@ export function rows(found){
   return out.map(r=>r.all.sort((a,b)=>a.x-b.x)).map(all=>({text:all.map(f=>f.text.trim()).join(' '),h:Math.max(...all.map(f=>f.h)),w:Math.max(...all.map(f=>f.x+f.w))-all[0].x}))
 }
 async function lookAt(picture){
-  const png=await new Promise((ok,no)=>picture.toBlob(b=>b?ok(b):no(Error('Không tạo được ảnh'))))
+  const png=await encode(picture)
   const r=await globalThis.sotoanMac.readText(await png.arrayBuffer());if(r.error)throw Error(r.error)
   const lines=rows(r.lines);return {lines,text:lines.map(l=>l.text).join('\n')}
 }

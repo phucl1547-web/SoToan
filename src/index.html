@@ -7,7 +7,8 @@
 <div id="tabs"><div class="lid"><button id="leaves" data-c="leaves" title="Các trang" aria-label="Các trang" aria-expanded="false" hidden><i data-i="panel-left"></i></button><div id="strip"></div><button id="openTab" data-c="openTab" title="Mở thêm sổ" aria-label="Mở thêm sổ"><i data-i="plus"></i></button>
 <button id="splitView" data-c="splitView" aria-label="Chia đôi màn hình" aria-pressed="false"><i data-i="columns-2"></i><span>Chia đôi</span></button><button id="swapSides" data-c="swapSides" hidden aria-label="Đổi hai bên"><i data-i="arrow-left-right"></i></button></div><div class="lid"><div id="title"><input aria-label="Tên sổ" maxlength="72" hidden><small id="status">Đang mở…</small></div><button id="shelves" data-c="shelf" title="Giá sách" aria-label="Giá sách"><i data-i="library"></i></button><button id="gear" data-c="setup" title="Cài đặt" aria-label="Cài đặt"><i data-i="settings"></i></button><button id="plain" data-c="plain"></button></div><i id="tabGap"></i><i id="lights"></i></div>
 <header><nav id="bar"></nav><div id="actions"></div></header>
-<div id="desk"><main><aside><div id="pagesTitle"><b>Trang</b><small id="count"></small><button id="plus" title="Thêm trang"><i data-i="plus"></i></button></div>
+<div id="labTabs" role="tablist" aria-label="Chuyển giữa thí nghiệm và sổ" hidden><button role="tab" data-l="faceLab"><i data-i="flask-conical"></i>Thí nghiệm</button><button role="tab" data-l="faceBook"><i data-i="pen"></i>Sổ</button></div>
+<div id="desk"><section id="lab" aria-label="Thí nghiệm" tabindex="-1" hidden><div id="labBar" role="toolbar" aria-label="Công cụ thí nghiệm"></div><div id="labList"></div><div id="labView"><canvas id="labStill" hidden></canvas><div id="labCover" hidden><b>Dự đoán trước đã</b><span>Ghi điều em nghĩ sẽ xảy ra vào sổ, rồi chọn “Thử”.</span></div><div id="labSay" role="status" hidden></div></div><div id="labFoot" hidden></div><i class="labCorner" aria-hidden="true"></i><button id="labPill" data-l="untuck"><i data-i="flask-conical"></i><span>Thí nghiệm</span></button></section><div id="labGrip" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Kéo để đổi độ rộng thí nghiệm" aria-valuemin="25" aria-valuemax="75" title="Kéo để đổi độ rộng, nhấn đúp để chia đều" hidden></div><main><aside><div id="pagesTitle"><b>Trang</b><small id="count"></small><button id="plus" title="Thêm trang"><i data-i="plus"></i></button></div>
 <div id="pages"></div><div id="pageBar"></div></aside>
 <section id="reference" aria-label="Tài liệu PDF" hidden>
 <div id="readerBar"></div><div id="searchBar" hidden></div><div id="slides" tabindex="0" aria-label="Các trang PDF"></div>
@@ -19,6 +20,7 @@
 <svg id="optics" width="0" height="0" aria-hidden="true"></svg><div id="tip" hidden></div>
 </div>
 </main><div id="divide" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Kéo để đổi độ rộng hai bên" title="Kéo để đổi độ rộng, nhấn đúp để chia đều, kéo sát mép để đóng một bên" hidden></div><div id="zone" hidden><span>Mở ở đây</span></div></div>
+<section id="calc" aria-label="Máy tính" tabindex="-1" hidden></section>
 <section id="shelf" aria-label="Giá sách" hidden></section>
 <div id="wheel" class="wheel" aria-hidden="true" hidden></div><div id="zoomer" class="wheel zoomer" aria-hidden="true" hidden></div>
 <section id="setup" role="dialog" aria-modal="true" aria-label="Cài đặt" hidden><div class="card"></div></section>

@@ -19,6 +19,7 @@ function features(out){
     const getDocument=o=>open({...o,WasmFactory,useWorkerFetch:false,isEvalSupported:false,useSystemFonts:true})
     export {getDocument,serve}`)
   fs.writeFileSync(join(out,'pdfReader.js'),`function pdfCore(){${core}\nreturn made}\n`+part('pdfReader',"export {getDocument} from './src/pdfremote.js'"))
+  feature('calculator',"export {createCalculator} from './src/calc/engine.js';export {face} from './src/calc/face.js';export {paint} from './src/calc/lcd.js'")
   feature('pdfWriter', "export {PDFDocument,rgb,BlendMode} from 'pdf-lib'")
 }
 function licences(out){

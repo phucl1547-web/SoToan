@@ -11,11 +11,12 @@ function room(){
   return {left:b.left,top:b.top,right:b.left+(e.clientWidth||b.width),bottom:b.top+(e.clientHeight||b.height)}
 }
 function bars(r){
-  if(document.body.classList.contains('readOnly'))return []
-  const list=all(simple()?'#float .strip,#mini,#tabs .lid':'#zoom,#mini').filter(e=>e.offsetWidth&&e.offsetHeight).map(e=>e.getBoundingClientRect())
+  const read=document.body.classList.contains('readOnly'),aside=document.body.dataset.lab==='side'
+  // A simulation that was put away waits in a corner too
+  const list=all('#lab[data-as=tucked]'+(read?'':simple()?',#float .strip,#mini,#tabs .lid':',#zoom,#mini')).filter(e=>e.offsetWidth&&e.offsetHeight).map(e=>e.getBoundingClientRect())
   // The panel of the tool changes with every tool. The clock keeps clear of the widest, so as not to jump
-  if(!simple()&&dock.offsetWidth){
-    const s=document.body.style,h=dock.offsetParent.getBoundingClientRect(),l=h.left+(parseFloat(s.getPropertyValue('--free-l'))||0),e=h.right-(parseFloat(s.getPropertyValue('--free-r'))||0),mid=(l+e)/2,half=Math.min(350,(e-l)/2)
+  if(!read&&!simple()&&dock.offsetWidth){
+    const s=document.body.style,h=dock.offsetParent.getBoundingClientRect(),l=h.left+(aside?0:parseFloat(s.getPropertyValue('--free-l'))||0),e=h.right-(aside?0:parseFloat(s.getPropertyValue('--free-r'))||0),mid=(l+e)/2,half=Math.min(350,(e-l)/2)
     list.push({left:mid-half,right:mid+half,top:r.bottom-70,bottom:r.bottom,width:half*2,height:70})
   }
   return list
@@ -44,7 +45,7 @@ export function watch(el,where,settle){
   const again=()=>{frame||=requestAnimationFrame(()=>{frame=0;seat(where())});clearTimeout(later);later=setTimeout(()=>seat(where()),540)}
   const sizes=new ResizeObserver(again),changes=new MutationObserver(again)
   for(const e of [stage,$('#slides'),$('#zoom'),el])if(e)sizes.observe(e)
-  changes.observe(document.body,{attributeFilter:['class']});changes.observe($('#float'),{attributeFilter:['data-side','data-spot']});changes.observe($('#mini'),{attributeFilter:['hidden']})
+  changes.observe(document.body,{attributeFilter:['class','data-lab','data-labside']});changes.observe($('#float'),{attributeFilter:['data-side','data-spot']});changes.observe($('#mini'),{attributeFilter:['hidden']})
   stop=()=>{off.abort();sizes.disconnect();changes.disconnect();cancelAnimationFrame(frame);frame=0;clearTimeout(later)}
   const nearest=(x,y)=>{const r=room();return (y<(r.top+r.bottom)/2?'t':'b')+(x<(r.left+r.right)/2?'l':'r')}
   el.addEventListener('pointerdown',e=>{if(!e.button&&!pull)pull={id:e.pointerId,x:e.clientX,y:e.clientY}},o)
