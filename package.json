@@ -12,7 +12,7 @@
     "zip:mac": "node build.cjs && node build-mac.cjs --zip",
     "test": "node tools/lint.cjs && node tests/run.cjs",
     "test:unit": "node tests/run.cjs --unit",
-    "test:chromium": "node chromium/clip.test.cjs && node chromium/backup.test.cjs && node chromium/readtext.test.cjs && node chromium/app.test.cjs",
+    "test:chromium": "node chromium/clip.test.cjs && node chromium/session.test.cjs && node chromium/lab.test.cjs && node chromium/backup.test.cjs && node chromium/readtext.test.cjs && node chromium/app.test.cjs",
     "test:panes": "node tests/browser/panes.test.cjs && node tests/browser/panes.test.cjs drift",
     "test:build": "node tests/unit/build-target.test.cjs",
     "test:mac-zip": "node tests/mac-zip.test.cjs"

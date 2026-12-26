@@ -57,3 +57,11 @@ test('days in a row forgive one missed day, and the calendar can be left out',{w
   for(const [back,n] of [[[0,1,2],3],[[1,2],2],[[2,3],2],[[3,4],0],[[0,2,3],3],[[0,2,4,5],4],[[0,3,4],1]]){await set(back);assert.equal(await says(),n,JSON.stringify(back))}
   await p.keyboard.press('Escape');await run('setup');await run('cat-general');await p.click('#setup [data-c=days]');await run('setupClose');await run('shelf');await wait(300);assert.equal(await p.locator('.days').count(),0)
 })
+for(const simple of [false,true])test('a simulation beside the page leaves room for the pens and the clock: '+(simple?'simple':'full')+' view',{width:1280,height:800,prepare:()=>{try{localStorage.getItem('so-toan:theme:v1')||localStorage.setItem('so-toan:theme:v1','{"id":"sea","own":{},"gifts":["clock"]}')}catch{}}},async({p,run,wait,box})=>{
+  if(simple){await run('plain');await wait(900)}
+  await run('pen');await p.click('#clock');await p.click('[data-c=clock-start]');await run('lab');await p.waitForSelector('.labCard');await wait(900)
+  const inside=async(q,why)=>{const a=await box(q),m=await box('main');assert(a.x>=m.x&&a.x+a.width<=m.x+m.width+1&&a.y+a.height<=m.y+m.height+1,why+JSON.stringify([a,m]))},apart=async(q,r)=>{const a=await box(q),b=await box(r);assert(a.x>=b.x+b.width||a.x+a.width<=b.x||a.y>=b.y+b.height||a.y+a.height<=b.y,q+' over '+r)}
+  await inside('#clock','clock');if(simple)await apart('#clock','#float .strip');else{await inside('#dock','pens');await apart('#dock','#zoom');await apart('#clock','#dock');await apart('#clock','#zoom')}
+  // Put away it waits in the corner of the clock
+  await p.locator('.labCard button').first().click();await p.waitForSelector('#labBar [data-l=picture]:not(:disabled)',{timeout:20000});await p.click('#labBar [data-l=tuck]');await wait(900);await apart('#clock','#lab')
+})
