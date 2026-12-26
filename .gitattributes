@@ -1,3 +1,5 @@
 # macOS cần xuống dòng kiểu Unix
 *.sh text eol=lf
 *.plist text eol=lf
+# Gói mô phỏng được so từng byte khi đóng gói, không đổi cách xuống dòng
+app/labs/** -text -diff

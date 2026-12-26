@@ -122,7 +122,7 @@ Sau khi chạy `npm run build:web`, mở `app/index.html` bằng Chrome hoặc E
 
 ### Dựng Phòng thí nghiệm
 
-Các gói mô phỏng không nằm trong kho mã. Chưa dựng thì ứng dụng vẫn chạy bình thường, chỉ thiếu thí nghiệm. Cần Git, mạng, Edge và khoảng 6 GB trống cho lần đầu.
+Các gói mô phỏng đã dựng nằm sẵn trong `app/labs`, tải mã về và dựng ứng dụng là dùng được ngay. Chỉ cần dựng lại khi sửa mô phỏng, và khi đó cần Git, mạng, Edge và khoảng 6 GB trống cho lần đầu.
 
 ```sh
 npm ci
