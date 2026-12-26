@@ -3,6 +3,7 @@
 import {catalogue,openLab} from './host.js'
 import {png,readings} from './protocol.js'
 import {card,table,graph,number} from './cards.js'
+import {encode} from '../encode.js'
 const key='so-toan:labs:v1',named={Lý:'Vật lí',Hóa:'Hóa học',Sinh:'Sinh học',Đất:'Trái Đất và vũ trụ',Toán:'Toán'},subjects=Object.keys(named)
 // The list names its topics in Vietnamese; the build puts the English on the right side
 const topicNames={'Cơ học, dao động và năng lượng':'Cơ học, dao động và năng lượng','Nguyên tử, hạt nhân và lượng tử':'Nguyên tử, hạt nhân và lượng tử','Điện và từ':'Điện và từ','Hóa học và cấu tạo vật chất':'Hóa học và cấu tạo vật chất','Đại số, hàm số và hình học':'Đại số, hàm số và hình học','Sinh học, môi trường và thiên văn':'Sinh học, môi trường và thiên văn','Sóng, ánh sáng và cảm nhận':'Sóng, ánh sáng và cảm nhận','Số học và phân số':'Số học và phân số','Chất lưu, nhiệt và trạng thái vật chất':'Chất lưu, nhiệt và trạng thái vật chất','Tỉ lệ, dữ liệu và xác suất':'Tỉ lệ, dữ liệu và xác suất'},topicName=t=>topicNames[t]||t||''
@@ -180,7 +181,7 @@ export function labs({btn,ico,update,toast,escape,job,put,taken,covered,laidOut}
     if(what==='draw')return draw()
     if(what==='note'){const r=await read();if(!r.length)return toast('Màn này không có số để ghi. Hãy chọn một màn khác hoặc chèn hình.');rows.push(r);paint();$('.labTable')?.scrollTo(0,1e6);return}
     if(what==='picture')return carry(async sure=>{const state=await lab.ask('snapshot'),read_=info.reads?await read():[],p=png(await lab.ask('picture',{},15000));sure();await put.put({image:p.bytes,card:card(sim,state,read_,info.version)},sure,'Đã chèn hình vào sổ.')})
-    if(what==='done')return carry(async sure=>{const s=still,c=$('#labStill'),blob=await new Promise(r=>c.toBlob(r,'image/png'));await put.put({image:new Uint8Array(await blob.arrayBuffer()),card:card(sim,s.state,s.read,info.version)},sure,'Đã chèn hình và nét viết vào sổ.');leave()})
+    if(what==='done')return carry(async sure=>{const s=still,c=$('#labStill'),blob=await encode(c);await put.put({image:new Uint8Array(await blob.arrayBuffer()),card:card(sim,s.state,s.read,info.version)},sure,'Đã chèn hình và nét viết vào sổ.');leave()})
     if(what==='table')return carry(sure=>put.put({tex:table(told())},sure,'Đã chèn bảng số liệu.'))
     if(what==='curve')return carry(async sure=>{const g=graph(sim.curve,rows);await put.put({graph:g},sure,'Đã vẽ '+g.expr.split(';').length+' đường từ số liệu.')})
     if(what==='stepTitle')return carry(sure=>put.put({text:['','Dự đoán','Kết quả','Giải thích'][step]+' · '+sim.title},sure,'Đã ghi tiêu đề.'))

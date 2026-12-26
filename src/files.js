@@ -6,6 +6,7 @@ import {pack,unpack} from './pack.js'
 import {clean} from './covers.js'
 import {grounds} from './ground.js'
 import {runs,prime} from './runs.js'
+import {encode} from './encode.js'
 
 // Share one load across previews and repeated clicks. A failed load can be retried.
 const loading=new Map()
@@ -21,7 +22,7 @@ function feature(name){
 }
 export const uid=()=>crypto.randomUUID()
 export const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:Math.round(w),height:Math.round(h)})
-export const encode=(c,type='image/png',quality=.94)=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('Không tạo được ảnh')),type,quality))
+export {encode}
 export function download(blob,name){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name.replace(/[<>:"/\\|?*]/g,'-');a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),60000)
