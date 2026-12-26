@@ -229,6 +229,12 @@ VIẾT
   chuyển cả nhóm, kéo nút tròn để đổi cỡ, hoặc đổi màu, nhân đôi, xóa. Đổi màu cả
   nhóm không đụng tới nét tô sáng. Nhấn vào một đối tượng để chọn riêng nó, nhấn
   chỗ trống để bỏ chọn. Mỗi lần chỉ khoanh được trong một trang.
+• Làm đẹp chữ → Giữ nét của tôi. Khoanh cả chữ và dấu, chỉnh độ dày và mức làm đẹp.
+  Bật riêng từng mục để căn dòng, giảm độ nghiêng, chỉnh cỡ, khoảng cách hoặc làm mượt.
+  Nhấn Nét gốc và Sau khi chỉnh để so sánh rồi nhấn Áp dụng. Đóng cửa sổ để hủy.
+  Với công thức có phân số hoặc số mũ, nên thử chỉ bật Mượt nét.
+  Để lấy lại nét ban đầu, khoanh phần đã chỉnh rồi nhấn Khôi phục nét gốc.
+  Khi tẩy một phần nét, phần còn lại không giữ bản gốc. Dùng Ctrl+Z để hoàn tác lần tẩy.
 • Chuyển sang trang khác: kéo phần đang chọn qua mép trang rồi thả. Trang sắp nhận có
   viền xanh; phần lớn hình nằm ở trang nào thì vào trang đó, thả giữa hai trang cũng
   không bị cắt. Kéo tới sát mép trên hoặc dưới màn hình thì các trang tự cuộn.

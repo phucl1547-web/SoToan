@@ -1,0 +1,71 @@
+const {test,assert}=require('../lib/app.cjs')
+
+async function sample({p,run,box,drag},board=false){
+  if(board){
+    await run('newBoard');await p.fill('#name','Handwriting');await p.click('#ok')
+    await p.waitForFunction(()=>document.body.classList.contains('board'))
+  }else await run('add')
+  const paper=await box('#live'),x=Math.min(180,paper.width*.22)
+  const path=(...a)=>drag(...a.map(([u,v])=>[x+u,175+v]),{on:'#live',steps:4})
+  await run('pen')
+  for(const [u,v] of [[0,0],[55,9],[126,-4]])await path([u+25,v],[u+6,v+3],[u,v+28],[u+9,v+42],[u+28,v+34],[u+25,v])
+  const select=async()=>{await run('select');await path([-28,-38],[192,-38],[192,85],[-28,85],[-28,-36])}
+  return {select,path}
+}
+const saved=async({books,ready,wait},board=false)=>{
+  await wait(470);await ready()
+  const b=(await books()).find(b=>!!b.pages[0].board===board)
+  return b.pages[b.index].objs
+}
+const range=(p,id,value)=>p.locator('#hand-'+id).evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))},value)
+test('preview, cancel, apply, undo and restore after reload',async a=>{
+  const {p,run,click,ready,wait}=a,{select,path}=await sample(a)
+  await run('marker');await path([-8,10],[165,15])
+  const first=await saved(a)
+  assert.equal(first.length,4)
+  await select();await click('beautify')
+  await p.waitForFunction(()=>document.querySelector('#handPreview')?.width>300)
+  const picture=()=>p.locator('#handPreview').evaluate(c=>c.toDataURL())
+  const after=await picture()
+  await p.click('#showRaw');await wait(80);assert.notEqual(await picture(),after)
+  await p.click('#showResult');await wait(80);assert.equal(await picture(),after)
+  if(process.env.HAND_PREVIEW)await p.locator('dialog').screenshot({path:process.env.HAND_PREVIEW})
+  await p.keyboard.press('Escape');assert.deepEqual(await saved(a),first)
+  await click('beautify')
+  await range(p,'width',130)
+  await p.click('#ok')
+  const polished=await saved(a)
+  assert.deepEqual(polished[3],first[3])
+  assert.notDeepEqual(polished[1].pts,first[1].pts)
+  for(let i=0;i<3;i++){
+    assert.deepEqual(polished[i].inkSource.pts,first[i].pts)
+    assert.equal(polished[i].size,first[i].size*1.3)
+    assert.deepEqual(polished[i].pts.map(q=>q[2]),first[i].pts.map(q=>q[2]))
+  }
+  await run('undo');assert.deepEqual(await saved(a),first)
+  await run('redo');assert.deepEqual(await saved(a),polished)
+  await p.reload();await ready();await select()
+  await click('beautify');await p.click('#handReset');await p.click('#ok')
+  const again=await saved(a)
+  assert.deepEqual(again[1].inkSource.pts,first[1].pts)
+  assert.deepEqual(again[1].pts,polished[1].pts)
+  await click('originalInk');assert.deepEqual(await saved(a),first)
+})
+test('board retains packed strokes and restores the original width',async a=>{
+  const {p,click}=a,{select}=await sample(a,true)
+  await select();await click('beautify')
+  await range(p,'width',150);await p.click('#ok')
+  const edited=await saved(a,true)
+  assert(edited.length===3&&edited.every(o=>o.q&&o.inkSource))
+  const [file]=await Promise.all([p.waitForEvent('download'),a.run('backup')])
+  const bytes=require('fs').readFileSync(await file.path())
+  await click('originalInk')
+  const restored=await saved(a,true)
+  assert(restored.every((o,i)=>o.q&&!o.inkSource&&o.size===edited[i].inkSource.size))
+  await a.choose('import','ink.sotoan',bytes,'application/octet-stream')
+  await a.wait(750);await a.ready()
+  const boards=(await a.books()).filter(b=>b.pages[0].board)
+  assert.equal(boards.length,2)
+  const imported=boards.map(b=>b.pages[0].objs).find(os=>os[0]?.inkSource)
+  assert.deepEqual(imported.map(o=>o.inkSource),edited.map(o=>o.inkSource))
+})

@@ -7,6 +7,7 @@ import {still as calm} from '../motion.js'
 import {wide} from '../orient.js'
 import {hardness} from '../pencil.js'
 import {readable,reads} from '../readtext.js'
+import {handwritten} from '../beautify.js'
 import {ink,parts,spacing} from '../render.js'
 import {smooth} from '../smooth.js'
 import {averaging,preprocessors,ranges,recommended,stabilize} from '../stabilizer.js'
@@ -55,6 +56,8 @@ export function controls(){
     if(offer(o))html+=btn('join','triangle','Tạo hình',true)
     if(['formula','graph','text'].includes(o.kind))html+=btn('edit','pen-line','Sửa',true)
     if(o.lab&&hasLab)html+=btn('labOpen','flask-conical','Mở lại thí nghiệm',true)
+    if(parts(o).some(handwritten))html+=btn('beautify','feather','Làm đẹp chữ',true)
+    if(parts(o).some(q=>q.inkSource))html+=btn('originalInk','rotate-ccw','Khôi phục nét gốc',true)
     if(reads()&&readable(o))html+=btn('toText','type','Chuyển thành chữ',true)
     if(o.kind==='group')html+=`<small>Đã chọn ${o.items.length}</small>`
     const tinted=paintable(o),strokes=stylable(o)

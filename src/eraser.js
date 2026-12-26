@@ -49,6 +49,8 @@ function remains({o,closed},c,gone){
       for(let k=1;k<=m;k++)line.push(c.at(i-1+mix(t0,t1,k/m)))
     }
     const r={...rest,pts:line}
+    // Restoring a fragment must never bring back the part that was erased.
+    delete r.inkSource
     if(run){const i=Math.floor(a);r.phase=(o.phase||0)+run[i]+(a>i?(run[i+1]-run[i])*(a-i):0)}
     if(o.tip){
       // Arrowheads stay with their end

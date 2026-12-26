@@ -82,6 +82,23 @@ body.stacked #dock{bottom:12px}body.stacked #zoom{bottom:76px;right:8px}
 #pop .book{max-width:280px}#pop .book span{overflow:hidden;text-overflow:ellipsis}
 dialog{border:none;color:var(--fg);background:var(--panel);border-radius:20px;box-shadow:var(--shadow);padding:22px;width:min(460px,95vw)}
 dialog::backdrop{background:#102f4140;backdrop-filter:blur(2px)}
+dialog.polish{width:min(540px,95vw);max-height:95dvh;overflow:auto;padding:20px}
+.polish #heading{margin-bottom:10px}
+#handwriting .compare{display:flex;background:var(--hover);padding:3px;border-radius:11px}
+#body .compare button{flex:1;margin:0;background:none;color:var(--muted);border-radius:9px}
+#body .compare [aria-pressed=true]{color:var(--green);font-weight:600;background:var(--panel);box-shadow:0 1px 4px #192e3c20}
+#handPreview{display:block;width:100%;height:clamp(96px,21dvh,190px);border-radius:12px;outline:1px solid var(--border);margin:12px 0 16px}
+#handwriting .tune{display:grid;grid-template-columns:1fr auto;align-items:center;margin:6px 0 0;color:var(--fg);font-weight:600}
+#handwriting output{color:var(--green);font-variant-numeric:tabular-nums}
+#body #handwriting input[type=range]{grid-column:1 / -1;height:28px;padding:0;border:none;margin:0;touch-action:none;accent-color:var(--green)}
+#handwriting .adjustments{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+#handwriting .adjustments label{display:flex;align-items:center;justify-content:center;flex:1 0 28%;gap:7px;margin:0;padding:9px 8px;border-radius:9px;color:var(--muted);background:var(--hover);cursor:pointer;white-space:nowrap}
+#handwriting .adjustments label:has(:checked){color:var(--green);background:var(--light)}
+#handwriting input[type=checkbox]{margin:0;width:16px;height:16px;accent-color:var(--green)}
+#handwriting .handFoot{display:flex;align-items:center;gap:16px;justify-content:space-between;color:var(--muted);line-height:1.45}
+#body #handReset{margin:0;flex:none;color:var(--fg)}
+.polish #ok{margin-top:6px}
+@media(max-width:480px){dialog.polish{padding:14px}#handwriting .adjustments label{font-size:12px;padding:8px}}
 #heading{justify-content:space-between;margin-bottom:14px}h2{font-size:19px;margin:0}
 #body label{display:block;margin:10px 0 6px;color:var(--muted);font-size:13px}
 #body input:not([type=checkbox]),textarea,select{border:1px solid var(--border);outline-color:var(--green);border-radius:9px;padding:10px;width:100%;font-size:15px;user-select:text}textarea{min-height:80px;resize:vertical}

@@ -65,6 +65,10 @@ export function bounds(o){
 export function transform(o,from,dx,dy,k=1,x0=0,y0=0,thick=1){
   if(o.kind==='group'){o.items.forEach((q,i)=>transform(q,from.items[i],dx,dy,k,x0,y0,thick));return}
   const X=x=>x0+(x-x0)*k+dx,Y=y=>y0+(y-y0)*k+dy
+  if(from.inkSource){
+    const src=from.inkSource
+    o.inkSource={...src,size:src.size*thick,pts:src.pts.map(([x,y,p])=>[X(x),Y(y),p])}
+  }
   if(o.kind==='stroke'&&!o.q){o.pts=from.pts.map(([x,y,p])=>[X(x),Y(y),p]);o.size=from.size*(from.marker?k:thick)}
   else{
     o.x=X(from.x);o.y=Y(from.y);o.w=from.w*k;o.h=from.h*k
@@ -81,6 +85,7 @@ export function turn(o,from,a,u,v){
     const pts=points(from).map(([x,y,p])=>[...go([x,y]),p])
     if(from.q){const {q,x,y,w,h,...rest}=from;Object.assign(o,pack({...rest,pts}))}
     else o.pts=pts
+    if(from.inkSource)o.inkSource={...from.inkSource,pts:from.inkSource.pts.map(([x,y,p])=>[...go([x,y]),p])}
     return
   }
   const [cx,cy]=go(middle(from))

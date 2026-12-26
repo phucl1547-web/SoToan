@@ -31,6 +31,7 @@ import {newBook,openShelf,shelfCommand} from './library.js'
 import {lab} from './lab.js'
 import {reckoner} from './calc.js'
 import {chooseFigure,editor,figureMenu,shapeMenu,toText} from './inserts.js'
+import {polishWriting,restoreWriting} from './polish.js'
 import {chooseBesidePdf,chooseMore,newBeside,notePage,notesItem,pdfBeside,quickSplit,reader,swapSides,toggleReading} from './reading.js'
 import {job,ours,pick,readPdf,whileReading} from './opening.js'
 import {exportBoard,exportPdfDialog,searchBookPdf} from './exporting.js'
@@ -199,6 +200,8 @@ export async function command(id,el){
       popup(el,'<strong>Dựng điểm & đường</strong><div class="aux-grid">'+Object.entries(commands).map(([k,[n]])=>btn('aux-'+k,'triangle',n,true)).join('')+'</div><hr><strong>Ký hiệu & thiết diện</strong><div class="aux-grid">'+Object.entries(decorCommands).map(([k,[n]])=>btn('dec-'+k,'pen-line',n,true)).join('')+'</div><hr>'+btn('geoNames','type','Đổi tên các điểm',true)+(selected.aux.length?btn('undoAux','undo-2','Bỏ bước dựng cuối',true):'')+(selected.decor?.length?btn('undoDecor','trash-2','Bỏ ký hiệu / thiết diện cuối',true):''));break
     case 'edit':editor(selected.kind,selected);break
     case 'toText':toText();break
+    case 'beautify':polishWriting();break
+    case 'originalInk':restoreWriting();break
     case 'upright':if(book.upright)delete book.upright;else book.upright=true;controls();dirty(false);toast(book.upright?'Chỉ cuộn lên xuống':'Cuộn được mọi hướng',1800);break
     case 'fit':magnify(1);if(!board())centreAcross();break
     case 'plus':case 'minus':magnify(zoom*(id==='plus'?1.2:1/1.2));break

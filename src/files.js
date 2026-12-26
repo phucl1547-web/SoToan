@@ -356,6 +356,13 @@ export function checked(o,strict=false){
   // What a picture says about the experiment it came from: only what is understood stays, the picture always does
   if(o.lab!==undefined){const l=o.kind==='image'?labCard(o.lab):null;if(l)o.lab=l;else delete o.lab}
   if(o.even!==undefined&&o.even!==true)delete o.even
+  if(o.inkSource!==undefined){
+    const s=o.inkSource
+    if(o.kind==='stroke'&&valid(s?.size)&&Array.isArray(s.pts)&&s.pts.length&&s.pts.length===o.pts?.length&&
+      s.pts.every(p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite)&&p[2]>=0&&p[2]<=3))
+      o.inkSource={size:s.size,pts:s.pts,...typeof s.smooth==='boolean'&&{smooth:s.smooth},...typeof s.crisp==='boolean'&&{crisp:s.crisp}}
+    else delete o.inkSource
+  }
   return o
 }
 export async function restore(file){
