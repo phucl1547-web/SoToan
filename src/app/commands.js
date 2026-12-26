@@ -29,6 +29,7 @@ import {controls,flip,paperMenu,recolor,restyle} from './controls.js'
 import {turnBook,turnPages} from './turning.js'
 import {newBook,openShelf,shelfCommand} from './library.js'
 import {lab} from './lab.js'
+import {reckoner} from './calc.js'
 import {chooseFigure,editor,figureMenu,shapeMenu,toText} from './inserts.js'
 import {chooseBesidePdf,chooseMore,newBeside,notePage,notesItem,pdfBeside,quickSplit,reader,swapSides,toggleReading} from './reading.js'
 import {job,ours,pick,readPdf,whileReading} from './opening.js'
@@ -49,6 +50,7 @@ export async function command(id,el){
   if(studying()&&elsewhere.test(id))return stay()
   if(id.startsWith('cat-'))return Object.hasOwn(cats,id.slice(4))&&openSetup(id.slice(4))
   if(id==='setupClose')return closeSetup()
+  if(id==='calc')return reckoner.show()
   if(id==='splitView')return quickSplit()
   if(id==='swapSides')return swapSides()
   if(id==='besidePdf')return chooseBesidePdf()

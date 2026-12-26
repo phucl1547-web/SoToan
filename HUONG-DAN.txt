@@ -353,6 +353,25 @@ DỰNG HÌNH
 • Công thức → nhập LaTeX, ví dụ \frac{-b\pm\sqrt{b^2-4ac}}{2a}.
   Dùng Chọn → Sửa để đổi nội dung văn bản, đồ thị hoặc công thức.
 
+MÁY TÍNH
+• Nhấn Máy tính trên thanh công cụ, trong giao diện đơn giản thì ở nút …. Phím nằm đúng chỗ như
+  máy tính khoa học học sinh hay dùng, bấm giống máy thật: SHIFT cho chữ vàng, ALPHA cho chữ đỏ.
+• Kéo thanh trên cùng để dời, kéo góc dưới bên phải để phóng to cho cả lớp nhìn rõ.
+• Hàng phím đã bấm hiện dưới máy tính, ví dụ SHIFT sin (sin⁻¹) 1 ) =. Nút ▶ bấm lại từng phím thật
+  chậm, phím nào bấm thì phím đó sáng lên. Bấm một phím bất kỳ để dừng. Nút bàn phím ở thanh trên
+  cùng ẩn hoặc hiện hàng này.
+• Chèn vào sổ: nút mũi tên đưa phép tính cùng kết quả vào trang, sửa lại được như công thức. Với
+  nghiệm phương trình và bảng giá trị, nút này chèn hình màn hình máy tính lúc đó. Nút
+  hình ảnh cạnh ▶ đưa cả hàng phím vào trang để học sinh chép cách bấm.
+• Gõ bằng bàn phím máy tính cũng được khi vừa chạm vào máy tính: số, + − * /, ngoặc, Enter là =,
+  Backspace là DEL, Esc là AC. Chạm vào trang giấy thì bàn phím lại dùng cho sổ.
+• Máy tính nhớ kết quả, biến nhớ và chỗ đang đứng cho lần mở sau. MENU chọn phương thức như
+  phương trình, bất phương trình, bảng giá trị. SHIFT 9 để đặt lại từ đầu.
+• Đổi bảng chọn của máy tính sang tiếng Việt: SHIFT, MENU, ▲, 1, rồi 2. Muốn về tiếng Anh thì
+  bấm lại như vậy và chọn 1.
+• Khi kết quả dài quá màn hình thì có dấu ▸, nhấn ◀ ▶ để xem hết. Máy tính này để dạy và tự học,
+  đi thi vẫn phải dùng máy thật được phép mang vào phòng thi.
+
 PHÒNG THÍ NGHIỆM
 • Nhấn Thí nghiệm (biểu tượng bình tam giác), trong giao diện đơn giản thì ở nút …. Tìm theo
   tên, không cần gõ dấu, hoặc lọc theo môn và chủ đề. Nhấn ngôi sao để giữ bài hay dùng

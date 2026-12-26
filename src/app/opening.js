@@ -115,7 +115,7 @@ async function pasteObjects(text){
   insert(ready.length>1?{kind:'group',items:ready}:ready[0])
 }
 // What concerns the tabs and the shelf is done by the window that has them
-export const ours=/^(open|tab|shut|cat)-|^(lab|openTab|splitView|swapSides|shelf|new|newBoard|import|rename|setup|settings|theme|dress|steady|force)$/
+export const ours=/^(open|tab|shut|cat)-|^(lab|calc|openTab|splitView|swapSides|shelf|new|newBoard|import|rename|setup|settings|theme|dress|steady|force)$/
 export const whileReading=/^(open|tab|shut|bk|clock)-|^(clock|openTab|reopen|new|newBoard|shelf|theme|setup|plain|dress|force|sound|rename|help|settings|steady|melt|grow|mini|ahead|session|days|pressure|touch|straight|scratch|merging|penAfter|waveBack|zoomDial|dialing|tapping|catch|predict|fast|smooth|import|backup|pan)$/
 
 // What this module waits for

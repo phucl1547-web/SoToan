@@ -10,7 +10,7 @@ import {encode} from './encode.js'
 
 // Share one load across previews and repeated clicks. A failed load can be retried.
 const loading=new Map()
-function feature(name){
+export function feature(name){
   if(!loading.has(name))loading.set(name,new Promise((ok,no)=>{
     const script=document.createElement('script')
     script.src=name+'.js'

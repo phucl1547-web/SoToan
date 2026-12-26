@@ -46,6 +46,12 @@ Nhấn **Thí nghiệm** để mở một mô phỏng cạnh trang viết, chạ
 
 Có 184 mô phỏng. 131 bài dựng từ mã nguồn mở của [PhET Interactive Simulations](https://phet.colorado.edu), University of Colorado Boulder, và đã được sửa đổi cho Sổ Toán. 53 bài còn lại (`labs/own`) viết riêng cho Sổ Toán, thay các bản Java và Flash cũ của PhET không còn chạy được hoặc bù chức năng mà bản mới bỏ đi. PhET không bảo trợ hay xác nhận ứng dụng này. Phần lớn theo GPL-3.0, một số theo MIT. Tệp `app/labs/LICENSES.txt` ghi commit nguồn và giấy phép của từng bài.
 
+## Máy tính khoa học
+
+Nhấn **Máy tính** để mở một máy tính khoa học nổi trên trang, phím nằm đúng vị trí như loại máy học sinh trung học ở Việt Nam hay dùng. Phân số, căn và tích phân hiện như trong sách, kết quả giữ dạng phân số hoặc căn. **MENU** có phương trình, hệ phương trình, bất phương trình, bảng giá trị, số phức, thống kê, ma trận và véc-tơ.
+
+Các phím vừa bấm hiện thành hàng bên dưới. Nhấn ▶ để máy bấm lại từng phím thật chậm cho cả lớp theo dõi, hoặc chèn hàng phím và phép tính vào trang viết. Máy tính này viết riêng cho Sổ Toán để dạy và tự học, không phải sản phẩm của hãng sản xuất máy tính nào.
+
 ## Chèn chỗ trống giữa hai dòng
 
 Chọn **Giãn dòng** rồi kéo xuống giữa hai dòng để viết thêm, hoặc kéo lên để thu khoảng trống. Trên màn hình cảm ứng, bạn có thể tách hoặc chụm hai ngón trong chế độ này. Quan sát phần tô màu rồi thả để áp dụng. **Esc** hủy khi đang kéo. Sau khi thả, dùng **Ctrl + Z** trên Windows hoặc **⌘ Z** trên Mac để hoàn tác.

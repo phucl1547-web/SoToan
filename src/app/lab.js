@@ -33,7 +33,7 @@ export async function putLab(w,sure=()=>{}){
   if(reader.only)throw Error('PDF này chỉ để đọc. Nhấn Viết lên PDF trước khi chèn')
   await bring(pg())
   if(w.image){
-    const img=F.add(new Blob([w.image],{type:'image/png'})),im=await F.load(img),k=Math.min(600/im.width,pg().h*.42/im.height,1),card=cleanLab(w.card);sure()
+    const img=F.add(new Blob([w.image],{type:'image/png'})),im=await F.load(img),k=Math.min(600/im.width,pg().h*.42/im.height,w.scale||1),card=cleanLab(w.card);sure()
     freeSpot(k*im.width,k*im.height);place({kind:'image',img,color,w:k*im.width,h:k*im.height,...card&&{lab:card}})
   }else if(w.tex){
     const o={kind:'formula',expr:w.tex,color,...await F.formulaImage(await F.formula(w.tex,color))};sure();freeSpot(o.w,o.h);place(o)
@@ -42,11 +42,12 @@ export async function putLab(w,sure=()=>{}){
     place({kind:'graph',expr,color,range:Math.max(...x.map(Math.abs)),xmin:x[0],xmax:x[1],...y&&{ymin:y[0],ymax:y[1]},details:false,w:560,h:390})
   }else if(w.text){const o=textObj(w.text,0,0,24,color,true);freeSpot(o.w,o.h);place(o)}
 }
+// Where the laboratory and the calculator put things: the half in use, whichever window it belongs to
+export const into={
+  where:()=>halves.active?{half:halves.id}:{id:book.id,page:pg()},
+  same:t=>t.half?halves.active&&halves.id===t.half:!halves.active&&book.id===t.id&&pg()===t.page,
+  put:async(w,sure,said)=>{if(halves.active){sure();halves.tell({put:w,said});return}await putLab(w,sure);toast(said,1600)},
+  menu(at,html,act){popup(at,html);for(const b of all('#pop [data-l]'))b.onclick=()=>{close();act(b.dataset.l).catch(sorry)}}
+}
 export const lab=pane?{open:false,arrange(){},show(){}}:labs({btn,ico,update,toast,escape,job,calm,taken:()=>halves.on||!!book&&reader.active(),covered:()=>!shelfEl.hidden,
-  laidOut(){if(simple()&&book&&seat)float.seat()},
-  put:{
-    where:()=>halves.active?{half:halves.id}:{id:book.id,page:pg()},
-    same:t=>t.half?halves.active&&halves.id===t.half:!halves.active&&book.id===t.id&&pg()===t.page,
-    put:async(w,sure,said)=>{if(halves.active){sure();halves.tell({put:w,said});return}await putLab(w,sure);toast(said,1600)},
-    menu(at,html,act){popup(at,html);for(const b of all('#pop [data-l]'))b.onclick=()=>{close();act(b.dataset.l).catch(sorry)}}
-  }})
+  laidOut(){if(simple()&&book&&seat)float.seat()},put:into})

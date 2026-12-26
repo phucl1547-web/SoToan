@@ -6,7 +6,7 @@ const key='so-toan:simple:v1',sides=['top','bottom','left','right'],spots=['star
 export const looks={glass:'Kính lỏng',solid:'Đặc',case:'Hộp bút'},stuffs={canvas:'Vải bố',denim:'Denim',leather:'Da',tin:'Hộp thiếc'},heights={small:['Nhỏ',36],medium:['Vừa',42],large:['Lớn',50]}
 export const dyes=['#2f6b5e','#2f5d93','#8a4f9e','#c04a63','#cf6a34','#d6a53a','#5b4636','#3a434b']
 // The tools the bar may hold, in the order they stand in, by group
-export const kits=[['pan','select'],['pen','marker','erase','line','space','laser','tape'],['shapes','graph','formula','text','img','lab','marks','upright','clearPage']]
+export const kits=[['pan','select'],['pen','marker','erase','line','space','laser','tape'],['shapes','graph','formula','text','img','calc','lab','marks','upright','clearPage']]
 const usual=['pan','select','pen','marker','erase','line','marks','upright']
 export function recall(){
   const at={on:false,side:'left',spot:'middle',look:'glass',clear:70,size:'medium',stuff:'canvas',dye:dyes[0],tools:usual}
