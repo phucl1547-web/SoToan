@@ -2,18 +2,18 @@
 // page of settings belongs to the pen (main.js), the floating bar (float.js) or the colours (theme.js).
 export const appKey='so-toan:app:v1'
 // All that can stand in the bar of the full view, by group. What is not there is found under the three dots
-export const kitsOfBar=[['space'],['select','pan'],['pen','fountain','pencil','marker','erase','line'],['shapes','graph','formula','text','img','laser','tape'],['clearPage','focus','import','export']]
+export const kitsOfBar=[['space'],['select','pan'],['pen','fountain','pencil','marker','erase','line'],['shapes','graph','formula','text','img','lab','laser','tape'],['clearPage','focus','import','export']]
 const seldom=['space','graph','laser','import','tape','clearPage']
 export const usualBar=kitsOfBar.flat().filter(k=>!seldom.includes(k))
 export function recallApp(){
   const v={start:'shelf',pdf:'ask',melt:true,grow:true,mini:true,ahead:false,session:true,days:true,bar:usualBar}
   try{
     const s=JSON.parse(localStorage.getItem(appKey));if(s?.start==='last')v.start='last';if(['read','write'].includes(s?.pdf))v.pdf=s.pdf;if(s?.melt===false)v.melt=false;if(s?.grow===false)v.grow=false;if(s?.mini===false)v.mini=false;if(s?.ahead===true)v.ahead=true;if(s?.session===false)v.session=false;if(s?.days===false)v.days=false
-    if(Array.isArray(s?.bar))v.bar=kitsOfBar.flat().filter(k=>s.bar.includes(k))
+    if(Array.isArray(s?.bar))v.bar=kitsOfBar.flat().filter(k=>s.bar.includes(k)||k==='lab'&&!s.lab)
   }catch{}
   return v
 }
-export const keepApp=v=>{try{localStorage.setItem(appKey,JSON.stringify(v))}catch{}}
+export const keepApp=v=>{try{localStorage.setItem(appKey,JSON.stringify({...v,lab:true}))}catch{}}
 export const cats={general:['settings','Chung'],look:['palette','Màu giao diện'],bar:['panels-top-left','Thanh công cụ'],pen:['pen','Bút'],steady:['settings-2','Ổn định nét'],force:['gauge','Lực nhấn'],touch:['pointer','Cử chỉ'],keys:['keyboard','Phím tắt']}
 export const shortcuts=[['Công cụ',[['B','Bút'],['F','Bút máy'],['P','Bút chì'],['M','Tô sáng'],['E','Tẩy'],['L','Đường và hình'],['C','Băng che đáp án'],['V','Chọn'],['H','Kéo trang, giữ yên để thu phóng']]],
   ['Sửa bài',[['Ctrl + Z','Hoàn tác'],['Ctrl + Shift + Z','Làm lại'],['Ctrl + C / X / V','Sao chép, cắt, dán phần đã chọn'],['Ctrl + D','Nhân đôi phần đã chọn'],['Delete','Xóa phần đã chọn'],['Ctrl + B','Đánh dấu trang hoặc vị trí'],['Esc','Bỏ chọn, đóng bảng đang mở']]],

@@ -17,6 +17,7 @@ import {float,simple} from './simple.js'
 import {shelfEl} from './library.js'
 import {offerText} from './inserts.js'
 import {job,openFile,writeOnPdf} from './opening.js'
+import {lab} from './lab.js'
 // PDF and writing have independent geometry. The slide number travels with the note
 // through duplication, sorting, continuation pages, Undo and .sotoan backups.
 export const reader=createReader({mac,btn,update,dirty:()=>dirty(false),toast,allowed:()=>!pane&&!halves.on,changed(){splitButton();if(simple()&&book&&seat)float.seat()},toNotebook:i=>job(()=>writeOnPdf(i),''),
@@ -87,6 +88,7 @@ export function attach(b,slides){
 // The tab strip stays available in both layouts, including when the other pane has focus.
 export function splitButton(){
   if(pane)return
+  if(lab.open)lab.arrange()
   const b=$('#splitView'),on=halves.on||reader.active()&&!reader.only
   const label=halves.on?'Tách hai sổ':on?'Ẩn PDF':'Chia đôi màn hình'
   b.classList.toggle('on',on)

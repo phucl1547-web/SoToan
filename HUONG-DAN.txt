@@ -353,6 +353,28 @@ DỰNG HÌNH
 • Công thức → nhập LaTeX, ví dụ \frac{-b\pm\sqrt{b^2-4ac}}{2a}.
   Dùng Chọn → Sửa để đổi nội dung văn bản, đồ thị hoặc công thức.
 
+PHÒNG THÍ NGHIỆM
+• Nhấn Thí nghiệm (biểu tượng bình tam giác), trong giao diện đơn giản thì ở nút …. Tìm theo
+  tên, không cần gõ dấu, hoặc lọc theo môn và chủ đề. Nhấn ngôi sao để giữ bài hay dùng
+  lên đầu. Mọi thí nghiệm nằm sẵn trên máy, không cần mạng.
+• Thí nghiệm đứng cạnh trang viết. Kéo vạch giữa để chỉnh tỉ lệ. Nút … có Đổi bên, Để nổi
+  trên trang và danh sách các màn của bài. Khi đang mở PDF hoặc chia đôi hai sổ, thí nghiệm
+  tự nổi lên trên, kéo thanh tiêu đề để dời. Màn hình hẹp có hai thẻ Thí nghiệm và Sổ.
+• Chèn vào sổ: chụp hình thí nghiệm lúc đó vào trang. Hình dời, phóng to, xoay, hoàn tác
+  như ảnh thường. Chọn hình rồi nhấn Mở lại thí nghiệm để mở đúng bài với các thông số đó.
+• Ghi số liệu: mỗi lần nhấn ghi một dòng. Chèn bảng đưa bảng vào trang. Chuyển động ném
+  xiên có thêm Vẽ đồ thị, để dựng quỹ đạo từ các lần bắn đã ghi (bắn từ mặt đất, không
+  cản không khí).
+• Viết lên hình: thí nghiệm đứng yên thành một tấm hình để bạn viết, khoanh. Nhấn Chèn hình
+  đã viết để đưa vào sổ, hoặc Bỏ hình này để quay lại. Nét viết ở đây không lẫn vào trang.
+• Dạy theo ba bước: nút … → Dự đoán. Hình bị che để học sinh dự đoán trước, rồi Thử, rồi
+  Giải thích. Mỗi bước có nút ghi tiêu đề vào sổ.
+• Phím Esc lùi từng lớp: bỏ hình đang viết, đóng bảng chọn, rồi về trang giấy.
+• Mô hình đã giản lược để dạy học. Số đo trong thí nghiệm không thay cho phép đo thật.
+• Có 184 mô phỏng. 131 bài dựng từ mã nguồn mở của PhET Interactive Simulations, University
+  of Colorado Boulder, đã sửa cho Sổ Toán. 53 bài viết riêng cho Sổ Toán. PhET không bảo trợ
+  ứng dụng này. Giấy phép từng bài ở tệp app\labs\LICENSES.txt.
+
 LƯU VÀ CHUYỂN MÁY
 • Đèn ở góc trên bên phải: xanh là đã lưu, vàng là đang lưu. Chưa lưu được thì có chữ báo.
 • App trên Mac tự sao lưu được: Cài đặt → Chung → Tự động sao lưu, chọn một thư mục (ví dụ trên iCloud

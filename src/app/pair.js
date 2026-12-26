@@ -1,6 +1,7 @@
 // Two books side by side, and what the two halves tell each other
 import * as F from '../files.js'
 import {recall as recallFloat} from '../float.js'
+import {clean as cleanLab} from '../labs/cards.js'
 import {still as calm} from '../motion.js'
 import {blank} from '../render.js'
 import {appKey,recallApp} from '../setup.js'
@@ -18,7 +19,8 @@ import {float,hang,highlight,lightLeaves,simple,tuck,view2} from './simple.js'
 import {controls} from './controls.js'
 import {shelfEl,wearGround} from './library.js'
 import {reader} from './reading.js'
-import {openFiles} from './opening.js'
+import {job,openFiles} from './opening.js'
+import {lab,putLab} from './lab.js'
 import {command} from './commands.js'
 import {lowLatency} from './writing.js'
 import {endGesture} from './selecting.js'
@@ -61,6 +63,7 @@ export const tell=pane?guestLine(async m=>{
   if(m.face!==undefined&&board())wearGround(m.face)
   if(m.open){if(!tabs.some(t=>t.id===m.open))tabs.push({id:m.open,at:placeOf(m.open)});try{await goTab(m.open)}catch(e){sorry(e)}put.tabs=tabs.filter(t=>t.id===book.id);tell({opened:book.id})}
   if(m.do)command(m.do).catch(sorry)
+  if(m.put)job(()=>putLab(m.put),m.said||'')
   if(m.zoom)zoomHere(m.zoom)
   if('hand' in m)theirHand(m.hand)
   if(m.pinch)pinchHere(...m.pinch)
@@ -79,6 +82,7 @@ function heard(m){
   if(m.files)openFiles(m.files)
   if('ground' in m){theirGround=m.ground;hang()}
   if(m.half){put.theirHalf=m.half;lightLeaves()}
+  if(m.lab){const l=cleanLab(m.lab);if(l)lab.show(l).catch(sorry)}
   if(m.do)command(m.do,m.do==='openTab'||m.do==='library'?$('#openTab'):null).catch(sorry)
 }
 // Zoom keys are about what lies below the pointer, as the wheel is: the PDF, this half or the other one. The window with

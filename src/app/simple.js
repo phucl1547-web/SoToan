@@ -102,7 +102,7 @@ export function tuck(v){
   if(v)document.body.classList.add('tuck');else tucked=setTimeout(()=>document.body.classList.remove('tuck'),650)
 }
 // What has no button of its own in the bar in use, and what is needed now and then
-export const extra=[['shapes','shapes','Hình học'],['graph','chart-spline','Đồ thị'],['formula','sigma','Công thức'],['text','type','Chữ'],['img','image-plus','Ảnh'],['laser','mouse-pointer-click','Laser'],['tape','eye-off','Băng che'],['space','unfold-vertical','Giãn dòng'],['clearPage','brush-cleaning','Xóa hết']]
+export const extra=[['shapes','shapes','Hình học'],['graph','chart-spline','Đồ thị'],['formula','sigma','Công thức'],['text','type','Chữ'],['img','image-plus','Ảnh'],['lab','flask-conical','Thí nghiệm'],['laser','mouse-pointer-click','Laser'],['tape','eye-off','Băng che'],['space','unfold-vertical','Giãn dòng'],['clearPage','brush-cleaning','Xóa hết']]
 export function melt(g,e){
   if(!app.melt||!/^(ink|erase|figure|lasso)$/.test(g.type))return
   g.bars??=all('#float,#dock,#zoom,#mini').filter(el=>el.offsetWidth&&!el.closest('.elsewhere #float')).map(el=>[el,(el.id==='float'?el.firstElementChild:el).getBoundingClientRect()])
@@ -115,7 +115,7 @@ export function freeze(){if(gesture?.near)put.cold=setTimeout(freeze,400);else f
 export function moreMenu(el){
   const small=simple(),here=k=>(small?float.at.tools:app.bar).includes(k),sheet=!board(),named=k=>[...tools,...extra].find(t=>t[0]===k)
   const item=(k,ic,n,on)=>btn(k,ic,n,true,on),pick=(...v)=>v.filter(Boolean),tool=k=>item(...named(k),mode===k)
-  const insert=['shapes','graph','formula','text','img'].filter(k=>!here(k)),many=insert.length>2
+  const insert=['shapes','graph','formula','text','img','lab'].filter(k=>!here(k)),many=insert.length>2
   const use=[...tools.map(t=>t[0]).filter(k=>!extra.some(q=>q[0]===k)&&!small),'laser','tape',sheet&&'space'].filter(k=>k&&!here(k))
   const look=small?pick(!here('upright')&&item('upright','move-vertical','Khóa cuộn ngang',upright()),item('mini','map-icon','Bản đồ nhỏ',app.mini),
     !sheet&&item('overview','scan','Xem toàn bảng'),!sheet&&!here('marks')&&item('home','locate-fixed','Về giữa bảng')):pick(!here('focus')&&item('focus','maximize-2','Trình chiếu'))

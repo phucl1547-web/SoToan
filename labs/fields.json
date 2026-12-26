@@ -1,0 +1,4622 @@
+{
+ "ohms-law": [
+  {
+   "path": "voltageProperty",
+   "name": "U",
+   "unit": "V",
+   "digits": 1
+  },
+  {
+   "path": "resistanceProperty",
+   "name": "R",
+   "unit": "Ω",
+   "digits": 0
+  },
+  {
+   "path": "currentProperty",
+   "name": "I",
+   "unit": "mA",
+   "digits": 1
+  }
+ ],
+ "projectile-motion": [
+  {
+   "path": "cannonHeightProperty",
+   "name": "Độ cao đầu",
+   "unit": "m",
+   "digits": 1
+  },
+  {
+   "path": "initialSpeedProperty",
+   "name": "Tốc độ đầu",
+   "unit": "m/s",
+   "digits": 1
+  },
+  {
+   "path": "cannonAngleProperty",
+   "name": "Góc",
+   "unit": "°",
+   "digits": 0
+  },
+  {
+   "path": "gravityProperty",
+   "name": "g",
+   "unit": "m/s²",
+   "digits": 2
+  },
+  {
+   "path": "airResistanceOnProperty",
+   "name": "Cản không khí",
+   "words": {
+    "true": "bật",
+    "false": "tắt"
+   }
+  },
+  {
+   "path": "trajectoryGroup.@last.horizontalDisplacement",
+   "when": "trajectoryGroup.@last.reachedGround",
+   "name": "Tầm xa",
+   "unit": "m",
+   "digits": 2
+  },
+  {
+   "path": "trajectoryGroup.@last.maxHeight",
+   "when": "trajectoryGroup.@last.reachedGround",
+   "name": "Độ cao lớn nhất",
+   "unit": "m",
+   "digits": 2
+  },
+  {
+   "path": "trajectoryGroup.@last.flightTime",
+   "when": "trajectoryGroup.@last.reachedGround",
+   "name": "Thời gian bay",
+   "unit": "s",
+   "digits": 2
+  }
+ ],
+ "graphing-lines": {
+  "fields": [
+   {
+    "screen": [
+     0,
+     1,
+     2
+    ],
+    "path": "interactiveLineProperty.value.x1",
+    "name": "x₁",
+    "digits": 1
+   },
+   {
+    "screen": [
+     0,
+     1,
+     2
+    ],
+    "path": "interactiveLineProperty.value.y1",
+    "name": "y₁",
+    "digits": 1
+   },
+   {
+    "screen": [
+     0,
+     1,
+     2
+    ],
+    "path": "interactiveLineProperty.value.x2",
+    "name": "x₂",
+    "digits": 1
+   },
+   {
+    "screen": [
+     0,
+     1,
+     2
+    ],
+    "path": "interactiveLineProperty.value.y2",
+    "name": "y₂",
+    "digits": 1
+   },
+   {
+    "screen": [
+     0,
+     1,
+     2
+    ],
+    "path": "interactiveLineProperty.value.getSlope()",
+    "name": "Hệ số góc",
+    "digits": 3
+   },
+   {
+    "screen": [
+     0,
+     1,
+     2
+    ],
+    "path": "interactiveLineProperty.value.getYIntercept()",
+    "name": "Tung độ gốc",
+    "digits": 3
+   }
+  ],
+  "keep": [
+   {
+    "path": "interactiveLineProperty",
+    "of": [
+     "x1",
+     "y1",
+     "x2",
+     "y2",
+     "rise",
+     "run"
+    ]
+   }
+  ]
+ },
+ "ph-scale": [
+  {
+   "screen": [
+    0,
+    1
+   ],
+   "path": "dropper.soluteProperty.value.nameProperty",
+   "name": "Dung dịch"
+  },
+  {
+   "path": "solution.pHProperty",
+   "name": "pH",
+   "digits": 2
+  },
+  {
+   "screen": [
+    0,
+    1
+   ],
+   "path": "solution.soluteVolumeProperty",
+   "name": "Thể tích dung dịch gốc",
+   "unit": "L",
+   "digits": 2
+  },
+  {
+   "screen": [
+    0,
+    1
+   ],
+   "path": "solution.waterVolumeProperty",
+   "name": "Thể tích nước",
+   "unit": "L",
+   "digits": 2
+  },
+  {
+   "path": "solution.totalVolumeProperty",
+   "name": "Thể tích chung",
+   "unit": "L",
+   "digits": 2
+  }
+ ],
+ "natural-selection": [
+  {
+   "path": "generationClock.clockGenerationProperty",
+   "name": "Thế hệ",
+   "digits": 0
+  },
+  {
+   "path": "environmentProperty",
+   "name": "Môi trường",
+   "words": {
+    "EQUATOR": "xích đạo",
+    "ARCTIC": "nền tuyết"
+   }
+  },
+  {
+   "path": "wolfCollection.enabledProperty",
+   "name": "Sói",
+   "words": {
+    "true": "có",
+    "false": "không"
+   }
+  },
+  {
+   "path": "bunnyCollection.liveBunnies.length",
+   "name": "Tổng số thỏ",
+   "digits": 0
+  },
+  {
+   "path": "bunnyCollection.getLiveBunnyCounts().whiteFurCount",
+   "name": "Lông trắng",
+   "digits": 0
+  },
+  {
+   "path": "bunnyCollection.getLiveBunnyCounts().brownFurCount",
+   "name": "Lông nâu",
+   "digits": 0
+  }
+ ],
+ "gravity-and-orbits": {
+  "deep": 7,
+  "fields": [
+   {
+    "path": "sceneProperty.value.physicsEngine.bodies.0.massProperty",
+    "name": "Khối lượng vật 1",
+    "unit": "kg",
+    "digits": 0
+   },
+   {
+    "path": "sceneProperty.value.physicsEngine.bodies.1.massProperty",
+    "name": "Khối lượng vật 2",
+    "unit": "kg",
+    "digits": 0
+   },
+   {
+    "path": "sceneProperty.value.physicsEngine.bodies.1.speedProperty",
+    "name": "Tốc độ vật 2",
+    "unit": "m/s",
+    "digits": 0
+   },
+   {
+    "path": "sceneProperty.value.physicsEngine.bodies.1.forceMagnitudeProperty",
+    "name": "Lực hấp dẫn",
+    "unit": "N",
+    "digits": 0
+   }
+  ]
+ },
+ "balancing-act": [
+  {
+   "path": "plank.massDistancePairs.0.mass.massValue",
+   "name": "Vật 1: khối lượng",
+   "unit": "kg",
+   "digits": 1
+  },
+  {
+   "path": "plank.massDistancePairs.0.distance",
+   "name": "Vật 1: cách trục",
+   "unit": "m",
+   "digits": 2
+  },
+  {
+   "path": "plank.massDistancePairs.1.mass.massValue",
+   "name": "Vật 2: khối lượng",
+   "unit": "kg",
+   "digits": 1
+  },
+  {
+   "path": "plank.massDistancePairs.1.distance",
+   "name": "Vật 2: cách trục",
+   "unit": "m",
+   "digits": 2
+  },
+  {
+   "times": 57.29578,
+   "path": "plank.tiltAngleProperty",
+   "name": "Góc nghiêng",
+   "unit": "°",
+   "digits": 1
+  }
+ ],
+ "forces-and-motion-basics": [
+  {
+   "screen": 0,
+   "path": "leftForceProperty",
+   "name": "Lực trái",
+   "unit": "N",
+   "digits": 0
+  },
+  {
+   "screen": 0,
+   "path": "rightForceProperty",
+   "name": "Lực phải",
+   "unit": "N",
+   "digits": 0
+  },
+  {
+   "screen": 0,
+   "path": "netForceProperty",
+   "name": "Hợp lực",
+   "unit": "N",
+   "digits": 0
+  },
+  {
+   "screen": [
+    1,
+    2,
+    3
+   ],
+   "path": "appliedForceProperty",
+   "name": "Lực đẩy",
+   "unit": "N",
+   "digits": 0
+  },
+  {
+   "screen": [
+    1,
+    2,
+    3
+   ],
+   "path": "frictionForceProperty",
+   "name": "Lực ma sát",
+   "unit": "N",
+   "digits": 0
+  },
+  {
+   "screen": [
+    1,
+    2,
+    3
+   ],
+   "path": "sumOfForcesProperty",
+   "name": "Hợp lực",
+   "unit": "N",
+   "digits": 0
+  },
+  {
+   "screen": [
+    1,
+    2,
+    3
+   ],
+   "path": "accelerationProperty",
+   "name": "Gia tốc",
+   "unit": "m/s²",
+   "digits": 2
+  },
+  {
+   "screen": [
+    1,
+    2,
+    3
+   ],
+   "path": "velocityProperty",
+   "name": "Vận tốc",
+   "unit": "m/s",
+   "digits": 1
+  }
+ ],
+ "friction": [
+  {
+   "path": "vibrationAmplitudeProperty",
+   "name": "Mức dao động (nhiệt)",
+   "digits": 1
+  },
+  {
+   "path": "contactProperty",
+   "name": "Hai mặt chạm nhau"
+  },
+  {
+   "path": "numberOfAtomsShearedOffProperty",
+   "name": "Nguyên tử bị bong",
+   "digits": 0
+  }
+ ],
+ "collision-lab": [
+  {
+   "path": "ballSystem.balls.0.massProperty",
+   "name": "m₁",
+   "unit": "kg",
+   "digits": 2
+  },
+  {
+   "path": "ballSystem.balls.0.velocityProperty.value.x",
+   "name": "v₁x",
+   "unit": "m/s",
+   "digits": 2
+  },
+  {
+   "screen": 1,
+   "path": "ballSystem.balls.0.velocityProperty.value.y",
+   "name": "v₁y",
+   "unit": "m/s",
+   "digits": 2
+  },
+  {
+   "path": "ballSystem.balls.1.massProperty",
+   "name": "m₂",
+   "unit": "kg",
+   "digits": 2
+  },
+  {
+   "path": "ballSystem.balls.1.velocityProperty.value.x",
+   "name": "v₂x",
+   "unit": "m/s",
+   "digits": 2
+  },
+  {
+   "screen": 1,
+   "path": "ballSystem.balls.1.velocityProperty.value.y",
+   "name": "v₂y",
+   "unit": "m/s",
+   "digits": 2
+  },
+  {
+   "path": "ballSystem.totalKineticEnergyProperty",
+   "name": "Động năng hệ",
+   "unit": "J",
+   "digits": 2
+  },
+  {
+   "path": "ballSystem.centerOfMass.speedProperty",
+   "name": "Tốc độ khối tâm",
+   "unit": "m/s",
+   "digits": 2
+  }
+ ],
+ "hookes-law": [
+  {
+   "screen": 0,
+   "path": "system1.spring.springConstantProperty",
+   "name": "k",
+   "unit": "N/m",
+   "digits": 0
+  },
+  {
+   "screen": 0,
+   "path": "system1.spring.appliedForceProperty",
+   "name": "Lực kéo",
+   "unit": "N",
+   "digits": 0
+  },
+  {
+   "screen": 0,
+   "path": "system1.spring.displacementProperty",
+   "name": "Độ dãn",
+   "unit": "m",
+   "digits": 3
+  },
+  {
+   "screen": 1,
+   "path": "seriesSystem.equivalentSpring.springConstantProperty",
+   "name": "k nối tiếp",
+   "unit": "N/m",
+   "digits": 0
+  },
+  {
+   "screen": 1,
+   "path": "seriesSystem.equivalentSpring.appliedForceProperty",
+   "name": "Lực kéo (nối tiếp)",
+   "unit": "N",
+   "digits": 0
+  },
+  {
+   "screen": 1,
+   "path": "seriesSystem.equivalentSpring.displacementProperty",
+   "name": "Độ dãn (nối tiếp)",
+   "unit": "m",
+   "digits": 3
+  },
+  {
+   "screen": 1,
+   "path": "parallelSystem.equivalentSpring.springConstantProperty",
+   "name": "k song song",
+   "unit": "N/m",
+   "digits": 0
+  },
+  {
+   "screen": 1,
+   "path": "parallelSystem.equivalentSpring.appliedForceProperty",
+   "name": "Lực kéo (song song)",
+   "unit": "N",
+   "digits": 0
+  },
+  {
+   "screen": 1,
+   "path": "parallelSystem.equivalentSpring.displacementProperty",
+   "name": "Độ dãn (song song)",
+   "unit": "m",
+   "digits": 3
+  },
+  {
+   "screen": 2,
+   "path": "system.spring.springConstantProperty",
+   "name": "k",
+   "unit": "N/m",
+   "digits": 0
+  },
+  {
+   "screen": 2,
+   "path": "system.spring.appliedForceProperty",
+   "name": "Lực kéo",
+   "unit": "N",
+   "digits": 0
+  },
+  {
+   "screen": 2,
+   "path": "system.spring.displacementProperty",
+   "name": "Độ dãn",
+   "unit": "m",
+   "digits": 3
+  },
+  {
+   "screen": 2,
+   "path": "system.spring.potentialEnergyProperty",
+   "name": "Thế năng đàn hồi",
+   "unit": "J",
+   "digits": 1
+  }
+ ],
+ "masses-and-springs": [
+  {
+   "path": "firstSpring.springConstantProperty",
+   "name": "k",
+   "unit": "N/m",
+   "digits": 1
+  },
+  {
+   "path": "firstSpring.massAttachedProperty.value.massProperty",
+   "name": "Khối lượng treo",
+   "unit": "kg",
+   "digits": 3
+  },
+  {
+   "path": "gravityProperty",
+   "name": "g",
+   "unit": "m/s²",
+   "digits": 1
+  },
+  {
+   "times": -1.0,
+   "path": "firstSpring.displacementProperty",
+   "name": "Độ dãn",
+   "unit": "m",
+   "digits": 3
+  },
+  {
+   "path": "firstSpring.massEquilibriumDisplacementProperty",
+   "name": "Lệch khỏi vị trí cân bằng",
+   "unit": "m",
+   "digits": 3
+  }
+ ],
+ "masses-and-springs-basics": [
+  {
+   "path": "firstSpring.springConstantProperty",
+   "name": "k",
+   "unit": "N/m",
+   "digits": 1
+  },
+  {
+   "path": "firstSpring.massAttachedProperty.value.massProperty",
+   "name": "Khối lượng treo",
+   "unit": "kg",
+   "digits": 3
+  },
+  {
+   "path": "gravityProperty",
+   "name": "g",
+   "unit": "m/s²",
+   "digits": 1
+  },
+  {
+   "times": -1.0,
+   "path": "firstSpring.displacementProperty",
+   "name": "Độ dãn",
+   "unit": "m",
+   "digits": 3
+  },
+  {
+   "path": "firstSpring.massEquilibriumDisplacementProperty",
+   "name": "Lệch khỏi vị trí cân bằng",
+   "unit": "m",
+   "digits": 3
+  }
+ ],
+ "pendulum-lab": [
+  {
+   "path": "pendula.0.lengthProperty",
+   "name": "Chiều dài",
+   "unit": "m",
+   "digits": 2
+  },
+  {
+   "path": "pendula.0.massProperty",
+   "name": "Khối lượng",
+   "unit": "kg",
+   "digits": 2
+  },
+  {
+   "path": "gravityProperty",
+   "name": "g",
+   "unit": "m/s²",
+   "digits": 2
+  },
+  {
+   "times": 57.29578,
+   "path": "pendula.0.angleProperty",
+   "name": "Góc lệch",
+   "unit": "°",
+   "digits": 0
+  },
+  {
+   "path": "pendula.0.getApproximatePeriod()",
+   "name": "Chu kỳ (góc nhỏ)",
+   "unit": "s",
+   "digits": 2
+  }
+ ],
+ "energy-skate-park": [
+  {
+   "path": "skater.massProperty",
+   "name": "Khối lượng",
+   "unit": "kg",
+   "digits": 1
+  },
+  {
+   "path": "skater.positionProperty.value.y",
+   "name": "Độ cao",
+   "unit": "m",
+   "digits": 2
+  },
+  {
+   "path": "skater.speedProperty",
+   "name": "Tốc độ",
+   "unit": "m/s",
+   "digits": 2
+  },
+  {
+   "path": "skater.kineticEnergyProperty",
+   "name": "Động năng",
+   "unit": "J",
+   "digits": 0
+  },
+  {
+   "path": "skater.potentialEnergyProperty",
+   "name": "Thế năng",
+   "unit": "J",
+   "digits": 0
+  },
+  {
+   "path": "skater.thermalEnergyProperty",
+   "name": "Nhiệt",
+   "unit": "J",
+   "digits": 0
+  },
+  {
+   "path": "skater.totalEnergyProperty",
+   "name": "Tổng năng lượng",
+   "unit": "J",
+   "digits": 0
+  }
+ ],
+ "energy-skate-park-basics": [
+  {
+   "path": "skater.massProperty",
+   "name": "Khối lượng",
+   "unit": "kg",
+   "digits": 1
+  },
+  {
+   "path": "skater.positionProperty.value.y",
+   "name": "Độ cao",
+   "unit": "m",
+   "digits": 2
+  },
+  {
+   "path": "skater.speedProperty",
+   "name": "Tốc độ",
+   "unit": "m/s",
+   "digits": 2
+  },
+  {
+   "path": "skater.kineticEnergyProperty",
+   "name": "Động năng",
+   "unit": "J",
+   "digits": 0
+  },
+  {
+   "path": "skater.potentialEnergyProperty",
+   "name": "Thế năng",
+   "unit": "J",
+   "digits": 0
+  },
+  {
+   "path": "skater.thermalEnergyProperty",
+   "name": "Nhiệt",
+   "unit": "J",
+   "digits": 0
+  },
+  {
+   "path": "skater.totalEnergyProperty",
+   "name": "Tổng năng lượng",
+   "unit": "J",
+   "digits": 0
+  }
+ ],
+ "energy-forms-and-changes": [
+  {
+   "when": "thermometers.0.activeProperty",
+   "plus": -273.15,
+   "times": 1.0,
+   "screen": 0,
+   "path": "thermometers.0.sensedTemperatureProperty",
+   "name": "Nhiệt kế 1",
+   "unit": "°C",
+   "digits": 1
+  },
+  {
+   "when": "thermometers.1.activeProperty",
+   "plus": -273.15,
+   "times": 1.0,
+   "screen": 0,
+   "path": "thermometers.1.sensedTemperatureProperty",
+   "name": "Nhiệt kế 2",
+   "unit": "°C",
+   "digits": 1
+  },
+  {
+   "when": "thermometers.2.activeProperty",
+   "plus": -273.15,
+   "times": 1.0,
+   "screen": 0,
+   "path": "thermometers.2.sensedTemperatureProperty",
+   "name": "Nhiệt kế 3",
+   "unit": "°C",
+   "digits": 1
+  },
+  {
+   "screen": 0,
+   "path": "leftBurner.heatCoolLevelProperty",
+   "name": "Mức đun trái",
+   "digits": 2
+  },
+  {
+   "screen": 0,
+   "path": "rightBurner.heatCoolLevelProperty",
+   "name": "Mức đun phải",
+   "digits": 2
+  },
+  {
+   "screen": 1,
+   "path": "generator.wheelRotationalVelocityProperty",
+   "name": "Tốc độ quay máy phát",
+   "unit": "rad/s",
+   "digits": 1
+  }
+ ],
+ "vector-addition": {
+  "deep": 6,
+  "fields": [
+   {
+    "screen": [
+     0,
+     1,
+     3
+    ],
+    "path": "sceneProperty.value.vectorSet.numberOfVectorsOnGraphProperty",
+    "name": "Số vectơ",
+    "digits": 0
+   },
+   {
+    "screen": [
+     0,
+     1,
+     3
+    ],
+    "path": "sceneProperty.value.vectorSet.resultantVector.xComponent",
+    "name": "Tổng: x",
+    "digits": 1
+   },
+   {
+    "screen": [
+     0,
+     1,
+     3
+    ],
+    "path": "sceneProperty.value.vectorSet.resultantVector.yComponent",
+    "name": "Tổng: y",
+    "digits": 1
+   },
+   {
+    "screen": [
+     0,
+     1,
+     3
+    ],
+    "path": "sceneProperty.value.vectorSet.resultantVector.magnitude",
+    "name": "Độ dài tổng",
+    "digits": 1
+   },
+   {
+    "screen": 2,
+    "path": "sceneProperty.value.vectorSet1.resultantVector.magnitude",
+    "name": "Độ dài tổng nhóm 1",
+    "digits": 1
+   },
+   {
+    "screen": 2,
+    "path": "sceneProperty.value.vectorSet2.resultantVector.magnitude",
+    "name": "Độ dài tổng nhóm 2",
+    "digits": 1
+   }
+  ]
+ },
+ "vector-addition-equations": {
+  "deep": 6,
+  "fields": [
+   {
+    "path": "sceneProperty.value.vectorSet.activeVectors.0.coefficientProperty",
+    "name": "Hệ số a",
+    "digits": 0
+   },
+   {
+    "path": "sceneProperty.value.vectorSet.activeVectors.1.coefficientProperty",
+    "name": "Hệ số b",
+    "digits": 0
+   },
+   {
+    "path": "sceneProperty.value.vectorSet.resultantVector.xComponent",
+    "name": "Tổng: x",
+    "digits": 1
+   },
+   {
+    "path": "sceneProperty.value.vectorSet.resultantVector.yComponent",
+    "name": "Tổng: y",
+    "digits": 1
+   },
+   {
+    "path": "sceneProperty.value.vectorSet.resultantVector.magnitude",
+    "name": "Độ dài tổng",
+    "digits": 1
+   }
+  ]
+ },
+ "projectile-data-lab": [
+  {
+   "path": "meanLaunchAngleProperty",
+   "name": "Góc phóng",
+   "unit": "°",
+   "digits": 0
+  },
+  {
+   "path": "meanLaunchSpeedProperty",
+   "name": "Tốc độ phóng",
+   "unit": "m/s",
+   "digits": 1
+  },
+  {
+   "path": "numberOfLandedProjectilesProperty",
+   "name": "Số lần phóng",
+   "digits": 0
+  },
+  {
+   "path": "fieldProperty.value.landedProjectiles.@last.x",
+   "name": "Tầm xa lần cuối",
+   "unit": "m",
+   "digits": 1
+  },
+  {
+   "screen": 2,
+   "path": "meanDistanceProperty",
+   "name": "Tầm xa trung bình",
+   "unit": "m",
+   "digits": 2
+  },
+  {
+   "screen": 2,
+   "path": "standardDeviationDistanceProperty",
+   "name": "Độ lệch chuẩn",
+   "unit": "m",
+   "digits": 2
+  },
+  {
+   "screen": 3,
+   "path": "sampleSizeProperty",
+   "name": "Cỡ mẫu",
+   "digits": 0
+  },
+  {
+   "screen": 3,
+   "path": "sampleMeanProperty",
+   "name": "Trung bình mẫu",
+   "unit": "m",
+   "digits": 2
+  }
+ ],
+ "balloons-and-static-electricity": [
+  {
+   "path": "yellowBalloon.chargeProperty",
+   "name": "Điện tích bóng vàng",
+   "unit": "e",
+   "digits": 0
+  },
+  {
+   "when": "greenBalloon.isVisibleProperty",
+   "path": "greenBalloon.chargeProperty",
+   "name": "Điện tích bóng xanh",
+   "unit": "e",
+   "digits": 0
+  },
+  {
+   "path": "sweater.chargeProperty",
+   "name": "Điện tích áo len",
+   "unit": "e",
+   "digits": 0
+  }
+ ],
+ "john-travoltage": [
+  {
+   "path": "electronGroup.@count",
+   "name": "Số electron trên người",
+   "digits": 0
+  }
+ ],
+ "charges-and-fields": [
+  {
+   "path": "activeChargedParticles.@count",
+   "name": "Số điện tích",
+   "digits": 0
+  },
+  {
+   "path": "electricFieldSensorGroup.@last.electricFieldProperty.value.magnitude",
+   "name": "Điện trường tại đầu đo",
+   "unit": "V/m",
+   "digits": 2
+  },
+  {
+   "when": "electricPotentialSensor.isActiveProperty",
+   "path": "electricPotentialSensor.electricPotentialProperty",
+   "name": "Điện thế tại đầu đo",
+   "unit": "V",
+   "digits": 2
+  }
+ ],
+ "coulombs-law": [
+  {
+   "times": 1000000.0,
+   "screen": 0,
+   "path": "object1.valueProperty",
+   "name": "q₁",
+   "unit": "µC",
+   "digits": 1
+  },
+  {
+   "times": 1000000.0,
+   "screen": 0,
+   "path": "object2.valueProperty",
+   "name": "q₂",
+   "unit": "µC",
+   "digits": 1
+  },
+  {
+   "times": 100.0,
+   "screen": 0,
+   "path": "separationProperty",
+   "name": "Khoảng cách",
+   "unit": "cm",
+   "digits": 1
+  },
+  {
+   "screen": 0,
+   "path": "forceProperty",
+   "name": "Lực điện",
+   "unit": "N",
+   "digits": 2
+  },
+  {
+   "times": 6.241509e+18,
+   "screen": 1,
+   "path": "object1.valueProperty",
+   "name": "q₁",
+   "unit": "e",
+   "digits": 0
+  },
+  {
+   "times": 6.241509e+18,
+   "screen": 1,
+   "path": "object2.valueProperty",
+   "name": "q₂",
+   "unit": "e",
+   "digits": 0
+  },
+  {
+   "times": 1000000000000.0,
+   "screen": 1,
+   "path": "separationProperty",
+   "name": "Khoảng cách",
+   "unit": "pm",
+   "digits": 0
+  },
+  {
+   "screen": 1,
+   "path": "forceProperty",
+   "name": "Lực điện",
+   "unit": "N"
+  }
+ ],
+ "resistance-in-a-wire": [
+  {
+   "path": "resistivityProperty",
+   "name": "Điện trở suất",
+   "unit": "Ω·cm",
+   "digits": 2
+  },
+  {
+   "path": "lengthProperty",
+   "name": "Chiều dài",
+   "unit": "cm",
+   "digits": 2
+  },
+  {
+   "path": "areaProperty",
+   "name": "Tiết diện",
+   "unit": "cm²",
+   "digits": 2
+  },
+  {
+   "path": "resistanceProperty",
+   "name": "Điện trở",
+   "unit": "Ω",
+   "digits": 3
+  }
+ ],
+ "capacitor-lab-basics": [
+  {
+   "path": "circuit.battery.voltageProperty",
+   "name": "Điện áp nguồn",
+   "unit": "V",
+   "digits": 3
+  },
+  {
+   "times": 1000.0,
+   "path": "circuit.capacitor.plateSeparationProperty",
+   "name": "Khoảng cách bản",
+   "unit": "mm",
+   "digits": 1
+  },
+  {
+   "times": 1000000000000.0,
+   "path": "circuit.capacitor.capacitanceProperty",
+   "name": "Điện dung",
+   "unit": "pF",
+   "digits": 3
+  },
+  {
+   "times": 1000000000000.0,
+   "path": "circuit.capacitor.plateChargeProperty",
+   "name": "Điện tích bản",
+   "unit": "pC",
+   "digits": 3
+  },
+  {
+   "times": 1000000000000.0,
+   "path": "circuit.capacitor.storedEnergyProperty",
+   "name": "Năng lượng",
+   "unit": "pJ",
+   "digits": 2
+  }
+ ],
+ "circuit-construction-kit-dc": [
+  {
+   "path": "circuit.circuitElements.@count",
+   "name": "Số linh kiện",
+   "digits": 0
+  },
+  {
+   "path": "circuit.batteryGroup.@last.voltageProperty",
+   "name": "Nguồn điện",
+   "unit": "V",
+   "digits": 1
+  },
+  {
+   "path": "circuit.batteryGroup.@last.currentProperty",
+   "name": "Dòng qua nguồn",
+   "unit": "A",
+   "digits": 2
+  },
+  {
+   "path": "circuit.resistorGroup.@last.resistanceProperty",
+   "name": "Điện trở gắn sau cùng",
+   "unit": "Ω",
+   "digits": 1
+  },
+  {
+   "when": "voltmeters.0.isActiveProperty",
+   "path": "voltmeters.0.voltageProperty",
+   "name": "Vôn kế",
+   "unit": "V",
+   "digits": 2
+  },
+  {
+   "when": "ammeters.0.isActiveProperty",
+   "path": "ammeters.0.currentProperty",
+   "name": "Ampe kế",
+   "unit": "A",
+   "digits": 2
+  }
+ ],
+ "circuit-construction-kit-dc-virtual-lab": [
+  {
+   "path": "circuit.circuitElements.@count",
+   "name": "Số linh kiện",
+   "digits": 0
+  },
+  {
+   "path": "circuit.batteryGroup.@last.voltageProperty",
+   "name": "Nguồn điện",
+   "unit": "V",
+   "digits": 1
+  },
+  {
+   "path": "circuit.batteryGroup.@last.currentProperty",
+   "name": "Dòng qua nguồn",
+   "unit": "A",
+   "digits": 2
+  },
+  {
+   "path": "circuit.resistorGroup.@last.resistanceProperty",
+   "name": "Điện trở gắn sau cùng",
+   "unit": "Ω",
+   "digits": 1
+  },
+  {
+   "when": "voltmeters.0.isActiveProperty",
+   "path": "voltmeters.0.voltageProperty",
+   "name": "Vôn kế",
+   "unit": "V",
+   "digits": 2
+  },
+  {
+   "when": "ammeters.0.isActiveProperty",
+   "path": "ammeters.0.currentProperty",
+   "name": "Ampe kế",
+   "unit": "A",
+   "digits": 2
+  }
+ ],
+ "circuit-construction-kit-ac": [
+  {
+   "path": "circuit.circuitElements.@count",
+   "name": "Số linh kiện",
+   "digits": 0
+  },
+  {
+   "path": "circuit.batteryGroup.@last.voltageProperty",
+   "name": "Nguồn điện",
+   "unit": "V",
+   "digits": 1
+  },
+  {
+   "path": "circuit.batteryGroup.@last.currentProperty",
+   "name": "Dòng qua nguồn",
+   "unit": "A",
+   "digits": 2
+  },
+  {
+   "path": "circuit.resistorGroup.@last.resistanceProperty",
+   "name": "Điện trở gắn sau cùng",
+   "unit": "Ω",
+   "digits": 1
+  },
+  {
+   "when": "voltmeters.0.isActiveProperty",
+   "path": "voltmeters.0.voltageProperty",
+   "name": "Vôn kế",
+   "unit": "V",
+   "digits": 2
+  },
+  {
+   "when": "ammeters.0.isActiveProperty",
+   "path": "ammeters.0.currentProperty",
+   "name": "Ampe kế",
+   "unit": "A",
+   "digits": 2
+  },
+  {
+   "path": "circuit.acVoltageGroup.@last.maximumVoltageProperty",
+   "name": "Điện áp cực đại",
+   "unit": "V",
+   "digits": 1
+  },
+  {
+   "path": "circuit.acVoltageGroup.@last.frequencyProperty",
+   "name": "Tần số",
+   "unit": "Hz",
+   "digits": 2
+  }
+ ],
+ "circuit-construction-kit-ac-virtual-lab": [
+  {
+   "path": "circuit.circuitElements.@count",
+   "name": "Số linh kiện",
+   "digits": 0
+  },
+  {
+   "path": "circuit.batteryGroup.@last.voltageProperty",
+   "name": "Nguồn điện",
+   "unit": "V",
+   "digits": 1
+  },
+  {
+   "path": "circuit.batteryGroup.@last.currentProperty",
+   "name": "Dòng qua nguồn",
+   "unit": "A",
+   "digits": 2
+  },
+  {
+   "path": "circuit.resistorGroup.@last.resistanceProperty",
+   "name": "Điện trở gắn sau cùng",
+   "unit": "Ω",
+   "digits": 1
+  },
+  {
+   "when": "voltmeters.0.isActiveProperty",
+   "path": "voltmeters.0.voltageProperty",
+   "name": "Vôn kế",
+   "unit": "V",
+   "digits": 2
+  },
+  {
+   "when": "ammeters.0.isActiveProperty",
+   "path": "ammeters.0.currentProperty",
+   "name": "Ampe kế",
+   "unit": "A",
+   "digits": 2
+  },
+  {
+   "path": "circuit.acVoltageGroup.@last.maximumVoltageProperty",
+   "name": "Điện áp cực đại",
+   "unit": "V",
+   "digits": 1
+  },
+  {
+   "path": "circuit.acVoltageGroup.@last.frequencyProperty",
+   "name": "Tần số",
+   "unit": "Hz",
+   "digits": 2
+  }
+ ],
+ "magnet-and-compass": [
+  {
+   "path": "barMagnet.strengthProperty",
+   "name": "Độ mạnh nam châm",
+   "unit": "G",
+   "digits": 0
+  },
+  {
+   "when": "fieldMeter.visibleProperty",
+   "path": "fieldMeter.magnitudeProperty",
+   "name": "Từ trường tại đầu đo",
+   "unit": "G",
+   "digits": 2
+  },
+  {
+   "times": 57.29578,
+   "path": "compass.needleAngleProperty",
+   "name": "Hướng kim la bàn",
+   "unit": "°",
+   "digits": 0
+  }
+ ],
+ "magnets-and-electromagnets": [
+  {
+   "screen": 0,
+   "path": "barMagnet.strengthProperty",
+   "name": "Độ mạnh nam châm",
+   "unit": "G",
+   "digits": 0
+  },
+  {
+   "screen": 1,
+   "path": "electromagnet.dcPowerSupply.voltageProperty",
+   "name": "Điện áp nguồn",
+   "unit": "V",
+   "digits": 0
+  },
+  {
+   "screen": 1,
+   "path": "electromagnet.coil.numberOfLoopsProperty",
+   "name": "Số vòng dây",
+   "digits": 0
+  },
+  {
+   "times": 57.29578,
+   "path": "compass.needleAngleProperty",
+   "name": "Hướng kim la bàn",
+   "unit": "°",
+   "digits": 0
+  },
+  {
+   "when": "fieldMeter.visibleProperty",
+   "path": "fieldMeter.magnitudeProperty",
+   "name": "Từ trường tại đầu đo",
+   "unit": "G",
+   "digits": 2
+  }
+ ],
+ "faradays-law": [
+  {
+   "path": "voltageProperty",
+   "name": "Suất điện động (tương đối)",
+   "digits": 3
+  }
+ ],
+ "faradays-electromagnetic-lab": [
+  {
+   "screen": [
+    0,
+    1
+   ],
+   "path": "barMagnet.strengthProperty",
+   "name": "Độ mạnh nam châm",
+   "unit": "G",
+   "digits": 0
+  },
+  {
+   "screen": 2,
+   "path": "electromagnet.dcPowerSupply.voltageProperty",
+   "name": "Điện áp nguồn",
+   "unit": "V",
+   "digits": 0
+  },
+  {
+   "screen": 2,
+   "path": "electromagnet.coil.numberOfLoopsProperty",
+   "name": "Số vòng nam châm điện",
+   "digits": 0
+  },
+  {
+   "screen": 1,
+   "path": "pickupCoil.coil.numberOfLoopsProperty",
+   "name": "Số vòng cuộn thu",
+   "digits": 0
+  },
+  {
+   "screen": 1,
+   "path": "pickupCoil.normalizedCurrentProperty",
+   "name": "Dòng cảm ứng (tương đối)",
+   "digits": 2
+  },
+  {
+   "screen": 4,
+   "path": "generator.turbine.rpmProperty",
+   "name": "Tốc độ quay",
+   "unit": "vòng/phút",
+   "digits": 0
+  },
+  {
+   "screen": 4,
+   "path": "generator.pickupCoil.normalizedCurrentProperty",
+   "name": "Dòng cảm ứng (tương đối)",
+   "digits": 2
+  }
+ ],
+ "generator": [
+  {
+   "path": "generator.turbine.waterFaucet.flowRatePercentProperty",
+   "name": "Lưu lượng nước",
+   "unit": "%",
+   "digits": 0
+  },
+  {
+   "path": "generator.turbine.rpmProperty",
+   "name": "Tốc độ quay",
+   "unit": "vòng/phút",
+   "digits": 0
+  },
+  {
+   "path": "generator.pickupCoil.coil.numberOfLoopsProperty",
+   "name": "Số vòng cuộn thu",
+   "digits": 0
+  },
+  {
+   "path": "generator.pickupCoil.normalizedCurrentProperty",
+   "name": "Dòng cảm ứng (tương đối)",
+   "digits": 2
+  }
+ ],
+ "gene-expression-essentials": [
+  {
+   "screen": [
+    0,
+    1
+   ],
+   "path": "messengerRnaList.@count",
+   "name": "Số mRNA",
+   "digits": 0
+  },
+  {
+   "screen": 1,
+   "path": "positiveTranscriptionFactorCountProperty",
+   "name": "Yếu tố phiên mã dương",
+   "digits": 0
+  },
+  {
+   "screen": 1,
+   "path": "negativeTranscriptionFactorCountProperty",
+   "name": "Yếu tố phiên mã âm",
+   "digits": 0
+  },
+  {
+   "screen": 2,
+   "path": "numberOfVisibleCellsProperty",
+   "name": "Số tế bào",
+   "digits": 0
+  },
+  {
+   "screen": 2,
+   "path": "averageProteinLevelProperty",
+   "name": "Mức protein trung bình",
+   "digits": 1
+  }
+ ],
+ "membrane-transport": [
+  {
+   "screen": [
+    0,
+    3
+   ],
+   "path": "outsideSoluteCountProperties.oxygen",
+   "name": "O₂ ngoài màng",
+   "digits": 0
+  },
+  {
+   "screen": [
+    0,
+    3
+   ],
+   "path": "insideSoluteCountProperties.oxygen",
+   "name": "O₂ trong màng",
+   "digits": 0
+  },
+  {
+   "screen": [
+    0,
+    3
+   ],
+   "path": "outsideSoluteCountProperties.carbonDioxide",
+   "name": "CO₂ ngoài màng",
+   "digits": 0
+  },
+  {
+   "screen": [
+    0,
+    3
+   ],
+   "path": "insideSoluteCountProperties.carbonDioxide",
+   "name": "CO₂ trong màng",
+   "digits": 0
+  },
+  {
+   "screen": [
+    1,
+    2,
+    3
+   ],
+   "path": "outsideSoluteCountProperties.sodiumIon",
+   "name": "Na⁺ ngoài màng",
+   "digits": 0
+  },
+  {
+   "screen": [
+    1,
+    2,
+    3
+   ],
+   "path": "insideSoluteCountProperties.sodiumIon",
+   "name": "Na⁺ trong màng",
+   "digits": 0
+  },
+  {
+   "screen": [
+    1,
+    2,
+    3
+   ],
+   "path": "outsideSoluteCountProperties.potassiumIon",
+   "name": "K⁺ ngoài màng",
+   "digits": 0
+  },
+  {
+   "screen": [
+    1,
+    2,
+    3
+   ],
+   "path": "insideSoluteCountProperties.potassiumIon",
+   "name": "K⁺ trong màng",
+   "digits": 0
+  },
+  {
+   "screen": 2,
+   "path": "outsideSoluteCountProperties.glucose",
+   "name": "Glucôzơ ngoài màng",
+   "digits": 0
+  },
+  {
+   "screen": 2,
+   "path": "insideSoluteCountProperties.glucose",
+   "name": "Glucôzơ trong màng",
+   "digits": 0
+  }
+ ],
+ "neuron": [
+  {
+   "times": 1000.0,
+   "path": "model.membranePotentialProperty",
+   "name": "Điện thế màng",
+   "unit": "mV",
+   "digits": 1
+  },
+  {
+   "path": "model.getSodiumInteriorConcentration()",
+   "name": "Na⁺ trong",
+   "unit": "mM",
+   "digits": 1
+  },
+  {
+   "path": "model.getSodiumExteriorConcentration()",
+   "name": "Na⁺ ngoài",
+   "unit": "mM",
+   "digits": 1
+  },
+  {
+   "path": "model.getPotassiumInteriorConcentration()",
+   "name": "K⁺ trong",
+   "unit": "mM",
+   "digits": 1
+  },
+  {
+   "path": "model.getPotassiumExteriorConcentration()",
+   "name": "K⁺ ngoài",
+   "unit": "mM",
+   "digits": 1
+  }
+ ],
+ "greenhouse-effect": [
+  {
+   "screen": [
+    0,
+    1,
+    2
+   ],
+   "path": "surfaceTemperatureCelsiusProperty",
+   "name": "Nhiệt độ mặt đất",
+   "unit": "°C",
+   "digits": 1
+  },
+  {
+   "screen": [
+    0,
+    1
+   ],
+   "path": "concentrationProperty",
+   "name": "Nồng độ khí nhà kính (0–1)",
+   "digits": 2
+  },
+  {
+   "screen": 2,
+   "path": "numberOfActiveAtmosphereLayersProperty",
+   "name": "Số lớp khí quyển",
+   "digits": 0
+  },
+  {
+   "screen": 2,
+   "path": "groundLayer.albedoProperty",
+   "name": "Hệ số phản xạ mặt đất",
+   "digits": 2
+  },
+  {
+   "screen": 3,
+   "path": "sunEnergySource.proportionateOutputRateProperty",
+   "name": "Cường độ mặt trời (so với thật)",
+   "digits": 2
+  }
+ ],
+ "gravity-force-lab": [
+  {
+   "path": "object1.valueProperty",
+   "name": "m₁",
+   "unit": "kg",
+   "digits": 1
+  },
+  {
+   "path": "object2.valueProperty",
+   "name": "m₂",
+   "unit": "kg",
+   "digits": 1
+  },
+  {
+   "path": "separationProperty",
+   "name": "Khoảng cách tâm",
+   "unit": "m",
+   "digits": 1
+  },
+  {
+   "path": "forceProperty",
+   "name": "Lực hấp dẫn",
+   "unit": "N"
+  }
+ ],
+ "gravity-force-lab-basics": [
+  {
+   "times": 1e-09,
+   "path": "object1.valueProperty",
+   "name": "m₁",
+   "unit": "tỉ kg",
+   "digits": 1
+  },
+  {
+   "times": 1e-09,
+   "path": "object2.valueProperty",
+   "name": "m₂",
+   "unit": "tỉ kg",
+   "digits": 1
+  },
+  {
+   "times": 0.001,
+   "path": "separationProperty",
+   "name": "Khoảng cách tâm",
+   "unit": "km",
+   "digits": 1
+  },
+  {
+   "path": "forceProperty",
+   "name": "Lực hấp dẫn",
+   "unit": "N",
+   "digits": 1
+  }
+ ],
+ "keplers-laws": [
+  {
+   "path": "engine.semiMajorAxisProperty",
+   "name": "Bán trục lớn a",
+   "unit": "AU",
+   "digits": 2
+  },
+  {
+   "path": "engine.eccentricityProperty",
+   "name": "Tâm sai e",
+   "digits": 2
+  },
+  {
+   "path": "engine.periodProperty",
+   "name": "Chu kỳ T",
+   "unit": "năm",
+   "digits": 2
+  },
+  {
+   "path": "bodies.1.speedProperty",
+   "name": "Tốc độ hành tinh",
+   "unit": "km/s",
+   "digits": 1
+  },
+  {
+   "path": "distanceProperty",
+   "name": "Cách Mặt Trời",
+   "unit": "AU",
+   "digits": 2
+  }
+ ],
+ "my-solar-system": [
+  {
+   "when": "bodies.0.isActiveProperty",
+   "path": "bodies.0.massProperty",
+   "name": "Vật 1: khối lượng",
+   "unit": "×10²⁸ kg",
+   "digits": 1
+  },
+  {
+   "when": "bodies.0.isActiveProperty",
+   "path": "bodies.0.speedProperty",
+   "name": "Vật 1: tốc độ",
+   "unit": "km/s",
+   "digits": 1
+  },
+  {
+   "when": "bodies.1.isActiveProperty",
+   "path": "bodies.1.massProperty",
+   "name": "Vật 2: khối lượng",
+   "unit": "×10²⁸ kg",
+   "digits": 1
+  },
+  {
+   "when": "bodies.1.isActiveProperty",
+   "path": "bodies.1.speedProperty",
+   "name": "Vật 2: tốc độ",
+   "unit": "km/s",
+   "digits": 1
+  },
+  {
+   "when": "bodies.2.isActiveProperty",
+   "path": "bodies.2.massProperty",
+   "name": "Vật 3: khối lượng",
+   "unit": "×10²⁸ kg",
+   "digits": 1
+  },
+  {
+   "when": "bodies.2.isActiveProperty",
+   "path": "bodies.2.speedProperty",
+   "name": "Vật 3: tốc độ",
+   "unit": "km/s",
+   "digits": 1
+  },
+  {
+   "when": "bodies.3.isActiveProperty",
+   "path": "bodies.3.massProperty",
+   "name": "Vật 4: khối lượng",
+   "unit": "×10²⁸ kg",
+   "digits": 1
+  },
+  {
+   "when": "bodies.3.isActiveProperty",
+   "path": "bodies.3.speedProperty",
+   "name": "Vật 4: tốc độ",
+   "unit": "km/s",
+   "digits": 1
+  }
+ ],
+ "wave-on-a-string": [
+  {
+   "path": "frequencyProperty",
+   "name": "Tần số",
+   "unit": "Hz",
+   "digits": 2
+  },
+  {
+   "path": "amplitudeProperty",
+   "name": "Biên độ",
+   "unit": "cm",
+   "digits": 2
+  },
+  {
+   "path": "tensionProperty",
+   "name": "Lực căng (tương đối)",
+   "digits": 2
+  },
+  {
+   "path": "dampingProperty",
+   "name": "Tắt dần",
+   "unit": "%",
+   "digits": 0
+  },
+  {
+   "words": {
+    "FIXED_END": "cố định",
+    "LOOSE_END": "tự do",
+    "NO_END": "không có đầu"
+   },
+   "path": "stringEndTypeProperty",
+   "name": "Đầu dây"
+  }
+ ],
+ "waves-intro": [
+  {
+   "path": "sceneProperty.value.frequencyProperty",
+   "name": "Tần số nguồn (theo đơn vị của màn)",
+   "digits": 2
+  },
+  {
+   "path": "sceneProperty.value.amplitudeProperty",
+   "name": "Biên độ (tương đối)",
+   "digits": 1
+  }
+ ],
+ "wave-interference": [
+  {
+   "screen": [
+    0,
+    1,
+    2
+   ],
+   "path": "sceneProperty.value.frequencyProperty",
+   "name": "Tần số nguồn (theo đơn vị của màn)",
+   "digits": 2
+  },
+  {
+   "screen": [
+    0,
+    1,
+    2
+   ],
+   "path": "sceneProperty.value.amplitudeProperty",
+   "name": "Biên độ (tương đối)",
+   "digits": 1
+  },
+  {
+   "screen": 1,
+   "path": "sceneProperty.value.sourceSeparationProperty",
+   "name": "Khoảng cách hai nguồn (theo đơn vị của màn)",
+   "digits": 2
+  },
+  {
+   "screen": 2,
+   "path": "sceneProperty.value.slitWidthProperty",
+   "name": "Bề rộng khe (theo đơn vị của màn)",
+   "digits": 2
+  },
+  {
+   "screen": 2,
+   "path": "sceneProperty.value.slitSeparationProperty",
+   "name": "Khoảng cách hai khe (theo đơn vị của màn)",
+   "digits": 2
+  },
+  {
+   "screen": 3,
+   "path": "wavelengthProperty",
+   "name": "Bước sóng",
+   "unit": "nm",
+   "digits": 0
+  }
+ ],
+ "fourier-making-waves": [
+  {
+   "when": "fourierSeries.harmonics.0.amplitudeProperty",
+   "screen": 0,
+   "path": "fourierSeries.harmonics.0.amplitudeProperty",
+   "name": "Biên độ họa âm 1",
+   "digits": 2
+  },
+  {
+   "when": "fourierSeries.harmonics.1.amplitudeProperty",
+   "screen": 0,
+   "path": "fourierSeries.harmonics.1.amplitudeProperty",
+   "name": "Biên độ họa âm 2",
+   "digits": 2
+  },
+  {
+   "when": "fourierSeries.harmonics.2.amplitudeProperty",
+   "screen": 0,
+   "path": "fourierSeries.harmonics.2.amplitudeProperty",
+   "name": "Biên độ họa âm 3",
+   "digits": 2
+  },
+  {
+   "when": "fourierSeries.harmonics.3.amplitudeProperty",
+   "screen": 0,
+   "path": "fourierSeries.harmonics.3.amplitudeProperty",
+   "name": "Biên độ họa âm 4",
+   "digits": 2
+  },
+  {
+   "when": "fourierSeries.harmonics.4.amplitudeProperty",
+   "screen": 0,
+   "path": "fourierSeries.harmonics.4.amplitudeProperty",
+   "name": "Biên độ họa âm 5",
+   "digits": 2
+  },
+  {
+   "when": "fourierSeries.harmonics.5.amplitudeProperty",
+   "screen": 0,
+   "path": "fourierSeries.harmonics.5.amplitudeProperty",
+   "name": "Biên độ họa âm 6",
+   "digits": 2
+  },
+  {
+   "when": "fourierSeries.harmonics.6.amplitudeProperty",
+   "screen": 0,
+   "path": "fourierSeries.harmonics.6.amplitudeProperty",
+   "name": "Biên độ họa âm 7",
+   "digits": 2
+  },
+  {
+   "when": "fourierSeries.harmonics.7.amplitudeProperty",
+   "screen": 0,
+   "path": "fourierSeries.harmonics.7.amplitudeProperty",
+   "name": "Biên độ họa âm 8",
+   "digits": 2
+  }
+ ],
+ "bending-light": [
+  {
+   "plus": -90.0,
+   "times": 57.29578,
+   "screen": [
+    0,
+    2
+   ],
+   "path": "laser.getAngle()",
+   "name": "Góc của tia tới với phương ngang",
+   "unit": "°",
+   "digits": 1
+  },
+  {
+   "screen": [
+    0,
+    2
+   ],
+   "path": "indexOfRefractionOfTopMediumProperty",
+   "name": "Chiết suất trên",
+   "digits": 3
+  },
+  {
+   "screen": [
+    0,
+    2
+   ],
+   "path": "indexOfRefractionOfBottomMediumProperty",
+   "name": "Chiết suất dưới",
+   "digits": 3
+  },
+  {
+   "times": 1000000000.0,
+   "path": "wavelengthProperty",
+   "name": "Bước sóng",
+   "unit": "nm",
+   "digits": 0
+  }
+ ],
+ "geometric-optics": [
+  {
+   "path": "optic.focalLengthProperty",
+   "name": "Tiêu cự f",
+   "unit": "cm",
+   "digits": 0
+  },
+  {
+   "path": "optic.radiusOfCurvatureProperty",
+   "name": "Bán kính cong",
+   "unit": "cm",
+   "digits": 0
+  },
+  {
+   "screen": 0,
+   "path": "optic.indexOfRefractionProperty",
+   "name": "Chiết suất",
+   "digits": 2
+  },
+  {
+   "path": "scenes.0.arrowObject1.objectDistanceProperty",
+   "name": "Vật mũi tên cách d",
+   "unit": "cm",
+   "digits": 0
+  },
+  {
+   "path": "scenes.0.arrowImage1.imageDistanceProperty",
+   "name": "Ảnh mũi tên cách d′",
+   "unit": "cm",
+   "digits": 0
+  },
+  {
+   "path": "scenes.0.arrowImage1.magnificationProperty",
+   "name": "Độ phóng đại mũi tên",
+   "digits": 2
+  }
+ ],
+ "geometric-optics-basics": [
+  {
+   "path": "optic.focalLengthProperty",
+   "name": "Tiêu cự f",
+   "unit": "cm",
+   "digits": 0
+  },
+  {
+   "path": "optic.radiusOfCurvatureProperty",
+   "name": "Bán kính cong",
+   "unit": "cm",
+   "digits": 0
+  },
+  {
+   "path": "scenes.0.arrowObject1.objectDistanceProperty",
+   "name": "Vật mũi tên cách d",
+   "unit": "cm",
+   "digits": 0
+  },
+  {
+   "path": "scenes.0.arrowImage1.imageDistanceProperty",
+   "name": "Ảnh mũi tên cách d′",
+   "unit": "cm",
+   "digits": 0
+  },
+  {
+   "path": "scenes.0.arrowImage1.magnificationProperty",
+   "name": "Độ phóng đại mũi tên",
+   "digits": 2
+  }
+ ],
+ "color-vision": [
+  {
+   "screen": 0,
+   "path": "flashlightWavelengthProperty",
+   "name": "Bước sóng đèn",
+   "unit": "nm",
+   "digits": 0
+  },
+  {
+   "when": "filterVisibleProperty",
+   "screen": 0,
+   "path": "filterWavelengthProperty",
+   "name": "Bước sóng kính lọc",
+   "unit": "nm",
+   "digits": 0
+  },
+  {
+   "screen": 1,
+   "path": "redIntensityProperty",
+   "name": "Đỏ",
+   "unit": "%",
+   "digits": 0
+  },
+  {
+   "screen": 1,
+   "path": "greenIntensityProperty",
+   "name": "Lục",
+   "unit": "%",
+   "digits": 0
+  },
+  {
+   "screen": 1,
+   "path": "blueIntensityProperty",
+   "name": "Lam",
+   "unit": "%",
+   "digits": 0
+  }
+ ],
+ "molecules-and-light": [
+  {
+   "times": 1000000.0,
+   "path": "photonWavelengthProperty",
+   "name": "Bước sóng",
+   "unit": "µm",
+   "digits": 2
+  },
+  {
+   "words": {
+    "SINGLE_CO_MOLECULE": "CO",
+    "SINGLE_N2_MOLECULE": "N₂",
+    "SINGLE_O2_MOLECULE": "O₂",
+    "SINGLE_CO2_MOLECULE": "CO₂",
+    "SINGLE_CH4_MOLECULE": "CH₄",
+    "SINGLE_H2O_MOLECULE": "H₂O",
+    "SINGLE_NO2_MOLECULE": "NO₂",
+    "SINGLE_O3_MOLECULE": "O₃"
+   },
+   "path": "photonTargetProperty",
+   "name": "Phân tử"
+  },
+  {
+   "path": "targetMolecule.vibratingProperty",
+   "name": "Đang dao động"
+  },
+  {
+   "path": "targetMolecule.rotatingProperty",
+   "name": "Đang quay"
+  }
+ ],
+ "blackbody-spectrum": [
+  {
+   "path": "mainBody.temperatureProperty",
+   "name": "Nhiệt độ",
+   "unit": "K",
+   "digits": 0
+  },
+  {
+   "path": "mainBody.getPeakWavelength()",
+   "name": "Bước sóng đỉnh phổ",
+   "unit": "nm",
+   "digits": 0
+  }
+ ],
+ "density": [
+  {
+   "when": "blockA.internalVisibleProperty",
+   "screen": 0,
+   "path": "blockA.massProperty",
+   "name": "Khối lượng A",
+   "unit": "kg",
+   "digits": 2
+  },
+  {
+   "when": "blockA.internalVisibleProperty",
+   "times": 1000.0,
+   "screen": 0,
+   "path": "blockA.volumeProperty",
+   "name": "Thể tích A",
+   "unit": "L",
+   "digits": 2
+  },
+  {
+   "when": "blockA.internalVisibleProperty",
+   "times": 0.001,
+   "screen": 0,
+   "path": "blockA.materialProperty.value.densityProperty",
+   "name": "Khối lượng riêng A",
+   "unit": "kg/L",
+   "digits": 2
+  },
+  {
+   "when": "blockB.internalVisibleProperty",
+   "screen": 0,
+   "path": "blockB.massProperty",
+   "name": "Khối lượng B",
+   "unit": "kg",
+   "digits": 2
+  },
+  {
+   "when": "blockB.internalVisibleProperty",
+   "times": 1000.0,
+   "screen": 0,
+   "path": "blockB.volumeProperty",
+   "name": "Thể tích B",
+   "unit": "L",
+   "digits": 2
+  },
+  {
+   "when": "blockB.internalVisibleProperty",
+   "times": 0.001,
+   "screen": 0,
+   "path": "blockB.materialProperty.value.densityProperty",
+   "name": "Khối lượng riêng B",
+   "unit": "kg/L",
+   "digits": 2
+  }
+ ],
+ "buoyancy-basics": [
+  {
+   "when": "blockA.internalVisibleProperty",
+   "screen": 1,
+   "path": "blockA.massProperty",
+   "name": "Khối lượng A",
+   "unit": "kg",
+   "digits": 2
+  },
+  {
+   "when": "blockA.internalVisibleProperty",
+   "times": 1000.0,
+   "screen": 1,
+   "path": "blockA.volumeProperty",
+   "name": "Thể tích A",
+   "unit": "L",
+   "digits": 2
+  },
+  {
+   "when": "blockA.internalVisibleProperty",
+   "times": 0.001,
+   "screen": 1,
+   "path": "blockA.materialProperty.value.densityProperty",
+   "name": "Khối lượng riêng A",
+   "unit": "kg/L",
+   "digits": 2
+  },
+  {
+   "when": "blockB.internalVisibleProperty",
+   "screen": 1,
+   "path": "blockB.massProperty",
+   "name": "Khối lượng B",
+   "unit": "kg",
+   "digits": 2
+  },
+  {
+   "when": "blockB.internalVisibleProperty",
+   "times": 1000.0,
+   "screen": 1,
+   "path": "blockB.volumeProperty",
+   "name": "Thể tích B",
+   "unit": "L",
+   "digits": 2
+  },
+  {
+   "when": "blockB.internalVisibleProperty",
+   "times": 0.001,
+   "screen": 1,
+   "path": "blockB.materialProperty.value.densityProperty",
+   "name": "Khối lượng riêng B",
+   "unit": "kg/L",
+   "digits": 2
+  },
+  {
+   "when": "blockA.internalVisibleProperty",
+   "screen": 1,
+   "path": "blockA.percentSubmergedProperty",
+   "name": "Phần chìm A",
+   "unit": "%",
+   "digits": 0
+  },
+  {
+   "when": "blockA.internalVisibleProperty",
+   "times": -1.0,
+   "screen": 1,
+   "path": "blockA.gravityForceInterpolatedProperty.value.y",
+   "name": "Trọng lượng A",
+   "unit": "N",
+   "digits": 1
+  },
+  {
+   "when": "blockA.internalVisibleProperty",
+   "screen": 1,
+   "path": "blockA.buoyancyForceInterpolatedProperty.value.y",
+   "name": "Lực đẩy A",
+   "unit": "N",
+   "digits": 1
+  },
+  {
+   "when": "blockB.internalVisibleProperty",
+   "screen": 1,
+   "path": "blockB.percentSubmergedProperty",
+   "name": "Phần chìm B",
+   "unit": "%",
+   "digits": 0
+  },
+  {
+   "when": "blockB.internalVisibleProperty",
+   "times": -1.0,
+   "screen": 1,
+   "path": "blockB.gravityForceInterpolatedProperty.value.y",
+   "name": "Trọng lượng B",
+   "unit": "N",
+   "digits": 1
+  },
+  {
+   "when": "blockB.internalVisibleProperty",
+   "screen": 1,
+   "path": "blockB.buoyancyForceInterpolatedProperty.value.y",
+   "name": "Lực đẩy B",
+   "unit": "N",
+   "digits": 1
+  },
+  {
+   "times": 0.001,
+   "path": "pool.fluidDensityProperty",
+   "name": "Khối lượng riêng chất lỏng",
+   "unit": "kg/L",
+   "digits": 2
+  }
+ ],
+ "buoyancy": [
+  {
+   "when": "blockA.internalVisibleProperty",
+   "screen": 1,
+   "path": "blockA.massProperty",
+   "name": "Khối lượng A",
+   "unit": "kg",
+   "digits": 2
+  },
+  {
+   "when": "blockA.internalVisibleProperty",
+   "times": 1000.0,
+   "screen": 1,
+   "path": "blockA.volumeProperty",
+   "name": "Thể tích A",
+   "unit": "L",
+   "digits": 2
+  },
+  {
+   "when": "blockA.internalVisibleProperty",
+   "times": 0.001,
+   "screen": 1,
+   "path": "blockA.materialProperty.value.densityProperty",
+   "name": "Khối lượng riêng A",
+   "unit": "kg/L",
+   "digits": 2
+  },
+  {
+   "when": "blockB.internalVisibleProperty",
+   "screen": 1,
+   "path": "blockB.massProperty",
+   "name": "Khối lượng B",
+   "unit": "kg",
+   "digits": 2
+  },
+  {
+   "when": "blockB.internalVisibleProperty",
+   "times": 1000.0,
+   "screen": 1,
+   "path": "blockB.volumeProperty",
+   "name": "Thể tích B",
+   "unit": "L",
+   "digits": 2
+  },
+  {
+   "when": "blockB.internalVisibleProperty",
+   "times": 0.001,
+   "screen": 1,
+   "path": "blockB.materialProperty.value.densityProperty",
+   "name": "Khối lượng riêng B",
+   "unit": "kg/L",
+   "digits": 2
+  },
+  {
+   "when": "blockA.internalVisibleProperty",
+   "screen": 1,
+   "path": "blockA.percentSubmergedProperty",
+   "name": "Phần chìm A",
+   "unit": "%",
+   "digits": 0
+  },
+  {
+   "when": "blockA.internalVisibleProperty",
+   "times": -1.0,
+   "screen": 1,
+   "path": "blockA.gravityForceInterpolatedProperty.value.y",
+   "name": "Trọng lượng A",
+   "unit": "N",
+   "digits": 1
+  },
+  {
+   "when": "blockA.internalVisibleProperty",
+   "screen": 1,
+   "path": "blockA.buoyancyForceInterpolatedProperty.value.y",
+   "name": "Lực đẩy A",
+   "unit": "N",
+   "digits": 1
+  },
+  {
+   "when": "blockB.internalVisibleProperty",
+   "screen": 1,
+   "path": "blockB.percentSubmergedProperty",
+   "name": "Phần chìm B",
+   "unit": "%",
+   "digits": 0
+  },
+  {
+   "when": "blockB.internalVisibleProperty",
+   "times": -1.0,
+   "screen": 1,
+   "path": "blockB.gravityForceInterpolatedProperty.value.y",
+   "name": "Trọng lượng B",
+   "unit": "N",
+   "digits": 1
+  },
+  {
+   "when": "blockB.internalVisibleProperty",
+   "screen": 1,
+   "path": "blockB.buoyancyForceInterpolatedProperty.value.y",
+   "name": "Lực đẩy B",
+   "unit": "N",
+   "digits": 1
+  },
+  {
+   "times": 0.001,
+   "path": "pool.fluidDensityProperty",
+   "name": "Khối lượng riêng chất lỏng",
+   "unit": "kg/L",
+   "digits": 2
+  }
+ ],
+ "under-pressure": [
+  {
+   "path": "fluidDensityProperty",
+   "name": "Khối lượng riêng",
+   "unit": "kg/m³",
+   "digits": 0
+  },
+  {
+   "path": "gravityProperty",
+   "name": "g",
+   "unit": "m/s²",
+   "digits": 2
+  },
+  {
+   "times": 0.001,
+   "path": "barometers.0.valueProperty",
+   "name": "Đầu đo 1",
+   "unit": "kPa",
+   "digits": 2
+  },
+  {
+   "times": 0.001,
+   "path": "barometers.1.valueProperty",
+   "name": "Đầu đo 2",
+   "unit": "kPa",
+   "digits": 2
+  },
+  {
+   "times": 0.001,
+   "path": "barometers.2.valueProperty",
+   "name": "Đầu đo 3",
+   "unit": "kPa",
+   "digits": 2
+  },
+  {
+   "times": 0.001,
+   "path": "barometers.3.valueProperty",
+   "name": "Đầu đo 4",
+   "unit": "kPa",
+   "digits": 2
+  }
+ ],
+ "gas-properties": [
+  {
+   "path": "particleSystem.numberOfParticlesProperty",
+   "name": "Số hạt",
+   "digits": 0
+  },
+  {
+   "times": 1e-09,
+   "path": "container.volumeProperty",
+   "name": "Thể tích",
+   "unit": "nm³",
+   "digits": 0
+  },
+  {
+   "path": "temperatureModel.temperatureKelvinProperty",
+   "name": "Nhiệt độ",
+   "unit": "K",
+   "digits": 0
+  },
+  {
+   "path": "pressureModel.pressureKilopascalsProperty",
+   "name": "Áp suất",
+   "unit": "kPa",
+   "digits": 0
+  }
+ ],
+ "gases-intro": [
+  {
+   "path": "particleSystem.numberOfParticlesProperty",
+   "name": "Số hạt",
+   "digits": 0
+  },
+  {
+   "times": 1e-09,
+   "path": "container.volumeProperty",
+   "name": "Thể tích",
+   "unit": "nm³",
+   "digits": 0
+  },
+  {
+   "path": "temperatureModel.temperatureKelvinProperty",
+   "name": "Nhiệt độ",
+   "unit": "K",
+   "digits": 0
+  },
+  {
+   "path": "pressureModel.pressureKilopascalsProperty",
+   "name": "Áp suất",
+   "unit": "kPa",
+   "digits": 0
+  }
+ ],
+ "diffusion": [
+  {
+   "path": "leftData.numberOfParticles1Property",
+   "name": "Hạt A bên trái",
+   "digits": 0
+  },
+  {
+   "path": "rightData.numberOfParticles1Property",
+   "name": "Hạt A bên phải",
+   "digits": 0
+  },
+  {
+   "path": "leftData.numberOfParticles2Property",
+   "name": "Hạt B bên trái",
+   "digits": 0
+  },
+  {
+   "path": "rightData.numberOfParticles2Property",
+   "name": "Hạt B bên phải",
+   "digits": 0
+  },
+  {
+   "path": "leftData.averageTemperatureProperty",
+   "name": "Nhiệt độ bên trái",
+   "unit": "K",
+   "digits": 0
+  },
+  {
+   "path": "rightData.averageTemperatureProperty",
+   "name": "Nhiệt độ bên phải",
+   "unit": "K",
+   "digits": 0
+  }
+ ],
+ "states-of-matter-basics": [
+  {
+   "path": "temperatureInKelvinProperty",
+   "name": "Nhiệt độ",
+   "unit": "K",
+   "digits": 0
+  },
+  {
+   "path": "targetNumberOfMoleculesProperty",
+   "name": "Số phân tử",
+   "digits": 0
+  }
+ ],
+ "states-of-matter": [
+  {
+   "screen": [
+    0,
+    1
+   ],
+   "path": "temperatureInKelvinProperty",
+   "name": "Nhiệt độ",
+   "unit": "K",
+   "digits": 0
+  },
+  {
+   "screen": [
+    0,
+    1
+   ],
+   "path": "targetNumberOfMoleculesProperty",
+   "name": "Số phân tử",
+   "digits": 0
+  },
+  {
+   "screen": [
+    0,
+    1
+   ],
+   "path": "pressureProperty",
+   "name": "Áp suất",
+   "unit": "atm",
+   "digits": 2
+  },
+  {
+   "times": 1e+24,
+   "screen": 2,
+   "path": "attractiveForce",
+   "name": "Lực hút",
+   "unit": "pN",
+   "digits": 2
+  },
+  {
+   "times": 1e+24,
+   "screen": 2,
+   "path": "repulsiveForce",
+   "name": "Lực đẩy",
+   "unit": "pN",
+   "digits": 2
+  }
+ ],
+ "acid-base-solutions": [
+  {
+   "path": "solutionProperty.value.pHProperty",
+   "name": "pH",
+   "digits": 2
+  },
+  {
+   "path": "solutionProperty.value.concentrationProperty",
+   "name": "Nồng độ ban đầu",
+   "unit": "mol/L",
+   "digits": 3
+  },
+  {
+   "words": {
+    "true": "axit",
+    "false": "bazơ"
+   },
+   "screen": 1,
+   "path": "isAcidProperty",
+   "name": "Loại"
+  },
+  {
+   "words": {
+    "true": "yếu",
+    "false": "mạnh"
+   },
+   "screen": 1,
+   "path": "isWeakProperty",
+   "name": "Độ mạnh"
+  }
+ ],
+ "ph-scale-basics": [
+  {
+   "path": "solution.soluteProperty.value.nameProperty",
+   "name": "Dung dịch"
+  },
+  {
+   "path": "solution.pHProperty",
+   "name": "pH",
+   "digits": 2
+  },
+  {
+   "path": "solution.soluteVolumeProperty",
+   "name": "Thể tích dung dịch gốc",
+   "unit": "L",
+   "digits": 2
+  },
+  {
+   "path": "solution.waterVolumeProperty",
+   "name": "Thể tích nước",
+   "unit": "L",
+   "digits": 2
+  }
+ ],
+ "concentration": [
+  {
+   "path": "soluteProperty.value.nameProperty",
+   "name": "Chất tan"
+  },
+  {
+   "path": "solution.soluteMolesProperty",
+   "name": "Chất tan",
+   "unit": "mol",
+   "digits": 3
+  },
+  {
+   "path": "solution.volumeProperty",
+   "name": "Thể tích",
+   "unit": "L",
+   "digits": 3
+  },
+  {
+   "path": "solution.concentrationProperty",
+   "name": "Nồng độ",
+   "unit": "mol/L",
+   "digits": 3
+  },
+  {
+   "path": "solution.isSaturatedProperty",
+   "name": "Bão hòa"
+  }
+ ],
+ "molarity": [
+  {
+   "path": "solution.soluteAmountProperty",
+   "name": "Chất tan",
+   "unit": "mol",
+   "digits": 3
+  },
+  {
+   "path": "solution.volumeProperty",
+   "name": "Thể tích",
+   "unit": "L",
+   "digits": 3
+  },
+  {
+   "path": "solution.concentrationProperty",
+   "name": "Nồng độ",
+   "unit": "mol/L",
+   "digits": 3
+  },
+  {
+   "path": "solution.precipitateAmountProperty",
+   "name": "Không tan",
+   "unit": "mol",
+   "digits": 3
+  }
+ ],
+ "beers-law-lab": [
+  {
+   "screen": 0,
+   "path": "solution.soluteMolesProperty",
+   "name": "Chất tan",
+   "unit": "mol",
+   "digits": 3
+  },
+  {
+   "screen": 0,
+   "path": "solution.volumeProperty",
+   "name": "Thể tích",
+   "unit": "L",
+   "digits": 3
+  },
+  {
+   "screen": 0,
+   "path": "solution.concentrationProperty",
+   "name": "Nồng độ",
+   "unit": "mol/L",
+   "digits": 3
+  },
+  {
+   "screen": 1,
+   "path": "light.wavelengthProperty",
+   "name": "Bước sóng",
+   "unit": "nm",
+   "digits": 0
+  },
+  {
+   "screen": 1,
+   "path": "cuvette.widthProperty",
+   "name": "Bề dày",
+   "unit": "cm",
+   "digits": 2
+  },
+  {
+   "screen": 1,
+   "path": "solutionProperty.value.concentrationProperty",
+   "name": "Nồng độ",
+   "unit": "mol/L",
+   "digits": 4
+  },
+  {
+   "screen": 1,
+   "path": "solutionInCuvette.absorbanceProperty",
+   "name": "Độ hấp thụ",
+   "digits": 3
+  },
+  {
+   "times": 100.0,
+   "screen": 1,
+   "path": "solutionInCuvette.transmittanceProperty",
+   "name": "Độ truyền qua",
+   "unit": "%",
+   "digits": 1
+  }
+ ],
+ "balancing-chemical-equations": [
+  {
+   "screen": [
+    0,
+    1
+   ],
+   "path": "equationProperty.value.terms.0.coefficientProperty",
+   "name": "Hệ số thứ 1",
+   "digits": 0
+  },
+  {
+   "screen": [
+    0,
+    1
+   ],
+   "path": "equationProperty.value.terms.1.coefficientProperty",
+   "name": "Hệ số thứ 2",
+   "digits": 0
+  },
+  {
+   "screen": [
+    0,
+    1
+   ],
+   "path": "equationProperty.value.terms.2.coefficientProperty",
+   "name": "Hệ số thứ 3",
+   "digits": 0
+  },
+  {
+   "screen": [
+    0,
+    1
+   ],
+   "path": "equationProperty.value.terms.3.coefficientProperty",
+   "name": "Hệ số thứ 4",
+   "digits": 0
+  },
+  {
+   "screen": [
+    0,
+    1
+   ],
+   "path": "equationProperty.value.isBalancedProperty",
+   "name": "Đã cân bằng"
+  }
+ ],
+ "reactants-products-and-leftovers": [
+  {
+   "screen": [
+    0,
+    1
+   ],
+   "path": "reactionProperty.value.reactants.0.quantityProperty",
+   "name": "Ban đầu 1",
+   "digits": 0
+  },
+  {
+   "screen": [
+    0,
+    1
+   ],
+   "path": "reactionProperty.value.reactants.1.quantityProperty",
+   "name": "Ban đầu 2",
+   "digits": 0
+  },
+  {
+   "screen": [
+    0,
+    1
+   ],
+   "path": "reactionProperty.value.products.0.quantityProperty",
+   "name": "Sản phẩm 1",
+   "digits": 0
+  },
+  {
+   "screen": [
+    0,
+    1
+   ],
+   "path": "reactionProperty.value.products.1.quantityProperty",
+   "name": "Sản phẩm 2",
+   "digits": 0
+  },
+  {
+   "screen": [
+    0,
+    1
+   ],
+   "path": "reactionProperty.value.leftovers.0.quantityProperty",
+   "name": "Còn dư 1",
+   "digits": 0
+  },
+  {
+   "screen": [
+    0,
+    1
+   ],
+   "path": "reactionProperty.value.leftovers.1.quantityProperty",
+   "name": "Còn dư 2",
+   "digits": 0
+  }
+ ],
+ "build-an-atom": [
+  {
+   "screen": [
+    0,
+    1
+   ],
+   "path": "atom.protonCountProperty",
+   "name": "Proton",
+   "digits": 0
+  },
+  {
+   "screen": [
+    0,
+    1
+   ],
+   "path": "atom.neutronCountProperty",
+   "name": "Neutron",
+   "digits": 0
+  },
+  {
+   "screen": [
+    0,
+    1
+   ],
+   "path": "atom.electronCountProperty",
+   "name": "Electron",
+   "digits": 0
+  },
+  {
+   "screen": [
+    0,
+    1
+   ],
+   "path": "atom.elementNameStringProperty",
+   "name": "Nguyên tố"
+  },
+  {
+   "screen": [
+    0,
+    1
+   ],
+   "path": "atom.chargeProperty",
+   "name": "Điện tích",
+   "digits": 0
+  },
+  {
+   "screen": [
+    0,
+    1
+   ],
+   "path": "atom.massNumberProperty",
+   "name": "Số khối",
+   "digits": 0
+  }
+ ],
+ "isotopes-and-atomic-mass": [
+  {
+   "screen": 0,
+   "path": "particleAtom.protonCountProperty",
+   "name": "Proton",
+   "digits": 0
+  },
+  {
+   "screen": 0,
+   "path": "particleAtom.neutronCountProperty",
+   "name": "Neutron",
+   "digits": 0
+  },
+  {
+   "screen": 0,
+   "path": "particleAtom.massNumberProperty",
+   "name": "Số khối",
+   "digits": 0
+  },
+  {
+   "screen": 1,
+   "path": "selectedElementProtonCountProperty",
+   "name": "Số hiệu nguyên tử",
+   "digits": 0
+  },
+  {
+   "screen": 1,
+   "path": "testChamber.containedIsotopes.@count",
+   "name": "Số nguyên tử trong mẫu",
+   "digits": 0
+  },
+  {
+   "screen": 1,
+   "path": "testChamber.averageAtomicMassProperty",
+   "name": "Nguyên tử khối trung bình",
+   "unit": "u",
+   "digits": 3
+  }
+ ],
+ "atomic-interactions": [
+  {
+   "times": 1e+24,
+   "path": "attractiveForce",
+   "name": "Lực hút",
+   "unit": "pN",
+   "digits": 2
+  },
+  {
+   "times": 1e+24,
+   "path": "repulsiveForce",
+   "name": "Lực đẩy",
+   "unit": "pN",
+   "digits": 2
+  },
+  {
+   "path": "movableAtom.positionProperty.value.x",
+   "name": "Khoảng cách tâm",
+   "unit": "pm",
+   "digits": 0
+  }
+ ],
+ "build-a-molecule": [
+  {
+   "path": "currentCollectionProperty.value.currentKitProperty.value.molecules.@count",
+   "name": "Số phân tử trong khay",
+   "digits": 0
+  }
+ ],
+ "molecule-shapes-basics": [
+  {
+   "path": "moleculeProperty.value.radialAtoms.@count",
+   "name": "Số liên kết",
+   "digits": 0
+  },
+  {
+   "path": "moleculeProperty.value.radialLonePairs.@count",
+   "name": "Cặp electron tự do",
+   "digits": 0
+  }
+ ],
+ "molecule-shapes": [
+  {
+   "path": "moleculeProperty.value.radialAtoms.@count",
+   "name": "Số liên kết",
+   "digits": 0
+  },
+  {
+   "path": "moleculeProperty.value.radialLonePairs.@count",
+   "name": "Cặp electron tự do",
+   "digits": 0
+  }
+ ],
+ "molecule-polarity": [
+  {
+   "screen": 0,
+   "path": "diatomicMolecule.atomA.electronegativityProperty",
+   "name": "Độ âm điện A",
+   "digits": 1
+  },
+  {
+   "screen": 0,
+   "path": "diatomicMolecule.atomB.electronegativityProperty",
+   "name": "Độ âm điện B",
+   "digits": 1
+  },
+  {
+   "screen": 0,
+   "path": "diatomicMolecule.dipoleMagnitudeProperty",
+   "name": "Moment lưỡng cực (tương đối)",
+   "digits": 2
+  },
+  {
+   "screen": 1,
+   "path": "triatomicMolecule.atomA.electronegativityProperty",
+   "name": "Độ âm điện A",
+   "digits": 1
+  },
+  {
+   "screen": 1,
+   "path": "triatomicMolecule.atomB.electronegativityProperty",
+   "name": "Độ âm điện B",
+   "digits": 1
+  },
+  {
+   "screen": 1,
+   "path": "triatomicMolecule.atomC.electronegativityProperty",
+   "name": "Độ âm điện C",
+   "digits": 1
+  },
+  {
+   "screen": 1,
+   "path": "triatomicMolecule.dipoleMagnitudeProperty",
+   "name": "Moment tổng (tương đối)",
+   "digits": 2
+  }
+ ],
+ "number-play": [
+  {
+   "screen": [
+    0,
+    1
+   ],
+   "path": "currentNumberProperty",
+   "name": "Số đang đếm",
+   "digits": 0
+  }
+ ],
+ "number-compare": [
+  {
+   "path": "leftCountingArea.sumProperty",
+   "name": "Bên trái",
+   "digits": 0
+  },
+  {
+   "path": "rightCountingArea.sumProperty",
+   "name": "Bên phải",
+   "digits": 0
+  }
+ ],
+ "number-pairs": [
+  {
+   "screen": [
+    0,
+    1,
+    2
+   ],
+   "path": "selectedSceneProperty.value.total",
+   "name": "Tổng",
+   "digits": 0
+  },
+  {
+   "screen": [
+    0,
+    1,
+    2
+   ],
+   "path": "selectedSceneProperty.value.leftAddendProperty",
+   "name": "Phần trái",
+   "digits": 0
+  },
+  {
+   "screen": [
+    0,
+    1,
+    2
+   ],
+   "path": "selectedSceneProperty.value.rightAddendProperty",
+   "name": "Phần phải",
+   "digits": 0
+  },
+  {
+   "screen": 3,
+   "path": "totalProperty",
+   "name": "Tổng",
+   "digits": 0
+  },
+  {
+   "screen": 3,
+   "path": "leftAddendProperty",
+   "name": "Phần trái",
+   "digits": 0
+  },
+  {
+   "screen": 3,
+   "path": "rightAddendProperty",
+   "name": "Phần phải",
+   "digits": 0
+  }
+ ],
+ "make-a-ten": [
+  {
+   "screen": 0,
+   "path": "sumProperty",
+   "name": "Tổng",
+   "digits": 0
+  },
+  {
+   "screen": 0,
+   "path": "countingObjects.@count",
+   "name": "Số nhóm",
+   "digits": 0
+  },
+  {
+   "screen": 1,
+   "path": "additionTerms.leftTermProperty",
+   "name": "Số hạng 1",
+   "digits": 0
+  },
+  {
+   "screen": 1,
+   "path": "additionTerms.rightTermProperty",
+   "name": "Số hạng 2",
+   "digits": 0
+  }
+ ],
+ "arithmetic": [
+  {
+   "plus": 1.0,
+   "path": "levelNumberProperty",
+   "name": "Cấp độ",
+   "digits": 0
+  }
+ ],
+ "number-line-integers": [
+  {
+   "screen": 1,
+   "path": "numberLine.residentPoints.0.valueProperty",
+   "name": "Điểm 1",
+   "digits": 0
+  },
+  {
+   "screen": 1,
+   "path": "numberLine.residentPoints.1.valueProperty",
+   "name": "Điểm 2",
+   "digits": 0
+  },
+  {
+   "screen": 1,
+   "path": "numberLine.residentPoints.2.valueProperty",
+   "name": "Điểm 3",
+   "digits": 0
+  }
+ ],
+ "number-line-distance": [
+  {
+   "screen": 0,
+   "path": "selectedSceneModelProperty.value.pointValuesProperty.value.0",
+   "name": "Vị trí 1",
+   "digits": 0
+  },
+  {
+   "screen": 0,
+   "path": "selectedSceneModelProperty.value.pointValuesProperty.value.1",
+   "name": "Vị trí 2",
+   "digits": 0
+  },
+  {
+   "screen": 0,
+   "path": "selectedSceneModelProperty.value.distanceProperty",
+   "name": "Hiệu hai vị trí",
+   "digits": 0
+  },
+  {
+   "screen": 1,
+   "path": "pointValuesProperty.value.0",
+   "name": "Vị trí 1",
+   "digits": 0
+  },
+  {
+   "screen": 1,
+   "path": "pointValuesProperty.value.1",
+   "name": "Vị trí 2",
+   "digits": 0
+  },
+  {
+   "screen": 1,
+   "path": "distanceProperty",
+   "name": "Hiệu hai vị trí",
+   "digits": 0
+  }
+ ],
+ "number-line-operations": [
+  {
+   "screen": 1,
+   "path": "netWorthProperty",
+   "name": "Tài sản ròng",
+   "unit": "đồng",
+   "digits": 0
+  },
+  {
+   "screen": 2,
+   "path": "numberLine.startingValueProperty",
+   "name": "Bắt đầu",
+   "digits": 0
+  },
+  {
+   "screen": 2,
+   "path": "numberLine.getCurrentEndValue()",
+   "name": "Kết quả",
+   "digits": 0
+  },
+  {
+   "screen": 3,
+   "path": "primaryNumberLine.startingValueProperty",
+   "name": "Bắt đầu",
+   "digits": 0
+  },
+  {
+   "when": "primaryNumberLine.operations.0.isActiveProperty",
+   "screen": 3,
+   "path": "primaryNumberLine.operations.0.amountProperty",
+   "name": "Phép tính 1: số đơn vị",
+   "digits": 0
+  },
+  {
+   "when": "primaryNumberLine.operations.1.isActiveProperty",
+   "screen": 3,
+   "path": "primaryNumberLine.operations.1.amountProperty",
+   "name": "Phép tính 2: số đơn vị",
+   "digits": 0
+  },
+  {
+   "screen": 3,
+   "path": "primaryNumberLine.getCurrentEndValue()",
+   "name": "Kết quả",
+   "digits": 0
+  }
+ ],
+ "fractions-intro": [
+  {
+   "screen": 0,
+   "path": "numeratorProperty",
+   "name": "Tử số",
+   "digits": 0
+  },
+  {
+   "screen": 0,
+   "path": "denominatorProperty",
+   "name": "Mẫu số",
+   "digits": 0
+  },
+  {
+   "screen": 0,
+   "path": "containerCountProperty",
+   "name": "Số hình",
+   "digits": 0
+  }
+ ],
+ "fractions-mixed-numbers": [
+  {
+   "screen": 0,
+   "path": "numeratorProperty",
+   "name": "Tử số",
+   "digits": 0
+  },
+  {
+   "screen": 0,
+   "path": "denominatorProperty",
+   "name": "Mẫu số",
+   "digits": 0
+  },
+  {
+   "screen": 0,
+   "path": "containerCountProperty",
+   "name": "Số hình",
+   "digits": 0
+  }
+ ],
+ "fractions-equality": [
+  {
+   "screen": 0,
+   "path": "numeratorProperty",
+   "name": "Tử số",
+   "digits": 0
+  },
+  {
+   "screen": 0,
+   "path": "denominatorProperty",
+   "name": "Mẫu số",
+   "digits": 0
+  },
+  {
+   "screen": 0,
+   "path": "multiplierProperty",
+   "name": "Nhân cả tử và mẫu với",
+   "digits": 0
+  }
+ ],
+ "build-a-fraction": [
+  {
+   "screen": 2,
+   "path": "shapeGroups.0.totalFraction.numerator",
+   "name": "Tử số",
+   "digits": 0
+  },
+  {
+   "screen": 2,
+   "path": "shapeGroups.0.totalFraction.denominator",
+   "name": "Mẫu số",
+   "digits": 0
+  }
+ ],
+ "area-builder": [
+  {
+   "screen": 0,
+   "path": "singleShapePlacementBoard.areaAndPerimeterProperty.value.area",
+   "name": "Diện tích",
+   "unit": "ô",
+   "digits": 0
+  },
+  {
+   "screen": 0,
+   "path": "singleShapePlacementBoard.areaAndPerimeterProperty.value.perimeter",
+   "name": "Chu vi",
+   "unit": "cạnh ô",
+   "digits": 0
+  },
+  {
+   "when": "leftShapePlacementBoard.areaAndPerimeterProperty.value.area",
+   "screen": 0,
+   "path": "leftShapePlacementBoard.areaAndPerimeterProperty.value.area",
+   "name": "Bảng trái: diện tích",
+   "unit": "ô",
+   "digits": 0
+  },
+  {
+   "when": "leftShapePlacementBoard.areaAndPerimeterProperty.value.area",
+   "screen": 0,
+   "path": "leftShapePlacementBoard.areaAndPerimeterProperty.value.perimeter",
+   "name": "Bảng trái: chu vi",
+   "unit": "cạnh ô",
+   "digits": 0
+  },
+  {
+   "when": "rightShapePlacementBoard.areaAndPerimeterProperty.value.area",
+   "screen": 0,
+   "path": "rightShapePlacementBoard.areaAndPerimeterProperty.value.area",
+   "name": "Bảng phải: diện tích",
+   "unit": "ô",
+   "digits": 0
+  },
+  {
+   "when": "rightShapePlacementBoard.areaAndPerimeterProperty.value.area",
+   "screen": 0,
+   "path": "rightShapePlacementBoard.areaAndPerimeterProperty.value.perimeter",
+   "name": "Bảng phải: chu vi",
+   "unit": "cạnh ô",
+   "digits": 0
+  }
+ ],
+ "area-model-introduction": [
+  {
+   "screen": 0,
+   "path": "currentAreaProperty.value.activeTotalProperties.horizontal",
+   "name": "Cạnh ngang",
+   "digits": 0
+  },
+  {
+   "screen": 0,
+   "path": "currentAreaProperty.value.activeTotalProperties.vertical",
+   "name": "Cạnh dọc",
+   "digits": 0
+  },
+  {
+   "when": "currentAreaProperty.value.partitionSplitProperties.horizontal",
+   "screen": 0,
+   "path": "currentAreaProperty.value.partitionSplitProperties.horizontal",
+   "name": "Chia cạnh ngang tại",
+   "digits": 0
+  },
+  {
+   "when": "currentAreaProperty.value.partitionSplitProperties.vertical",
+   "screen": 0,
+   "path": "currentAreaProperty.value.partitionSplitProperties.vertical",
+   "name": "Chia cạnh dọc tại",
+   "digits": 0
+  },
+  {
+   "screen": 0,
+   "path": "currentAreaProperty.value.totalAreaProperty.value.terms.0.coefficient",
+   "name": "Diện tích",
+   "digits": 0
+  }
+ ],
+ "area-model-multiplication": [
+  {
+   "screen": 0,
+   "path": "currentAreaProperty.value.activeTotalProperties.horizontal",
+   "name": "Cạnh ngang",
+   "digits": 0
+  },
+  {
+   "screen": 0,
+   "path": "currentAreaProperty.value.activeTotalProperties.vertical",
+   "name": "Cạnh dọc",
+   "digits": 0
+  },
+  {
+   "when": "currentAreaProperty.value.partitionSplitProperties.horizontal",
+   "screen": 0,
+   "path": "currentAreaProperty.value.partitionSplitProperties.horizontal",
+   "name": "Chia cạnh ngang tại",
+   "digits": 0
+  },
+  {
+   "when": "currentAreaProperty.value.partitionSplitProperties.vertical",
+   "screen": 0,
+   "path": "currentAreaProperty.value.partitionSplitProperties.vertical",
+   "name": "Chia cạnh dọc tại",
+   "digits": 0
+  },
+  {
+   "screen": 0,
+   "path": "currentAreaProperty.value.totalAreaProperty.value.terms.0.coefficient",
+   "name": "Diện tích",
+   "digits": 0
+  }
+ ],
+ "area-model-decimals": [
+  {
+   "screen": 0,
+   "path": "currentAreaProperty.value.activeTotalProperties.horizontal",
+   "name": "Cạnh ngang",
+   "digits": 1
+  },
+  {
+   "screen": 0,
+   "path": "currentAreaProperty.value.activeTotalProperties.vertical",
+   "name": "Cạnh dọc",
+   "digits": 1
+  },
+  {
+   "when": "currentAreaProperty.value.partitionSplitProperties.horizontal",
+   "screen": 0,
+   "path": "currentAreaProperty.value.partitionSplitProperties.horizontal",
+   "name": "Chia cạnh ngang tại",
+   "digits": 1
+  },
+  {
+   "when": "currentAreaProperty.value.partitionSplitProperties.vertical",
+   "screen": 0,
+   "path": "currentAreaProperty.value.partitionSplitProperties.vertical",
+   "name": "Chia cạnh dọc tại",
+   "digits": 1
+  },
+  {
+   "screen": 0,
+   "path": "currentAreaProperty.value.totalAreaProperty.value.terms.0.coefficient",
+   "name": "Diện tích",
+   "digits": 2
+  }
+ ],
+ "equality-explorer-basics": [
+  {
+   "screen": [
+    0,
+    1
+   ],
+   "path": "sceneProperty.value.scale.leftPlate.numberOfTermsProperty",
+   "name": "Đĩa trái",
+   "digits": 0
+  },
+  {
+   "screen": [
+    0,
+    1
+   ],
+   "path": "sceneProperty.value.scale.rightPlate.numberOfTermsProperty",
+   "name": "Đĩa phải",
+   "digits": 0
+  }
+ ],
+ "equality-explorer": [
+  {
+   "screen": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "path": "sceneProperty.value.scale.leftPlate.numberOfTermsProperty",
+   "name": "Đĩa trái",
+   "digits": 0
+  },
+  {
+   "screen": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "path": "sceneProperty.value.scale.rightPlate.numberOfTermsProperty",
+   "name": "Đĩa phải",
+   "digits": 0
+  },
+  {
+   "screen": [
+    2,
+    3
+   ],
+   "path": "sceneProperty.value.variables.0.valueProperty",
+   "name": "x",
+   "digits": 0
+  }
+ ],
+ "equality-explorer-two-variables": [
+  {
+   "screen": 0,
+   "path": "sceneProperty.value.scale.leftPlate.numberOfTermsProperty",
+   "name": "Đĩa trái",
+   "digits": 0
+  },
+  {
+   "screen": 0,
+   "path": "sceneProperty.value.scale.rightPlate.numberOfTermsProperty",
+   "name": "Đĩa phải",
+   "digits": 0
+  },
+  {
+   "screen": 0,
+   "path": "sceneProperty.value.variables.0.valueProperty",
+   "name": "x",
+   "digits": 0
+  },
+  {
+   "screen": 0,
+   "path": "sceneProperty.value.variables.1.valueProperty",
+   "name": "y",
+   "digits": 0
+  }
+ ],
+ "expression-exchange": [
+  {
+   "screen": [
+    0,
+    1,
+    2
+   ],
+   "path": "totalValueProperty",
+   "name": "Tổng giá trị",
+   "digits": 0
+  },
+  {
+   "screen": [
+    0,
+    1,
+    2
+   ],
+   "path": "xTermValueProperty",
+   "name": "x",
+   "digits": 0
+  },
+  {
+   "screen": [
+    0,
+    1,
+    2
+   ],
+   "path": "yTermValueProperty",
+   "name": "y",
+   "digits": 0
+  },
+  {
+   "screen": [
+    0,
+    1,
+    2
+   ],
+   "path": "zTermValueProperty",
+   "name": "z",
+   "digits": 0
+  }
+ ],
+ "graphing-slope-intercept": [
+  {
+   "screen": 0,
+   "path": "interactiveLineProperty.value.rise",
+   "name": "Độ tăng theo y",
+   "digits": 0
+  },
+  {
+   "screen": 0,
+   "path": "interactiveLineProperty.value.run",
+   "name": "Độ tăng theo x",
+   "digits": 0
+  },
+  {
+   "screen": 0,
+   "path": "interactiveLineProperty.value.getSlope()",
+   "name": "Hệ số góc",
+   "digits": 2
+  },
+  {
+   "screen": 0,
+   "path": "interactiveLineProperty.value.y1",
+   "name": "Tung độ gốc",
+   "digits": 0
+  }
+ ],
+ "graphing-quadratics": [
+  {
+   "path": "quadraticProperty.value.a",
+   "name": "a",
+   "digits": 2
+  },
+  {
+   "path": "quadraticProperty.value.b",
+   "name": "b",
+   "digits": 2
+  },
+  {
+   "path": "quadraticProperty.value.c",
+   "name": "c",
+   "digits": 2
+  },
+  {
+   "path": "quadraticProperty.value.vertex.x",
+   "name": "Đỉnh: x",
+   "digits": 2
+  },
+  {
+   "path": "quadraticProperty.value.vertex.y",
+   "name": "Đỉnh: y",
+   "digits": 2
+  },
+  {
+   "path": "quadraticProperty.value.roots.0.x",
+   "name": "Nghiệm 1",
+   "digits": 2
+  },
+  {
+   "path": "quadraticProperty.value.roots.1.x",
+   "name": "Nghiệm 2",
+   "digits": 2
+  }
+ ],
+ "calculus-grapher": [
+  {
+   "when": "referenceLine.visibleProperty",
+   "path": "referenceLine.xProperty",
+   "name": "x",
+   "digits": 2
+  },
+  {
+   "when": "referenceLine.visibleProperty",
+   "path": "referenceLine.yPrimaryProperty",
+   "name": "f(x)",
+   "digits": 2
+  },
+  {
+   "when": "referenceLine.visibleProperty",
+   "screen": [
+    0,
+    1,
+    3,
+    4
+   ],
+   "path": "referenceLine.yDerivativeProperty",
+   "name": "f′(x)",
+   "digits": 2
+  },
+  {
+   "when": "referenceLine.visibleProperty",
+   "screen": [
+    1,
+    3,
+    4
+   ],
+   "path": "referenceLine.ySecondDerivativeProperty",
+   "name": "f″(x)",
+   "digits": 2
+  },
+  {
+   "when": "referenceLine.visibleProperty",
+   "screen": [
+    2,
+    3,
+    4
+   ],
+   "path": "referenceLine.yIntegralProperty",
+   "name": "∫f",
+   "digits": 2
+  }
+ ],
+ "trig-tour": [
+  {
+   "path": "getFullAngleInDegrees()",
+   "name": "Góc",
+   "unit": "°",
+   "digits": 1
+  },
+  {
+   "path": "sin()",
+   "name": "sin",
+   "digits": 3
+  },
+  {
+   "path": "cos()",
+   "name": "cos",
+   "digits": 3
+  },
+  {
+   "words": {
+    "350.000": "không xác định",
+    "-350.000": "không xác định"
+   },
+   "path": "tanValueStringProperty",
+   "name": "tan"
+  }
+ ],
+ "quadrilateral": [
+  {
+   "words": {
+    "SQUARE": "hình vuông",
+    "RECTANGLE": "hình chữ nhật",
+    "RHOMBUS": "hình thoi",
+    "KITE": "hình diều",
+    "ISOSCELES_TRAPEZOID": "hình thang cân",
+    "TRAPEZOID": "hình thang",
+    "CONCAVE_QUADRILATERAL": "tứ giác lõm",
+    "CONVEX_QUADRILATERAL": "tứ giác lồi",
+    "TRIANGLE": "tam giác",
+    "PARALLELOGRAM": "hình bình hành",
+    "DART": "hình mũi tên"
+   },
+   "path": "quadrilateralShapeModel.shapeNameProperty",
+   "name": "Hình"
+  },
+  {
+   "times": 57.29578,
+   "path": "quadrilateralShapeModel.vertices.0.angleProperty",
+   "name": "Góc A",
+   "unit": "°",
+   "digits": 0
+  },
+  {
+   "times": 57.29578,
+   "path": "quadrilateralShapeModel.vertices.1.angleProperty",
+   "name": "Góc B",
+   "unit": "°",
+   "digits": 0
+  },
+  {
+   "times": 57.29578,
+   "path": "quadrilateralShapeModel.vertices.2.angleProperty",
+   "name": "Góc C",
+   "unit": "°",
+   "digits": 0
+  },
+  {
+   "times": 57.29578,
+   "path": "quadrilateralShapeModel.vertices.3.angleProperty",
+   "name": "Góc D",
+   "unit": "°",
+   "digits": 0
+  }
+ ],
+ "unit-rates": [
+  {
+   "screen": 1,
+   "path": "categoryProperty.value.shoppingSceneProperty.value.scale.quantityProperty",
+   "name": "Số lượng trên cân",
+   "digits": 1
+  },
+  {
+   "screen": [
+    0,
+    1
+   ],
+   "path": "categoryProperty.value.shoppingSceneProperty.value.scale.costProperty",
+   "name": "Số tiền",
+   "unit": "$",
+   "digits": 2
+  },
+  {
+   "screen": 1,
+   "path": "categoryProperty.value.shoppingSceneProperty.value.rate.unitRateProperty",
+   "name": "Đơn giá",
+   "unit": "$/đơn vị",
+   "digits": 3
+  },
+  {
+   "when": "car1.visibleProperty",
+   "screen": 2,
+   "path": "car1.rate.unitRateProperty",
+   "name": "Tốc độ xe đỏ",
+   "unit": "dặm/giờ",
+   "digits": 1
+  },
+  {
+   "when": "car2.visibleProperty",
+   "screen": 2,
+   "path": "car2.rate.unitRateProperty",
+   "name": "Tốc độ xe xanh",
+   "unit": "dặm/giờ",
+   "digits": 1
+  },
+  {
+   "when": "car1.visibleProperty",
+   "screen": 2,
+   "path": "car1.distanceProperty",
+   "name": "Quãng đường xe đỏ",
+   "unit": "dặm",
+   "digits": 1
+  },
+  {
+   "when": "car2.visibleProperty",
+   "screen": 2,
+   "path": "car2.distanceProperty",
+   "name": "Quãng đường xe xanh",
+   "unit": "dặm",
+   "digits": 1
+  },
+  {
+   "when": "car1.visibleProperty",
+   "screen": 2,
+   "path": "car1.timeProperty",
+   "name": "Thời gian xe đỏ",
+   "unit": "giờ",
+   "digits": 2
+  }
+ ],
+ "proportion-playground": [
+  {
+   "path": "sceneProperty.value.leftNecklace.roundBeadCountProperty",
+   "name": "Vòng trái: hạt tròn",
+   "digits": 0
+  },
+  {
+   "path": "sceneProperty.value.leftNecklace.squareBeadCountProperty",
+   "name": "Vòng trái: hạt vuông",
+   "digits": 0
+  },
+  {
+   "path": "sceneProperty.value.rightNecklace.roundBeadCountProperty",
+   "name": "Vòng phải: hạt tròn",
+   "digits": 0
+  },
+  {
+   "path": "sceneProperty.value.rightNecklace.squareBeadCountProperty",
+   "name": "Vòng phải: hạt vuông",
+   "digits": 0
+  },
+  {
+   "path": "sceneProperty.value.leftSplotch.leftColorCountProperty",
+   "name": "Vũng trái: sơn thứ nhất",
+   "unit": "phần",
+   "digits": 0
+  },
+  {
+   "path": "sceneProperty.value.leftSplotch.rightColorCountProperty",
+   "name": "Vũng trái: sơn thứ hai",
+   "unit": "phần",
+   "digits": 0
+  },
+  {
+   "path": "sceneProperty.value.rightSplotch.leftColorCountProperty",
+   "name": "Vũng phải: sơn thứ nhất",
+   "unit": "phần",
+   "digits": 0
+  },
+  {
+   "path": "sceneProperty.value.rightSplotch.rightColorCountProperty",
+   "name": "Vũng phải: sơn thứ hai",
+   "unit": "phần",
+   "digits": 0
+  },
+  {
+   "path": "sceneProperty.value.leftTable.lengthProperty",
+   "name": "Bàn trái: dài",
+   "digits": 0
+  },
+  {
+   "path": "sceneProperty.value.leftTable.widthProperty",
+   "name": "Bàn trái: rộng",
+   "digits": 0
+  },
+  {
+   "path": "sceneProperty.value.rightTable.lengthProperty",
+   "name": "Bàn phải: dài",
+   "digits": 0
+  },
+  {
+   "path": "sceneProperty.value.rightTable.widthProperty",
+   "name": "Bàn phải: rộng",
+   "digits": 0
+  },
+  {
+   "path": "sceneProperty.value.leftAppleGroup.numberOfApplesProperty",
+   "name": "Nhóm trái: số táo",
+   "digits": 0
+  },
+  {
+   "path": "sceneProperty.value.leftAppleGroup.totalCostProperty",
+   "name": "Nhóm trái: số tiền",
+   "unit": "$",
+   "digits": 0
+  },
+  {
+   "path": "sceneProperty.value.rightAppleGroup.numberOfApplesProperty",
+   "name": "Nhóm phải: số táo",
+   "digits": 0
+  },
+  {
+   "path": "sceneProperty.value.rightAppleGroup.totalCostProperty",
+   "name": "Nhóm phải: số tiền",
+   "unit": "$",
+   "digits": 0
+  }
+ ],
+ "ratio-and-proportion": [
+  {
+   "path": "ratio.tupleProperty.value.antecedent",
+   "name": "Độ cao tay trái",
+   "digits": 2
+  },
+  {
+   "path": "ratio.tupleProperty.value.consequent",
+   "name": "Độ cao tay phải",
+   "digits": 2
+  },
+  {
+   "screen": 1,
+   "path": "targetRatioProperty",
+   "name": "Tỉ số cần khớp",
+   "digits": 2
+  },
+  {
+   "words": {
+    "true": "có",
+    "false": "chưa"
+   },
+   "path": "inProportionProperty",
+   "name": "Đúng tỉ lệ"
+  }
+ ],
+ "mean-share-and-balance": [
+  {
+   "screen": 0,
+   "path": "numberOfCupsProperty",
+   "name": "Số cốc",
+   "digits": 0
+  },
+  {
+   "when": "pipesOpenProperty",
+   "screen": 0,
+   "path": "meanValueProperty",
+   "name": "Trung bình",
+   "digits": 2
+  },
+  {
+   "screen": [
+    1,
+    2
+   ],
+   "path": "numberOfPlatesProperty",
+   "name": "Số người",
+   "digits": 0
+  },
+  {
+   "screen": [
+    1,
+    2
+   ],
+   "path": "totalSnacksProperty",
+   "name": "Tổng số phần",
+   "digits": 0
+  }
+ ],
+ "center-and-variability": [
+  {
+   "path": "selectedSceneModelProperty.value.numberOfDataPointsProperty",
+   "name": "Số dữ liệu",
+   "digits": 0
+  },
+  {
+   "when": "isMedianVisibleProperty",
+   "screen": 1,
+   "path": "selectedSceneModelProperty.value.medianValueProperty",
+   "name": "Trung vị",
+   "digits": 1
+  },
+  {
+   "when": "isMeanVisibleProperty",
+   "screen": 1,
+   "path": "selectedSceneModelProperty.value.meanValueProperty",
+   "name": "Trung bình",
+   "digits": 1
+  }
+ ],
+ "least-squares-regression": [
+  {
+   "path": "graph.dataPointsOnGraph.@count",
+   "name": "Số điểm",
+   "digits": 0
+  },
+  {
+   "path": "graph.getPearsonCoefficientCorrelation()",
+   "name": "Hệ số tương quan r",
+   "digits": 2
+  }
+ ],
+ "curve-fitting": [
+  {
+   "path": "points.@count",
+   "name": "Số điểm",
+   "digits": 0
+  },
+  {
+   "path": "orderProperty",
+   "name": "Bậc đa thức",
+   "digits": 0
+  },
+  {
+   "when": "curve.isCurvePresent()",
+   "path": "curve.chiSquaredProperty",
+   "name": "χ² rút gọn",
+   "digits": 2
+  },
+  {
+   "when": "curve.isCurvePresent()",
+   "path": "curve.rSquaredProperty",
+   "name": "r²",
+   "digits": 3
+  }
+ ],
+ "plinko-probability": [
+  {
+   "screen": 1,
+   "path": "numberOfRowsProperty",
+   "name": "Số hàng chốt",
+   "digits": 0
+  },
+  {
+   "screen": 1,
+   "path": "probabilityProperty",
+   "name": "Xác suất rẽ phải",
+   "digits": 2
+  },
+  {
+   "path": "histogram.landedBallsNumber",
+   "name": "Số bi đã rơi",
+   "digits": 0
+  },
+  {
+   "screen": 1,
+   "path": "histogram.average",
+   "name": "Trung bình",
+   "digits": 3
+  },
+  {
+   "screen": 1,
+   "path": "histogram.standardDeviation",
+   "name": "Độ lệch chuẩn",
+   "digits": 3
+  }
+ ],
+ "projectile-sampling-distributions": [
+  {
+   "path": "sampleSizeProperty",
+   "name": "Cỡ mẫu",
+   "digits": 0
+  },
+  {
+   "path": "numberOfCompletedSamplesProperty",
+   "name": "Số mẫu đã có",
+   "digits": 0
+  },
+  {
+   "path": "selectedSampleNumberProperty",
+   "name": "Đang xem mẫu số",
+   "digits": 0
+  },
+  {
+   "path": "sampleMeanProperty",
+   "name": "Trung bình của mẫu",
+   "unit": "m",
+   "digits": 1
+  }
+ ],
+ "build-a-nucleus": [
+  {
+   "path": "particleAtom.protonCountProperty",
+   "name": "Số proton Z",
+   "digits": 0
+  },
+  {
+   "path": "particleAtom.neutronCountProperty",
+   "name": "Số neutron N",
+   "digits": 0
+  },
+  {
+   "path": "particleAtom.massNumberProperty",
+   "name": "Số khối A",
+   "digits": 0
+  },
+  {
+   "words": {
+    "true": "có thật",
+    "false": "không tồn tại"
+   },
+   "path": "nuclideExistsProperty",
+   "name": "Hạt nhân này"
+  },
+  {
+   "words": {
+    "true": "bền",
+    "false": "không bền"
+   },
+   "when": "nuclideExistsProperty",
+   "path": "isStableProperty",
+   "name": "Độ bền"
+  }
+ ],
+ "alpha-decay": [
+  {
+   "screen": 0,
+   "path": "protonCountProperty",
+   "name": "Số proton",
+   "digits": 0
+  },
+  {
+   "screen": 0,
+   "path": "neutronCountProperty",
+   "name": "Số neutron",
+   "digits": 0
+  },
+  {
+   "screen": [
+    1,
+    2
+   ],
+   "path": "undecayedCountProperty",
+   "name": "Hạt nhân chưa phân rã",
+   "digits": 0
+  },
+  {
+   "screen": [
+    1,
+    2
+   ],
+   "path": "decayedCountProperty",
+   "name": "Hạt nhân đã phân rã",
+   "digits": 0
+  },
+  {
+   "path": "halfLifeProperty",
+   "name": "Chu kì bán rã",
+   "unit": "s",
+   "digits": 3
+  }
+ ],
+ "beta-decay": [
+  {
+   "screen": 0,
+   "path": "protonCountProperty",
+   "name": "Số proton",
+   "digits": 0
+  },
+  {
+   "screen": 0,
+   "path": "neutronCountProperty",
+   "name": "Số neutron",
+   "digits": 0
+  },
+  {
+   "screen": [
+    1,
+    2
+   ],
+   "path": "undecayedCountProperty",
+   "name": "Hạt nhân chưa phân rã",
+   "digits": 0
+  },
+  {
+   "screen": [
+    1,
+    2
+   ],
+   "path": "decayedCountProperty",
+   "name": "Hạt nhân đã phân rã",
+   "digits": 0
+  },
+  {
+   "times": 3.168808781e-08,
+   "path": "halfLifeProperty",
+   "name": "Chu kì bán rã",
+   "unit": "năm",
+   "digits": 1
+  }
+ ],
+ "rutherford-scattering": [
+  {
+   "screen": 0,
+   "path": "protonCountProperty",
+   "name": "Số proton",
+   "digits": 0
+  },
+  {
+   "screen": 0,
+   "path": "neutronCountProperty",
+   "name": "Số neutron",
+   "digits": 0
+  },
+  {
+   "path": "particles.@count",
+   "name": "Hạt α đang bay",
+   "digits": 0
+  },
+  {
+   "words": {
+    "true": "bật",
+    "false": "tắt"
+   },
+   "path": "gun.onProperty",
+   "name": "Nguồn hạt α"
+  }
+ ],
+ "models-of-the-hydrogen-atom": [
+  {
+   "words": {
+    "true": "bật",
+    "false": "tắt"
+   },
+   "path": "lightSource.isOnProperty",
+   "name": "Đèn"
+  },
+  {
+   "path": "lightSource.monochromaticWavelengthProperty",
+   "name": "Bước sóng đơn sắc đã đặt",
+   "unit": "nm",
+   "digits": 0
+  },
+  {
+   "path": "spectrometer.dataPointsProperty.value.@count",
+   "name": "Số vạch phổ đã ghi",
+   "digits": 0
+  },
+  {
+   "screen": 1,
+   "path": "hydrogenAtomProperty.value.electron.nProperty",
+   "name": "Số lượng tử n",
+   "digits": 0
+  }
+ ],
+ "photoelectric-effect": [
+  {
+   "path": "wavelengthProperty",
+   "name": "Bước sóng",
+   "unit": "nm",
+   "digits": 0
+  },
+  {
+   "path": "photonSource.intensityPercentProperty",
+   "name": "Cường độ sáng",
+   "unit": "%",
+   "digits": 0
+  },
+  {
+   "path": "voltageProperty",
+   "name": "Hiệu điện thế",
+   "unit": "V",
+   "digits": 2
+  },
+  {
+   "times": 1000000.0,
+   "path": "currentProperty",
+   "name": "Dòng quang điện",
+   "unit": "µA",
+   "digits": 2
+  }
+ ],
+ "quantum-wave-interference": [
+  {
+   "when": "sceneProperty.value.wavelengthProperty",
+   "path": "sceneProperty.value.wavelengthProperty",
+   "name": "Bước sóng ánh sáng",
+   "unit": "nm",
+   "digits": 0
+  },
+  {
+   "when": "sceneProperty.value.particleSpeedProperty",
+   "path": "sceneProperty.value.particleSpeedProperty",
+   "name": "Tốc độ hạt",
+   "unit": "m/s",
+   "digits": 0
+  },
+  {
+   "path": "sceneProperty.value.slitSeparationProperty",
+   "name": "Khoảng cách hai khe",
+   "unit": "mm",
+   "digits": 4
+  },
+  {
+   "screen": 0,
+   "path": "sceneProperty.value.screenDistanceProperty",
+   "name": "Từ khe đến màn",
+   "unit": "m",
+   "digits": 2
+  },
+  {
+   "path": "sceneProperty.value.totalHitsProperty",
+   "name": "Số hạt đã ghi",
+   "digits": 0
+  }
+ ],
+ "quantum-coin-toss": [
+  {
+   "path": "classicalCoinExperimentSceneModel.upProbabilityProperty",
+   "name": "Đồng xu thường: xác suất ngửa",
+   "digits": 2
+  },
+  {
+   "path": "quantumCoinExperimentSceneModel.upProbabilityProperty",
+   "name": "Đồng xu lượng tử: xác suất lên",
+   "digits": 2
+  },
+  {
+   "path": "classicalCoinExperimentSceneModel.coinSet.numberOfCoinsProperty",
+   "name": "Số đồng xu thường",
+   "digits": 0
+  },
+  {
+   "path": "quantumCoinExperimentSceneModel.coinSet.numberOfCoinsProperty",
+   "name": "Số đồng xu lượng tử",
+   "digits": 0
+  }
+ ],
+ "quantum-measurement": [
+  {
+   "screen": 0,
+   "path": "classicalCoinExperimentSceneModel.upProbabilityProperty",
+   "name": "Đồng xu thường: xác suất ngửa",
+   "digits": 2
+  },
+  {
+   "screen": 0,
+   "path": "quantumCoinExperimentSceneModel.upProbabilityProperty",
+   "name": "Đồng xu lượng tử: xác suất lên",
+   "digits": 2
+  },
+  {
+   "screen": 0,
+   "path": "classicalCoinExperimentSceneModel.coinSet.numberOfCoinsProperty",
+   "name": "Số đồng xu thường",
+   "digits": 0
+  },
+  {
+   "screen": 0,
+   "path": "quantumCoinExperimentSceneModel.coinSet.numberOfCoinsProperty",
+   "name": "Số đồng xu lượng tử",
+   "digits": 0
+  },
+  {
+   "screen": 1,
+   "path": "singlePhotonSceneModel.laser.polarizationAngleProperty",
+   "name": "Góc phân cực (từng photon)",
+   "unit": "°",
+   "digits": 0
+  },
+  {
+   "screen": 1,
+   "path": "manyPhotonsExperimentSceneModel.laser.polarizationAngleProperty",
+   "name": "Góc phân cực (nhiều photon)",
+   "unit": "°",
+   "digits": 0
+  },
+  {
+   "screen": 2,
+   "path": "sternGerlachs.0.upProbabilityProperty",
+   "name": "Máy đo thứ nhất: xác suất lên",
+   "digits": 2
+  },
+  {
+   "screen": 3,
+   "path": "upMeasurementCountProperty",
+   "name": "Số lần đo được lên",
+   "digits": 0
+  },
+  {
+   "screen": 3,
+   "path": "downMeasurementCountProperty",
+   "name": "Số lần đo được xuống",
+   "digits": 0
+  }
+ ],
+ "quantum-bound-states": [
+  {
+   "path": "potentialProperty.value.wellWidthProperty",
+   "name": "Bề rộng giếng",
+   "unit": "nm",
+   "digits": 2
+  },
+  {
+   "path": "electronMassesProperty",
+   "name": "Khối lượng hạt",
+   "unit": "mₑ",
+   "digits": 2
+  },
+  {
+   "path": "boundStateResultProperty.value.energies.0",
+   "name": "Mức năng lượng thấp nhất",
+   "unit": "eV",
+   "digits": 3
+  },
+  {
+   "path": "boundStateResultProperty.value.energies.1",
+   "name": "Mức thứ hai",
+   "unit": "eV",
+   "digits": 3
+  },
+  {
+   "path": "boundStateResultProperty.value.energies.2",
+   "name": "Mức thứ ba",
+   "unit": "eV",
+   "digits": 3
+  },
+  {
+   "path": "boundStateResultProperty.value.energies.@count",
+   "name": "Số mức tính được",
+   "digits": 0
+  },
+  {
+   "screen": [
+    0,
+    1,
+    2
+   ],
+   "path": "numberOfNodesProperty",
+   "name": "Số nút của hàm sóng",
+   "digits": 0
+  }
+ ],
+ "fluid-pressure-and-flow": [
+  {
+   "path": "fluidDensityProperty",
+   "name": "Khối lượng riêng",
+   "unit": "kg/m³",
+   "digits": 0,
+   "screen": 0
+  },
+  {
+   "path": "gravityProperty",
+   "name": "g",
+   "unit": "m/s²",
+   "digits": 2,
+   "screen": 0
+  },
+  {
+   "times": 0.001,
+   "path": "barometers.0.valueProperty",
+   "name": "Đầu đo 1",
+   "unit": "kPa",
+   "digits": 2,
+   "screen": 0
+  },
+  {
+   "times": 0.001,
+   "path": "barometers.1.valueProperty",
+   "name": "Đầu đo 2",
+   "unit": "kPa",
+   "digits": 2,
+   "screen": 0
+  },
+  {
+   "times": 0.001,
+   "path": "barometers.2.valueProperty",
+   "name": "Đầu đo 3",
+   "unit": "kPa",
+   "digits": 2,
+   "screen": 0
+  },
+  {
+   "times": 0.001,
+   "path": "barometers.3.valueProperty",
+   "name": "Đầu đo 4",
+   "unit": "kPa",
+   "digits": 2,
+   "screen": 0
+  },
+  {
+   "screen": 1,
+   "path": "pipe.flowRateProperty",
+   "name": "Lưu lượng",
+   "unit": "L/s",
+   "digits": 0
+  },
+  {
+   "screen": [
+    1,
+    2
+   ],
+   "path": "fluidDensityProperty",
+   "name": "Khối lượng riêng",
+   "unit": "kg/m³",
+   "digits": 0
+  },
+  {
+   "screen": 2,
+   "path": "waterTower.fluidLevelProperty",
+   "name": "Mực nước trong bể",
+   "unit": "m",
+   "digits": 2
+  },
+  {
+   "screen": 2,
+   "path": "waterTower.tankPositionProperty.value.y",
+   "name": "Độ cao đáy bể",
+   "unit": "m",
+   "digits": 1
+  },
+  {
+   "screen": [
+    1,
+    2
+   ],
+   "path": "speedometers.0.valueProperty.value.magnitude",
+   "name": "Tốc kế 1",
+   "unit": "m/s",
+   "digits": 2
+  },
+  {
+   "screen": [
+    1,
+    2
+   ],
+   "path": "speedometers.1.valueProperty.value.magnitude",
+   "name": "Tốc kế 2",
+   "unit": "m/s",
+   "digits": 2
+  },
+  {
+   "screen": [
+    1,
+    2
+   ],
+   "times": 0.001,
+   "path": "barometers.0.valueProperty",
+   "name": "Áp kế 1",
+   "unit": "kPa",
+   "digits": 2
+  },
+  {
+   "screen": [
+    1,
+    2
+   ],
+   "times": 0.001,
+   "path": "barometers.1.valueProperty",
+   "name": "Áp kế 2",
+   "unit": "kPa",
+   "digits": 2
+  }
+ ],
+ "sound-waves": [
+  {
+   "times": 1000,
+   "path": "frequencyProperty",
+   "name": "Tần số",
+   "unit": "Hz",
+   "digits": 0
+  },
+  {
+   "path": "amplitudeProperty",
+   "name": "Biên độ",
+   "digits": 1
+  },
+  {
+   "screen": 4,
+   "path": "pressureProperty",
+   "name": "Áp suất trong hộp",
+   "unit": "atm",
+   "digits": 2
+  },
+  {
+   "screen": 3,
+   "times": 0.01,
+   "path": "wallPositionXProperty",
+   "name": "Vị trí tường",
+   "unit": "m",
+   "digits": 2
+  },
+  {
+   "screen": 3,
+   "times": 57.29577951,
+   "path": "wallAngleProperty",
+   "name": "Góc tường",
+   "unit": "°",
+   "digits": 0
+  }
+ ],
+ "normal-modes": [
+  {
+   "path": "numberOfMassesProperty",
+   "name": "Số vật",
+   "digits": 0
+  },
+  {
+   "screen": 0,
+   "times": 0.15915494309644432,
+   "path": "modeFrequencyProperties.0",
+   "name": "Tần số riêng 1",
+   "unit": "Hz",
+   "digits": 3
+  },
+  {
+   "screen": 0,
+   "times": 0.15915494309644432,
+   "path": "modeFrequencyProperties.1",
+   "name": "Tần số riêng 2",
+   "unit": "Hz",
+   "digits": 3
+  },
+  {
+   "screen": 0,
+   "times": 0.15915494309644432,
+   "path": "modeFrequencyProperties.2",
+   "name": "Tần số riêng 3",
+   "unit": "Hz",
+   "digits": 3
+  },
+  {
+   "screen": 0,
+   "times": 0.15915494309644432,
+   "path": "modeFrequencyProperties.3",
+   "name": "Tần số riêng 4",
+   "unit": "Hz",
+   "digits": 3
+  }
+ ]
+}

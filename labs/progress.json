@@ -1,0 +1,2368 @@
+{
+ "about": "Tiến độ PLAN-PHET.md. Chạy lại: node tools/phet/progress.mjs <kết quả…>",
+ "updated": "2026-12-26",
+ "next": null,
+ "count": {
+  "tested": 184,
+  "equivalent": 71
+ },
+ "commands": [
+  "npm run labs   (tải mã PhET theo sources.lock.json, dựng mọi gói vào app/labs, mở thử và kiểm danh mục)",
+  "node tools/phet/own.mjs <gói>; node tools/phet/index.mjs <gói>; node tools/phet/licences.mjs <gói>   (thêm bài viết riêng, dựng lại danh mục và tệp giấy phép)",
+  "node tools/phet/check.cjs <gói> <ảnh> 1/3; node tools/phet/thumbs.cjs <ảnh> <gói>   (mở từng bài, từng màn; ảnh cho danh mục)",
+  "node tools/phet/cases.cjs <gói> <kết quả.json> 1/3   (phép thử của 131 bài PhET, chia 3 phần chạy song song)",
+  "node tools/phet/own-cases.cjs <gói> <tên bài…>   (phép thử của 53 bài viết riêng)",
+  "node tools/phet/compare.mjs; node tools/phet/progress.mjs <kết quả.json>   (CON-THIEU.md và tệp này)",
+  "npm test -- labs-catalog labs-host labs-card labs-pen   (trong app)",
+  "npm run build -- --zip; npm run test:mac-zip   (hai gói gửi đi)"
+ ],
+ "problems": [
+  "Chưa thử trên máy Mac thật và chưa thử bằng bút thật.",
+  "72 khác biệt nhỏ giữa bản cũ và bản mới của PhET nằm trong labs/CON-THIEU.md, mỗi dòng là một việc riêng.",
+  "J52, J125 chỉ có một lượt so, chưa có người đọc thứ hai."
+ ],
+ "measured": {
+  "date": "2026-12-26",
+  "machine": "Windows 11, Edge, 24 luồng, 16 GB",
+  "pen": "tests/browser/labs-pen.test.cjs, p50/p95 mili giây từ mẫu bút tới nét mực. Trước (main 77b6e92): 3,9/6,6; bút nhanh 0,5/1,3. Sau, không mở thí nghiệm: 4,0/6,2; 0,4/1,2. Mô phỏng đang chạy: 3,9/7,0; 0,5/1,4. Đã thu gọn: 4,0/6,3; 0,5/1,5.",
+  "memory": "Mở và đóng 20 lần: không còn iframe nào, bộ nhớ JavaScript của trang 4,9 → 5,2 MB. Tiến trình của khung giữ rác của các lần trước (tới 555 MB sau 18 lần mở liền nhau) và nhả sau vài giây nghỉ (245 MB).",
+  "packages": "SoToan-Windows.zip 48 MB, giải nén, hồ sơ trắng, chặn mọi địa chỉ mạng: mở 6 bài, chèn hình, không có yêu cầu mạng. SoToan-Mac.zip 48 MB: kiểm mô phỏng trên Windows, chưa chạy trên máy Mac thật."
+ },
+ "resume": "Cả 255 ID đã có kết luận. Việc kế tiếp là các dòng trong labs/CON-THIEU.md và thử trên máy Mac thật.",
+ "rows": {
+  "H172": {
+   "slug": "ohms-law",
+   "group": "A1",
+   "status": "tested",
+   "case": [
+    "4,5 V và 500 Ω ra 9 mA",
+    "250 Ω ra 18 mA"
+   ],
+   "at": "2026-12-26"
+  },
+  "H203": {
+   "slug": "projectile-motion",
+   "group": "A1",
+   "status": "tested",
+   "case": [
+    "tầm xa 30° 19.86 m, 60° 19.86 m",
+    "đỉnh 2.87 m và 8.6 m",
+    "tầm xa khớp v²·sin2α/g"
+   ],
+   "at": "2026-12-26"
+  },
+  "H165": {
+   "slug": "graphing-lines",
+   "group": "A1",
+   "status": "tested",
+   "case": [
+    "qua (0,1) và (2,5): hệ số góc 2, tung độ gốc 1",
+    "mở lại đúng đường thẳng"
+   ],
+   "at": "2026-12-26"
+  },
+  "H173": {
+   "slug": "ph-scale",
+   "group": "A1",
+   "status": "tested",
+   "case": [
+    "Acid accu: pH 1, sau khi pha loãng 3.05"
+   ],
+   "at": "2026-12-26"
+  },
+  "H239": {
+   "slug": "natural-selection",
+   "group": "A1",
+   "status": "tested",
+   "case": [
+    "thế hệ, số thỏ: không sói 1:6 2:18 3:54 4:162; có sói 1:1 1:0 1:0 1:0"
+   ],
+   "at": "2026-12-26"
+  },
+  "H191": {
+   "slug": "gravity-and-orbits",
+   "group": "A1",
+   "status": "tested",
+   "case": [
+    "khoảng cách tới Mặt Trời (triệu km): 147,148,148,149; vận tốc gấp 1,25: 152,166,186,208"
+   ],
+   "at": "2026-12-26"
+  },
+  "H153": {
+   "slug": "balancing-act",
+   "group": "A2",
+   "status": "tested",
+   "case": [
+    "5 kg ở 1 m và 10 kg ở 0,5 m: nghiêng 0°",
+    "dời 10 kg ra 1,5 m: nghiêng -19.5°"
+   ],
+   "at": "2026-12-26"
+  },
+  "H162": {
+   "slug": "forces-and-motion-basics",
+   "group": "A2",
+   "status": "tested",
+   "at": "2026-12-26",
+   "case": [
+    "hai đội bằng nhau: -150 và 150 N, hợp lực 0",
+    "trái mạnh hơn: hợp lực -100 N, hướng về bên trái"
+   ]
+  },
+  "H164": {
+   "slug": "friction",
+   "group": "A2",
+   "status": "tested",
+   "case": [
+    "mức dao động 1, sau khi cọ 5, để yên 1"
+   ],
+   "at": "2026-12-26"
+  },
+  "H237": {
+   "slug": "collision-lab",
+   "group": "A2",
+   "status": "tested",
+   "case": [
+    "trước 1; 0 m/s, sau 0; 1 m/s",
+    "động năng giữ 0.5 J"
+   ],
+   "at": "2026-12-26"
+  },
+  "H178": {
+   "slug": "hookes-law",
+   "group": "A2",
+   "status": "tested",
+   "case": [
+    "k = 200 N/m: 30 N dãn 0.15 m, 60 N dãn 0.3 m"
+   ],
+   "at": "2026-12-26"
+  },
+  "H226": {
+   "slug": "masses-and-springs-basics",
+   "group": "A2",
+   "status": "tested",
+   "case": [
+    "k = 6: treo 0,05 kg dãn 0.082 m, treo 0,1 kg dãn 0.163 m, đúng mg/k"
+   ],
+   "at": "2026-12-26"
+  },
+  "H217": {
+   "slug": "masses-and-springs",
+   "group": "A2",
+   "status": "tested",
+   "case": [
+    "k = 6: 0,05 kg dãn 0.082 m, chu kỳ 0.574 s; 0,1 kg dãn 0.163 m, chu kỳ 0.811 s, đúng 2π√(m/k)"
+   ],
+   "at": "2026-12-26"
+  },
+  "H204": {
+   "slug": "pendulum-lab",
+   "group": "A2",
+   "status": "tested",
+   "case": [
+    "0,25 m: 0.996 s; 1 m: 1.994 s"
+   ],
+   "at": "2026-12-26"
+  },
+  "H160": {
+   "slug": "energy-skate-park-basics",
+   "group": "A2",
+   "status": "tested",
+   "case": [
+    "thế năng ở đỉnh 3345 J, động năng lớn nhất ở đáy 3345 J"
+   ],
+   "at": "2026-12-26"
+  },
+  "H238": {
+   "slug": "energy-skate-park",
+   "group": "A2",
+   "status": "tested",
+   "at": "2026-12-26",
+   "case": [
+    "bật ma sát: nhiệt 0 → 1838 J, tổng 3211 → 3211 J",
+    "đổi được hình đường trượt"
+   ]
+  },
+  "H224": {
+   "slug": "energy-forms-and-changes",
+   "group": "A2",
+   "status": "tested",
+   "at": "2026-12-26",
+   "case": [
+    "nước chảy → máy phát quay 0.2 rad/s → đèn sáng 11%"
+   ]
+  },
+  "H233": {
+   "slug": "vector-addition",
+   "group": "A2",
+   "status": "tested",
+   "case": [
+    "(3; 0) + (0; 4) dài 5"
+   ],
+   "at": "2026-12-26"
+  },
+  "H234": {
+   "slug": "vector-addition-equations",
+   "group": "A2",
+   "status": "tested",
+   "case": [
+    "a = b, hệ số 1 và −1: tổng dài 0"
+   ],
+   "at": "2026-12-26"
+  },
+  "H263": {
+   "slug": "projectile-data-lab",
+   "group": "A2",
+   "status": "tested",
+   "at": "2026-12-26",
+   "case": [
+    "phóng 8 lần, số lần theo khoảng (m): 39: 1; 43: 1; 45: 4; 46: 1; 48: 1"
+   ]
+  },
+  "H155": {
+   "slug": "balloons-and-static-electricity",
+   "group": "A3",
+   "status": "tested",
+   "case": [
+    "cọ xong bóng mang -46 e, áo 46 e",
+    "thả gần tường thì bóng bị hút và dính vào tường"
+   ],
+   "at": "2026-12-26"
+  },
+  "H167": {
+   "slug": "john-travoltage",
+   "group": "A3",
+   "status": "tested",
+   "at": "2026-12-26",
+   "case": [
+    "cọ chân: 62 electron",
+    "đưa tay tới nắm cửa: có tia lửa, còn 0 electron"
+   ]
+  },
+  "H188": {
+   "slug": "charges-and-fields",
+   "group": "A3",
+   "status": "tested",
+   "case": [
+    "giữa hai điện tích dương: 0.000 V/m; cách trục 1 m: 6.36 V/m"
+   ],
+   "at": "2026-12-26"
+  },
+  "H219": {
+   "slug": "coulombs-law",
+   "group": "A3",
+   "status": "tested",
+   "case": [
+    "cách 20 pm: 4.614e-6 N, cách 40 pm: 1.154e-6 N, đúng một phần tư"
+   ],
+   "at": "2026-12-26"
+  },
+  "H175": {
+   "slug": "resistance-in-a-wire",
+   "group": "A3",
+   "status": "tested",
+   "case": [
+    "dài 8 cm: 0.533 Ω, dài 16 cm: 1.067 Ω"
+   ],
+   "at": "2026-12-26"
+  },
+  "H207": {
+   "slug": "capacitor-lab-basics",
+   "group": "A3",
+   "status": "tested",
+   "at": "2026-12-26",
+   "case": [
+    "cách 10 mm: 0.177 pF, 0.266 pC; 5 mm: 0.354 pF, 0.531 pC"
+   ]
+  },
+  "H205": {
+   "slug": "circuit-construction-kit-dc",
+   "group": "A3",
+   "status": "tested",
+   "at": "2026-12-26",
+   "case": [
+    "mở khóa 0.00 A, đóng khóa 0.90 A (9 V, đèn 10 Ω)"
+   ]
+  },
+  "H206": {
+   "slug": "circuit-construction-kit-dc-virtual-lab",
+   "group": "A3",
+   "status": "tested",
+   "at": "2026-12-26",
+   "case": [
+    "10 Ω và 20 Ω nối tiếp: 0.30 A, sụt 3.00 V + 6.00 V = 9.00 V"
+   ]
+  },
+  "H248": {
+   "slug": "circuit-construction-kit-ac",
+   "group": "A3",
+   "status": "tested",
+   "at": "2026-12-26",
+   "case": [
+    "trong một chu kỳ 2 s dòng đi từ -0.90 tới 0.90 A, đổi chiều"
+   ]
+  },
+  "H249": {
+   "slug": "circuit-construction-kit-ac-virtual-lab",
+   "group": "A3",
+   "status": "tested",
+   "at": "2026-12-26",
+   "case": [
+    "tụ 0,1 F và 1 Ω: dòng lớn nhất 1.11 A ở 0,2 Hz, 7.00 A ở 2 Hz"
+   ]
+  },
+  "H266": {
+   "slug": "magnet-and-compass",
+   "group": "A3",
+   "status": "tested",
+   "case": [
+    "trên trục, hai phía cùng hướng 0°; phía trên nam châm ngược lại 180°, kim la bàn 179°"
+   ],
+   "at": "2026-12-26"
+  },
+  "H267": {
+   "slug": "magnets-and-electromagnets",
+   "group": "A3",
+   "status": "tested",
+   "case": [
+    "đảo dòng: từ trường tại cùng một điểm từ 3.75 thành -3.75 G"
+   ],
+   "at": "2026-12-26"
+  },
+  "H161": {
+   "slug": "faradays-law",
+   "group": "A3",
+   "status": "tested",
+   "case": [
+    "đưa vào -2.010, rút ra 2.255: kim đổi chiều"
+   ],
+   "at": "2026-12-26"
+  },
+  "H265": {
+   "slug": "faradays-electromagnetic-lab",
+   "group": "A3",
+   "status": "tested",
+   "at": "2026-12-26",
+   "case": [
+    "nam châm đứng yên: 0; chuyển động: 93902"
+   ]
+  },
+  "H268": {
+   "slug": "generator",
+   "group": "A3",
+   "status": "tested",
+   "case": [
+    "17 vòng/phút đổi chiều 6 lần trong 10 s; 58 vòng/phút đổi chiều 20 lần, biên độ lớn hơn"
+   ],
+   "at": "2026-12-26"
+  },
+  "H177": {
+   "slug": "wave-on-a-string",
+   "group": "A4",
+   "status": "tested",
+   "case": [
+    "đầu cố định: xung xuống rồi lên; đầu tự do: xuống rồi xuống"
+   ],
+   "at": "2026-12-26"
+  },
+  "H231": {
+   "slug": "waves-intro",
+   "group": "A4",
+   "status": "tested",
+   "case": [
+    "0.40 Hz: hai đỉnh cách 4.1 cm; 1.00 Hz: 1.7 cm (v/f là 4.1 và 1.6)"
+   ],
+   "at": "2026-12-26"
+  },
+  "H225": {
+   "slug": "wave-interference",
+   "group": "A4",
+   "status": "tested",
+   "at": "2026-12-26",
+   "case": [
+    "hai nguồn cách 2.6 cm: giữa là cực đại, cực tiểu đầu cách trục 2.6 cm; cách 5.0 cm thì 1.3 cm"
+   ]
+  },
+  "H245": {
+   "slug": "fourier-making-waves",
+   "group": "A4",
+   "status": "tested",
+   "case": [
+    "chỉ họa âm 1: đỉnh tổng 1.00; thêm họa âm 2 biên độ 0,5: 1.30 (tính tay 1,30)"
+   ],
+   "at": "2026-12-26"
+  },
+  "H180": {
+   "slug": "bending-light",
+   "group": "A4",
+   "status": "tested",
+   "case": [
+    "góc tới 45.0°, khúc xạ 32.0°, phản xạ 45.0°, đúng n₁·sin i = n₂·sin r"
+   ],
+   "at": "2026-12-26"
+  },
+  "H255": {
+   "slug": "geometric-optics-basics",
+   "group": "A4",
+   "status": "tested",
+   "case": [
+    "vật ở 2f: ảnh thật ngược chiều, bằng vật; vật ở f/2: ảnh ảo cùng chiều, lớn gấp 2.0"
+   ],
+   "at": "2026-12-26"
+  },
+  "H246": {
+   "slug": "geometric-optics",
+   "group": "A4",
+   "status": "tested",
+   "at": "2026-12-26",
+   "case": [
+    "f = 60: d = 200, d′ = 86; f = 90: d = 170, d′ = 191 cm, đúng 1/d + 1/d′ = 1/f"
+   ]
+  },
+  "H158": {
+   "slug": "color-vision",
+   "group": "A4",
+   "status": "tested",
+   "case": [
+    "ba kênh: (254,254,254); tắt lam: (254,254,0) vàng; tắt đỏ: (0,254,254) xanh lơ"
+   ],
+   "at": "2026-12-26"
+  },
+  "H169": {
+   "slug": "molecules-and-light",
+   "group": "A4",
+   "status": "tested",
+   "case": [
+    "phân tử CO: tia hồng ngoại làm dao động, ánh sáng nhìn thấy đi xuyên qua"
+   ],
+   "at": "2026-12-26"
+  },
+  "H227": {
+   "slug": "blackbody-spectrum",
+   "group": "A4",
+   "status": "tested",
+   "case": [
+    "3000 K: đỉnh phổ 966 nm; 6000 K: 483 nm"
+   ],
+   "at": "2026-12-26"
+  },
+  "H250": {
+   "slug": "density",
+   "group": "A5",
+   "status": "tested",
+   "at": "2026-12-26",
+   "case": [
+    "cùng 5 L: gỗ 2 kg (0.4 kg/L), nhôm 13.5 kg (2.7 kg/L)"
+   ]
+  },
+  "H270": {
+   "slug": "buoyancy-basics",
+   "group": "A5",
+   "status": "tested",
+   "case": [
+    "khối 400 kg/m³ chìm 40%, khối 2700 kg/m³ chìm 100%"
+   ],
+   "at": "2026-12-26"
+  },
+  "H269": {
+   "slug": "buoyancy",
+   "group": "A5",
+   "status": "tested",
+   "case": [
+    "vật nổi: trọng lực 19.6 N, lực đẩy 19.6 N; vật chìm: 132.3 N và 49.0 N"
+   ],
+   "at": "2026-12-26"
+  },
+  "H176": {
+   "slug": "under-pressure",
+   "group": "A5",
+   "status": "tested",
+   "at": "2026-12-26",
+   "case": [
+    "cùng độ sâu 0.5 m: 106.2 và 106.2 kPa; sâu 1.3 m: 114.1 kPa, đúng ρgh"
+   ]
+  },
+  "H228": {
+   "slug": "gas-properties",
+   "group": "A5",
+   "status": "tested",
+   "case": [
+    "thể tích giảm một nửa, 300 K: 1690 → 3381 kPa"
+   ],
+   "at": "2026-12-26"
+  },
+  "H230": {
+   "slug": "gases-intro",
+   "group": "A5",
+   "status": "tested",
+   "case": [
+    "100 hạt: 1183 kPa, 200 hạt: 2366 kPa"
+   ],
+   "at": "2026-12-26"
+  },
+  "H229": {
+   "slug": "diffusion",
+   "group": "A5",
+   "status": "tested",
+   "at": "2026-12-26",
+   "case": [
+    "có vách: 100 trái, 0 phải; bỏ vách 60 s: 49 và 51"
+   ]
+  },
+  "H194": {
+   "slug": "states-of-matter-basics",
+   "group": "A5",
+   "status": "tested",
+   "case": [
+    "rắn 14 K, lỏng 28 K, khí 56 K: khoảng cách gần nhất tăng 1.7 lần, chuyển động nhanh gấp 3.4"
+   ],
+   "at": "2026-12-26"
+  },
+  "H193": {
+   "slug": "states-of-matter",
+   "group": "A5",
+   "status": "tested",
+   "case": [
+    "cùng số hạt: 14 K áp suất 0.00 atm; 56 K áp suất 28.30 atm"
+   ],
+   "at": "2026-12-26"
+  },
+  "H152": {
+   "slug": "acid-base-solutions",
+   "group": "A6",
+   "status": "tested",
+   "case": [
+    "cùng 0,01 mol/L: axit mạnh pH 2.00, axit yếu pH 4.50"
+   ],
+   "at": "2026-12-26"
+  },
+  "H150": {
+   "slug": "ph-scale-basics",
+   "group": "A6",
+   "status": "tested",
+   "case": [
+    "Chất mửa: pH 2, axit; Xà bông rửa tay: pH 10, bazơ"
+   ],
+   "at": "2026-12-26"
+  },
+  "H159": {
+   "slug": "concentration",
+   "group": "A6",
+   "status": "tested",
+   "case": [
+    "0,2 mol trong 0,4 L: 0.50 mol/L; thêm nước tới 0,8 L: 0.25 mol/L"
+   ],
+   "at": "2026-12-26"
+  },
+  "H168": {
+   "slug": "molarity",
+   "group": "A6",
+   "status": "tested",
+   "case": [
+    "0,4 mol: 0,4 L là 1.00 mol/L, 0,8 L là 0.50 mol/L"
+   ],
+   "at": "2026-12-26"
+  },
+  "H156": {
+   "slug": "beers-law-lab",
+   "group": "A6",
+   "status": "tested",
+   "case": [
+    "nồng độ gấp đôi: độ hấp thụ 0.506 → 1.012, độ truyền qua 31.2% → 9.7%"
+   ],
+   "at": "2026-12-26"
+  },
+  "H154": {
+   "slug": "balancing-chemical-equations",
+   "group": "A6",
+   "status": "tested",
+   "case": [
+    "N₂ + 3H₂ → 2NH₃: trái {\"N\":2,\"H\":6}, phải {\"N\":2,\"H\":6}; hệ số 1, 1, 1 thì chưa cân bằng"
+   ],
+   "at": "2026-12-26"
+  },
+  "H174": {
+   "slug": "reactants-products-and-leftovers",
+   "group": "A6",
+   "status": "tested",
+   "case": [
+    "hệ số 2,1,2: có 5 và 2 phân tử, ra 4 sản phẩm, dư 1 và 0"
+   ],
+   "at": "2026-12-26"
+  },
+  "H157": {
+   "slug": "build-an-atom",
+   "group": "A6",
+   "status": "tested",
+   "case": [
+    "3 proton, 4 neutron: lithium, 3 electron điện tích 0, 2 electron điện tích +1, tên không đổi"
+   ],
+   "at": "2026-12-26"
+  },
+  "H183": {
+   "slug": "isotopes-and-atomic-mass",
+   "group": "A6",
+   "status": "tested",
+   "case": [
+    "bo, 20% ¹⁰B và 80% ¹¹B: 10.810 u; đảo tỉ lệ: 10.212 u"
+   ],
+   "at": "2026-12-26"
+  },
+  "H189": {
+   "slug": "atomic-interactions",
+   "group": "A6",
+   "status": "tested",
+   "case": [
+    "gần hơn vị trí cân bằng: đẩy/hút 1.65; đúng vị trí: 1.00; xa hơn: 0.21"
+   ],
+   "at": "2026-12-26"
+  },
+  "H240": {
+   "slug": "build-a-molecule",
+   "group": "A6",
+   "status": "tested",
+   "at": "2026-12-26",
+   "case": [
+    "ghép được H2O, bỏ vào ô thu thập và mở hình 3D: góc H–O–H 104°"
+   ]
+  },
+  "H171": {
+   "slug": "molecule-shapes-basics",
+   "group": "A6",
+   "status": "tested",
+   "case": [
+    "2 liên kết: Thẳng, 180°; 3 liên kết: Phẳng tam giác, 120°"
+   ],
+   "at": "2026-12-26"
+  },
+  "H170": {
+   "slug": "molecule-shapes",
+   "group": "A6",
+   "status": "tested",
+   "case": [
+    "3 liên kết: miền electron Phẳng tam giác, phân tử Phẳng tam giác; 2 liên kết và 1 cặp tự do: Phẳng tam giác, phân tử Gấp khúc"
+   ],
+   "at": "2026-12-26"
+  },
+  "H202": {
+   "slug": "molecule-polarity",
+   "group": "A6",
+   "status": "tested",
+   "at": "2026-12-26",
+   "case": [
+    "thẳng 180°: moment tổng 0.00; gập 104,5°: 2.45, mỗi liên kết 2.00"
+   ]
+  },
+  "H208": {
+   "slug": "gene-expression-essentials",
+   "group": "A7",
+   "status": "tested",
+   "case": [
+    "màn 1 có nhãn: Protein của bạn Bộ sưu tập, Protein của bạn, Bộ sưu tập, 0, Bạn có:, 3 loại protein, Vùng điều hoà, Vùng đã phiên mã, Gene 1",
+    "chưa có yếu tố phiên mã: 0 mRNA; có 5 yếu tố, số mRNA mỗi 5 s: 0,1,2,2,3,3,3,3",
+    "mức protein trung bình 56; phân hủy nhanh gấp 3 thì còn 15"
+   ],
+   "at": "2026-12-26"
+  },
+  "H275": {
+   "slug": "membrane-transport",
+   "group": "A7",
+   "status": "tested",
+   "case": [
+    "O₂ tự khuếch tán, ngoài:trong từ 60:0 tới 33:27",
+    "Na⁺ không có kênh 60:0, có kênh 29:31"
+   ],
+   "at": "2026-12-26"
+  },
+  "H182": {
+   "slug": "neuron",
+   "group": "A7",
+   "status": "tested",
+   "case": [
+    "nghỉ -65 mV, đỉnh 35 mV lúc 2.72 ms, về lại -69 mV",
+    "tua lại gặp đỉnh 35 mV lúc 2.73 ms"
+   ],
+   "at": "2026-12-26"
+  },
+  "H244": {
+   "slug": "greenhouse-effect",
+   "group": "A7",
+   "status": "tested",
+   "at": "2026-12-26",
+   "case": [
+    "không có lớp khí -17.9 °C (công thức -17.9), một lớp hấp thụ hết 30.3 °C (công thức 30.3)",
+    "khí quyển kỷ băng hà 6.9 °C, năm 2020 14.8 °C"
+   ]
+  },
+  "H166": {
+   "slug": "gravity-force-lab",
+   "group": "A7",
+   "status": "tested",
+   "case": [
+    "100 kg và 400 kg: cách 4 m 1.669e-7 N, cách 8 m 4.171e-8 N, đúng một phần tư"
+   ],
+   "at": "2026-12-26"
+  },
+  "H232": {
+   "slug": "gravity-force-lab-basics",
+   "group": "A7",
+   "status": "tested",
+   "case": [
+    "cách 8 km 8.34 N, cách 4 km 33.37 N",
+    "hai mũi tên bằng nhau, ngược chiều: 32,-32"
+   ],
+   "at": "2026-12-26"
+  },
+  "H260": {
+   "slug": "keplers-laws",
+   "group": "A7",
+   "status": "tested",
+   "case": [
+    "cùng thời gian: xa Mặt Trời đi 0.289 AU quét 0.2887 AU², gần Mặt Trời đi 0.575 AU quét 0.2887 AU²",
+    "T² = 3.374, a³ = 3.374"
+   ],
+   "at": "2026-12-26"
+  },
+  "H256": {
+   "slug": "my-solar-system",
+   "group": "A7",
+   "status": "tested",
+   "case": [
+    "quay một vòng: 13.04; vận tốc gấp 1,1: 19.12, xa nhất 2.37 → 3.65 AU, tỉ số chu kỳ đúng Kepler 1.474",
+    "đặt lại: vận tốc về 23.4 km/s"
+   ],
+   "at": "2026-12-26"
+  },
+  "H252": {
+   "slug": "number-play",
+   "group": "A8",
+   "status": "tested",
+   "case": [
+    "4 đồ vật ứng với chữ số 4, đổi hình (DOG:4, APPLE:4, BUTTERFLY:4) số lượng vẫn giữ"
+   ],
+   "at": "2026-12-26"
+  },
+  "H258": {
+   "slug": "number-compare",
+   "group": "A8",
+   "status": "tested",
+   "case": [
+    "5 = 5; thêm một: 6 > 5"
+   ],
+   "at": "2026-12-26"
+  },
+  "H273": {
+   "slug": "number-pairs",
+   "group": "A8",
+   "status": "tested",
+   "case": [
+    "7 = 3 + 4; đổi chỗ 4 + 3, tổng vẫn 7"
+   ],
+   "at": "2026-12-26"
+  },
+  "H195": {
+   "slug": "make-a-ten",
+   "group": "A8",
+   "status": "tested",
+   "case": [
+    "8 + 5 → 2 + 3 + 8 → 10 + 3, tổng 13"
+   ],
+   "at": "2026-12-26"
+  },
+  "H179": {
+   "slug": "arithmetic",
+   "group": "A8",
+   "status": "tested",
+   "case": [
+    "3 × 4 = 11 bị báo sai, 3 × 4 = 12 đúng",
+    "12 : 3 = 4 đúng"
+   ],
+   "at": "2026-12-26"
+  },
+  "H236": {
+   "slug": "number-line-integers",
+   "group": "A8",
+   "status": "tested",
+   "case": [
+    "từ trái sang phải: -4 < 0 < 5",
+    "số đọc khớp ba điểm"
+   ],
+   "at": "2026-12-26"
+  },
+  "H243": {
+   "slug": "number-line-distance",
+   "group": "A8",
+   "status": "tested",
+   "case": [
+    "từ -3 tới 2: 5; từ 2 tới -3: 5"
+   ],
+   "at": "2026-12-26"
+  },
+  "H241": {
+   "slug": "number-line-operations",
+   "group": "A8",
+   "status": "tested",
+   "case": [
+    "−2 + 5 = 3, sang phải; −2 − 5 = -7, sang trái"
+   ],
+   "at": "2026-12-26"
+  },
+  "H222": {
+   "slug": "fractions-intro",
+   "group": "A8",
+   "status": "tested",
+   "case": [
+    "3/4: hình tròn tô 3/4 phần; thanh dọc tô 3/4 phần; cốc tô 3/4 phần"
+   ],
+   "at": "2026-12-26"
+  },
+  "H220": {
+   "slug": "build-a-fraction",
+   "group": "A8",
+   "status": "tested",
+   "at": "2026-12-26",
+   "case": [
+    "ba mảnh 1/4 thành 3/4",
+    "đích 1/1: ghép 1/3 + 1/3 + 1/3, được 1 điểm"
+   ]
+  },
+  "H163": {
+   "slug": "fraction-matcher",
+   "group": "A8",
+   "status": "tested",
+   "at": "2026-12-26",
+   "case": [
+    "7/4 và 4/5 bị báo chưa khớp; 7/4 (hình) và 7/4 (hình) khớp"
+   ]
+  },
+  "H221": {
+   "slug": "fractions-equality",
+   "group": "A8",
+   "status": "tested",
+   "case": [
+    "cùng một hình: 1/2 = 2/4"
+   ],
+   "at": "2026-12-26"
+  },
+  "H223": {
+   "slug": "fractions-mixed-numbers",
+   "group": "A8",
+   "status": "tested",
+   "case": [
+    "3/2 tô 2 và 1 nửa: một hình đầy và một nửa, cả hình tròn lẫn thanh ngang"
+   ],
+   "at": "2026-12-26"
+  },
+  "H149": {
+   "slug": "area-builder",
+   "group": "A9",
+   "status": "tested",
+   "case": [
+    "2 × 2: diện tích 4, chu vi 8; 1 × 4: diện tích 4, chu vi 10"
+   ],
+   "at": "2026-12-26"
+  },
+  "H210": {
+   "slug": "area-model-introduction",
+   "group": "A9",
+   "status": "tested",
+   "case": [
+    "3 × 4 đếm đủ 12 ô, diện tích 12"
+   ],
+   "at": "2026-12-26"
+  },
+  "H211": {
+   "slug": "area-model-multiplication",
+   "group": "A9",
+   "status": "tested",
+   "case": [
+    "12 × 3 = 36; tách thành 10 × 3 = 30 và 2 × 3 = 6, tổng 36"
+   ],
+   "at": "2026-12-26"
+  },
+  "H212": {
+   "slug": "area-model-decimals",
+   "group": "A9",
+   "status": "tested",
+   "case": [
+    "1,6 × 1,3 = 2.08; bốn ô 1 + 0.3 + 0.6 + 0.18 = 2.08"
+   ],
+   "at": "2026-12-26"
+  },
+  "H213": {
+   "slug": "area-model-algebra",
+   "group": "A9",
+   "status": "tested",
+   "at": "2026-12-26",
+   "case": [
+    "(x + 2)(x + 3): bốn ô x², 3x, 2x, 6, tổng x² + 5x + 6"
+   ]
+  },
+  "H215": {
+   "slug": "equality-explorer-basics",
+   "group": "A9",
+   "status": "tested",
+   "case": [
+    "mỗi đĩa một vật: thăng bằng; thêm một bên: nghiêng -1.5°; thêm vật giống vậy bên kia: thăng bằng"
+   ],
+   "at": "2026-12-26"
+  },
+  "H214": {
+   "slug": "equality-explorer",
+   "group": "A9",
+   "status": "tested",
+   "at": "2026-12-26",
+   "case": [
+    "x = 2; cộng 3 hai vế: x + 3 = 5; nhân 2 hai vế: 2x + 6 = 10, vẫn thăng bằng; chỉ cộng vế trái: nghiêng"
+   ]
+  },
+  "H216": {
+   "slug": "equality-explorer-two-variables",
+   "group": "A9",
+   "status": "tested",
+   "case": [
+    "2x + y = 5: thăng bằng với (1; 3) và (2; 1), lệch với (2; 2)"
+   ],
+   "at": "2026-12-26"
+  },
+  "H201": {
+   "slug": "expression-exchange",
+   "group": "A9",
+   "status": "tested",
+   "case": [
+    "x + x + x + y gộp thành 3x + y; với y = 3, x = 2: 9 và 9, x = 5: 18 và 18"
+   ],
+   "at": "2026-12-26"
+  },
+  "H199": {
+   "slug": "function-builder-basics",
+   "group": "A9",
+   "status": "tested",
+   "case": [
+    "máy Lật cho ra đúng ảnh gương của cả ba hình (lệch 0.0%, 0.0%, 0.0% điểm ảnh); quay 90° bốn lần về hình cũ"
+   ],
+   "at": "2026-12-26"
+  },
+  "H184": {
+   "slug": "function-builder",
+   "group": "A9",
+   "status": "tested",
+   "at": "2026-12-26",
+   "case": [
+    "đầu vào 1, 2, 4: cộng 3 rồi nhân 2 ra 8, 10, 14; nhân 2 rồi cộng 3 ra 5, 7, 11"
+   ]
+  },
+  "H200": {
+   "slug": "graphing-slope-intercept",
+   "group": "A9",
+   "status": "tested",
+   "case": [
+    "y = 1,5x + 1 và y = 1,5x − 4: cách nhau 5 ở mọi x, song song"
+   ],
+   "at": "2026-12-26"
+  },
+  "H218": {
+   "slug": "graphing-quadratics",
+   "group": "A9",
+   "status": "tested",
+   "case": [
+    "y = x² − 4: đỉnh (0; -4), nghiệm -2 và 2"
+   ],
+   "at": "2026-12-26"
+  },
+  "H259": {
+   "slug": "calculus-grapher",
+   "group": "A9",
+   "status": "tested",
+   "case": [
+    "cực đại tại x = 5.00: đạo hàm bên trái 1.82, tại đỉnh 0.00, bên phải -1.82"
+   ],
+   "at": "2026-12-26"
+  },
+  "H181": {
+   "slug": "trig-tour",
+   "group": "A9",
+   "status": "tested",
+   "case": [
+    "30°: sin 0.5, cos 0.866; 90°: sin 1, cos 0, tan không xác định"
+   ],
+   "at": "2026-12-26"
+  },
+  "H261": {
+   "slug": "quadrilateral",
+   "group": "A9",
+   "status": "tested",
+   "case": [
+    "góc A 90°: hình chữ nhật; trượt cạnh đáy, góc A 63°: hình bình hành; hình thang cân; tứ giác lồi"
+   ],
+   "at": "2026-12-26"
+  },
+  "H197": {
+   "slug": "unit-rates",
+   "group": "A10",
+   "status": "tested",
+   "case": [
+    "5 quả 3.75 $, 10 quả 7.5 $: đều 0.75 $ một quả"
+   ],
+   "at": "2026-12-26"
+  },
+  "H198": {
+   "slug": "proportion-playground",
+   "group": "A10",
+   "status": "tested",
+   "case": [
+    "pha 2 : 3 và 4 : 6 ra cùng một màu (72,179,18); đổi thành 4 : 5 thì ra màu khác (54,170,24)"
+   ],
+   "at": "2026-12-26"
+  },
+  "H242": {
+   "slug": "ratio-and-proportion",
+   "group": "A10",
+   "status": "tested",
+   "case": [
+    "tỉ số 1 : 2: hai tay ở 0,2 và 0,4 khớp, nâng cả hai lên 0,4 và 0,8 vẫn khớp; chỉ nâng một tay thì độ khớp còn 0.00"
+   ],
+   "at": "2026-12-26"
+  },
+  "H254": {
+   "slug": "mean-share-and-balance",
+   "group": "A10",
+   "status": "tested",
+   "case": [
+    "2 + 3 + 4 = 9 quả táo chia đều được 3 + 3 + 3 = 9; bớt 3 quả còn 6 thì mỗi người 2"
+   ],
+   "at": "2026-12-26"
+  },
+  "H251": {
+   "slug": "center-and-variability",
+   "group": "A10",
+   "status": "tested",
+   "case": [
+    "3, 4, 5, 6, 7: trung bình 5, trung vị 5; dời 7 ra 15: trung bình 6.6, trung vị vẫn 5"
+   ],
+   "at": "2026-12-26"
+  },
+  "H151": {
+   "slug": "least-squares-regression",
+   "group": "A10",
+   "status": "tested",
+   "case": [
+    "93 điểm: tổng bình phương phần dư của đường hồi quy 0.060, của ba đường tự kẻ 10.133; 16.073; 6.432 — đều lớn hơn; r = 0.85"
+   ],
+   "at": "2026-12-26"
+  },
+  "H235": {
+   "slug": "curve-fitting",
+   "group": "A10",
+   "status": "tested",
+   "case": [
+    "bảy điểm trên y = x²/4 − 3: khớp bậc 1 có χ² 26.25, r² 0.00; khớp bậc 2 có χ² 0.00, r² 1.00"
+   ],
+   "at": "2026-12-26"
+  },
+  "H190": {
+   "slug": "plinko-probability",
+   "group": "A10",
+   "status": "tested",
+   "at": "2026-12-26",
+   "case": [
+    "1500 bi qua 8 hàng: trung bình 4.000 (lí thuyết 4), độ lệch chuẩn 1.445 (1,414), χ² 5.0 dưới ngưỡng 26; ô giữa 396 bi, dự kiến 410"
+   ]
+  },
+  "H264": {
+   "slug": "projectile-sampling-distributions",
+   "group": "A10",
+   "status": "tested",
+   "case": [
+    "80 mẫu cỡ 2: trung bình mẫu tản 2.2 m; 80 mẫu cỡ 15: 0.8 m, trong khi từng quả tản 3.1 m (chia căn 15 được 0.8)"
+   ],
+   "at": "2026-12-26"
+  },
+  "H253": {
+   "slug": "build-a-nucleus",
+   "group": "A11",
+   "status": "tested",
+   "case": [
+    "6 proton, 6 neutron: Carbon - 12, bền; thêm 2 neutron: Carbon - 14, không bền, vẫn Z = 6"
+   ],
+   "at": "2026-12-26"
+  },
+  "H1277": {
+   "slug": "alpha-decay",
+   "group": "A11",
+   "status": "tested",
+   "case": [
+    "poloni A = 211, Z = 84 thành chì A = 207, Z = 82: số khối giảm 4, điện tích giảm 2"
+   ],
+   "at": "2026-12-26"
+  },
+  "H1278": {
+   "slug": "beta-decay",
+   "group": "A11",
+   "status": "tested",
+   "at": "2026-12-26",
+   "case": [
+    "20/20 hạt nhân triti phân rã, Z 1 → 2, A vẫn 3; 20/20 hạt nhân carbon-14, Z 6 → 7, A vẫn 14",
+    "màn một hạt nhân: phân rã rồi vẫn chạy tiếp, Z = 2"
+   ]
+  },
+  "H187": {
+   "slug": "rutherford-scattering",
+   "group": "A11",
+   "status": "tested",
+   "case": [
+    "nguyên tử có hạt nhân: 314 hạt α, 161 hạt đi gần như thẳng, 151 hạt lệch quá 10°, lệch nhiều nhất 64°; mô hình bánh pudding: 314 hạt, lệch nhiều nhất 0.0°"
+   ],
+   "at": "2026-12-26"
+  },
+  "H271": {
+   "slug": "models-of-the-hydrogen-atom",
+   "group": "A11",
+   "status": "tested",
+   "case": [
+    "cùng đèn trắng: mô hình bi-a không phát vạch nào; mô hình Bohr phát 12 vạch 94, 95, 97, 103, 122, 410, 486, 656 nm, vạch nào cũng đúng công thức Rydberg"
+   ],
+   "at": "2026-12-26"
+  },
+  "H1284": {
+   "slug": "photoelectric-effect",
+   "group": "A11",
+   "status": "tested",
+   "case": [
+    "250 nm, cường độ 25% rồi 75%: 591 rồi 1740 electron, động năng lớn nhất vẫn 2.49 và 2.50 eV (hc/λ − A = 2.50); 600 nm dưới ngưỡng: 0 electron"
+   ],
+   "at": "2026-12-26"
+  },
+  "H1276": {
+   "slug": "quantum-wave-interference",
+   "group": "A11",
+   "status": "tested",
+   "case": [
+    "hai khe, khoảng vân λL/d = 1.56 mm: cường độ tại 0; ½; 1; 1½; 2 vân là 1.00; 0.00; 0.98; 0.00; 0.92; che một khe: 0.50; 0.50; 0.49; 0.48; 0.46, hết vân"
+   ],
+   "at": "2026-12-26"
+  },
+  "H274": {
+   "slug": "quantum-coin-toss",
+   "group": "A11",
+   "status": "tested",
+   "case": [
+    "xác suất 0,5: 10 đồng được 5 lên, 10 000 đồng được 49.1%; xác suất 0,8: 79.7%; trạng thái đầu là \"lên\": 100%"
+   ],
+   "at": "2026-12-26"
+  },
+  "H272": {
+   "slug": "quantum-measurement",
+   "group": "A11",
+   "status": "tested",
+   "case": [
+    "lần đầu theo z: 48% lên; đo lại chùm đó theo z: 0% lên, kết quả lặp lại; đổi sang trục x: 49% lên"
+   ],
+   "at": "2026-12-26"
+  },
+  "H1279": {
+   "slug": "quantum-bound-states",
+   "group": "A11",
+   "status": "tested",
+   "case": [
+    "giếng vuông vô hạn 1 nm: 0.38; 1.50; 3.38; 6.02 eV, tỉ lệ 1 : 4 : 9 : 16; rộng gấp đôi: 0.09; 0.38; 0.85; 1.50; giếng parabol: 0.78; 2.34; 3.90; 5.47, cách đều"
+   ],
+   "at": "2026-12-26"
+  },
+  "H1283": {
+   "slug": "particle-in-a-box",
+   "group": "A11",
+   "status": "tested",
+   "case": [
+    "hộp rộng 0,5; 1; 2 nm: hai mức thấp nhất cách nhau 4.512; 1.128; 0.282 eV, giảm theo 1/L²"
+   ],
+   "at": "2026-12-26"
+  },
+  "H1281": {
+   "slug": "bound-state-superposition",
+   "group": "A11",
+   "status": "tested",
+   "at": "2026-12-26",
+   "case": [
+    "mật độ xác suất của một mức đổi 0.0000% theo thời gian, của tổ hợp hai mức đổi 100%"
+   ]
+  },
+  "H1282": {
+   "slug": "double-wells-and-covalent-bonds",
+   "group": "A11",
+   "status": "tested",
+   "case": [
+    "hai giếng cách nhau 0.05; 0.37; 0.70 nm: hai mức thấp nhất tách nhau 0.0720; 0.000456; 0.00000327 eV, càng xa càng nhỏ"
+   ],
+   "at": "2026-12-26"
+  },
+  "H1280": {
+   "slug": "band-structure",
+   "group": "A11",
+   "status": "tested",
+   "case": [
+    "1; 2; 5; 10 giếng: vùng thấp nhất có 1; 2; 5; 10 mức, rộng 0.00; 0.217; 0.374; 0.416 eV"
+   ],
+   "at": "2026-12-26"
+  },
+  "J1": {
+   "slug": "balloons",
+   "group": "B1",
+   "status": "equivalent",
+   "as": [
+    "H155"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "J6": {
+   "slug": "bound-states",
+   "group": "B1",
+   "status": "tested",
+   "case": [
+    "176/176 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J5": {
+   "slug": "covalent-bonds",
+   "group": "B1",
+   "status": "equivalent",
+   "as": [
+    "H1279",
+    "J6"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "J109": {
+   "slug": "capacitor-lab",
+   "group": "B1",
+   "status": "tested",
+   "case": [
+    "108/108 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J13": {
+   "slug": "efield",
+   "group": "B1",
+   "status": "tested",
+   "case": [
+    "75/75 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J19": {
+   "slug": "faraday",
+   "group": "B1",
+   "status": "equivalent",
+   "as": [
+    "H265"
+   ],
+   "evidence": "labs/compare.json, 5 màn"
+  },
+  "J21": {
+   "slug": "fourier",
+   "group": "B1",
+   "status": "equivalent",
+   "as": [
+    "H245"
+   ],
+   "evidence": "labs/compare.json, 3 màn"
+  },
+  "J144": {
+   "slug": "gene-expression-basics",
+   "group": "B1",
+   "status": "equivalent",
+   "as": [
+    "H208"
+   ],
+   "evidence": "labs/compare.json, 3 màn"
+  },
+  "J23": {
+   "slug": "greenhouse",
+   "group": "B1",
+   "status": "tested",
+   "case": [
+    "82/82 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J24": {
+   "slug": "hydrogen-atom",
+   "group": "B1",
+   "status": "equivalent",
+   "as": [
+    "H271",
+    "H187"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "F67": {
+   "slug": "mass-spring-lab",
+   "group": "B1",
+   "status": "equivalent",
+   "as": [
+    "H217",
+    "H226"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "J113": {
+   "slug": "membrane-channels",
+   "group": "B1",
+   "status": "equivalent",
+   "as": [
+    "H275"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "J39": {
+   "slug": "photoelectric",
+   "group": "B1",
+   "status": "equivalent",
+   "as": [
+    "H1284"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "J52": {
+   "slug": "sound",
+   "group": "B1",
+   "status": "tested",
+   "at": "2026-12-26",
+   "case": [
+    "200 Hz: bước sóng 1.69 m; 400 Hz: 0.84 m, tần số gấp đôi thì bước sóng còn một nửa",
+    "tốc độ âm đo trên hình 337 và 334 m/s",
+    "hút nửa số không khí thì biên độ còn 50%, hút hết còn 0%",
+    "hai loa: ở giữa mạnh gấp 21.0 lần chỗ triệt tiêu",
+    "chỗ triệt tiêu cách hai loa lệch nhau 0.35 m, nửa bước sóng là 0.31 m",
+    "người nghe: 4.9 ở giữa, 1.3 ở chỗ triệt tiêu"
+   ]
+  },
+  "J55": {
+   "slug": "travoltage",
+   "group": "B1",
+   "status": "equivalent",
+   "as": [
+    "H167"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "J137": {
+   "slug": "fluid-pressure-and-flow",
+   "group": "B2",
+   "status": "tested",
+   "case": [
+    "Áp suất: sâu thêm 0,5 m tăng 4900 Pa = ρgh",
+    "Dòng chảy: đoạn rộng 1.44 m/s, đoạn hẹp 5.79 m/s, hai nơi cùng 5 m³/s",
+    "đoạn hẹp áp suất thấp hơn 15.7 kPa, đúng định luật Bernoulli",
+    "Tháp nước: mực nước 8.0 m, nước phun ra 12.52 m/s = √(2gh), bể cạn dần",
+    "đồng hồ đo nằm trong khay"
+   ],
+   "at": "2026-12-26"
+  },
+  "J20": {
+   "slug": "forces-1d",
+   "group": "B2",
+   "status": "tested",
+   "case": [
+    "56/56 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J22": {
+   "slug": "glaciers",
+   "group": "B2",
+   "status": "tested",
+   "case": [
+    "72/72 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J26": {
+   "slug": "balloons-and-buoyancy",
+   "group": "B2",
+   "status": "tested",
+   "case": [
+    "110/110 phép thử của own-cases.cjs"
+   ],
+   "at": "2026-12-26"
+  },
+  "J78": {
+   "slug": "ladybug-motion-2d",
+   "group": "B2",
+   "status": "tested",
+   "case": [
+    "99/99 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "F66": {
+   "slug": "lunar-lander",
+   "group": "B2",
+   "status": "tested",
+   "case": [
+    "54/54 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J29": {
+   "slug": "maze-game",
+   "group": "B2",
+   "status": "tested",
+   "case": [
+    "47/47 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J31": {
+   "slug": "motion-2d",
+   "group": "B2",
+   "status": "tested",
+   "case": [
+    "51/51 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J105": {
+   "slug": "forces-and-motion",
+   "group": "B2",
+   "status": "tested",
+   "case": [
+    "154/154 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J104": {
+   "slug": "ramp-forces-and-motion",
+   "group": "B2",
+   "status": "tested",
+   "case": [
+    "158/158 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J32": {
+   "slug": "moving-man",
+   "group": "B2",
+   "status": "tested",
+   "case": [
+    "69/69 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "F136": {
+   "slug": "normal-modes",
+   "group": "B2",
+   "status": "tested",
+   "case": [
+    "3 vật, tần số riêng ω/ω₀: 0.765; 1.414; 1.848 = 2sin(nπ/8)",
+    "kiểu 1: đo chu kì 1.307 s, công thức 1.307 s",
+    "kiểu 2: đo chu kì 0.707 s, công thức 0.707 s"
+   ],
+   "at": "2026-12-26"
+  },
+  "J143": {
+   "slug": "plate-tectonics",
+   "group": "B2",
+   "status": "tested",
+   "case": [
+    "78/78 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "F117": {
+   "slug": "resonance",
+   "group": "B2",
+   "status": "tested",
+   "case": [
+    "97/97 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J46": {
+   "slug": "rotation",
+   "group": "B2",
+   "status": "tested",
+   "case": [
+    "82/82 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J45": {
+   "slug": "torque",
+   "group": "B2",
+   "status": "tested",
+   "case": [
+    "132/132 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J83": {
+   "slug": "the-ramp",
+   "group": "B2",
+   "status": "tested",
+   "case": [
+    "104/104 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J2": {
+   "slug": "battery-resistor-circuit",
+   "group": "B3",
+   "status": "tested",
+   "case": [
+    "38/38 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J3": {
+   "slug": "battery-voltage",
+   "group": "B3",
+   "status": "tested",
+   "case": [
+    "35/35 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J10": {
+   "slug": "conductivity",
+   "group": "B3",
+   "status": "tested",
+   "case": [
+    "49/49 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J11": {
+   "slug": "discharge-lamps",
+   "group": "B3",
+   "status": "tested",
+   "case": [
+    "84/84 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J14": {
+   "slug": "electric-hockey",
+   "group": "B3",
+   "status": "tested",
+   "case": [
+    "42/42 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J28": {
+   "slug": "lasers",
+   "group": "B3",
+   "status": "tested",
+   "case": [
+    "87/87 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J30": {
+   "slug": "microwaves",
+   "group": "B3",
+   "status": "tested",
+   "case": [
+    "70/70 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J33": {
+   "slug": "mri",
+   "group": "B3",
+   "status": "tested",
+   "case": [
+    "69/69 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J80": {
+   "slug": "nuclear-fission",
+   "group": "B3",
+   "status": "tested",
+   "case": [
+    "115/115 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J85": {
+   "slug": "radioactive-dating-game",
+   "group": "B3",
+   "status": "tested",
+   "case": [
+    "60/60 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J34": {
+   "slug": "optical-quantum-control",
+   "group": "B3",
+   "status": "tested",
+   "case": [
+    "51/51 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J40": {
+   "slug": "quantum-tunneling",
+   "group": "B3",
+   "status": "tested",
+   "case": [
+    "48/48 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J41": {
+   "slug": "davisson-germer",
+   "group": "B3",
+   "status": "tested",
+   "case": [
+    "37/37 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "F146": {
+   "slug": "radiating-charge",
+   "group": "B3",
+   "status": "tested",
+   "case": [
+    "48/48 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J43": {
+   "slug": "radio-waves",
+   "group": "B3",
+   "status": "tested",
+   "case": [
+    "41/41 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J49": {
+   "slug": "semiconductor",
+   "group": "B3",
+   "status": "tested",
+   "case": [
+    "66/66 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J50": {
+   "slug": "signal-circuit",
+   "group": "B3",
+   "status": "tested",
+   "case": [
+    "39/39 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "F74": {
+   "slug": "stern-gerlach",
+   "group": "B3",
+   "status": "tested",
+   "case": [
+    "48/48 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J12": {
+   "slug": "eating-and-exercise",
+   "group": "B4",
+   "status": "tested",
+   "case": [
+    "42/42 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "F61": {
+   "slug": "equation-grapher",
+   "group": "B4",
+   "status": "tested",
+   "case": [
+    "131/131 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "F62": {
+   "slug": "estimation",
+   "group": "B4",
+   "status": "tested",
+   "case": [
+    "75/75 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J91": {
+   "slug": "gene-machine-lac-operon",
+   "group": "B4",
+   "status": "tested",
+   "case": [
+    "81/81 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J27": {
+   "slug": "reversible-reactions",
+   "group": "B4",
+   "status": "tested",
+   "case": [
+    "53/53 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J35": {
+   "slug": "molecular-motors",
+   "group": "B4",
+   "status": "tested",
+   "case": [
+    "49/49 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J37": {
+   "slug": "optical-tweezers",
+   "group": "B4",
+   "status": "tested",
+   "case": [
+    "51/51 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J36": {
+   "slug": "stretching-dna",
+   "group": "B4",
+   "status": "tested",
+   "case": [
+    "45/45 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J44": {
+   "slug": "reactions-and-rates",
+   "group": "B4",
+   "status": "tested",
+   "case": [
+    "89/89 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J51": {
+   "slug": "soluble-salts",
+   "group": "B4",
+   "status": "tested",
+   "case": [
+    "85/85 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J120": {
+   "slug": "sugar-and-salt-solutions",
+   "group": "B4",
+   "status": "tested",
+   "case": [
+    "67/67 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J100": {
+   "slug": "acid-base-solutions",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H152"
+   ],
+   "evidence": "labs/compare.json, 2 màn"
+  },
+  "F57": {
+   "slug": "arithmetic",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H179"
+   ],
+   "evidence": "labs/compare.json, 3 màn"
+  },
+  "J127": {
+   "slug": "balancing-act",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H153"
+   ],
+   "evidence": "labs/compare.json, 3 màn"
+  },
+  "J114": {
+   "slug": "balancing-chemical-equations",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H154"
+   ],
+   "evidence": "labs/compare.json, 2 màn"
+  },
+  "J134": {
+   "slug": "beers-law-lab",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H156"
+   ],
+   "evidence": "labs/compare.json, 2 màn"
+  },
+  "J132": {
+   "slug": "concentration",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H159"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "J115": {
+   "slug": "bending-light",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H180"
+   ],
+   "evidence": "labs/compare.json, 3 màn"
+  },
+  "F58": {
+   "slug": "blackbody-spectrum",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H227"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "J4": {
+   "slug": "band-structure",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H1279",
+    "J6"
+   ],
+   "evidence": "labs/compare.json, 3 màn"
+  },
+  "J116": {
+   "slug": "build-a-molecule",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H240"
+   ],
+   "evidence": "labs/compare.json, 3 màn"
+  },
+  "J107": {
+   "slug": "build-an-atom",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H157"
+   ],
+   "evidence": "labs/compare.json, 2 màn"
+  },
+  "J112": {
+   "slug": "isotopes-and-atomic-mass",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H183"
+   ],
+   "evidence": "labs/compare.json, 2 màn"
+  },
+  "F77": {
+   "slug": "calculus-grapher",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H259"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "F59": {
+   "slug": "charges-and-fields",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H188"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "J7": {
+   "slug": "circuit-construction-kit-ac",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H248"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "J99": {
+   "slug": "circuit-construction-kit-ac-virtual-lab",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H249"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "J8": {
+   "slug": "circuit-construction-kit-dc",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H205"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "J98": {
+   "slug": "circuit-construction-kit-dc-virtual-lab",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H206"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "F108": {
+   "slug": "collision-lab",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H237"
+   ],
+   "evidence": "labs/compare.json, 2 màn"
+  },
+  "J9": {
+   "slug": "color-vision",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H158"
+   ],
+   "evidence": "labs/compare.json, 2 màn"
+  },
+  "F60": {
+   "slug": "curve-fitting",
+   "group": "B5",
+   "status": "tested",
+   "case": [
+    "128/128 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "F103": {
+   "slug": "buoyancy",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H269"
+   ],
+   "evidence": "labs/compare.json, 2 màn"
+  },
+  "F101": {
+   "slug": "density",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H250"
+   ],
+   "evidence": "labs/compare.json, 5 màn"
+  },
+  "J148": {
+   "slug": "energy-forms-and-changes",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H224"
+   ],
+   "evidence": "labs/compare.json, 2 màn"
+  },
+  "J15": {
+   "slug": "energy-skate-park",
+   "group": "B5",
+   "status": "tested",
+   "case": [
+    "63/63 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J128": {
+   "slug": "energy-skate-park-basics",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H160"
+   ],
+   "evidence": "labs/compare.json, 3 màn"
+  },
+  "J17": {
+   "slug": "generator",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H268"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "J18": {
+   "slug": "magnet-and-compass",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H266"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "J16": {
+   "slug": "magnets-and-electromagnets",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H267"
+   ],
+   "evidence": "labs/compare.json, 2 màn"
+  },
+  "F63": {
+   "slug": "faradays-law",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H161"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "J138": {
+   "slug": "under-pressure",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H176"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "J86": {
+   "slug": "gravity-force-lab",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H166"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "J145": {
+   "slug": "forces-and-motion-basics",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H162"
+   ],
+   "evidence": "labs/compare.json, 4 màn"
+  },
+  "J141": {
+   "slug": "build-a-fraction",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H220"
+   ],
+   "evidence": "labs/compare.json, 3 màn"
+  },
+  "J139": {
+   "slug": "fraction-matcher",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H163"
+   ],
+   "evidence": "labs/compare.json, 2 màn"
+  },
+  "J140": {
+   "slug": "fractions-intro",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H222",
+    "H221"
+   ],
+   "evidence": "labs/compare.json, 2 màn"
+  },
+  "F64": {
+   "slug": "friction",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H164"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "F65": {
+   "slug": "geometric-optics",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H246"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "J111": {
+   "slug": "gravity-and-orbits",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H191"
+   ],
+   "evidence": "labs/compare.json, 2 màn"
+  },
+  "J25": {
+   "slug": "gas-properties",
+   "group": "B5",
+   "status": "tested",
+   "case": [
+    "289/289 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J147": {
+   "slug": "graphing-lines",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H165"
+   ],
+   "evidence": "labs/compare.json, 4 màn"
+  },
+  "J130": {
+   "slug": "molarity",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H168"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "J118": {
+   "slug": "molecule-polarity",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H202"
+   ],
+   "evidence": "labs/compare.json, 3 màn"
+  },
+  "J119": {
+   "slug": "molecule-shapes",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H170"
+   ],
+   "evidence": "labs/compare.json, 2 màn"
+  },
+  "J125": {
+   "slug": "molecule-shapes-basics",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H171",
+    "H170"
+   ],
+   "evidence": "labs/compare.json, 2 màn"
+  },
+  "J110": {
+   "slug": "molecules-and-light",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H169"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "F68": {
+   "slug": "my-solar-system",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H256"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "J88": {
+   "slug": "natural-selection",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H239"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "J102": {
+   "slug": "neuron",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H182"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "J79": {
+   "slug": "alpha-decay",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H1277"
+   ],
+   "evidence": "labs/compare.json, 2 màn"
+  },
+  "J84": {
+   "slug": "beta-decay",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H1278"
+   ],
+   "evidence": "labs/compare.json, 2 màn"
+  },
+  "F69": {
+   "slug": "ohms-law",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H172"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "F70": {
+   "slug": "pendulum-lab",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H204"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "J38": {
+   "slug": "ph-scale",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H173"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "F71": {
+   "slug": "plinko-probability",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H190"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "F72": {
+   "slug": "projectile-motion",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H203"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "J42": {
+   "slug": "quantum-wave-interference",
+   "group": "B5",
+   "status": "tested",
+   "case": [
+    "97/97 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "J89": {
+   "slug": "reactants-products-and-leftovers",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H174"
+   ],
+   "evidence": "labs/compare.json, 3 màn"
+  },
+  "F73": {
+   "slug": "resistance-in-a-wire",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H175"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "J47": {
+   "slug": "rutherford-scattering",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H187"
+   ],
+   "evidence": "labs/compare.json, 2 màn"
+  },
+  "J81": {
+   "slug": "atomic-interactions",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H189"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "J82": {
+   "slug": "states-of-matter",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H193"
+   ],
+   "evidence": "labs/compare.json, 3 màn"
+  },
+  "J126": {
+   "slug": "states-of-matter-basics",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H194"
+   ],
+   "evidence": "labs/compare.json, 2 màn"
+  },
+  "F75": {
+   "slug": "vector-addition",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H233"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  },
+  "J56": {
+   "slug": "wave-interference",
+   "group": "B5",
+   "status": "tested",
+   "case": [
+    "94/94 phép thử: mô hình theo công thức, mở trong Edge ngoại tuyến, lưu và mở lại, ảnh chèn vào sổ"
+   ],
+   "at": "2026-12-26"
+  },
+  "F76": {
+   "slug": "wave-on-a-string",
+   "group": "B5",
+   "status": "equivalent",
+   "as": [
+    "H177"
+   ],
+   "evidence": "labs/compare.json, 1 màn"
+  }
+ }
+}

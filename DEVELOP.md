@@ -29,6 +29,8 @@ tests/unit/      parts of src by themselves
 tests/browser/   the finished page in Edge
 tests/split/     the script that works in both halves of a split window
 tests/lib/       what the tests share
+src/labs/        the laboratory: list, frame, measurements, what goes into the page
+labs/            what the simulations are made from: list, locked sources, words, tests, our own ones
 tools/           lint, the dev build, helpers for the console
 ```
 
@@ -56,6 +58,7 @@ tools/           lint, the dev build, helpers for the console
 | Settings, shelf, bookmarks, export | `settings.js`, `library.js`, `marks.js`, `exporting.js` |
 | Figures and constructions, dialogs that insert | `constructing.js`, `inserts.js` |
 | Keys, and how the app begins | `start.js` |
+| The laboratory beside the page | `lab.js`, which joins `src/labs/` to the app |
 
 ## Languages
 
@@ -114,6 +117,31 @@ A new button takes three steps:
    Every case begins with a fresh app and fails on any error on the page. `tests/lib/app.cjs` lists what it is given.
 
 Before a commit: `npm run lint`, `npm run build:web`, `npm test`. After a change in `chromium/`, also `npm run build` and `npm run test:chromium`. Change `HUONG-DAN.txt` when people will notice the difference.
+
+## The laboratory
+
+Simulations are not in the repository. `npm run labs` fetches PhET's public source at the commits in `labs/sources.lock.json` and packs everything into `app/labs`; without that the app works, only without experiments. Its browser tests are skipped then.
+
+| To change… | Look in |
+| --- | --- |
+| The window beside the page, search, favourites, the table | `src/labs/panel.js`, and `#lab` in `src/style.css` |
+| The picture that goes into a page and what it remembers | `src/labs/cards.js` |
+| Opening a simulation, talking to it | `src/labs/host.js`, `frame.html`, `adapter.js`. What may be said is in `protocol.js` |
+| What a simulation reports (names and units) | `labs/fields.json` |
+| A word in Vietnamese that differs from PhET's | `labs/vi.json` |
+| A fault in PhET's own code | `labs/patches.mjs`, with the reason |
+| A picture that may not be passed on | `tools/phet/pictures.mjs`, which draws `labs/pictures` |
+| A simulation of our own | `labs/own/`, with its test in `labs/own/cases/` |
+
+A simulation runs in a sandboxed frame that cannot reach the notebooks, the network or the system. Everything it says goes through `protocol.js`, so a new message has to be added there first.
+
+```sh
+npm run labs -- ohms-law                                      # only this one again
+node tools/phet/cases.cjs app/labs out.json 1/1 ohms-law      # its test
+node tools/phet/own-cases.cjs app/labs resonance              # the test of one of our own
+```
+
+What is done and what is missing, for every line of the plan, is in `labs/progress.json`.
 
 ## A pause that someone reports
 

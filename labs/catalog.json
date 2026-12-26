@@ -1,0 +1,4118 @@
+{
+ "source": {
+  "url": "https://phet.colorado.edu/services/metadata/1.3/simulations?format=json",
+  "date": "2026-12-25",
+  "sha256": "ee798d461743c7a16b307ddc4037095472cf07a66a487033afbe7fae19542828"
+ },
+ "orphans": [
+  48,
+  185,
+  186,
+  209,
+  247,
+  257,
+  262
+ ],
+ "sims": [
+  {
+   "id": "H172",
+   "slug": "ohms-law",
+   "project": "html/ohms-law",
+   "version": "1.4.33",
+   "name": "Định luật Ohm",
+   "en": "Ohm's Law",
+   "subjects": [
+    "Lý",
+    "Toán"
+   ],
+   "group": "A1",
+   "topic": "Điện và từ",
+   "licence": "GPL-3.0",
+   "sha": "0984c22e65a6a0b96c84b1360413580cd58ff1d0",
+   "check": "Đặt 4,5 V và 500 Ω được 9 mA. Đổi sang 250 Ω được 18 mA.",
+   "also": [
+    "Định luật Ôm",
+    "mạch điện"
+   ]
+  },
+  {
+   "id": "H203",
+   "slug": "projectile-motion",
+   "project": "html/projectile-motion",
+   "version": "1.0.36",
+   "name": "Chuyển động của đạn tử",
+   "en": "Projectile Motion",
+   "subjects": [
+    "Lý",
+    "Toán"
+   ],
+   "group": "A1",
+   "topic": "Cơ học, dao động và năng lượng",
+   "licence": "GPL-3.0",
+   "sha": "72794fc16be76870f7431b31388cbb634107753c",
+   "check": "Từ mặt đất, cùng tốc độ, tắt cản khí. So 30° và 60° thấy tầm xa bằng nhau, đỉnh khác nhau.",
+   "also": [
+    "Ném xiên",
+    "ném ngang",
+    "đạn đạo"
+   ]
+  },
+  {
+   "id": "H165",
+   "slug": "graphing-lines",
+   "project": "html/graphing-lines",
+   "version": "1.4.10",
+   "name": "Đồ thị Hàm tuyến tính",
+   "en": "Graphing Lines",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A1",
+   "topic": "Đại số, hàm số và hình học",
+   "licence": "GPL-3.0",
+   "sha": "98abd0e557f89219089a1cb022bc5037f8a119c5",
+   "check": "Qua hai điểm (0,1), (2,5) được hệ số góc 2 và tung độ gốc 1.",
+   "also": [
+    "Đồ thị bậc nhất",
+    "đường thẳng y = ax + b"
+   ]
+  },
+  {
+   "id": "H173",
+   "slug": "ph-scale",
+   "project": "html/ph-scale",
+   "version": "1.7.8",
+   "name": "Thang đo pH",
+   "en": "pH Scale",
+   "subjects": [
+    "Hóa",
+    "Sinh",
+    "Đất"
+   ],
+   "group": "A1",
+   "topic": "Hóa học và cấu tạo vật chất",
+   "licence": "GPL-3.0",
+   "sha": "84adf32e782a512e3604f9f7f832ce8a751864b7",
+   "check": "Pha loãng một dung dịch axit bằng nước. pH tăng về gần 7 trong mô hình."
+  },
+  {
+   "id": "H239",
+   "slug": "natural-selection",
+   "project": "html/natural-selection",
+   "version": "1.6.0",
+   "name": "Chọn lọc tự nhiên",
+   "en": "Natural Selection",
+   "subjects": [
+    "Sinh"
+   ],
+   "group": "A1",
+   "topic": "Sinh học, môi trường và thiên văn",
+   "licence": "GPL-3.0",
+   "sha": "1472fecc9ac30909fa4faf9a174d1e3f010f3716",
+   "check": "So sánh hai quần thể thỏ trên nền tuyết khi bật và tắt yếu tố săn mồi. Lưu số liệu theo thế hệ.",
+   "also": [
+    "Tiến hóa",
+    "thỏ"
+   ]
+  },
+  {
+   "id": "H191",
+   "slug": "gravity-and-orbits",
+   "project": "html/gravity-and-orbits",
+   "version": "1.6.30",
+   "name": "Lực hấp dẫn và quỹ đạo",
+   "en": "Gravity and Orbits",
+   "subjects": [
+    "Lý",
+    "Đất"
+   ],
+   "group": "A1",
+   "topic": "Sinh học, môi trường và thiên văn",
+   "licence": "GPL-3.0",
+   "sha": "80a01fa226c925e6ae3739da50755da8f9f127d9",
+   "check": "Bật vệt quỹ đạo, đổi vận tốc ban đầu và so hai đường đi của cùng một thiên thể."
+  },
+  {
+   "id": "H153",
+   "slug": "balancing-act",
+   "project": "html/balancing-act",
+   "version": "1.3.9",
+   "name": "Cân bằng",
+   "en": "Balancing Act",
+   "subjects": [
+    "Lý",
+    "Toán"
+   ],
+   "group": "A2",
+   "topic": "Cơ học, dao động và năng lượng",
+   "licence": "GPL-3.0",
+   "sha": "c8fe1f4f655fdb6d2929f7c15a98b8d19c665a9c",
+   "check": "Cân bằng hai vật có tích khối lượng và cánh tay đòn bằng nhau ở hai phía."
+  },
+  {
+   "id": "H162",
+   "slug": "forces-and-motion-basics",
+   "project": "html/forces-and-motion-basics",
+   "version": "2.6.8",
+   "name": "Lực và chuyển động: Phần cơ bản",
+   "en": "Forces and Motion: Basics",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "A2",
+   "topic": "Cơ học, dao động và năng lượng",
+   "licence": "GPL-3.0",
+   "sha": "50d708bb5b2226dbfcc0b1080957360d0e1c24fd",
+   "check": "So sánh hai lực ngược chiều cân bằng và lệch nhau. Kiểm tra chiều hợp lực."
+  },
+  {
+   "id": "H164",
+   "slug": "friction",
+   "project": "html/friction",
+   "version": "1.6.25",
+   "name": "Ma sát",
+   "en": "Friction",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "A2",
+   "topic": "Cơ học, dao động và năng lượng",
+   "licence": "GPL-3.0",
+   "sha": "8548fab765869f9e05f9b9af167c395c5fe13e25",
+   "check": "Cọ hai bề mặt ảo rồi dừng, so chuyển động vi mô và chỉ báo nhiệt.",
+   "also": [
+    "Lực ma sát"
+   ]
+  },
+  {
+   "id": "H237",
+   "slug": "collision-lab",
+   "project": "html/collision-lab",
+   "version": "1.1.25",
+   "name": "Va chạm",
+   "en": "Collision Lab",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "A2",
+   "topic": "Cơ học, dao động và năng lượng",
+   "licence": "GPL-3.0",
+   "sha": "2d4a2a29d695ae56e18d38f3f22bec9771d9491b",
+   "check": "Va chạm đàn hồi một chiều giữa hai vật cùng khối lượng. So vận tốc trước và sau."
+  },
+  {
+   "id": "H178",
+   "slug": "hookes-law",
+   "project": "html/hookes-law",
+   "version": "1.2.6",
+   "name": "Định luật Hooke",
+   "en": "Hooke's Law",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "A2",
+   "topic": "Cơ học, dao động và năng lượng",
+   "licence": "GPL-3.0",
+   "sha": "2594acd495befbdacdf91a6711002783c2b3291f",
+   "check": "Trong miền đàn hồi, giữ độ cứng và tăng lực gấp đôi. Độ dãn tăng gấp đôi."
+  },
+  {
+   "id": "H226",
+   "slug": "masses-and-springs-basics",
+   "project": "html/masses-and-springs-basics",
+   "version": "1.0.30",
+   "name": "Con lắc lò xo: Phần cơ bản",
+   "en": "Masses and Springs: Basics",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "A2",
+   "topic": "Cơ học, dao động và năng lượng",
+   "licence": "GPL-3.0",
+   "sha": "43b0f049588cc92b448ba698eabb9778a56c7720",
+   "check": "Đổi vật treo trên cùng lò xo. Đánh dấu hai vị trí cân bằng."
+  },
+  {
+   "id": "H217",
+   "slug": "masses-and-springs",
+   "project": "html/masses-and-springs",
+   "version": "1.0.31",
+   "name": "Con lắc lò xo",
+   "en": "Masses and Springs",
+   "subjects": [
+    "Lý",
+    "Toán"
+   ],
+   "group": "A2",
+   "topic": "Cơ học, dao động và năng lượng",
+   "licence": "GPL-3.0",
+   "sha": "baa8be74d620a679f0797fb3d5996a1a8ef0e093",
+   "check": "Giữ độ cứng, tắt giảm chấn, đổi khối lượng. So chu kỳ và độ dãn cân bằng."
+  },
+  {
+   "id": "H204",
+   "slug": "pendulum-lab",
+   "project": "html/pendulum-lab",
+   "version": "1.0.37",
+   "name": "Con lắc",
+   "en": "Pendulum Lab",
+   "subjects": [
+    "Lý",
+    "Toán"
+   ],
+   "group": "A2",
+   "topic": "Cơ học, dao động và năng lượng",
+   "licence": "GPL-3.0",
+   "sha": "456c39ca2363c318eaf1e3852088807ea11ca6f7",
+   "check": "Ở góc nhỏ, tăng chiều dài gấp bốn trong cùng trọng trường. Chu kỳ xấp xỉ gấp đôi.",
+   "also": [
+    "Con lắc đơn"
+   ]
+  },
+  {
+   "id": "H160",
+   "slug": "energy-skate-park-basics",
+   "project": "html/energy-skate-park-basics",
+   "version": "1.6.2",
+   "name": "Công viên ván trượt: Phần cơ bản",
+   "en": "Energy Skate Park: Basics",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "A2",
+   "topic": "Cơ học, dao động và năng lượng",
+   "licence": "GPL-3.0",
+   "sha": "83530257d32a8f7498c93b68de1469357a240317",
+   "check": "Thả từ nghỉ, tắt ma sát, đối chiếu động năng ở đáy và thế năng ở đỉnh.",
+   "also": [
+    "Cơ năng"
+   ]
+  },
+  {
+   "id": "H238",
+   "slug": "energy-skate-park",
+   "project": "html/energy-skate-park",
+   "version": "1.6.2",
+   "name": "Công viên ván trượt",
+   "en": "Energy Skate Park",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "A2",
+   "topic": "Cơ học, dao động và năng lượng",
+   "licence": "GPL-3.0 / MIT",
+   "sha": "69e6580520149f81c9cab09562bbf300be9f07c3",
+   "check": "Đổi hình đường trượt, bật ma sát. Theo dõi phần năng lượng chuyển thành nhiệt.",
+   "also": [
+    "Cơ năng, bảo toàn năng lượng"
+   ]
+  },
+  {
+   "id": "H224",
+   "slug": "energy-forms-and-changes",
+   "project": "html/energy-forms-and-changes",
+   "version": "1.4.26",
+   "name": "Năng lượng: các dạng và sự chuyển hoá",
+   "en": "Energy Forms and Changes",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "A2",
+   "topic": "Cơ học, dao động và năng lượng",
+   "licence": "GPL-3.0 / MIT",
+   "sha": "046215892bf2fc33e76135981e27aaf6c857cbf0",
+   "check": "Chọn nguồn và thiết bị nhận năng lượng, chỉ ra đường truyền trên sơ đồ."
+  },
+  {
+   "id": "H233",
+   "slug": "vector-addition",
+   "project": "html/vector-addition",
+   "version": "1.2.6",
+   "name": "Cộng vector",
+   "en": "Vector Addition",
+   "subjects": [
+    "Lý",
+    "Toán"
+   ],
+   "group": "A2",
+   "topic": "Cơ học, dao động và năng lượng",
+   "licence": "GPL-3.0",
+   "sha": "06059e4f58fe5f93767ffc416711b2e6c9624310",
+   "check": "Cộng hai vectơ vuông góc dài 3 và 4, kiểm tra độ dài tổng bằng 5."
+  },
+  {
+   "id": "H234",
+   "slug": "vector-addition-equations",
+   "project": "html/vector-addition-equations",
+   "version": "1.2.6",
+   "name": "Cộng Vector: phương trình",
+   "en": "Vector Addition: Equations",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A2",
+   "topic": "Cơ học, dao động và năng lượng",
+   "licence": "GPL-3.0",
+   "sha": "ac6c2282401b9e75879d3af2a3464df91c43304f",
+   "check": "Đặt hai vectơ bằng nhau, đổi hệ số của một vectơ thành −1 để tổng bằng 0."
+  },
+  {
+   "id": "H263",
+   "slug": "projectile-data-lab",
+   "project": "html/projectile-data-lab",
+   "version": "1.0.14",
+   "name": "Phòng thí nghiệm đạn tử",
+   "en": "Projectile Data Lab",
+   "subjects": [
+    "Lý",
+    "Toán"
+   ],
+   "group": "A2",
+   "topic": "Cơ học, dao động và năng lượng",
+   "licence": "GPL-3.0",
+   "sha": "5e69cd0a188643e39b3568c2ee2ce846a74b85b1",
+   "check": "Ghi một loạt tầm xa, kiểm tra số lần phóng khớp số quan sát trên biểu đồ.",
+   "also": [
+    "Ném xiên: thống kê"
+   ]
+  },
+  {
+   "id": "H155",
+   "slug": "balloons-and-static-electricity",
+   "project": "html/balloons-and-static-electricity",
+   "version": "1.5.28",
+   "name": "Bong bóng và tĩnh điện",
+   "en": "Balloons and Static Electricity",
+   "subjects": [
+    "Lý",
+    "Hóa",
+    "Đất"
+   ],
+   "group": "A3",
+   "topic": "Điện và từ",
+   "licence": "GPL-3.0",
+   "sha": "6c927bc098c196f9754688c4b54f61a4b919490e",
+   "check": "Cọ bóng vào áo rồi đưa gần tường, quan sát điện tích và lực hút."
+  },
+  {
+   "id": "H167",
+   "slug": "john-travoltage",
+   "project": "html/john-travoltage",
+   "version": "1.6.28",
+   "name": "John Travoltage",
+   "en": "John Travoltage",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "A3",
+   "topic": "Điện và từ",
+   "licence": "GPL-3.0",
+   "sha": "820c5d159a9e5a819115fc1018ba710643fa2a52",
+   "check": "Kéo chân nhân vật trên thảm rồi đưa tay gần tay nắm, quan sát phóng điện."
+  },
+  {
+   "id": "H188",
+   "slug": "charges-and-fields",
+   "project": "html/charges-and-fields",
+   "version": "1.0.69",
+   "name": "Điện tích và điện trường",
+   "en": "Charges and Fields",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "A3",
+   "topic": "Điện và từ",
+   "licence": "GPL-3.0",
+   "sha": "c9c4e17b5ac5de547b0d8c9452b55eb983e6a88f",
+   "check": "Đặt hai điện tích dương bằng nhau. Đo điện trường tại trung điểm."
+  },
+  {
+   "id": "H219",
+   "slug": "coulombs-law",
+   "project": "html/coulombs-law",
+   "version": "1.0.34",
+   "name": "Định luật Coulomb",
+   "en": "Coulomb's Law",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "A3",
+   "topic": "Điện và từ",
+   "licence": "GPL-3.0",
+   "sha": "58d0334ec900e0056b8b10f158c1343aaa7ff646",
+   "check": "Giữ nguyên hai điện tích điểm, tăng cách nhau gấp đôi. Độ lớn lực còn một phần tư.",
+   "also": [
+    "Lực điện"
+   ]
+  },
+  {
+   "id": "H175",
+   "slug": "resistance-in-a-wire",
+   "project": "html/resistance-in-a-wire",
+   "version": "1.7.2",
+   "name": "Điện trở",
+   "en": "Resistance in a Wire",
+   "subjects": [
+    "Lý",
+    "Toán"
+   ],
+   "group": "A3",
+   "topic": "Điện và từ",
+   "licence": "GPL-3.0",
+   "sha": "21e4daec5ed2e0d7cec29b662ef258fd38bb72ec",
+   "check": "Giữ vật liệu và tiết diện, tăng gấp đôi chiều dài dây. Điện trở tăng gấp đôi.",
+   "also": [
+    "Điện trở của dây dẫn"
+   ]
+  },
+  {
+   "id": "H207",
+   "slug": "capacitor-lab-basics",
+   "project": "html/capacitor-lab-basics",
+   "version": "1.6.41",
+   "name": "Tụ điện: phần cơ bản",
+   "en": "Capacitor Lab: Basics",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "A3",
+   "topic": "Điện và từ",
+   "licence": "GPL-3.0",
+   "sha": "ff156089f8745610ff762923bb94f533bb04fae2",
+   "check": "Giữ nguồn nối tụ, thay đổi khoảng cách bản. Ghi điện dung và điện tích."
+  },
+  {
+   "id": "H205",
+   "slug": "circuit-construction-kit-dc",
+   "project": "html/circuit-construction-kit-dc",
+   "version": "1.5.4",
+   "name": "Bộ lắp ráp mạch điện: DC",
+   "en": "Circuit Construction Kit: DC",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "A3",
+   "topic": "Điện và từ",
+   "licence": "GPL-3.0",
+   "sha": "3630c8846ff8c82a645924d0c8d441c342a6b6c0",
+   "check": "Lắp nguồn, công tắc và bóng đèn. So dòng khi mở và đóng mạch.",
+   "also": [
+    "Lắp mạch điện một chiều"
+   ]
+  },
+  {
+   "id": "H206",
+   "slug": "circuit-construction-kit-dc-virtual-lab",
+   "project": "html/circuit-construction-kit-dc-virtual-lab",
+   "version": "1.5.4",
+   "name": "Bộ lắp ráp mạch điện: DC - Phòng thí nghiệm ảo",
+   "en": "Circuit Construction Kit: DC - Virtual Lab",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "A3",
+   "topic": "Điện và từ",
+   "licence": "GPL-3.0",
+   "sha": "7c462a05bf5f87b7cc6c68c2bbd8a7cced57c294",
+   "check": "Tự lắp hai điện trở nối tiếp rồi dùng đồng hồ đo sụt áp từng phần và toàn mạch."
+  },
+  {
+   "id": "H248",
+   "slug": "circuit-construction-kit-ac",
+   "project": "html/circuit-construction-kit-ac",
+   "version": "1.0.25",
+   "name": "Bộ lắp ráp mạch điện: AC",
+   "en": "Circuit Construction Kit: AC",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "A3",
+   "topic": "Điện và từ",
+   "licence": "GPL-3.0",
+   "sha": "5b2b9a61e1044d83fdac3436c96c9dbc1801d4a3",
+   "check": "Thay nguồn một chiều bằng nguồn xoay chiều. Theo dõi chiều dòng theo thời gian.",
+   "also": [
+    "Mạch điện xoay chiều"
+   ]
+  },
+  {
+   "id": "H249",
+   "slug": "circuit-construction-kit-ac-virtual-lab",
+   "project": "html/circuit-construction-kit-ac-virtual-lab",
+   "version": "1.0.24",
+   "name": "Bộ lắp ráp mạch điện: AC - Phòng thí nghiệm ảo",
+   "en": "Circuit Construction Kit: AC - Virtual Lab",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "A3",
+   "topic": "Điện và từ",
+   "licence": "GPL-3.0",
+   "sha": "804bdc66a955328df7111cb0eb6796fb107ee493",
+   "check": "Dựng mạch xoay chiều từ khay linh kiện và so hai phép đo khi đổi tần số."
+  },
+  {
+   "id": "H266",
+   "slug": "magnet-and-compass",
+   "project": "html/magnet-and-compass",
+   "version": "1.0.9",
+   "name": "Nam châm và la bàn",
+   "en": "Magnet and Compass",
+   "subjects": [
+    "Lý",
+    "Đất"
+   ],
+   "group": "A3",
+   "topic": "Điện và từ",
+   "licence": "GPL-3.0",
+   "sha": "88c5c127c5719e4273dca3767d5daddafa1bd930",
+   "check": "Dời la bàn dọc đường sức, kiểm tra hướng kim ở hai phía nam châm."
+  },
+  {
+   "id": "H267",
+   "slug": "magnets-and-electromagnets",
+   "project": "html/magnets-and-electromagnets",
+   "version": "1.0.9",
+   "name": "Nam châm và nam châm điện",
+   "en": "Magnets and Electromagnets",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "A3",
+   "topic": "Điện và từ",
+   "licence": "GPL-3.0",
+   "sha": "69648a149fa86df698ee89e9c15ae03f4e5a7ea4",
+   "check": "Đảo chiều dòng qua cuộn dây, quan sát hai cực đổi chỗ."
+  },
+  {
+   "id": "H161",
+   "slug": "faradays-law",
+   "project": "html/faradays-law",
+   "version": "1.4.27",
+   "name": "Định luật Faraday",
+   "en": "Faraday's Law",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "A3",
+   "topic": "Điện và từ",
+   "licence": "GPL-3.0",
+   "sha": "67dbd62c1ead5d97076e0ed0194683057ae33135",
+   "check": "Đưa nam châm vào rồi rút khỏi cuộn dây. Kim đo đổi chiều.",
+   "also": [
+    "Cảm ứng điện từ"
+   ]
+  },
+  {
+   "id": "H265",
+   "slug": "faradays-electromagnetic-lab",
+   "project": "html/faradays-electromagnetic-lab",
+   "version": "1.0.9",
+   "name": "Phòng thí nghiệm điện từ Faraday",
+   "en": "Faraday's Electromagnetic Lab",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "A3",
+   "topic": "Điện và từ",
+   "licence": "GPL-3.0",
+   "sha": "8390b87d5585af09f917d18fb7d045c80f0b91db",
+   "check": "So nam châm đứng yên và chuyển động trước cuộn thu trên cùng thang đo."
+  },
+  {
+   "id": "H268",
+   "slug": "generator",
+   "project": "html/generator",
+   "version": "1.0.9",
+   "name": "Máy phát điện",
+   "en": "Generator",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "A3",
+   "topic": "Điện và từ",
+   "licence": "GPL-3.0",
+   "sha": "843761693c869c96efe608ea5894a9a423324b2c",
+   "check": "Đổi tốc độ quay, theo dõi dao động của chỉ báo điện qua hai chu kỳ."
+  },
+  {
+   "id": "H177",
+   "slug": "wave-on-a-string",
+   "project": "html/wave-on-a-string",
+   "version": "1.2.6",
+   "name": "Sóng trên một sợi dây",
+   "en": "Wave on a String",
+   "subjects": [
+    "Lý",
+    "Hóa",
+    "Đất",
+    "Toán"
+   ],
+   "group": "A4",
+   "topic": "Sóng, ánh sáng và cảm nhận",
+   "licence": "GPL-3.0",
+   "sha": "7e7a0de08a3caac90dd9cdbc5a88ba0f4b77e61a",
+   "check": "Gửi xung đến đầu cố định rồi đầu tự do. So chiều xung phản xạ."
+  },
+  {
+   "id": "H231",
+   "slug": "waves-intro",
+   "project": "html/waves-intro",
+   "version": "2.1.2",
+   "name": "Sóng",
+   "en": "Waves Intro",
+   "subjects": [
+    "Lý",
+    "Đất"
+   ],
+   "group": "A4",
+   "topic": "Sóng, ánh sáng và cảm nhận",
+   "licence": "GPL-3.0",
+   "sha": "f19c540ce5bebc1c54e7015e9c9e001768ffcccb",
+   "check": "Tăng tần số trong cùng môi trường, so khoảng cách giữa hai đỉnh liền kề."
+  },
+  {
+   "id": "H225",
+   "slug": "wave-interference",
+   "project": "html/wave-interference",
+   "version": "2.1.2",
+   "name": "Giao thoa sóng",
+   "en": "Wave Interference",
+   "subjects": [
+    "Lý",
+    "Đất"
+   ],
+   "group": "A4",
+   "topic": "Sóng, ánh sáng và cảm nhận",
+   "licence": "GPL-3.0 / MIT",
+   "sha": "5443da094116592a549b45eb362a90600a87e4f5",
+   "check": "Bật hai nguồn đồng pha rồi đổi khoảng cách, đánh dấu một cực đại và một cực tiểu.",
+   "also": [
+    "Giao thoa, nhiễu xạ"
+   ]
+  },
+  {
+   "id": "H245",
+   "slug": "fourier-making-waves",
+   "project": "html/fourier-making-waves",
+   "version": "1.1.7",
+   "name": "Fourier: Tổng hợp sóng",
+   "en": "Fourier: Making Waves",
+   "subjects": [
+    "Lý",
+    "Hóa",
+    "Toán"
+   ],
+   "group": "A4",
+   "topic": "Sóng, ánh sáng và cảm nhận",
+   "licence": "GPL-3.0",
+   "sha": "b737ea1316b942a9d15132210c74dd6b78098200",
+   "check": "Chỉ bật một họa âm, sau đó thêm họa âm thứ hai. So đồ thị tổng."
+  },
+  {
+   "id": "H180",
+   "slug": "bending-light",
+   "project": "html/bending-light",
+   "version": "1.2.7",
+   "name": "Khúc xạ ánh sáng",
+   "en": "Bending Light",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "A4",
+   "topic": "Sóng, ánh sáng và cảm nhận",
+   "licence": "GPL-3.0",
+   "sha": "fc3a9de5031d9d95333404edf880338f2e803ed9",
+   "check": "Cho tia từ không khí vào nước với góc tới khác 0, so góc với pháp tuyến."
+  },
+  {
+   "id": "H255",
+   "slug": "geometric-optics-basics",
+   "project": "html/geometric-optics-basics",
+   "version": "1.3.18",
+   "name": "Quang hình: Phần cơ bản",
+   "en": "Geometric Optics: Basics",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "A4",
+   "topic": "Sóng, ánh sáng và cảm nhận",
+   "licence": "GPL-3.0",
+   "sha": "febc19f448f2849dbb559e1440db83dd4af483d5",
+   "check": "Kéo vật qua tiêu điểm thấu kính hội tụ và so hướng ảnh.",
+   "also": [
+    "Thấu kính"
+   ]
+  },
+  {
+   "id": "H246",
+   "slug": "geometric-optics",
+   "project": "html/geometric-optics",
+   "version": "1.3.18",
+   "name": "Quang hình",
+   "en": "Geometric Optics",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "A4",
+   "topic": "Sóng, ánh sáng và cảm nhận",
+   "licence": "GPL-3.0",
+   "sha": "ff7aa5721d9c3e3cff5a6a19871f0a23bd07070d",
+   "check": "Đổi tiêu cự, ghi hai cặp vị trí vật và ảnh theo cùng quy ước dấu.",
+   "also": [
+    "Thấu kính",
+    "gương"
+   ]
+  },
+  {
+   "id": "H158",
+   "slug": "color-vision",
+   "project": "html/color-vision",
+   "version": "1.3.9",
+   "name": "Thị giác màu",
+   "en": "Color Vision",
+   "subjects": [
+    "Lý",
+    "Sinh"
+   ],
+   "group": "A4",
+   "topic": "Sóng, ánh sáng và cảm nhận",
+   "licence": "GPL-3.0",
+   "sha": "9212aa9f9a45ae6699bc53326e239e7fc9f52ee9",
+   "check": "Trộn ba kênh sáng đỏ, lục, lam rồi tắt từng kênh. Đối chiếu màu cảm nhận."
+  },
+  {
+   "id": "H169",
+   "slug": "molecules-and-light",
+   "project": "html/molecules-and-light",
+   "version": "1.5.35",
+   "name": "Phân tử và ánh sáng",
+   "en": "Molecules and Light",
+   "subjects": [
+    "Lý",
+    "Hóa",
+    "Đất"
+   ],
+   "group": "A4",
+   "topic": "Sóng, ánh sáng và cảm nhận",
+   "licence": "GPL-3.0",
+   "sha": "75f2b60589788ca1c61e9799f5fa5717700c0dba",
+   "check": "Chọn cùng một phân tử và thay bức xạ. So hai phản ứng quan sát được."
+  },
+  {
+   "id": "H227",
+   "slug": "blackbody-spectrum",
+   "project": "html/blackbody-spectrum",
+   "version": "1.0.28",
+   "name": "Quang phổ của thể đen",
+   "en": "Blackbody Spectrum",
+   "subjects": [
+    "Lý",
+    "Hóa",
+    "Đất"
+   ],
+   "group": "A4",
+   "topic": "Sóng, ánh sáng và cảm nhận",
+   "licence": "GPL-3.0",
+   "sha": "77df87e3fda970475b2838a74418ab17b9a111cf",
+   "check": "Tăng nhiệt độ, theo dõi đỉnh phổ dịch về bước sóng ngắn hơn."
+  },
+  {
+   "id": "H250",
+   "slug": "density",
+   "project": "html/density",
+   "version": "1.2.12",
+   "name": "Mật độ",
+   "en": "Density",
+   "subjects": [
+    "Lý",
+    "Hóa",
+    "Sinh",
+    "Đất"
+   ],
+   "group": "A5",
+   "topic": "Chất lưu, nhiệt và trạng thái vật chất",
+   "licence": "GPL-3.0",
+   "sha": "36ceb9fce06cb29739c388fc9883b42e79a4babc",
+   "check": "Chọn hai vật cùng thể tích, so khối lượng và khối lượng riêng.",
+   "also": [
+    "Khối lượng riêng"
+   ]
+  },
+  {
+   "id": "H270",
+   "slug": "buoyancy-basics",
+   "project": "html/buoyancy-basics",
+   "version": "1.2.13",
+   "name": "Sự nổi: phần cơ bản",
+   "en": "Buoyancy: Basics",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "A5",
+   "topic": "Chất lưu, nhiệt và trạng thái vật chất",
+   "licence": "GPL-3.0",
+   "sha": "2bd70aaf4231e54ee14139e1ea93a89ef845f7f3",
+   "check": "Thả vật vào chất lỏng, đối chiếu phần chìm khi thay vật liệu.",
+   "also": [
+    "Lực đẩy Archimedes"
+   ]
+  },
+  {
+   "id": "H269",
+   "slug": "buoyancy",
+   "project": "html/buoyancy",
+   "version": "1.2.14",
+   "name": "Sự nổi",
+   "en": "Buoyancy",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "A5",
+   "topic": "Chất lưu, nhiệt và trạng thái vật chất",
+   "licence": "GPL-3.0",
+   "sha": "161d0b993543399c8af0b1b854c0f3c1b188eb4c",
+   "check": "So trọng lực và lực đẩy trên vật nổi cân bằng rồi khi chìm hoàn toàn.",
+   "also": [
+    "Lực đẩy Archimedes"
+   ]
+  },
+  {
+   "id": "H176",
+   "slug": "under-pressure",
+   "project": "html/under-pressure",
+   "version": "1.1.38",
+   "name": "Áp suất",
+   "en": "Under Pressure",
+   "subjects": [
+    "Lý",
+    "Đất"
+   ],
+   "group": "A5",
+   "topic": "Chất lưu, nhiệt và trạng thái vật chất",
+   "licence": "GPL-3.0",
+   "sha": "af59ce38e3da13bbba385e28b2706dc8bd3fb581",
+   "check": "Cùng chất lỏng, đặt hai đầu đo cùng độ sâu rồi hạ một đầu xuống.",
+   "also": [
+    "Áp suất chất lỏng"
+   ]
+  },
+  {
+   "id": "H228",
+   "slug": "gas-properties",
+   "project": "html/gas-properties",
+   "version": "1.1.12",
+   "name": "Tính chất của chất khí",
+   "en": "Gas Properties",
+   "subjects": [
+    "Lý",
+    "Hóa",
+    "Đất"
+   ],
+   "group": "A5",
+   "topic": "Chất lưu, nhiệt và trạng thái vật chất",
+   "licence": "GPL-3.0",
+   "sha": "22fbbe16630fcfa94f236152159f71903e22faf0",
+   "check": "Cố định nhiệt độ và số hạt, giảm thể tích rồi so áp suất trung bình."
+  },
+  {
+   "id": "H230",
+   "slug": "gases-intro",
+   "project": "html/gases-intro",
+   "version": "1.1.9",
+   "name": "Chất khí: phần giới thiệu",
+   "en": "Gases Intro",
+   "subjects": [
+    "Lý",
+    "Hóa",
+    "Đất"
+   ],
+   "group": "A5",
+   "topic": "Chất lưu, nhiệt và trạng thái vật chất",
+   "licence": "GPL-3.0",
+   "sha": "39cf1c98566de25ca6f42cd8230be64b200dae85",
+   "check": "Bơm thêm hạt trong bình có cùng thể tích, quan sát số hạt và áp suất."
+  },
+  {
+   "id": "H229",
+   "slug": "diffusion",
+   "project": "html/diffusion",
+   "version": "1.1.9",
+   "name": "Sự khuếch tán",
+   "en": "Diffusion",
+   "subjects": [
+    "Lý",
+    "Hóa",
+    "Đất"
+   ],
+   "group": "A5",
+   "topic": "Chất lưu, nhiệt và trạng thái vật chất",
+   "licence": "GPL-3.0",
+   "sha": "da55ec3bc93927a2410f7976fab17f91c7a95867",
+   "check": "Bỏ vách ngăn, so phân bố hạt ở hai phía theo thời gian."
+  },
+  {
+   "id": "H194",
+   "slug": "states-of-matter-basics",
+   "project": "html/states-of-matter-basics",
+   "version": "1.2.25",
+   "name": "Trạng thái của vật chất: Phần cơ bản",
+   "en": "States of Matter: Basics",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "A5",
+   "topic": "Chất lưu, nhiệt và trạng thái vật chất",
+   "licence": "GPL-3.0",
+   "sha": "d2b60cee62e7538acfe3a3327a517b01313651e7",
+   "check": "Cùng một chất, chuyển giữa rắn, lỏng và khí. So khoảng cách và chuyển động hạt.",
+   "also": [
+    "Rắn, lỏng, khí"
+   ]
+  },
+  {
+   "id": "H193",
+   "slug": "states-of-matter",
+   "project": "html/states-of-matter",
+   "version": "1.2.25",
+   "name": "Trạng thái của vật chất",
+   "en": "States of Matter",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "A5",
+   "topic": "Chất lưu, nhiệt và trạng thái vật chất",
+   "licence": "GPL-3.0",
+   "sha": "9380195ad45c4b2cd5c2a09a220c4a2b011b4c8c",
+   "check": "Cùng số hạt, đổi nhiệt độ và quan sát trạng thái cùng chỉ báo áp suất."
+  },
+  {
+   "id": "H152",
+   "slug": "acid-base-solutions",
+   "project": "html/acid-base-solutions",
+   "version": "1.3.17",
+   "name": "Dung dịch Acid-Base",
+   "en": "Acid-Base Solutions",
+   "subjects": [
+    "Hóa"
+   ],
+   "group": "A6",
+   "topic": "Hóa học và cấu tạo vật chất",
+   "licence": "GPL-3.0",
+   "sha": "0b9e5c9254d50a6647e6dd468d88c88bad7b7ebe",
+   "check": "So axit mạnh và yếu cùng nồng độ trong mô hình. Đối chiếu pH và tỉ lệ ion."
+  },
+  {
+   "id": "H150",
+   "slug": "ph-scale-basics",
+   "project": "html/ph-scale-basics",
+   "version": "1.7.7",
+   "name": "Thang đo pH: phần cơ bản",
+   "en": "pH Scale: Basics",
+   "subjects": [
+    "Hóa"
+   ],
+   "group": "A6",
+   "topic": "Hóa học và cấu tạo vật chất",
+   "licence": "GPL-3.0",
+   "sha": "b52ffd86bc031f4924262a8835aa234ef0ef6e44",
+   "check": "So chất lỏng có pH dưới 7 với chất có pH trên 7 trên cùng thang."
+  },
+  {
+   "id": "H159",
+   "slug": "concentration",
+   "project": "html/concentration",
+   "version": "1.8.8",
+   "name": "Nồng độ",
+   "en": "Concentration",
+   "subjects": [
+    "Hóa"
+   ],
+   "group": "A6",
+   "topic": "Hóa học và cấu tạo vật chất",
+   "licence": "GPL-3.0",
+   "sha": "da86373a85a703a4caed9e8cddd58cce7f13cf28",
+   "check": "Giữ lượng chất tan dưới mức bão hòa, thêm nước. Kiểm tra nồng độ giảm.",
+   "also": [
+    "Nồng độ dung dịch"
+   ]
+  },
+  {
+   "id": "H168",
+   "slug": "molarity",
+   "project": "html/molarity",
+   "version": "1.5.26",
+   "name": "Nồng độ Mol",
+   "en": "Molarity",
+   "subjects": [
+    "Hóa"
+   ],
+   "group": "A6",
+   "topic": "Hóa học và cấu tạo vật chất",
+   "licence": "GPL-3.0",
+   "sha": "4141a37c0510da54794d18df76de55c4ecf33269",
+   "check": "Giữ số mol, tăng gấp đôi thể tích khi chưa bão hòa. Nồng độ mol giảm một nửa."
+  },
+  {
+   "id": "H156",
+   "slug": "beers-law-lab",
+   "project": "html/beers-law-lab",
+   "version": "1.8.9",
+   "name": "Định luật Beer",
+   "en": "Beer's Law Lab",
+   "subjects": [
+    "Hóa"
+   ],
+   "group": "A6",
+   "topic": "Hóa học và cấu tạo vật chất",
+   "licence": "GPL-3.0",
+   "sha": "df9701f6658a11862a37350d2adb88988b46292d",
+   "check": "Giữ chất tan, bước sóng và bề dày. So độ hấp thụ ở hai nồng độ."
+  },
+  {
+   "id": "H154",
+   "slug": "balancing-chemical-equations",
+   "project": "html/balancing-chemical-equations",
+   "version": "2.1.4",
+   "name": "Cân bằng phương trình phản ứng hoá học",
+   "en": "Balancing Chemical Equations",
+   "subjects": [
+    "Hóa"
+   ],
+   "group": "A6",
+   "topic": "Hóa học và cấu tạo vật chất",
+   "licence": "GPL-3.0",
+   "sha": "b196a7d66dd2f6ed4c7b477fd93d7f447c4bf5a4",
+   "check": "Chọn hệ số nguyên và kiểm đếm số nguyên tử từng nguyên tố ở hai vế."
+  },
+  {
+   "id": "H174",
+   "slug": "reactants-products-and-leftovers",
+   "project": "html/reactants-products-and-leftovers",
+   "version": "1.3.7",
+   "name": "Chất phản ứng, Sản phẩm và Chất dư",
+   "en": "Reactants, Products and Leftovers",
+   "subjects": [
+    "Hóa"
+   ],
+   "group": "A6",
+   "topic": "Hóa học và cấu tạo vật chất",
+   "licence": "GPL-3.0",
+   "sha": "e8238cb08a0756fc9af6d4ea135d8481c1608657",
+   "check": "Chỉnh số phần tử ban đầu. Dự đoán số sản phẩm và chất dư rồi đối chiếu."
+  },
+  {
+   "id": "H157",
+   "slug": "build-an-atom",
+   "project": "html/build-an-atom",
+   "version": "1.9.5",
+   "name": "Tạo dựng nguyên tử",
+   "en": "Build an Atom",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "A6",
+   "topic": "Hóa học và cấu tạo vật chất",
+   "licence": "GPL-3.0",
+   "sha": "1b64dfb6ec6883931b97b98adcbe7a98c15409d4",
+   "check": "Giữ số proton, đổi số electron. Kiểm tra điện tích và tên nguyên tố.",
+   "also": [
+    "Cấu tạo nguyên tử"
+   ]
+  },
+  {
+   "id": "H183",
+   "slug": "isotopes-and-atomic-mass",
+   "project": "html/isotopes-and-atomic-mass",
+   "version": "1.2.3",
+   "name": "Đồng vị và nguyên tử khối",
+   "en": "Isotopes and Atomic Mass",
+   "subjects": [
+    "Hóa"
+   ],
+   "group": "A6",
+   "topic": "Hóa học và cấu tạo vật chất",
+   "licence": "GPL-3.0",
+   "sha": "40adb563a2af3a3b3baef9eeef9b646794cbca39",
+   "check": "Đổi tỉ lệ hai đồng vị. Kiểm tra nguyên tử khối trung bình nằm giữa hai giá trị."
+  },
+  {
+   "id": "H189",
+   "slug": "atomic-interactions",
+   "project": "html/atomic-interactions",
+   "version": "1.2.23",
+   "name": "Tương tác nguyên tử",
+   "en": "Atomic Interactions",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "A6",
+   "topic": "Hóa học và cấu tạo vật chất",
+   "licence": "GPL-3.0",
+   "sha": "8fa3937f09f2d1425caee6946226c78ddb89d452",
+   "check": "Dời hai nguyên tử qua vị trí cân bằng. So lực hút, lực đẩy và hợp lực."
+  },
+  {
+   "id": "H240",
+   "slug": "build-a-molecule",
+   "project": "html/build-a-molecule",
+   "version": "1.0.27",
+   "name": "Tạo dựng phân tử",
+   "en": "Build a Molecule",
+   "subjects": [
+    "Hóa"
+   ],
+   "group": "A6",
+   "topic": "Hóa học và cấu tạo vật chất",
+   "licence": "GPL-3.0",
+   "sha": "23ea5bd5da66b15bb610c44ca024bd8f06f56cbf",
+   "check": "Ghép hai H và một O thành phân tử nước. Kiểm tra công thức và góc nhìn 3D."
+  },
+  {
+   "id": "H171",
+   "slug": "molecule-shapes-basics",
+   "project": "html/molecule-shapes-basics",
+   "version": "1.6.21",
+   "name": "Hình dạng phân tử: phần cơ bản",
+   "en": "Molecule Shapes: Basics",
+   "subjects": [
+    "Hóa"
+   ],
+   "group": "A6",
+   "topic": "Hóa học và cấu tạo vật chất",
+   "licence": "GPL-3.0",
+   "sha": "31a32c55852f090ff26e50b79563e775673923c6",
+   "check": "Đổi số miền liên kết, phân biệt cấu trúc thẳng và tam giác phẳng."
+  },
+  {
+   "id": "H170",
+   "slug": "molecule-shapes",
+   "project": "html/molecule-shapes",
+   "version": "1.6.21",
+   "name": "Hình dạng phân tử",
+   "en": "Molecule Shapes",
+   "subjects": [
+    "Hóa"
+   ],
+   "group": "A6",
+   "topic": "Hóa học và cấu tạo vật chất",
+   "licence": "GPL-3.0",
+   "sha": "1aee7cee7bcbea4276a6a416ff943acac13e9506",
+   "check": "Thêm cặp electron tự do. So hình học miền electron với hình học phân tử."
+  },
+  {
+   "id": "H202",
+   "slug": "molecule-polarity",
+   "project": "html/molecule-polarity",
+   "version": "2.0.5",
+   "name": "Cực tính của phân tử",
+   "en": "Molecule Polarity",
+   "subjects": [
+    "Hóa",
+    "Sinh"
+   ],
+   "group": "A6",
+   "topic": "Hóa học và cấu tạo vật chất",
+   "licence": "GPL-3.0",
+   "sha": "14d66bee4abe9f8557fef47d6681195c1d7f49fd",
+   "check": "So các vectơ moment lưỡng cực liên kết với moment tổng khi đổi hình học."
+  },
+  {
+   "id": "H208",
+   "slug": "gene-expression-essentials",
+   "project": "html/gene-expression-essentials",
+   "version": "1.0.38",
+   "name": "Biểu hiện gene : Những điều cơ bản",
+   "en": "Gene Expression Essentials",
+   "subjects": [
+    "Sinh"
+   ],
+   "group": "A7",
+   "topic": "Sinh học, môi trường và thiên văn",
+   "licence": "GPL-3.0",
+   "sha": "88bc7c4250f0cabd9e8239538846f0c891892c20",
+   "check": "So hai thời điểm trên hoạt cảnh biểu hiện gene, nhận diện các thành phần bằng nhãn."
+  },
+  {
+   "id": "H275",
+   "slug": "membrane-transport",
+   "project": "html/membrane-transport",
+   "version": "1.0.8",
+   "name": "Vận chuyển qua màng tế bào",
+   "en": "Membrane Transport",
+   "subjects": [
+    "Hóa",
+    "Sinh"
+   ],
+   "group": "A7",
+   "topic": "Sinh học, môi trường và thiên văn",
+   "licence": "GPL-3.0",
+   "sha": "13fe354c2a8d2dbf2e4455ca33e7dee99facae96",
+   "check": "Quan sát hạt ở hai phía màng và phân biệt hai kiểu hiển thị vận chuyển."
+  },
+  {
+   "id": "H182",
+   "slug": "neuron",
+   "project": "html/neuron",
+   "version": "1.1.38",
+   "name": "Neuron",
+   "en": "Neuron",
+   "subjects": [
+    "Sinh"
+   ],
+   "group": "A7",
+   "topic": "Sinh học, môi trường và thiên văn",
+   "licence": "GPL-3.0",
+   "sha": "4bb976d69b5da9ec10157f8344f3cbab979d9aff",
+   "check": "Chạy một xung ảo, dừng rồi tua lại. Đánh dấu đỉnh trên đồ thị điện thế.",
+   "also": [
+    "Tế bào thần kinh"
+   ]
+  },
+  {
+   "id": "H244",
+   "slug": "greenhouse-effect",
+   "project": "html/greenhouse-effect",
+   "version": "1.3.15",
+   "name": "Hiệu ứng Nhà kính",
+   "en": "Greenhouse Effect",
+   "subjects": [
+    "Đất"
+   ],
+   "group": "A7",
+   "topic": "Sinh học, môi trường và thiên văn",
+   "licence": "GPL-3.0",
+   "sha": "878e71224926851724d34a5c5317e6ceb7169c03",
+   "check": "So hai bầu khí quyển trong mô hình, ghi chỉ báo nhiệt sau khi ổn định."
+  },
+  {
+   "id": "H166",
+   "slug": "gravity-force-lab",
+   "project": "html/gravity-force-lab",
+   "version": "2.2.27",
+   "name": "Lực hấp dẫn",
+   "en": "Gravity Force Lab",
+   "subjects": [
+    "Lý",
+    "Đất"
+   ],
+   "group": "A7",
+   "topic": "Sinh học, môi trường và thiên văn",
+   "licence": "GPL-3.0",
+   "sha": "8af9be7f080002cbdb6ece18a2c26bb6054ece3f",
+   "check": "Giữ khối lượng, tăng gấp đôi khoảng cách tâm. Lực hấp dẫn còn một phần tư.",
+   "also": [
+    "Vạn vật hấp dẫn"
+   ]
+  },
+  {
+   "id": "H232",
+   "slug": "gravity-force-lab-basics",
+   "project": "html/gravity-force-lab-basics",
+   "version": "1.1.29",
+   "name": "Lực hấp dẫn: Phần cơ bản",
+   "en": "Gravity Force Lab: Basics",
+   "subjects": [
+    "Lý",
+    "Đất"
+   ],
+   "group": "A7",
+   "topic": "Sinh học, môi trường và thiên văn",
+   "licence": "GPL-3.0",
+   "sha": "d403cf99472854afd702fc286cc5e367e36e7350",
+   "check": "Dời hai khối lại gần, đối chiếu độ lớn và chiều của cặp lực."
+  },
+  {
+   "id": "H260",
+   "slug": "keplers-laws",
+   "project": "html/keplers-laws",
+   "version": "1.2.14",
+   "name": "Định luật Kepler",
+   "en": "Kepler's Laws",
+   "subjects": [
+    "Lý",
+    "Đất",
+    "Toán"
+   ],
+   "group": "A7",
+   "topic": "Sinh học, môi trường và thiên văn",
+   "licence": "GPL-3.0",
+   "sha": "3f58a974029d91c6d2f3e1856bb342d3c1b70eb2",
+   "check": "So hai phần quỹ đạo quét trong khoảng thời gian bằng nhau, đối chiếu diện tích."
+  },
+  {
+   "id": "H256",
+   "slug": "my-solar-system",
+   "project": "html/my-solar-system",
+   "version": "1.3.18",
+   "name": "Thái dương hệ",
+   "en": "My Solar System",
+   "subjects": [
+    "Lý",
+    "Đất"
+   ],
+   "group": "A7",
+   "topic": "Sinh học, môi trường và thiên văn",
+   "licence": "GPL-3.0",
+   "sha": "4483528f898181d1390d0c06a9bf66a01fd7568c",
+   "check": "Chọn hệ hai vật và hiển thị vệt. Đổi vận tốc ban đầu rồi đặt lại.",
+   "also": [
+    "Hệ Mặt Trời"
+   ]
+  },
+  {
+   "id": "H252",
+   "slug": "number-play",
+   "project": "html/number-play",
+   "version": "1.1.15",
+   "name": "Vui đùa với con số",
+   "en": "Number Play",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A8",
+   "topic": "Số học và phân số",
+   "licence": "GPL-3.0",
+   "sha": "37ff178435473ec41532cd538ddc817cd8aa7acc",
+   "check": "Ghép số lượng đồ vật với chữ số tương ứng, đổi cách biểu diễn mà giữ số lượng."
+  },
+  {
+   "id": "H258",
+   "slug": "number-compare",
+   "project": "html/number-compare",
+   "version": "1.0.15",
+   "name": "So sánh số",
+   "en": "Number Compare",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A8",
+   "topic": "Số học và phân số",
+   "licence": "GPL-3.0",
+   "sha": "47afa9868a3ec6a03db5f9d81729b0d0f41f4cb3",
+   "check": "So hai nhóm bằng nhau rồi thêm một phần tử. Kiểm tra dấu so sánh."
+  },
+  {
+   "id": "H273",
+   "slug": "number-pairs",
+   "project": "html/number-pairs",
+   "version": "2.0.6",
+   "name": "Cặp số",
+   "en": "Number Pairs",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A8",
+   "topic": "Số học và phân số",
+   "licence": "GPL-3.0",
+   "sha": "706e2edc3bec527d150fd6c9ffa78797d37ae407",
+   "check": "Tách 7 thành 3 và 4 rồi đổi chỗ. Tổng vẫn bằng 7."
+  },
+  {
+   "id": "H195",
+   "slug": "make-a-ten",
+   "project": "html/make-a-ten",
+   "version": "1.1.2",
+   "name": "Tạo ra 10",
+   "en": "Make a Ten",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A8",
+   "topic": "Số học và phân số",
+   "licence": "GPL-3.0",
+   "sha": "3c01c429db76228f1d5b05646003cffa61f5ea01",
+   "check": "Tách 5 thành 2 và 3 để tính 8 + 5 qua mốc 10."
+  },
+  {
+   "id": "H179",
+   "slug": "arithmetic",
+   "project": "html/arithmetic",
+   "version": "1.2.10",
+   "name": "Số học",
+   "en": "Arithmetic",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A8",
+   "topic": "Số học và phân số",
+   "licence": "GPL-3.0",
+   "sha": "37566202fe29272e31235c03c14a1d7692d0c412",
+   "check": "Kiểm tra 3 × 4 và phép chia tương ứng trong bảng số."
+  },
+  {
+   "id": "H236",
+   "slug": "number-line-integers",
+   "project": "html/number-line-integers",
+   "version": "1.2.14",
+   "name": "Đường thẳng số: Số nguyên",
+   "en": "Number Line: Integers",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A8",
+   "topic": "Số học và phân số",
+   "licence": "GPL-3.0",
+   "sha": "39501d3c066dd92ad152c8f84bc01a4aa205cb2c",
+   "check": "Đánh dấu số âm, số 0 và số dương trên cùng một trục.",
+   "also": [
+    "Trục số"
+   ]
+  },
+  {
+   "id": "H243",
+   "slug": "number-line-distance",
+   "project": "html/number-line-distance",
+   "version": "1.1.13",
+   "name": "Đường thẳng số: Khoảng cách",
+   "en": "Number Line: Distance",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A8",
+   "topic": "Số học và phân số",
+   "licence": "GPL-3.0",
+   "sha": "e3600dbd2c9a28b6c239af6d2054c096f2cd6d78",
+   "check": "So khoảng cách từ −3 tới 2 và chiều ngược lại, cả hai bằng 5."
+  },
+  {
+   "id": "H241",
+   "slug": "number-line-operations",
+   "project": "html/number-line-operations",
+   "version": "1.1.12",
+   "name": "Đường thẳng số: Các phép toán",
+   "en": "Number Line: Operations",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A8",
+   "topic": "Số học và phân số",
+   "licence": "GPL-3.0",
+   "sha": "35463e980ae3dc5e7492834f817ea76000afc229",
+   "check": "Từ −2 đi thêm 5 đơn vị tới 3. Đổi phép cộng thành trừ và kiểm tra hướng."
+  },
+  {
+   "id": "H222",
+   "slug": "fractions-intro",
+   "project": "html/fractions-intro",
+   "version": "1.0.35",
+   "name": "Phân số: phần giới thiệu",
+   "en": "Fractions: Intro",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A8",
+   "topic": "Số học và phân số",
+   "licence": "MIT",
+   "sha": "2885a338d6f76d86d53544e80b1386925a0adfaa",
+   "check": "Biểu diễn 3/4 bằng hai loại hình khác nhau."
+  },
+  {
+   "id": "H220",
+   "slug": "build-a-fraction",
+   "project": "html/build-a-fraction",
+   "version": "1.0.33",
+   "name": "Tạo ra một Phân số",
+   "en": "Build a Fraction",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A8",
+   "topic": "Số học và phân số",
+   "licence": "MIT",
+   "sha": "4467fff1d3c93d806a03a6c179a72ff7699df1e8",
+   "check": "Dựng phân số mục tiêu bằng các mảnh rồi kiểm tra kết quả ghép."
+  },
+  {
+   "id": "H163",
+   "slug": "fraction-matcher",
+   "project": "html/fraction-matcher",
+   "version": "1.2.23",
+   "name": "Phân số",
+   "en": "Fraction Matcher",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A8",
+   "topic": "Số học và phân số",
+   "licence": "MIT",
+   "sha": "763826a82db01d9f5be2ff637ef5c55aa91d99bc",
+   "check": "Ghép cặp hai thẻ khác hình nhưng cùng giá trị phân số."
+  },
+  {
+   "id": "H221",
+   "slug": "fractions-equality",
+   "project": "html/fractions-equality",
+   "version": "1.1.24",
+   "name": "Phân số: đẳng thức",
+   "en": "Fractions: Equality",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A8",
+   "topic": "Số học và phân số",
+   "licence": "MIT",
+   "sha": "48d07e79121b480dbb18f7360ad325196206ac91",
+   "check": "So 1/2 và 2/4 trên cùng một đơn vị toàn thể."
+  },
+  {
+   "id": "H223",
+   "slug": "fractions-mixed-numbers",
+   "project": "html/fractions-mixed-numbers",
+   "version": "1.0.35",
+   "name": "Phân số: hỗn số",
+   "en": "Fractions: Mixed Numbers",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A8",
+   "topic": "Số học và phân số",
+   "licence": "MIT",
+   "sha": "e7624537579cf31e8ffc894c625ac9458fd7aaaa",
+   "check": "Đổi 1 và 1/2 thành 3/2, so phần tô trên hai biểu diễn."
+  },
+  {
+   "id": "H149",
+   "slug": "area-builder",
+   "project": "html/area-builder",
+   "version": "1.1.40",
+   "name": "Diện tích",
+   "en": "Area Builder",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A9",
+   "topic": "Đại số, hàm số và hình học",
+   "licence": "GPL-3.0",
+   "sha": "2d2a9a451342dbd7609aa39c57c402684f257160",
+   "check": "Dựng hai hình cùng diện tích có chu vi khác nhau trên lưới."
+  },
+  {
+   "id": "H210",
+   "slug": "area-model-introduction",
+   "project": "html/area-model-introduction",
+   "version": "1.3.10",
+   "name": "Giói thiệu Mô hình diện tích",
+   "en": "Area Model Introduction",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A9",
+   "topic": "Đại số, hàm số và hình học",
+   "licence": "GPL-3.0",
+   "sha": "c292abf7e624d0ee190b832a8010d30d1c9b8cb8",
+   "check": "Dựng hình chữ nhật 3 × 4, kiểm 12 ô vuông đơn vị."
+  },
+  {
+   "id": "H211",
+   "slug": "area-model-multiplication",
+   "project": "html/area-model-multiplication",
+   "version": "1.3.11",
+   "name": "Phép nhân với mô hình diện tích",
+   "en": "Area Model Multiplication",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A9",
+   "topic": "Đại số, hàm số và hình học",
+   "licence": "GPL-3.0",
+   "sha": "120888d1c7134bf291c80f20a9e5b0960e4473c2",
+   "check": "Tách 12 × 3 thành 10 × 3 và 2 × 3. Đối chiếu tổng hai diện tích."
+  },
+  {
+   "id": "H212",
+   "slug": "area-model-decimals",
+   "project": "html/area-model-decimals",
+   "version": "1.3.10",
+   "name": "Số thập phân với mô hình diện tích",
+   "en": "Area Model Decimals",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A9",
+   "topic": "Đại số, hàm số và hình học",
+   "licence": "GPL-3.0",
+   "sha": "7d4f4b7d0024a3e95fb4cb0ec7ee6e6fab2be80c",
+   "check": "Nhân hai độ dài thập phân, so tổng các ô con với tích hai cạnh."
+  },
+  {
+   "id": "H213",
+   "slug": "area-model-algebra",
+   "project": "html/area-model-algebra",
+   "version": "1.3.11",
+   "name": "Đại số với mô hình diện tích",
+   "en": "Area Model Algebra",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A9",
+   "topic": "Đại số, hàm số và hình học",
+   "licence": "GPL-3.0",
+   "sha": "8d5250d30bf1ad952b21ee48a9f1b52749044a0b",
+   "check": "Tách hình theo hai nhị thức rồi đối chiếu các hạng tử khi khai triển."
+  },
+  {
+   "id": "H215",
+   "slug": "equality-explorer-basics",
+   "project": "html/equality-explorer-basics",
+   "version": "1.2.7",
+   "name": "Đẳng thức: Phần cơ bản",
+   "en": "Equality Explorer: Basics",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A9",
+   "topic": "Đại số, hàm số và hình học",
+   "licence": "GPL-3.0",
+   "sha": "6ee9c1b175b472ec6ba279f3bf1111bb81873786",
+   "check": "Thêm hai vật giống nhau vào hai đĩa cân đang cân bằng."
+  },
+  {
+   "id": "H214",
+   "slug": "equality-explorer",
+   "project": "html/equality-explorer",
+   "version": "1.2.7",
+   "name": "Đẳng thức",
+   "en": "Equality Explorer",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A9",
+   "topic": "Đại số, hàm số và hình học",
+   "licence": "GPL-3.0",
+   "sha": "710777e10fd6a58546d8548b386328730b3fa7fc",
+   "check": "Thực hiện cùng phép toán hai vế, đối chiếu trạng thái cân bằng."
+  },
+  {
+   "id": "H216",
+   "slug": "equality-explorer-two-variables",
+   "project": "html/equality-explorer-two-variables",
+   "version": "1.2.7",
+   "name": "Đẳng thức: 2 biến",
+   "en": "Equality Explorer: Two Variables",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A9",
+   "topic": "Đại số, hàm số và hình học",
+   "licence": "GPL-3.0",
+   "sha": "7ad36af0a5a31a4c1d6e9a9635910be47e0715d6",
+   "check": "Tìm hai cặp giá trị cùng thỏa một đẳng thức hai biến."
+  },
+  {
+   "id": "H201",
+   "slug": "expression-exchange",
+   "project": "html/expression-exchange",
+   "version": "1.1.35",
+   "name": "Biểu thức",
+   "en": "Expression Exchange",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A9",
+   "topic": "Đại số, hàm số và hình học",
+   "licence": "GPL-3.0",
+   "sha": "e48d6715c10934bb8a2bf06b18d4dfba6043f754",
+   "check": "Gộp các hạng tử đồng dạng, thay cùng giá trị biến để kiểm hai biểu thức."
+  },
+  {
+   "id": "H199",
+   "slug": "function-builder-basics",
+   "project": "html/function-builder-basics",
+   "version": "1.2.21",
+   "name": "Hàm số: phần cơ bản",
+   "en": "Function Builder: Basics",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A9",
+   "topic": "Đại số, hàm số và hình học",
+   "licence": "GPL-3.0",
+   "sha": "8ac9c18d102c3cdd752c057c6519f49c9c9ca8b0",
+   "check": "Đưa hai hình vào cùng một máy, dự đoán hình ra thứ ba."
+  },
+  {
+   "id": "H184",
+   "slug": "function-builder",
+   "project": "html/function-builder",
+   "version": "1.2.20",
+   "name": "Hàm số",
+   "en": "Function Builder",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A9",
+   "topic": "Đại số, hàm số và hình học",
+   "licence": "GPL-3.0",
+   "sha": "6c3c834fb7808c19c37e59f17f66a3967bab5303",
+   "check": "Ghép hai phép biến đổi rồi đảo thứ tự. So đầu ra trên cùng đầu vào."
+  },
+  {
+   "id": "H200",
+   "slug": "graphing-slope-intercept",
+   "project": "html/graphing-slope-intercept",
+   "version": "1.2.10",
+   "name": "Đồ thị độ dốc - đoạn chắn",
+   "en": "Graphing Slope-Intercept",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A9",
+   "topic": "Đại số, hàm số và hình học",
+   "licence": "GPL-3.0",
+   "sha": "de12d92abe5d507ed8f66f34bb1adfb598d13277",
+   "check": "Giữ hệ số góc và thay tung độ gốc. So hai đường song song.",
+   "also": [
+    "Hệ số góc",
+    "tung độ gốc"
+   ]
+  },
+  {
+   "id": "H218",
+   "slug": "graphing-quadratics",
+   "project": "html/graphing-quadratics",
+   "version": "1.4.6",
+   "name": "Đồ thị hàm bậc 2",
+   "en": "Graphing Quadratics",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A9",
+   "topic": "Đại số, hàm số và hình học",
+   "licence": "GPL-3.0 / MIT",
+   "sha": "709b383759e887b6e2edb040bfbb987dc3632e05",
+   "check": "Đặt y = x² − 4. Đánh dấu đỉnh (0,−4) và hai nghiệm ±2.",
+   "also": [
+    "Đồ thị bậc hai",
+    "parabol"
+   ]
+  },
+  {
+   "id": "H259",
+   "slug": "calculus-grapher",
+   "project": "html/calculus-grapher",
+   "version": "1.1.3",
+   "name": "Máy vẽ đồ thị vi tích phân",
+   "en": "Calculus Grapher",
+   "subjects": [
+    "Lý",
+    "Toán"
+   ],
+   "group": "A9",
+   "topic": "Đại số, hàm số và hình học",
+   "licence": "GPL-3.0",
+   "sha": "dee5d5e4613e6650587df28664ecd4abf0766db5",
+   "check": "Vẽ đoạn đồ thị tăng rồi giảm, đối chiếu dấu đạo hàm ở hai bên cực đại trơn."
+  },
+  {
+   "id": "H181",
+   "slug": "trig-tour",
+   "project": "html/trig-tour",
+   "version": "1.1.11",
+   "name": "Vòng tròn lượng giác",
+   "en": "Trig Tour",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A9",
+   "topic": "Đại số, hàm số và hình học",
+   "licence": "GPL-3.0",
+   "sha": "0249a31e9eb21656de7d4767626f477ac5eeb4b3",
+   "check": "Đưa góc tới 90°, kiểm tra sin bằng 1, cos bằng 0 và trạng thái của tan.",
+   "also": [
+    "Đường tròn lượng giác"
+   ]
+  },
+  {
+   "id": "H261",
+   "slug": "quadrilateral",
+   "project": "html/quadrilateral",
+   "version": "1.1.16",
+   "name": "Tứ giác",
+   "en": "Quadrilateral",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A9",
+   "topic": "Đại số, hàm số và hình học",
+   "licence": "GPL-3.0",
+   "sha": "113749d438f7a4e29ba74e7601423750f90fef13",
+   "check": "Dời đỉnh của một hình chữ nhật, kiểm tra phân loại dựa trên góc và cạnh."
+  },
+  {
+   "id": "H197",
+   "slug": "unit-rates",
+   "project": "html/unit-rates",
+   "version": "1.1.7",
+   "name": "Tỷ suất đơn vị",
+   "en": "Unit Rates",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A10",
+   "topic": "Tỉ lệ, dữ liệu và xác suất",
+   "licence": "GPL-3.0",
+   "sha": "954e0f1351b85ebf380068dc839a1fe17b09e404",
+   "check": "So hai giỏ hàng bằng giá mỗi đơn vị. Đổi số lượng, giữ đơn giá."
+  },
+  {
+   "id": "H198",
+   "slug": "proportion-playground",
+   "project": "html/proportion-playground",
+   "version": "1.0.35",
+   "name": "Sân chơi tỷ lệ",
+   "en": "Proportion Playground",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A10",
+   "topic": "Tỉ lệ, dữ liệu và xác suất",
+   "licence": "GPL-3.0",
+   "sha": "73c86df14a9b55917a1f040a81d4e246f28b15ff",
+   "check": "Dựng hai nhóm có tỉ lệ 2/3 và 4/6 rồi đối chiếu theo cùng quy tắc."
+  },
+  {
+   "id": "H242",
+   "slug": "ratio-and-proportion",
+   "project": "html/ratio-and-proportion",
+   "version": "1.2.24",
+   "name": "Tỷ số và tỷ lệ",
+   "en": "Ratio and Proportion",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A10",
+   "topic": "Tỉ lệ, dữ liệu và xác suất",
+   "licence": "GPL-3.0",
+   "sha": "91e62c3c550f11556e180f61eb75d40f72f4e01c",
+   "check": "Giữ tỉ lệ hai mức tay khi cùng tăng độ cao, theo dõi chỉ báo khớp."
+  },
+  {
+   "id": "H254",
+   "slug": "mean-share-and-balance",
+   "project": "html/mean-share-and-balance",
+   "version": "1.1.11",
+   "name": "Trung bình: phân chia và cân bằng",
+   "en": "Mean: Share and Balance",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A10",
+   "topic": "Tỉ lệ, dữ liệu và xác suất",
+   "licence": "GPL-3.0",
+   "sha": "99154802f155dd63fede67ddfb9e9f91f06d7265",
+   "check": "Chia đều ba nhóm có tổng chia hết cho 3, kiểm tra tổng trước và sau."
+  },
+  {
+   "id": "H251",
+   "slug": "center-and-variability",
+   "project": "html/center-and-variability",
+   "version": "1.2.8",
+   "name": "Trung tâm và độ biến thiên",
+   "en": "Center and Variability",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A10",
+   "topic": "Tỉ lệ, dữ liệu và xác suất",
+   "licence": "GPL-3.0",
+   "sha": "5b01358d860d484249210dda9dc3cf5e168f1589",
+   "check": "Dời một điểm ngoại lai, so độ thay đổi của trung bình và trung vị."
+  },
+  {
+   "id": "H151",
+   "slug": "least-squares-regression",
+   "project": "html/least-squares-regression",
+   "version": "1.2.7",
+   "name": "Hồi quy bình phương cực tiểu",
+   "en": "Least-Squares Regression",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A10",
+   "topic": "Tỉ lệ, dữ liệu và xác suất",
+   "licence": "GPL-3.0",
+   "sha": "32ac471c6c3576e5641bd1eb5813002daa4c9ed3",
+   "check": "So đường thẳng tự chọn với đường hồi quy bằng tổng bình phương phần dư.",
+   "also": [
+    "Đường hồi quy"
+   ]
+  },
+  {
+   "id": "H235",
+   "slug": "curve-fitting",
+   "project": "html/curve-fitting",
+   "version": "1.0.22",
+   "name": "Vẽ đường cong thực nghiệm",
+   "en": "Curve Fitting",
+   "subjects": [
+    "Lý",
+    "Toán"
+   ],
+   "group": "A10",
+   "topic": "Tỉ lệ, dữ liệu và xác suất",
+   "licence": "GPL-3.0",
+   "sha": "4bf80061379be7d48a46c9e48e34b0e05e59f573",
+   "check": "Đặt các điểm gần đường cong, so sai số của hai kiểu khớp.",
+   "also": [
+    "Khớp đường cong"
+   ]
+  },
+  {
+   "id": "H190",
+   "slug": "plinko-probability",
+   "project": "html/plinko-probability",
+   "version": "1.1.38",
+   "name": "Xác suất Plinko",
+   "en": "Plinko Probability",
+   "subjects": [
+    "Lý",
+    "Toán"
+   ],
+   "group": "A10",
+   "topic": "Tỉ lệ, dữ liệu và xác suất",
+   "licence": "GPL-3.0",
+   "sha": "cd0d20a973262507b6106d42077006d964f50d90",
+   "check": "Thả nhiều bóng, so biểu đồ tần số với phân bố dự kiến. Không ép từng cột bằng nhau.",
+   "also": [
+    "Phân bố nhị thức"
+   ]
+  },
+  {
+   "id": "H264",
+   "slug": "projectile-sampling-distributions",
+   "project": "html/projectile-sampling-distributions",
+   "version": "1.0.15",
+   "name": "Phân bố mẫu của đạn tử",
+   "en": "Projectile Sampling Distributions",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "A10",
+   "topic": "Tỉ lệ, dữ liệu và xác suất",
+   "licence": "GPL-3.0",
+   "sha": "ce2977775abb324623a3e775fbf51dac4ff6762b",
+   "check": "So hai đợt lấy mẫu, phân biệt một quan sát và thống kê của từng mẫu."
+  },
+  {
+   "id": "H253",
+   "slug": "build-a-nucleus",
+   "project": "html/build-a-nucleus",
+   "version": "1.1.12",
+   "name": "Tạo dựng hạt nhân",
+   "en": "Build a Nucleus",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "A11",
+   "topic": "Nguyên tử, hạt nhân và lượng tử",
+   "licence": "GPL-3.0",
+   "sha": "b4150e7849c8d261c0d114a048f0fbca7a5a1153",
+   "check": "Đổi số neutron trên biểu đồ hạt nhân, kiểm tra kí hiệu đồng vị tương ứng."
+  },
+  {
+   "id": "H1277",
+   "slug": "alpha-decay",
+   "project": "html/alpha-decay",
+   "version": "1.0.2",
+   "name": "Phân rã Alpha",
+   "en": "Alpha Decay",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "A11",
+   "topic": "Nguyên tử, hạt nhân và lượng tử",
+   "licence": "GPL-3.0",
+   "sha": "b46611b35e8eb8bbc6dbc33d4d5c61c6b895fbf6",
+   "check": "Quan sát trước và sau phân rã alpha, đối chiếu số khối giảm 4 và điện tích hạt nhân giảm 2 đơn vị."
+  },
+  {
+   "id": "H1278",
+   "slug": "beta-decay",
+   "project": "html/beta-decay",
+   "version": "1.0.2",
+   "name": "Phân rã Beta",
+   "en": "Beta Decay",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "A11",
+   "topic": "Nguyên tử, hạt nhân và lượng tử",
+   "licence": "GPL-3.0",
+   "sha": "5daf2ee4ce670034655b9163f9996efea94a71fa",
+   "check": "So kí hiệu hạt nhân trước và sau phân rã beta, kiểm tra bảo toàn số khối."
+  },
+  {
+   "id": "H187",
+   "slug": "rutherford-scattering",
+   "project": "html/rutherford-scattering",
+   "version": "1.2.2",
+   "name": "Tán xạ Rutherford",
+   "en": "Rutherford Scattering",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "A11",
+   "topic": "Nguyên tử, hạt nhân và lượng tử",
+   "licence": "GPL-3.0",
+   "sha": "78f2b9f6dd6ee9c396fe4157129b98384d56c1c3",
+   "check": "So hai mô hình nguyên tử bằng hình dạng phân bố các quỹ đạo tán xạ."
+  },
+  {
+   "id": "H271",
+   "slug": "models-of-the-hydrogen-atom",
+   "project": "html/models-of-the-hydrogen-atom",
+   "version": "1.0.11",
+   "name": "Mô hình nguyên tử Hydrogen",
+   "en": "Models of the Hydrogen Atom",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "A11",
+   "topic": "Nguyên tử, hạt nhân và lượng tử",
+   "licence": "GPL-3.0",
+   "sha": "7efc79fa1ab84144735a389670ccd76f9c7d51f8",
+   "check": "Chuyển mô hình nguyên tử, so dự đoán phổ với phần quan sát."
+  },
+  {
+   "id": "H1284",
+   "slug": "photoelectric-effect",
+   "project": "html/photoelectric-effect",
+   "version": "1.0.0",
+   "name": "Hiệu ứng quang điện",
+   "en": "Photoelectric Effect",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "A11",
+   "topic": "Nguyên tử, hạt nhân và lượng tử",
+   "licence": "GPL-3.0",
+   "sha": "c4526a36993b7dd40eecc330282fa0f80dda4cbf",
+   "check": "Giữ tần số trên ngưỡng, đổi cường độ. Phân biệt số electron và động năng cực đại.",
+   "also": [
+    "Quang điện"
+   ]
+  },
+  {
+   "id": "H1276",
+   "slug": "quantum-wave-interference",
+   "project": "html/quantum-wave-interference",
+   "version": "1.0.2",
+   "name": "Giao thoa sóng lượng tử",
+   "en": "Quantum Wave Interference",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "A11",
+   "topic": "Nguyên tử, hạt nhân và lượng tử",
+   "licence": "GPL-3.0",
+   "sha": "123db9d5955de12e1c117dbea1514fefa5e74e98",
+   "check": "So phân bố ghi nhận từ một khe và hai khe trên màn quan sát."
+  },
+  {
+   "id": "H274",
+   "slug": "quantum-coin-toss",
+   "project": "html/quantum-coin-toss",
+   "version": "1.0.6",
+   "name": "Xác suất lượng tử",
+   "en": "Quantum Coin Toss",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "A11",
+   "topic": "Nguyên tử, hạt nhân và lượng tử",
+   "licence": "GPL-3.0",
+   "sha": "a2f64813a4befe7d6e434c3e307e2cb05e9fbc0a",
+   "check": "So tần suất hai kết quả khi đổi trạng thái ban đầu, ghi cả số lần thử."
+  },
+  {
+   "id": "H272",
+   "slug": "quantum-measurement",
+   "project": "html/quantum-measurement",
+   "version": "1.0.7",
+   "name": "Thí nghiệm lượng tử",
+   "en": "Quantum Measurement",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "A11",
+   "topic": "Nguyên tử, hạt nhân và lượng tử",
+   "licence": "GPL-3.0",
+   "sha": "8fbf6cfa04d85c4d19ad6b99d0bd15a9797f1959",
+   "check": "Lặp phép đo cùng cơ sở rồi đổi cơ sở. Ghi thống kê theo từng loạt."
+  },
+  {
+   "id": "H1279",
+   "slug": "quantum-bound-states",
+   "project": "html/quantum-bound-states",
+   "version": "1.0.0",
+   "name": "Trạng thái liên kết lượng tử",
+   "en": "Quantum Bound States",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "A11",
+   "topic": "Nguyên tử, hạt nhân và lượng tử",
+   "licence": "GPL-3.0",
+   "sha": "6940e3ad526957187164fdcba668c8c1983136f5",
+   "check": "Đổi hình giếng thế và so các mức năng lượng liên kết."
+  },
+  {
+   "id": "H1283",
+   "slug": "particle-in-a-box",
+   "project": "html/particle-in-a-box",
+   "version": "1.0.0",
+   "name": "Hạt trong hộp",
+   "en": "Particle in a Box",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "A11",
+   "topic": "Nguyên tử, hạt nhân và lượng tử",
+   "licence": "chưa rõ",
+   "sha": null,
+   "check": "Tăng bề rộng hộp vô hạn, kiểm tra khoảng cách hai mức thấp nhất giảm."
+  },
+  {
+   "id": "H1281",
+   "slug": "bound-state-superposition",
+   "project": "html/bound-state-superposition",
+   "version": "1.0.0",
+   "name": "Sự chồng chập các trạng thái liên kết",
+   "en": "Bound State Superposition",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "A11",
+   "topic": "Nguyên tử, hạt nhân và lượng tử",
+   "licence": "chưa rõ",
+   "sha": null,
+   "check": "So trạng thái riêng với tổ hợp hai mức. Theo dõi mật độ xác suất theo thời gian."
+  },
+  {
+   "id": "H1282",
+   "slug": "double-wells-and-covalent-bonds",
+   "project": "html/double-wells-and-covalent-bonds",
+   "version": "1.0.0",
+   "name": "Giếng kép và liên kết cộng hoá trị",
+   "en": "Double Wells and Covalent Bonds",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "A11",
+   "topic": "Nguyên tử, hạt nhân và lượng tử",
+   "licence": "chưa rõ",
+   "sha": null,
+   "check": "Thay khoảng cách hai giếng, quan sát độ tách hai mức thấp nhất."
+  },
+  {
+   "id": "H1280",
+   "slug": "band-structure",
+   "project": "html/band-structure",
+   "version": "1.0.0",
+   "name": "Cấu trúc vùng năng lượng",
+   "en": "Band Structure",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "A11",
+   "topic": "Nguyên tử, hạt nhân và lượng tử",
+   "licence": "chưa rõ",
+   "sha": null,
+   "check": "Tăng số giếng và theo dõi các mức năng lượng hình thành vùng."
+  },
+  {
+   "id": "J1",
+   "slug": "balloons",
+   "project": "balloons",
+   "version": "1.16.0",
+   "name": "Bong bóng và tĩnh điện",
+   "en": "Balloons and Static Electricity",
+   "subjects": [
+    "Lý",
+    "Hóa",
+    "Đất"
+   ],
+   "group": "B1",
+   "like": "H155",
+   "check": "Kiểm tra khả năng đổi số bóng, nhìn điện tích và cách đặt lại."
+  },
+  {
+   "id": "J6",
+   "slug": "bound-states",
+   "project": "bound-states",
+   "version": "1.8.0",
+   "name": "Trạng thái liên kết lượng tử",
+   "en": "Quantum Bound States",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "B1",
+   "like": "H1279",
+   "check": "Kiểm kê các dạng giếng cùng biểu đồ hàm sóng, đối chiếu cả H1281–H1283.",
+   "topic": "Nguyên tử, hạt nhân và lượng tử"
+  },
+  {
+   "id": "J5",
+   "slug": "covalent-bonds",
+   "project": "bound-states",
+   "version": "1.8.0",
+   "name": "Giếng kép và liên kết cộng hoá trị",
+   "en": "Double Wells and Covalent Bonds",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "B1",
+   "like": "H1282",
+   "check": "Đối chiếu giếng đôi và cách hiển thị độ tách mức năng lượng."
+  },
+  {
+   "id": "J109",
+   "slug": "capacitor-lab",
+   "project": "capacitor-lab",
+   "version": "2.2.0",
+   "name": "Tụ điện",
+   "en": "Capacitor Lab",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B1",
+   "like": "H207",
+   "check": "Kiểm tra riêng màn điện môi. Bản cơ bản không mặc nhiên có đủ các màn cũ.",
+   "topic": "Điện và từ"
+  },
+  {
+   "id": "J13",
+   "slug": "efield",
+   "project": "efield",
+   "version": "1.4.0",
+   "name": "Điện trường",
+   "en": "Electric Field of Dreams",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B1",
+   "like": "H188",
+   "check": "So bộ điều khiển thêm điện tích, trường ngoài và chuyển động hạt thử.",
+   "topic": "Điện và từ"
+  },
+  {
+   "id": "J19",
+   "slug": "faraday",
+   "project": "faraday",
+   "version": "2.7.0",
+   "name": "Phòng thí nghiêm điện từ của FARADAY",
+   "en": "Faraday's Electromagnetic Lab",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B1",
+   "like": "H265",
+   "check": "Kiểm kê thẻ nam châm, nam châm điện, cuộn thu, máy biến áp và máy phát."
+  },
+  {
+   "id": "J21",
+   "slug": "fourier",
+   "project": "fourier",
+   "version": "3.6.0",
+   "name": "Tổng hợp sóng",
+   "en": "Fourier: Making Waves",
+   "subjects": [
+    "Lý",
+    "Hóa",
+    "Toán"
+   ],
+   "group": "B1",
+   "like": "H245",
+   "check": "So các màn họa âm rời rạc, tổng sóng và thử thách khớp dạng sóng."
+  },
+  {
+   "id": "J144",
+   "slug": "gene-expression-basics",
+   "project": "gene-expression-basics",
+   "version": "1.1.0",
+   "name": "Cấu trúc gene : Những điều cơ bản",
+   "en": "Gene Expression - The Basics",
+   "subjects": [
+    "Sinh"
+   ],
+   "group": "B1",
+   "like": "H208",
+   "check": "Đối chiếu nhãn, hoạt cảnh và các màn kiến thức về biểu hiện gene."
+  },
+  {
+   "id": "J23",
+   "slug": "greenhouse",
+   "project": "greenhouse",
+   "version": "3.4.0",
+   "name": "Hiệu ứng nhà kính",
+   "en": "The Greenhouse Effect",
+   "subjects": [
+    "Lý",
+    "Hóa",
+    "Đất"
+   ],
+   "group": "B1",
+   "like": "H244",
+   "check": "So chế độ khí quyển, mây, các lớp hấp thụ và biểu đồ nhiệt.",
+   "own": "build-atmosphere",
+   "ownName": "Tự pha bầu khí quyển",
+   "ownEn": "Build an Atmosphere",
+   "topic": "Chất lưu, nhiệt và trạng thái vật chất"
+  },
+  {
+   "id": "J24",
+   "slug": "hydrogen-atom",
+   "project": "hydrogen-atom",
+   "version": "1.11.0",
+   "name": "Mô hình Nguyên tử Hydrogen",
+   "en": "Models of the Hydrogen Atom",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "B1",
+   "like": "H271",
+   "check": "Kiểm tra danh sách mô hình, phổ suy đoán và phổ quan sát."
+  },
+  {
+   "id": "F67",
+   "slug": "mass-spring-lab",
+   "project": "mass-spring-lab",
+   "version": "2.3.0",
+   "name": "Quả cân và lò xo",
+   "en": "Masses & Springs",
+   "subjects": [
+    "Lý",
+    "Toán"
+   ],
+   "group": "B1",
+   "like": "H217",
+   "check": "So lực, năng lượng, thước và đồng hồ với cả H226."
+  },
+  {
+   "id": "J113",
+   "slug": "membrane-channels",
+   "project": "membrane-channels",
+   "version": "1.0.0",
+   "name": "Các kênh trên màng tế bào",
+   "en": "Membrane Channels",
+   "subjects": [
+    "Sinh"
+   ],
+   "group": "B1",
+   "like": "H275",
+   "check": "Phân biệt phần minh họa kênh đóng và mở với các kiểu vận chuyển khác."
+  },
+  {
+   "id": "J39",
+   "slug": "photoelectric",
+   "project": "photoelectric",
+   "version": "1.10.0",
+   "name": "Hiệu ứng Quang điện",
+   "en": "Photoelectric Effect",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "B1",
+   "like": "H1284",
+   "check": "Đối chiếu đồ thị dòng, bước sóng, điện áp và vật liệu mẫu ảo."
+  },
+  {
+   "id": "J52",
+   "slug": "sound",
+   "project": "sound",
+   "version": "2.19.0",
+   "name": "Sóng âm",
+   "en": "Sound",
+   "subjects": [
+    "Lý",
+    "Sinh",
+    "Đất"
+   ],
+   "group": "B1",
+   "like": "H231",
+   "check": "Kiểm tra màn nguồn âm, giao thoa, phản xạ và người nghe riêng biệt.",
+   "licence": "GPL-3.0",
+   "sha": "0106bab730bf41b6f1da46dade29500b99e619db",
+   "source": "https://github.com/phetsims/sound-waves",
+   "now": "sound-waves",
+   "topic": "Sóng, ánh sáng và cảm nhận"
+  },
+  {
+   "id": "J55",
+   "slug": "travoltage",
+   "project": "travoltage",
+   "version": "1.9.0",
+   "name": "John Travoltage",
+   "en": "John Travoltage",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B1",
+   "like": "H167",
+   "check": "So mức tích điện khi cọ chân và ngưỡng phóng điện quan sát trên hình."
+  },
+  {
+   "id": "J137",
+   "slug": "fluid-pressure-and-flow",
+   "project": "fluid-pressure-and-flow",
+   "version": "1.2.0",
+   "name": "Dòng và áp suất chất lỏng",
+   "en": "Fluid Pressure and Flow",
+   "subjects": [
+    "Lý",
+    "Đất"
+   ],
+   "group": "B2",
+   "like": "H176",
+   "check": "Bổ sung dòng qua ống biến tiết diện. So tốc độ dòng ở hai đoạn ống.",
+   "topic": "Chất lưu, nhiệt và trạng thái vật chất",
+   "licence": "GPL-3.0",
+   "sha": "cfc45e3a2bf21a7659631d69bf8d246a277377f9",
+   "source": "https://github.com/phetsims/fluid-pressure-and-flow"
+  },
+  {
+   "id": "J20",
+   "slug": "forces-1d",
+   "project": "forces-1d",
+   "version": "1.24.0",
+   "name": "Các lực trên 1 trục tọa độ",
+   "en": "Forces in 1 Dimension",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B2",
+   "like": "H162",
+   "check": "So lực trên một trục và các đồ thị vị trí, vận tốc, gia tốc.",
+   "topic": "Cơ học, dao động và năng lượng"
+  },
+  {
+   "id": "J22",
+   "slug": "glaciers",
+   "project": "glaciers",
+   "version": "2.4.0",
+   "name": "Băng hà",
+   "en": "Glaciers",
+   "subjects": [
+    "Đất"
+   ],
+   "group": "B2",
+   "like": "—",
+   "check": "Theo dõi đầu sông băng khi thay đổi điều kiện khí hậu trong mô hình.",
+   "topic": "Sinh học, môi trường và thiên văn"
+  },
+  {
+   "id": "J26",
+   "slug": "balloons-and-buoyancy",
+   "project": "ideal-gas",
+   "version": "3.15.0",
+   "name": "Bong bóng và Sự nổi",
+   "en": "Balloons & Buoyancy",
+   "subjects": [
+    "Lý",
+    "Hóa",
+    "Đất"
+   ],
+   "group": "B2",
+   "like": "H269",
+   "check": "So bóng khí nóng và vật nổi. Lưu riêng trường hợp thay nhiệt độ khí.",
+   "topic": "Chất lưu, nhiệt và trạng thái vật chất"
+  },
+  {
+   "id": "J78",
+   "slug": "ladybug-motion-2d",
+   "project": "ladybug-motion-2d",
+   "version": "1.2.0",
+   "name": "Chuyển động của Bọ rùa trong mặt phẳng",
+   "en": "Ladybug Motion 2D",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B2",
+   "like": "—",
+   "check": "Hiện vectơ vận tốc và gia tốc của bọ rùa trên hai quỹ đạo.",
+   "topic": "Cơ học, dao động và năng lượng"
+  },
+  {
+   "id": "F66",
+   "slug": "lunar-lander",
+   "project": "lunar-lander",
+   "version": "2.4.0",
+   "name": "Nguyệt xa",
+   "en": "Lunar Lander",
+   "subjects": [
+    "Lý",
+    "Đất"
+   ],
+   "group": "B2",
+   "like": "—",
+   "check": "Quan sát quỹ đạo hạ cánh, vận tốc tiếp đất và trạng thái kết thúc.",
+   "topic": "Cơ học, dao động và năng lượng"
+  },
+  {
+   "id": "J29",
+   "slug": "maze-game",
+   "project": "maze-game",
+   "version": "1.8.0",
+   "name": "Mê lộ",
+   "en": "Maze Game",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B2",
+   "like": "—",
+   "check": "Điều khiển qua mê cung, kiểm tra va tường và đặt lại từng mức.",
+   "topic": "Cơ học, dao động và năng lượng"
+  },
+  {
+   "id": "J31",
+   "slug": "motion-2d",
+   "project": "motion-2d",
+   "version": "1.7.0",
+   "name": "Chuyển động trong mặt phẳng.",
+   "en": "Motion in 2D",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B2",
+   "like": "—",
+   "check": "Dời điểm trong mặt phẳng. Hiện đường đi, vận tốc và gia tốc.",
+   "topic": "Cơ học, dao động và năng lượng"
+  },
+  {
+   "id": "J105",
+   "slug": "forces-and-motion",
+   "project": "motion-series",
+   "version": "2.6.0",
+   "name": "Lực và Chuyển động",
+   "en": "Forces and Motion",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B2",
+   "like": "H162",
+   "check": "Tách đồ thị lực theo thời gian và chuyển động khi có ma sát.",
+   "topic": "Cơ học, dao động và năng lượng"
+  },
+  {
+   "id": "J104",
+   "slug": "ramp-forces-and-motion",
+   "project": "motion-series",
+   "version": "2.6.0",
+   "name": "Mặt phẳng nghiêng: Lực và Chuyển động",
+   "en": "Ramp: Forces and Motion",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B2",
+   "like": "—",
+   "check": "Thay góc nghiêng và so thành phần trọng lực song song với dốc.",
+   "topic": "Cơ học, dao động và năng lượng"
+  },
+  {
+   "id": "J32",
+   "slug": "moving-man",
+   "project": "moving-man",
+   "version": "2.5.0",
+   "name": "Khách bộ hành",
+   "en": "The Moving Man",
+   "subjects": [
+    "Lý",
+    "Toán"
+   ],
+   "group": "B2",
+   "like": "—",
+   "check": "Liên hệ chuyển động người đi bộ với ba đồ thị theo thời gian.",
+   "topic": "Cơ học, dao động và năng lượng"
+  },
+  {
+   "id": "F136",
+   "slug": "normal-modes",
+   "project": "normal-modes",
+   "version": "1.1.0",
+   "name": "Kiểu dao động chuẩn tắc",
+   "en": "Normal Modes",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B2",
+   "like": "—",
+   "check": "So kiểu dao động riêng của hệ lò xo ghép trong một và hai chiều.",
+   "topic": "Cơ học, dao động và năng lượng",
+   "licence": "GPL-3.0",
+   "sha": "6d4bad99bdae493c35ea38d8945122d2063b29c5",
+   "source": "https://github.com/phetsims/normal-modes"
+  },
+  {
+   "id": "J143",
+   "slug": "plate-tectonics",
+   "project": "plate-tectonics",
+   "version": "1.2.0",
+   "name": "Mảng kiến tạo",
+   "en": "Plate Tectonics",
+   "subjects": [
+    "Đất"
+   ],
+   "group": "B2",
+   "like": "—",
+   "check": "Đối chiếu ranh giới hội tụ, phân kì và trượt bằng hình cắt địa chất.",
+   "topic": "Sinh học, môi trường và thiên văn"
+  },
+  {
+   "id": "F117",
+   "slug": "resonance",
+   "project": "resonance",
+   "version": "1.1.0",
+   "name": "Cộng hưởng",
+   "en": "Resonance",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B2",
+   "like": "H217",
+   "check": "Quét tần số lực cưỡng bức trên mô hình và quan sát đỉnh biên độ.",
+   "topic": "Cơ học, dao động và năng lượng"
+  },
+  {
+   "id": "J46",
+   "slug": "rotation",
+   "project": "rotation",
+   "version": "1.13.0",
+   "name": "Chuyển động tròn của Bọ rùa",
+   "en": "Ladybug Revolution",
+   "subjects": [
+    "Lý",
+    "Toán"
+   ],
+   "group": "B2",
+   "like": "—",
+   "check": "So vận tốc dài tại hai bán kính cùng tốc độ góc trên mâm quay.",
+   "topic": "Cơ học, dao động và năng lượng"
+  },
+  {
+   "id": "J45",
+   "slug": "torque",
+   "project": "rotation",
+   "version": "1.13.0",
+   "name": "Moment lực",
+   "en": "Torque",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B2",
+   "like": "H153",
+   "check": "Dịch điểm đặt lực, theo dõi moment lực và gia tốc góc.",
+   "topic": "Cơ học, dao động và năng lượng"
+  },
+  {
+   "id": "J83",
+   "slug": "the-ramp",
+   "project": "the-ramp",
+   "version": "1.7.0",
+   "name": "Mặt phẳng nghiêng",
+   "en": "The Ramp",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B2",
+   "like": "—",
+   "check": "So đồ thị công và năng lượng khi đưa vật lên dốc có ma sát.",
+   "topic": "Cơ học, dao động và năng lượng"
+  },
+  {
+   "id": "J2",
+   "slug": "battery-resistor-circuit",
+   "project": "battery-resistor-circuit",
+   "version": "1.4.0",
+   "name": "Mạch điện Pin - Điện trở",
+   "en": "Battery-Resistor Circuit",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B3",
+   "like": "H172",
+   "check": "So dòng và năng lượng trong điện trở ở hai mức điện áp.",
+   "topic": "Điện và từ"
+  },
+  {
+   "id": "J3",
+   "slug": "battery-voltage",
+   "project": "battery-voltage",
+   "version": "1.4.0",
+   "name": "Hiệu thế của Pin.",
+   "en": "Battery Voltage",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B3",
+   "like": "—",
+   "check": "So cách biểu diễn hiệu điện thế và chuyển động điện tích bên trong pin.",
+   "topic": "Điện và từ"
+  },
+  {
+   "id": "J10",
+   "slug": "conductivity",
+   "project": "conductivity",
+   "version": "1.5.0",
+   "name": "Độ dẫn điện",
+   "en": "Conductivity",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "B3",
+   "like": "—",
+   "check": "Đối chiếu vùng năng lượng và dòng của hai vật liệu trên màn hiển thị.",
+   "topic": "Điện và từ"
+  },
+  {
+   "id": "J11",
+   "slug": "discharge-lamps",
+   "project": "discharge-lamps",
+   "version": "1.13.0",
+   "name": "Đèn neon và đèn phóng điện",
+   "en": "Neon Lights & Other Discharge Lamps",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "B3",
+   "like": "—",
+   "check": "So vạch phát xạ của hai loại khí trong minh họa đèn phóng điện.",
+   "topic": "Nguyên tử, hạt nhân và lượng tử"
+  },
+  {
+   "id": "J14",
+   "slug": "electric-hockey",
+   "project": "electric-hockey",
+   "version": "1.10.0",
+   "name": "Hockey điện",
+   "en": "Electric Field Hockey",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B3",
+   "like": "H188",
+   "check": "Đặt điện tích để dẫn đĩa vào gôn, kiểm tra vật cản và thử lại.",
+   "topic": "Điện và từ"
+  },
+  {
+   "id": "J28",
+   "slug": "lasers",
+   "project": "lasers",
+   "version": "4.8.0",
+   "name": "Lasers",
+   "en": "Lasers",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "B3",
+   "like": "—",
+   "check": "So đồ thị mức năng lượng với hoạt cảnh phát xạ của mô hình laser.",
+   "topic": "Nguyên tử, hạt nhân và lượng tử"
+  },
+  {
+   "id": "J30",
+   "slug": "microwaves",
+   "project": "microwaves",
+   "version": "1.5.0",
+   "name": "Vi ba",
+   "en": "Microwaves",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "B3",
+   "like": "H169",
+   "check": "Quan sát chuyển động phân tử trong trường vi ba hiển thị và chỉ báo nhiệt.",
+   "topic": "Sóng, ánh sáng và cảm nhận"
+  },
+  {
+   "id": "J33",
+   "slug": "mri",
+   "project": "mri",
+   "version": "1.8.0",
+   "name": "MRI",
+   "en": "Simplified MRI",
+   "subjects": [
+    "Lý",
+    "Hóa",
+    "Sinh"
+   ],
+   "group": "B3",
+   "like": "—",
+   "check": "Nhận diện các thành phần và tín hiệu minh họa MRI, không suy luận chẩn đoán.",
+   "topic": "Nguyên tử, hạt nhân và lượng tử"
+  },
+  {
+   "id": "J80",
+   "slug": "nuclear-fission",
+   "project": "nuclear-physics",
+   "version": "3.27.0",
+   "name": "Sự phân hạch",
+   "en": "Nuclear Fission",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "B3",
+   "like": "—",
+   "check": "Dùng hình minh họa để nhận diện hạt nhân ban đầu và sản phẩm phân hạch.",
+   "topic": "Nguyên tử, hạt nhân và lượng tử"
+  },
+  {
+   "id": "J85",
+   "slug": "radioactive-dating-game",
+   "project": "nuclear-physics",
+   "version": "3.27.0",
+   "name": "Game định thời bằng phương pháp phóng xạ",
+   "en": "Radioactive Dating Game",
+   "subjects": [
+    "Lý",
+    "Hóa",
+    "Sinh",
+    "Đất"
+   ],
+   "group": "B3",
+   "like": "—",
+   "check": "Đọc đồ thị phần còn lại theo thời gian, đánh dấu một chu kỳ bán rã.",
+   "topic": "Nguyên tử, hạt nhân và lượng tử"
+  },
+  {
+   "id": "J34",
+   "slug": "optical-quantum-control",
+   "project": "optical-quantum-control",
+   "version": "1.4.0",
+   "name": "Máy định dạng sóng quang lượng tử",
+   "en": "Optical Quantum Control",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B3",
+   "like": "H245",
+   "check": "So dạng xung tổng với mẫu đích trong miền thời gian.",
+   "topic": "Nguyên tử, hạt nhân và lượng tử"
+  },
+  {
+   "id": "J40",
+   "slug": "quantum-tunneling",
+   "project": "quantum-tunneling",
+   "version": "1.12.0",
+   "name": "Hiệu ứng chui hầm lượng tử và gói sóng.",
+   "en": "Quantum Tunneling and Wave Packets",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B3",
+   "like": "H1279",
+   "check": "So phần sóng phản xạ và truyền qua rào thế với cùng gói tới.",
+   "topic": "Nguyên tử, hạt nhân và lượng tử"
+  },
+  {
+   "id": "J41",
+   "slug": "davisson-germer",
+   "project": "quantum-wave-interference",
+   "version": "1.11.0",
+   "name": "Thí nghiệm Davisson-Germer",
+   "en": "Davisson-Germer: Electron Diffraction",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "B3",
+   "like": "H1276",
+   "check": "Quan sát mẫu nhiễu xạ electron và đồ thị góc tán xạ trên màn ảo.",
+   "topic": "Nguyên tử, hạt nhân và lượng tử"
+  },
+  {
+   "id": "F146",
+   "slug": "radiating-charge",
+   "project": "radiating-charge",
+   "version": "1.3.0",
+   "name": "Điện tích bức xạ",
+   "en": "Radiating Charge",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B3",
+   "like": "—",
+   "check": "Theo dõi biến thiên điện trường lan ra khi điện tích điểm đổi chuyển động.",
+   "topic": "Sóng, ánh sáng và cảm nhận"
+  },
+  {
+   "id": "J43",
+   "slug": "radio-waves",
+   "project": "radio-waves",
+   "version": "1.9.0",
+   "name": "Sóng Vô tuyến",
+   "en": "Radio Waves & Electromagnetic Fields",
+   "subjects": [
+    "Lý",
+    "Hóa",
+    "Đất"
+   ],
+   "group": "B3",
+   "like": "—",
+   "check": "So chuyển động ở anten phát và thu cùng độ trễ của tín hiệu hiển thị.",
+   "topic": "Sóng, ánh sáng và cảm nhận"
+  },
+  {
+   "id": "J49",
+   "slug": "semiconductor",
+   "project": "semiconductor",
+   "version": "1.6.0",
+   "name": "Chất bán dẫn",
+   "en": "Semiconductors",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "B3",
+   "like": "—",
+   "check": "Phân biệt hai chiều phân cực diode bằng hình vùng năng lượng.",
+   "topic": "Điện và từ"
+  },
+  {
+   "id": "J50",
+   "slug": "signal-circuit",
+   "project": "signal-circuit",
+   "version": "1.5.0",
+   "name": "Mạch Bóng đèn",
+   "en": "Signal Circuit",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B3",
+   "like": "H205",
+   "check": "So thời điểm đóng công tắc với hoạt cảnh lan truyền tín hiệu.",
+   "topic": "Điện và từ"
+  },
+  {
+   "id": "F74",
+   "slug": "stern-gerlach",
+   "project": "stern-gerlach",
+   "version": "2.2.0",
+   "name": "Thí nghiệm Stern-Gerlach",
+   "en": "Stern-Gerlach Experiment",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "B3",
+   "like": "H272",
+   "check": "Đối chiếu các nhánh chùm hạt và thống kê kết quả trên màn đo spin.",
+   "topic": "Nguyên tử, hạt nhân và lượng tử"
+  },
+  {
+   "id": "J12",
+   "slug": "eating-and-exercise",
+   "project": "eating-and-exercise",
+   "version": "1.6.0",
+   "name": "Ẩm thực và Thể dục",
+   "en": "Eating & Exercise",
+   "subjects": [
+    "Sinh"
+   ],
+   "group": "B4",
+   "like": "—",
+   "check": "So hai đồ thị năng lượng trong mô hình giáo dục, không đưa lời khuyên cá nhân.",
+   "topic": "Sinh học, môi trường và thiên văn"
+  },
+  {
+   "id": "F61",
+   "slug": "equation-grapher",
+   "project": "equation-grapher",
+   "version": "2.2.0",
+   "name": "Equation Grapher",
+   "en": "Equation Grapher",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "B4",
+   "like": "H165",
+   "check": "Thay hệ số đa thức, theo dõi đường cong và bảng giá trị. Đối chiếu thêm H218.",
+   "topic": "Đại số, hàm số và hình học"
+  },
+  {
+   "id": "F62",
+   "slug": "estimation",
+   "project": "estimation",
+   "version": "2.2.0",
+   "name": "Trò chơi Ước lượng",
+   "en": "Estimation",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "B4",
+   "like": "—",
+   "check": "Ước lượng số lượng trong một, hai và ba chiều. Hiện sai số sau khi trả lời.",
+   "topic": "Số học và phân số"
+  },
+  {
+   "id": "J91",
+   "slug": "gene-machine-lac-operon",
+   "project": "gene-network",
+   "version": "1.4.0",
+   "name": "Gene Machine: The Lac Operon",
+   "en": "Gene Machine: The Lac Operon",
+   "subjects": [
+    "Sinh"
+   ],
+   "group": "B4",
+   "like": "H208",
+   "check": "Đối chiếu sơ đồ điều hòa và trạng thái nhãn trong hoạt cảnh lac operon.",
+   "topic": "Sinh học, môi trường và thiên văn"
+  },
+  {
+   "id": "J27",
+   "slug": "reversible-reactions",
+   "project": "ideal-gas",
+   "version": "3.15.0",
+   "name": "Phản ứng thuận nghịch",
+   "en": "Reversible Reactions",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "B4",
+   "like": "—",
+   "check": "Theo dõi số hạt hai phía trên đồ thị đến khi dao động quanh cân bằng.",
+   "topic": "Hóa học và cấu tạo vật chất"
+  },
+  {
+   "id": "J35",
+   "slug": "molecular-motors",
+   "project": "optical-tweezers",
+   "version": "2.8.0",
+   "name": "Động cơ phân tử",
+   "en": "Molecular Motors",
+   "subjects": [
+    "Lý",
+    "Sinh"
+   ],
+   "group": "B4",
+   "like": "—",
+   "check": "Dùng hoạt cảnh để so vị trí và chuyển động của hai cấu trúc phân tử.",
+   "topic": "Sinh học, môi trường và thiên văn"
+  },
+  {
+   "id": "J37",
+   "slug": "optical-tweezers",
+   "project": "optical-tweezers",
+   "version": "2.8.0",
+   "name": "Kẹp quang và ứng dụng",
+   "en": "Optical Tweezers and Applications",
+   "subjects": [
+    "Lý",
+    "Sinh"
+   ],
+   "group": "B4",
+   "like": "—",
+   "check": "Quan sát vị trí hạt so với tâm bẫy trên hình và vectơ lực minh họa.",
+   "topic": "Sinh học, môi trường và thiên văn"
+  },
+  {
+   "id": "J36",
+   "slug": "stretching-dna",
+   "project": "optical-tweezers",
+   "version": "2.8.0",
+   "name": "Kéo căng DNA",
+   "en": "Stretching DNA",
+   "subjects": [
+    "Lý",
+    "Sinh"
+   ],
+   "group": "B4",
+   "like": "—",
+   "check": "Đọc quan hệ lực và độ dãn trên đồ thị minh họa chuỗi phân tử.",
+   "topic": "Sinh học, môi trường và thiên văn"
+  },
+  {
+   "id": "J44",
+   "slug": "reactions-and-rates",
+   "project": "reactions-and-rates",
+   "version": "1.7.0",
+   "name": "Phản ứng và tốc độ phản ứng",
+   "en": "Reactions & Rates",
+   "subjects": [
+    "Lý",
+    "Hóa",
+    "Sinh"
+   ],
+   "group": "B4",
+   "like": "—",
+   "check": "So độ dốc ban đầu và trạng thái cuối của hai đồ thị phản ứng có sẵn.",
+   "topic": "Hóa học và cấu tạo vật chất"
+  },
+  {
+   "id": "J51",
+   "slug": "soluble-salts",
+   "project": "soluble-salts",
+   "version": "1.8.0",
+   "name": "Muối và độ hoà tan",
+   "en": "Salts & Solubility",
+   "subjects": [
+    "Hóa",
+    "Sinh"
+   ],
+   "group": "B4",
+   "like": "—",
+   "check": "Phân biệt số ion hòa tan và phần rắn trên hình dung dịch bão hòa.",
+   "topic": "Hóa học và cấu tạo vật chất"
+  },
+  {
+   "id": "J120",
+   "slug": "sugar-and-salt-solutions",
+   "project": "sugar-and-salt-solutions",
+   "version": "1.2.0",
+   "name": "Dung dịch muối và đường",
+   "en": "Sugar and Salt Solutions",
+   "subjects": [
+    "Hóa",
+    "Sinh"
+   ],
+   "group": "B4",
+   "like": "H159",
+   "check": "So hiển thị tiểu phân và chỉ báo độ dẫn của hai dung dịch cùng thể tích.",
+   "topic": "Hóa học và cấu tạo vật chất"
+  },
+  {
+   "id": "J100",
+   "slug": "acid-base-solutions",
+   "project": "acid-base-solutions",
+   "version": "1.3.0",
+   "name": "Dung dịch Acid-Base",
+   "en": "Acid-Base Solutions",
+   "subjects": [
+    "Hóa"
+   ],
+   "group": "B5",
+   "like": "H152"
+  },
+  {
+   "id": "F57",
+   "slug": "arithmetic",
+   "project": "arithmetic",
+   "version": "2.3.0",
+   "name": "Số học",
+   "en": "Arithmetic",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "B5",
+   "like": "H179"
+  },
+  {
+   "id": "J127",
+   "slug": "balancing-act",
+   "project": "balance-and-torque",
+   "version": "1.5.0",
+   "name": "Cân bằng",
+   "en": "Balancing Act",
+   "subjects": [
+    "Lý",
+    "Toán"
+   ],
+   "group": "B5",
+   "like": "H153"
+  },
+  {
+   "id": "J114",
+   "slug": "balancing-chemical-equations",
+   "project": "balancing-chemical-equations",
+   "version": "1.1.0",
+   "name": "Cân bằng phương trình phản ứng hoá học",
+   "en": "Balancing Chemical Equations",
+   "subjects": [
+    "Hóa"
+   ],
+   "group": "B5",
+   "like": "H154"
+  },
+  {
+   "id": "J134",
+   "slug": "beers-law-lab",
+   "project": "beers-law-lab",
+   "version": "1.2.0",
+   "name": "Phòng thí nghiệm Định luật Beer",
+   "en": "Beer's Law Lab",
+   "subjects": [
+    "Hóa"
+   ],
+   "group": "B5",
+   "like": "H156"
+  },
+  {
+   "id": "J132",
+   "slug": "concentration",
+   "project": "beers-law-lab",
+   "version": "1.2.0",
+   "name": "Nồng độ",
+   "en": "Concentration",
+   "subjects": [
+    "Hóa"
+   ],
+   "group": "B5",
+   "like": "H159"
+  },
+  {
+   "id": "J115",
+   "slug": "bending-light",
+   "project": "bending-light",
+   "version": "1.3.0",
+   "name": "Khúc xạ ánh sáng",
+   "en": "Bending Light",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B5",
+   "like": "H180"
+  },
+  {
+   "id": "F58",
+   "slug": "blackbody-spectrum",
+   "project": "blackbody-spectrum",
+   "version": "2.2.0",
+   "name": "Quang phổ của vật đen",
+   "en": "Blackbody Spectrum",
+   "subjects": [
+    "Lý",
+    "Hóa",
+    "Đất"
+   ],
+   "group": "B5",
+   "like": "H227"
+  },
+  {
+   "id": "J4",
+   "slug": "band-structure",
+   "project": "bound-states",
+   "version": "1.8.0",
+   "name": "Cấu trúc vùng năng lượng",
+   "en": "Band Structure",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B5",
+   "like": "H1280"
+  },
+  {
+   "id": "J116",
+   "slug": "build-a-molecule",
+   "project": "build-a-molecule",
+   "version": "1.3.0",
+   "name": "Tạo dựng một Phân tử",
+   "en": "Build a Molecule",
+   "subjects": [
+    "Hóa"
+   ],
+   "group": "B5",
+   "like": "H240"
+  },
+  {
+   "id": "J107",
+   "slug": "build-an-atom",
+   "project": "build-an-atom",
+   "version": "3.2.0",
+   "name": "Tạo dựng một nguyên tử",
+   "en": "Build an Atom",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "B5",
+   "like": "H157"
+  },
+  {
+   "id": "J112",
+   "slug": "isotopes-and-atomic-mass",
+   "project": "build-an-atom",
+   "version": "3.2.0",
+   "name": "Đồng vị và nguyên tử khối",
+   "en": "Isotopes and Atomic Mass",
+   "subjects": [
+    "Hóa"
+   ],
+   "group": "B5",
+   "like": "H183"
+  },
+  {
+   "id": "F77",
+   "slug": "calculus-grapher",
+   "project": "calculus-grapher",
+   "version": "2.8.0",
+   "name": "Calculus Grapher",
+   "en": "Calculus Grapher",
+   "subjects": [
+    "Lý",
+    "Toán"
+   ],
+   "group": "B5",
+   "like": "H259"
+  },
+  {
+   "id": "F59",
+   "slug": "charges-and-fields",
+   "project": "charges-and-fields",
+   "version": "2.4.0",
+   "name": "Điện tích và điện trường",
+   "en": "Charges and Fields",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B5",
+   "like": "H188"
+  },
+  {
+   "id": "J7",
+   "slug": "circuit-construction-kit-ac",
+   "project": "circuit-construction-kit",
+   "version": "3.20.0",
+   "name": "Bộ dụng cụ thí nghiệm điện (AC và DC)",
+   "en": "Circuit Construction Kit (AC+DC)",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B5",
+   "like": "H248"
+  },
+  {
+   "id": "J99",
+   "slug": "circuit-construction-kit-ac-virtual-lab",
+   "project": "circuit-construction-kit",
+   "version": "3.20.0",
+   "name": "Bộ dụng cụ thí nghiệm điện, Phòng thí nghiệm ảo",
+   "en": "Circuit Construction Kit (AC+DC), Virtual Lab",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B5",
+   "like": "H249"
+  },
+  {
+   "id": "J8",
+   "slug": "circuit-construction-kit-dc",
+   "project": "circuit-construction-kit",
+   "version": "3.20.0",
+   "name": "Bộ dụng cụ thí nghiệm dòng điện không đổi.",
+   "en": "Circuit Construction Kit (DC Only)",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B5",
+   "like": "H205"
+  },
+  {
+   "id": "J98",
+   "slug": "circuit-construction-kit-dc-virtual-lab",
+   "project": "circuit-construction-kit",
+   "version": "3.20.0",
+   "name": "Bộ dụng cụ thí nghiệm dòng điện không đổi, Phòng thí nghiệm ảo",
+   "en": "Circuit Construction Kit (DC Only), Virtual Lab",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B5",
+   "like": "H206"
+  },
+  {
+   "id": "F108",
+   "slug": "collision-lab",
+   "project": "collision-lab",
+   "version": "2.1.0",
+   "name": "Va chạm",
+   "en": "Collision Lab",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B5",
+   "like": "H237"
+  },
+  {
+   "id": "J9",
+   "slug": "color-vision",
+   "project": "color-vision",
+   "version": "1.4.0",
+   "name": "Quan sát màu sắc",
+   "en": "Color Vision",
+   "subjects": [
+    "Lý",
+    "Sinh"
+   ],
+   "group": "B5",
+   "like": "H158"
+  },
+  {
+   "id": "F60",
+   "slug": "curve-fitting",
+   "project": "curve-fitting",
+   "version": "2.2.0",
+   "name": "Vẽ đồ thị theo thực nghiệm",
+   "en": "Curve Fitting",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "B5",
+   "like": "H235",
+   "own": "quartic-fit",
+   "ownName": "Khớp đường cong bậc bốn",
+   "ownEn": "Quartic Fit",
+   "topic": "Tỉ lệ, dữ liệu và xác suất"
+  },
+  {
+   "id": "F103",
+   "slug": "buoyancy",
+   "project": "density-and-buoyancy",
+   "version": "1.5.0",
+   "name": "Sự nổi",
+   "en": "Buoyancy",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B5",
+   "like": "H269"
+  },
+  {
+   "id": "F101",
+   "slug": "density",
+   "project": "density-and-buoyancy",
+   "version": "1.5.0",
+   "name": "Mật độ",
+   "en": "Density",
+   "subjects": [
+    "Lý",
+    "Hóa",
+    "Sinh"
+   ],
+   "group": "B5",
+   "like": "H250"
+  },
+  {
+   "id": "J148",
+   "slug": "energy-forms-and-changes",
+   "project": "energy-forms-and-changes",
+   "version": "1.0.0",
+   "name": "Các dạng và sự chuyển hoá năng lượng",
+   "en": "Energy Forms and Changes",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "B5",
+   "like": "H224"
+  },
+  {
+   "id": "J15",
+   "slug": "energy-skate-park",
+   "project": "energy-skate-park",
+   "version": "2.13.0",
+   "name": "Công viên trượt ván.",
+   "en": "Energy Skate Park",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B5",
+   "like": "H238",
+   "own": "skate-space",
+   "ownName": "Trượt ván ngoài không gian",
+   "ownEn": "Skating in Space",
+   "topic": "Cơ học, dao động và năng lượng"
+  },
+  {
+   "id": "J128",
+   "slug": "energy-skate-park-basics",
+   "project": "energy-skate-park",
+   "version": "2.13.0",
+   "name": "Công viên trượt ván: Những điều cơ bản",
+   "en": "Energy Skate Park: Basics",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B5",
+   "like": "H160"
+  },
+  {
+   "id": "J17",
+   "slug": "generator",
+   "project": "faraday",
+   "version": "2.7.0",
+   "name": "Máy phát điện",
+   "en": "Generator",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B5",
+   "like": "H268"
+  },
+  {
+   "id": "J18",
+   "slug": "magnet-and-compass",
+   "project": "faraday",
+   "version": "2.7.0",
+   "name": "Nam châm và la bàn",
+   "en": "Magnet and Compass",
+   "subjects": [
+    "Lý",
+    "Đất"
+   ],
+   "group": "B5",
+   "like": "H266"
+  },
+  {
+   "id": "J16",
+   "slug": "magnets-and-electromagnets",
+   "project": "faraday",
+   "version": "2.7.0",
+   "name": "Nam châm và nam châm điện",
+   "en": "Magnets and Electromagnets",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B5",
+   "like": "H267"
+  },
+  {
+   "id": "F63",
+   "slug": "faradays-law",
+   "project": "faradays-law",
+   "version": "2.5.0",
+   "name": "Định luật Faraday",
+   "en": "Faraday's Law",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B5",
+   "like": "H161"
+  },
+  {
+   "id": "J138",
+   "slug": "under-pressure",
+   "project": "fluid-pressure-and-flow",
+   "version": "1.2.0",
+   "name": "Áp suất",
+   "en": "Under Pressure",
+   "subjects": [
+    "Lý",
+    "Đất"
+   ],
+   "group": "B5",
+   "like": "H176"
+  },
+  {
+   "id": "J86",
+   "slug": "gravity-force-lab",
+   "project": "force-law-lab",
+   "version": "1.3.0",
+   "name": "Phòng thí nghiệm Lực hấp dẫn",
+   "en": "Gravity Force Lab",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B5",
+   "like": "H166"
+  },
+  {
+   "id": "J145",
+   "slug": "forces-and-motion-basics",
+   "project": "forces-and-motion-basics",
+   "version": "1.2.0",
+   "name": "Lực và chuyển động: Những điều cơ bản",
+   "en": "Forces and Motion: Basics",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B5",
+   "like": "H162"
+  },
+  {
+   "id": "J141",
+   "slug": "build-a-fraction",
+   "project": "fractions",
+   "version": "1.2.0",
+   "name": "Tạo ra một phân số",
+   "en": "Build a Fraction",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "B5",
+   "like": "H220"
+  },
+  {
+   "id": "J139",
+   "slug": "fraction-matcher",
+   "project": "fractions",
+   "version": "1.2.0",
+   "name": "Phân số",
+   "en": "Fraction Matcher",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "B5",
+   "like": "H163"
+  },
+  {
+   "id": "J140",
+   "slug": "fractions-intro",
+   "project": "fractions",
+   "version": "1.2.0",
+   "name": "Phân số nhập môn",
+   "en": "Fractions Intro",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "B5",
+   "like": "H222"
+  },
+  {
+   "id": "F64",
+   "slug": "friction",
+   "project": "friction",
+   "version": "2.3.0",
+   "name": "Ma sát",
+   "en": "Friction",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B5",
+   "like": "H164"
+  },
+  {
+   "id": "F65",
+   "slug": "geometric-optics",
+   "project": "geometric-optics",
+   "version": "2.5.0",
+   "name": "Quang hình",
+   "en": "Geometric Optics",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B5",
+   "like": "H246"
+  },
+  {
+   "id": "J111",
+   "slug": "gravity-and-orbits",
+   "project": "gravity-and-orbits",
+   "version": "2.4.0",
+   "name": "Lực hấp dẫn và quỹ đạo",
+   "en": "Gravity and Orbits",
+   "subjects": [
+    "Lý",
+    "Đất"
+   ],
+   "group": "B5",
+   "like": "H191"
+  },
+  {
+   "id": "J25",
+   "slug": "gas-properties",
+   "project": "ideal-gas",
+   "version": "3.15.0",
+   "name": "Tính chất của chất khí",
+   "en": "Gas Properties",
+   "subjects": [
+    "Lý",
+    "Hóa",
+    "Đất"
+   ],
+   "group": "B5",
+   "like": "H228",
+   "own": "gas-gravity",
+   "ownName": "Chất khí trong trọng lực",
+   "ownEn": "Gas in Gravity",
+   "topic": "Chất lưu, nhiệt và trạng thái vật chất"
+  },
+  {
+   "id": "J147",
+   "slug": "graphing-lines",
+   "project": "line-graphing",
+   "version": "1.0.0",
+   "name": "Đồ thị Hàm tuyến tính",
+   "en": "Graphing Lines",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "B5",
+   "like": "H165"
+  },
+  {
+   "id": "J130",
+   "slug": "molarity",
+   "project": "molarity",
+   "version": "1.2.0",
+   "name": "Nồng độ Mol",
+   "en": "Molarity",
+   "subjects": [
+    "Hóa"
+   ],
+   "group": "B5",
+   "like": "H168"
+  },
+  {
+   "id": "J118",
+   "slug": "molecule-polarity",
+   "project": "molecule-polarity",
+   "version": "1.2.0",
+   "name": "Sự Phân cực phân tử",
+   "en": "Molecule Polarity",
+   "subjects": [
+    "Hóa",
+    "Sinh"
+   ],
+   "group": "B5",
+   "like": "H202"
+  },
+  {
+   "id": "J119",
+   "slug": "molecule-shapes",
+   "project": "molecule-shapes",
+   "version": "1.5.0",
+   "name": "Hình dạng phân tử",
+   "en": "Molecule Shapes",
+   "subjects": [
+    "Hóa"
+   ],
+   "group": "B5",
+   "like": "H170"
+  },
+  {
+   "id": "J125",
+   "slug": "molecule-shapes-basics",
+   "project": "molecule-shapes",
+   "version": "1.5.0",
+   "name": "Hình dạng phân tử: Những điều cơ bản",
+   "en": "Molecule Shapes: Basics",
+   "subjects": [
+    "Hóa"
+   ],
+   "group": "B5",
+   "like": "H171"
+  },
+  {
+   "id": "J110",
+   "slug": "molecules-and-light",
+   "project": "molecules-and-light",
+   "version": "1.1.0",
+   "name": "Phân tử và ánh sáng",
+   "en": "Molecules and Light",
+   "subjects": [
+    "Lý",
+    "Hóa",
+    "Đất"
+   ],
+   "group": "B5",
+   "like": "H169"
+  },
+  {
+   "id": "F68",
+   "slug": "my-solar-system",
+   "project": "my-solar-system",
+   "version": "2.4.0",
+   "name": "Thái Dương Hệ của tôi",
+   "en": "My Solar System",
+   "subjects": [
+    "Lý",
+    "Đất"
+   ],
+   "group": "B5",
+   "like": "H256"
+  },
+  {
+   "id": "J88",
+   "slug": "natural-selection",
+   "project": "natural-selection",
+   "version": "1.3.0",
+   "name": "Chọn lọc tự nhiên",
+   "en": "Natural Selection",
+   "subjects": [
+    "Sinh"
+   ],
+   "group": "B5",
+   "like": "H239"
+  },
+  {
+   "id": "J102",
+   "slug": "neuron",
+   "project": "neuron",
+   "version": "1.1.0",
+   "name": "Neuron",
+   "en": "Neuron",
+   "subjects": [
+    "Sinh"
+   ],
+   "group": "B5",
+   "like": "H182"
+  },
+  {
+   "id": "J79",
+   "slug": "alpha-decay",
+   "project": "nuclear-physics",
+   "version": "3.27.0",
+   "name": "Phóng xạ Alpha",
+   "en": "Alpha Decay",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "B5",
+   "like": "H1277"
+  },
+  {
+   "id": "J84",
+   "slug": "beta-decay",
+   "project": "nuclear-physics",
+   "version": "3.27.0",
+   "name": "Phóng xạ Beta",
+   "en": "Beta Decay",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "B5",
+   "like": "H1278"
+  },
+  {
+   "id": "F69",
+   "slug": "ohms-law",
+   "project": "ohms-law",
+   "version": "2.3.0",
+   "name": "Định luật Ohm",
+   "en": "Ohm's Law",
+   "subjects": [
+    "Lý"
+   ],
+   "group": "B5",
+   "like": "H172"
+  },
+  {
+   "id": "F70",
+   "slug": "pendulum-lab",
+   "project": "pendulum-lab",
+   "version": "2.3.0",
+   "name": "Phòng thí nghiệm Con lắc đơn",
+   "en": "Pendulum Lab",
+   "subjects": [
+    "Lý",
+    "Toán"
+   ],
+   "group": "B5",
+   "like": "H204"
+  },
+  {
+   "id": "J38",
+   "slug": "ph-scale",
+   "project": "ph-scale",
+   "version": "1.4.0",
+   "name": "Thang đo pH",
+   "en": "pH Scale",
+   "subjects": [
+    "Hóa",
+    "Sinh",
+    "Đất"
+   ],
+   "group": "B5",
+   "like": "H173"
+  },
+  {
+   "id": "F71",
+   "slug": "plinko-probability",
+   "project": "plinko-probability",
+   "version": "2.2.0",
+   "name": "Xác suất Plinko",
+   "en": "Plinko Probability",
+   "subjects": [
+    "Toán"
+   ],
+   "group": "B5",
+   "like": "H190"
+  },
+  {
+   "id": "F72",
+   "slug": "projectile-motion",
+   "project": "projectile-motion",
+   "version": "2.3.0",
+   "name": "Chuyển động của đạn tử",
+   "en": "Projectile Motion",
+   "subjects": [
+    "Lý",
+    "Toán"
+   ],
+   "group": "B5",
+   "like": "H203"
+  },
+  {
+   "id": "J42",
+   "slug": "quantum-wave-interference",
+   "project": "quantum-wave-interference",
+   "version": "1.11.0",
+   "name": "Giao thoa sóng lượng tử",
+   "en": "Quantum Wave Interference",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "B5",
+   "like": "H1276",
+   "own": "two-lasers",
+   "ownName": "Hai laser và rào thế",
+   "ownEn": "Two Lasers and Barriers",
+   "topic": "Nguyên tử, hạt nhân và lượng tử"
+  },
+  {
+   "id": "J89",
+   "slug": "reactants-products-and-leftovers",
+   "project": "reactants-products-and-leftovers",
+   "version": "1.5.0",
+   "name": "Chất phản ứng, Sản phẩm và Chất dư",
+   "en": "Reactants, Products and Leftovers",
+   "subjects": [
+    "Hóa"
+   ],
+   "group": "B5",
+   "like": "H174"
+  },
+  {
+   "id": "F73",
+   "slug": "resistance-in-a-wire",
+   "project": "resistance-in-a-wire",
+   "version": "2.2.0",
+   "name": "Điện trở của một dây dẫn",
+   "en": "Resistance in a Wire",
+   "subjects": [
+    "Lý",
+    "Toán"
+   ],
+   "group": "B5",
+   "like": "H175"
+  },
+  {
+   "id": "J47",
+   "slug": "rutherford-scattering",
+   "project": "rutherford-scattering",
+   "version": "1.5.0",
+   "name": "Tán xạ Rutherford",
+   "en": "Rutherford Scattering",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "B5",
+   "like": "H187"
+  },
+  {
+   "id": "J81",
+   "slug": "atomic-interactions",
+   "project": "states-of-matter",
+   "version": "1.10.0",
+   "name": "Tương tác nguyên tử",
+   "en": "Atomic Interactions",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "B5",
+   "like": "H189"
+  },
+  {
+   "id": "J82",
+   "slug": "states-of-matter",
+   "project": "states-of-matter",
+   "version": "1.10.0",
+   "name": "Các trạng thái của vật chất",
+   "en": "States of Matter",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "B5",
+   "like": "H193"
+  },
+  {
+   "id": "J126",
+   "slug": "states-of-matter-basics",
+   "project": "states-of-matter",
+   "version": "1.10.0",
+   "name": "Trạng thái của vật chất: Những điều cơ bản",
+   "en": "States of Matter: Basics",
+   "subjects": [
+    "Lý",
+    "Hóa"
+   ],
+   "group": "B5",
+   "like": "H194"
+  },
+  {
+   "id": "F75",
+   "slug": "vector-addition",
+   "project": "vector-addition",
+   "version": "2.2.0",
+   "name": "Cộng Vector",
+   "en": "Vector Addition",
+   "subjects": [
+    "Lý",
+    "Toán"
+   ],
+   "group": "B5",
+   "like": "H233"
+  },
+  {
+   "id": "J56",
+   "slug": "wave-interference",
+   "project": "wave-interference",
+   "version": "1.10.0",
+   "name": "Giao thoa sóng",
+   "en": "Wave Interference",
+   "subjects": [
+    "Lý",
+    "Đất"
+   ],
+   "group": "B5",
+   "like": "H225",
+   "own": "wave-walls",
+   "ownName": "Sóng gặp tường và gương",
+   "ownEn": "Waves, Walls and Mirrors",
+   "topic": "Sóng, ánh sáng và cảm nhận"
+  },
+  {
+   "id": "F76",
+   "slug": "wave-on-a-string",
+   "project": "wave-on-a-string",
+   "version": "2.4.0",
+   "name": "Sóng trên một sợi dây",
+   "en": "Wave on a String",
+   "subjects": [
+    "Lý",
+    "Hóa",
+    "Đất",
+    "Toán"
+   ],
+   "group": "B5",
+   "like": "H177"
+  }
+ ]
+}

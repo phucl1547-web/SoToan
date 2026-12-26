@@ -16,10 +16,11 @@ function target(platform,args){
 
 function windowsZip(){
   const {zipSync}=require('fflate')
-  const files=['SoToan.exe','HUONG-DAN.txt',...fs.readdirSync('app',{withFileTypes:true})
-    .filter(f=>f.isFile()&&!f.name.startsWith('.')).map(f=>'app/'+f.name)]
+  const {appFiles,checkZip}=require('./tools/app-files.cjs')
+  const files=['SoToan.exe','HUONG-DAN.txt',...appFiles().map(f=>'app/'+f)]
   const data=Object.fromEntries(files.map(name=>['SoToan/'+name,fs.readFileSync(name)]))
   fs.writeFileSync('SoToan-Windows.zip',zipSync(data,{level:9}))
+  checkZip('SoToan-Windows.zip',data)
 }
 
 function build(platform,args,run){
@@ -30,7 +31,7 @@ function build(platform,args,run){
   if(type==='windows'){
     const compiler=join(process.env.WINDIR||'C:\\Windows','Microsoft.NET','Framework64','v4.0.30319','csc.exe')
     run(compiler,['/nologo','/target:winexe','/optimize+','/codepage:65001','/win32icon:src/Logo.ico',
-      '/out:SoToan.exe','/r:System.Windows.Forms.dll','src/Launcher.cs'])
+      '/out:SoToan.exe','/r:System.Windows.Forms.dll',join('src','Launcher.cs')]) // this compiler finds no source file behind a /
     if(zip)windowsZip()
     return zip?'SoToan-Windows.zip':'SoToan.exe + app/'
   }

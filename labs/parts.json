@@ -1,0 +1,6 @@
+{
+ "particle-in-a-box": {"of": "quantum-bound-states", "screen": 1},
+ "double-wells-and-covalent-bonds": {"of": "quantum-bound-states", "screen": 2},
+ "band-structure": {"of": "quantum-bound-states", "screen": 3},
+ "bound-state-superposition": {"of": "quantum-bound-states", "screen": 4}
+}

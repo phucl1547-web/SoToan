@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('fs'),{resolve}=require('path'),{pathToFileURL}=require('url')
 const {unzipSync,strFromU8}=require('fflate'),{chromium}=require('playwright')
 const zip=fs.readFileSync('SoToan-Mac.zip'),files=unzipSync(zip),root='SoToan/SoToan.app/Contents/'
-for(const f of fs.readdirSync('app'))assert(Buffer.from(files[root+'Resources/app/'+f]).equals(fs.readFileSync('app/'+f)),f+' is stale, run npm run zip')
+for(const f of require('../tools/app-files.cjs').appFiles())assert(Buffer.from(files[root+'Resources/app/'+f]).equals(fs.readFileSync('app/'+f)),f+' is stale, run npm run zip')
 const script=strFromU8(files[root+'MacOS/SoToan']);assert(script.startsWith('#!/bin/bash\n')&&!script.includes('\r'))
 assert.equal(strFromU8(files[root+'Resources/Logo.icns'].slice(0,4)),'icns')
 const modes={};for(let i=zip.indexOf('PK\x01\x02','latin1');i>=0;i=zip.indexOf('PK\x01\x02',i+4,'latin1')){

@@ -4,6 +4,8 @@ node_modules/
 /SoToan.app/
 /SoToan Nhanh.app/
 /chromium/*.app/
+# Mã nguồn PhET tải về khi chạy npm run labs
+/labs/.work/
 *.exe
 *.zip
 # Tệp sinh ra khi chạy kiểm thử

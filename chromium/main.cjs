@@ -121,6 +121,8 @@ function seatButtons(){
   if(!win)return
   win.setWindowButtonVisibility(placed[0]);win.setWindowButtonPosition(placed[1]?spots.simple:spots.full)
 }
+// Only the notebook itself may ask, not a page inside it such as a simulation
+const ours=e=>!!e.senderFrame&&!e.senderFrame.parent&&e.senderFrame.url.startsWith('file:')
 ipcMain.on('buttons',(e,shown,simple)=>{
   if(!win||e.sender!==win.webContents||e.senderFrame?.parent)return
   placed=[shown===true,simple===true];seatButtons()
@@ -137,7 +139,7 @@ function tidy(){
   d.sendCommand('Memory.simulatePressureNotification',{level:'moderate'}).catch(()=>{}).finally(()=>{try{d.detach()}catch{}})
 }
 ipcMain.on('tidy',e=>{
-  if(!e.senderFrame?.url.startsWith('file:')||tidying)return
+  if(!ours(e)||tidying)return
   tidying=setTimeout(tidy,Math.max(0,tidied+10000-Date.now()))
 })
 // The whole screen while a stretch of work is counted, and back to how it was
@@ -147,12 +149,12 @@ ipcMain.on('fill',(e,on)=>{
   if(on===true){if(!win.isFullScreen()){filled=true;win.setFullScreen(true)}}
   else if(filled){filled=false;win.setFullScreen(false)}
 })
-ipcMain.on('peek',e=>{if(e.senderFrame?.url.startsWith('file:'))peek()})
+ipcMain.on('peek',e=>{if(ours(e))peek()})
 // A program of its own reads the picture and ends, so the window goes on meanwhile and nothing stays in memory
 const reader=path.join(__dirname,'readtext'),reads=fs.existsSync(reader)
 let reading=false
 ipcMain.handle('read-text',async(e,png)=>{
-  if(!reads||!e.senderFrame?.url.startsWith('file:')||!(png instanceof ArrayBuffer)||png.byteLength>6e7)return {error:say('Không đọc được ảnh',"The picture could not be read")}
+  if(!reads||!ours(e)||!(png instanceof ArrayBuffer)||png.byteLength>6e7)return {error:say('Không đọc được ảnh',"The picture could not be read")}
   if(reading)return {error:say('Đang đọc phần trước, thử lại sau một chút',"Still reading the last part, try again in a moment")}
   reading=true
   try{
