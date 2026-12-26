@@ -1,11 +1,11 @@
 // Writes what the app reads first, app/labs/index.js: the list of simulations with their names, subjects, packs and older
-// versions, from labs/catalog.json, labs/curves.json and the packed.json that pack.mjs left beside the packs.
+// versions, from labs/catalog.json, labs/curves.json, own-names.json and the packed.json that pack.mjs left beside the packs.
 //   node tools/phet/index.mjs <folder with the packs>
 import fs from 'node:fs'
 import {join,resolve} from 'node:path'
 import {root} from './common.mjs'
 const out=resolve(process.argv[2]||join(root,'app/labs')),read=f=>JSON.parse(fs.readFileSync(f,'utf8'))
-const cat=read(join(root,'labs/catalog.json')),packed=read(join(out,'packed.json')),curves=read(join(root,'labs/curves.json')),ours=read(join(root,'labs/vi.json')),bySlug=new Map(packed.sims.map(s=>[s.slug,s])),parts=read(join(root,'labs/parts.json')),whole=new Map(cat.sims.map(s=>[s.slug,s])),{levels}=read(join(root,'labs/levels.json'))
+const cat=read(join(root,'labs/catalog.json')),packed=read(join(out,'packed.json')),curves=read(join(root,'labs/curves.json')),ours=read(join(root,'labs/vi.json')),bySlug=new Map(packed.sims.map(s=>[s.slug,s])),parts=read(join(root,'labs/parts.json')),whole=new Map(cat.sims.map(s=>[s.slug,s])),{levels}=read(join(root,'labs/levels.json')),called=read(join(root,'labs/own-names.json'))
 const html=cat.sims.filter(s=>s.id[0]==='H'),old=cat.sims.filter(s=>s.id[0]!=='H'),sims=[]
 // Our own name for it where the translation is not what schools here say; PhET's stays findable
 const nameOf=s=>{const title=ours[`${s.slug.toUpperCase().replace(/-/g,'_')}/${s.slug}.title`]||s.name;if(title!==s.name)s.also=[...s.also||[],s.name];return title}
@@ -24,7 +24,10 @@ for(const s of old){
   // An own one may be only the part that PhET's newer version lacks. Then it has a name of its own
   const mine=anew.get(s.id),slug=mine?.slug||s.now||s.slug,p=mine||(s.sha?bySlug.get(slug):null);if(!p)continue
   if(sims.some(x=>x.slug===slug))throw Error('Two simulations named '+slug)
-  const title=s.own?s.ownName:nameOf(s),en=s.own?s.ownEn:s.en;sims.push({id:s.id,slug,title,en,...s.own&&{was:s.en,page:s.slug,also:[s.name]},subjects:s.subjects,topic:s.topic,version:p.version,packs:p.packs,...mine?{own:s.version}:{licence:s.licence,sha:s.sha},...!s.own&&s.also&&{also:s.also}})
+  // What is written anew has names of its own, labs/own-names.json. The older ones stay findable; `from` is PhET's name for it
+  if(mine&&!called[slug])throw Error('No name in labs/own-names.json: '+slug)
+  const before=s.own?s.ownName:nameOf(s),[title,en]=mine?called[slug]:[before,s.en],also=mine?[...new Set([before,s.name,s.en,s.ownEn,...s.also||[]])].filter(n=>n&&n!==title&&n!==en):s.also
+  sims.push({id:s.id,slug,title,en,...s.own?{was:s.en,page:s.slug}:mine&&{from:s.en},subjects:s.subjects,topic:s.topic,version:p.version,packs:p.packs,...mine?{own:s.version}:{licence:s.licence,sha:s.sha},...also?.length&&{also}})
   // It can be opened from the newer one that is like it
   const like=sims.find(x=>x.id===s.like)?.old?.find(o=>o.id===s.id);if(like){like.name=title;like.en=en;like.open=slug}
 }

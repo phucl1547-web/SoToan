@@ -5,6 +5,7 @@ These stand in for old Java and Flash simulations of PhET (`PLAN-PHET.md`, part 
 - `kit.js`: page, controls, clock, graphs, handles, protocol. Every simulation uses it.
 - `lib-*.js`: parts shared by a few simulations. The first line of a simulation names those it needs (`// uses: lib-…`).
 - `<slug>.js`: one simulation. The model (`step`, `read`) knows nothing about the drawing.
+- `../own-names.json`: what each is called in Vietnamese and English. The names are our own; the slugs stay as they are, because pictures in notebooks point to them.
 - `cases/<slug>.cjs`: its checks. `models` holds the model against known formulas, `pages` tries the page, `looks` are the screenshots.
 
 Build and check (`<out>` is a folder outside the project with a copy of `src/labs/frame.html`):
@@ -26,7 +27,7 @@ Common to all: no recording and playing back of a run, no sounds, no typed formu
 | J26 | balloons-and-buoyancy | Hot air balloon, rigid sphere, helium balloon; density inside and outside | Collisions of single molecules, pump for single particles | Forces from the ideal gas law; dots only illustrate |
 | J78 | ladybug-motion-2d | Ladybug on five paths or by hand, vectors of speed and acceleration | Playback, remote control by vectors as in the original | By hand it follows as if on a damped spring |
 | J31 | motion-2d | Point moved by hand or on paths, both vectors | Playback | As above |
-| F66 | lunar-lander | Landing with thrust and turning, fuel, judging the landing; an autopilot as an example | Sounds, several maps | 45 kN of thrust, 6839 kg empty, Moon 1,62 m/s², no air |
+| F66 | lunar-lander | Landing with thrust and turning, fuel, judging the landing; an autopilot as an example | Sounds, several maps | A made-up lander: 30 kN of thrust, 5000 kg empty, 600 kg of fuel, Moon 1,62 m/s², no air |
 | J29 | maze-game | Four levels steered by place, speed or acceleration | Other levels of the original | Walls stop the ball |
 | J32 | moving-man | Place, speed, acceleration with graphs and vectors, looking back along the run | Typing a function x(t) | One dimension |
 | F136 | normal-modes | Up to ten masses in a row or six by six in a plane, amplitude of each mode | Phases in two dimensions | Small swings, equal masses and springs |

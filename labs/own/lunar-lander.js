@@ -1,6 +1,7 @@
 // Bringing a lander down on the Moon: thrust, turning, fuel, and what the touch-down was like
 ;(()=>{
-const {C,num,clamp,push,next,TAU}=kit,DRY=6839,FUEL=816,THRUST=45000,USE=14.8,G=1.62,WIDE=600,TURN=30*Math.PI/180
+const {C,num,clamp,push,next,TAU}=kit,DRY=5000,FUEL=600,THRUST=30000,USE=10,G=1.62,WIDE=600,TURN=30*Math.PI/180
+// A lander made up for this: 5 t empty, 30 kN. 10 kg of fuel a second is a specific impulse of about 306 s, as such engines have
 // The ground: a line of heights with level pads
 const lands=[{pads:[[260,340,12]],seed:7},{pads:[[90,130,40],[430,470,8]],seed:21},{pads:[[300,325,26]],seed:44}]
 function ground(n){const L=lands[n],m={seed:L.seed},p=[];for(let x=-300;x<=WIDE+300;x+=20)p.push([x,18+30*next(m)+22*Math.sin(x/70+n*2)+(n?16*Math.sin(x/33):0)]);const out=p.filter(([x])=>!L.pads.some(q=>x>q[0]-16&&x<q[1]+16));for(const q of L.pads)out.push([q[0],q[2]],[q[1],q[2]]);return out.sort((a,b)=>a[0]-b[0])}
@@ -28,7 +29,7 @@ function ship(g,k,m){const s=Math.max(k,1.5),p=(l,o)=>g.path(l.map(([a,b])=>[a*s
   if(m.power>.02)p([[-1.1,-1.6],[1.1,-1.6],[0,-2.2-m.power*(5+Math.sin(m.t*60)*.6)]],{fill:'#ffb340'})
   for(const q of [-1,1]){p([[q*2,.2],[q*FOOT,-TALL]],{color:'#d7dde0',width:2});p([[q*1.4,-1.4],[q*FOOT,-TALL]],{color:'#d7dde0',width:1.5});p([[q*(FOOT-.9),-TALL],[q*(FOOT+.9),-TALL]],{color:'#d7dde0',width:3})}
   p([[-1,-1.4],[1,-1.4],[.6,-.6],[-.6,-.6]],{fill:'#8e9aa1'});p([[-2.7,-.9],[2.7,-.9],[2.9,1],[-2.9,1]],{fill:'#d8a13a',color:'#8a6110',width:1});p([[-2,1],[2,1],[2.2,2.6],[1,3.8],[-1,3.8],[-2.2,2.6]],{fill:'#e4e9eb',color:'#8e9aa1',width:1});p([[.3,2],[1.5,2],[1.1,3.1],[.3,3.1]],{fill:'#24425c'})}
-own({slug:'lunar-lander',version:'1.0.0',screens:[{name:'Hạ cánh xuống Mặt Trăng',time:true,dt:1/60,go:'Bay',model,part:66,
+own({slug:'lunar-lander',version:'1.1.0',screens:[{name:'Đáp tàu xuống Mặt Trăng',time:true,dt:1/60,go:'Bay',model,part:66,
   keep:['t','x','y','u','w','a','fuel','state','why','hit','log','power'],changed(m,v,k,a){if(k==='land')a.m=model(v)},
   keys(m,v,key,down){const k={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'burn',' ':'burn'}[key];if(!k||m.state)return false;m[k]=down;return true},
   controls:[{hold:'left',name:'↺ Nghiêng trái'},{hold:'right',name:'Nghiêng phải ↻'},{hold:'burn',name:'▲ Phụt hết cỡ'},{k:'throttle',name:'Lực đẩy động cơ',min:0,max:100,step:1,at:0,unit:'%',digits:0},{k:'land',name:'Địa hình',at:0,of:[[0,'Bằng phẳng'],[1,'Đồi, hai bãi đáp'],[2,'Bãi đáp hẹp']]},{k:'pilot',name:'Máy tự lái (để xem mẫu)',at:false},{k:'vec',name:'Vectơ vận tốc',at:true},{k:'way',name:'Quỹ đạo',at:true},{k:'near',name:'Nhìn gần',at:false},{text:'Phím ← → để nghiêng, ↑ để phụt. An toàn khi rơi dưới 3 m/s, trôi ngang dưới 1,5 m/s, nghiêng dưới 12° và nằm trọn trong bãi đáp.'},{text:m=>m.state?m.why:''}],
