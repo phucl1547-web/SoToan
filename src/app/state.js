@@ -44,7 +44,7 @@ export const writes=m=>m==='pen'||m==='fountain'||m==='pencil'
 // With one of these in the hand a tap selects what is under it and the tool stays: a press beside it writes on
 export const inks=m=>writes(m)||m==='marker'||m==='line',holding=()=>inks(mode)?mode:'select'
 // How much handwriting is tidied by itself, see auto-beautify.js
-export const neatLevels={light:['Nhẹ','Chỉ làm mượt nét'],natural:['Tự nhiên','Kéo chữ về gần thẳng hàng, đều cỡ, cùng độ nghiêng'],strong:['Nâng cao','Chữ thẳng hàng, đều cỡ hẳn và cách đều nhau']}
+export const neatLevels={light:['Nhẹ','Chỉ làm mượt nét'],natural:['Tự nhiên','Gần thẳng hàng, đều cỡ, cùng độ nghiêng'],strong:['Nâng cao','Thẳng hàng, đều cỡ hẳn, cách đều nhau']}
 export function penPreferences(){
   const defaults={color:colors[0],marker:'#ffda40',size:3,broad:23,nibSize:4,flair:70,leadColor:'#3b3f45',leadSize:3.5,lead:55,sound:true,volume:50,amp:100,hand:0,writer:'pen',penOnly:true,pressure:true,straight:true,foresee:true,catching:true,scratch:true,tapping:true,dialing:true,zoomDial:true,waveBack:true,penAfter:false,merging:true,silky:true,strength:60,fast:false,style:'solid',lineStyle:'solid',figure:'line',rubber:'whole',wipe:12,neat:false,neatLevel:'natural',steady:restore()}
   try{

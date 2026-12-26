@@ -42,11 +42,13 @@ test('off as it comes, and nothing of it is there then',on({fresh:true}),async a
 test('the switch and its three levels stay as they were set',async a=>{
   const {p,run,start}=a,sw=p.locator('#setup [data-c=neat]'),level=k=>p.locator(`#setup [data-neat=${k}]`)
   await run('settings');assert.equal(await sw.getAttribute('aria-checked'),'false');assert.equal(await sw.getAttribute('role'),'switch');assert(!await p.locator('#neatLevel').isVisible(),'no levels while it is off')
-  await sw.click();assert.equal(await sw.getAttribute('aria-checked'),'true');assert(await p.locator('#neatLevel').isVisible());assert.equal(await level('natural').getAttribute('aria-checked'),'true','Natural to begin with')
-  const said=await p.locator('#neatLevel small').innerText();await level('strong').click();assert.equal(await level('strong').getAttribute('aria-checked'),'true');assert.equal(await level('natural').getAttribute('aria-checked'),'false');assert.notEqual(await p.locator('#neatLevel small').innerText(),said)
+  // Nothing grows or moves when it is switched on: no scrolling down, and never sideways
+  const room=()=>p.locator('#setup .fields').evaluate(f=>[f.scrollHeight,f.scrollWidth-f.clientWidth]),before=await room();assert.equal(before[1],0)
+  await sw.locator('i').click();assert.equal(await sw.getAttribute('aria-checked'),'true');assert(await p.locator('#neatLevel').isVisible());assert.equal(await level('natural').getAttribute('aria-checked'),'true','Natural to begin with');assert.deepEqual(await room(),before,'the page of settings keeps its size')
+  const said=await sw.innerText();await level('strong').click();assert.equal(await level('strong').getAttribute('aria-checked'),'true');assert.equal(await level('natural').getAttribute('aria-checked'),'false');assert.notEqual(await sw.innerText(),said)
   if(process.env.SHOT){await p.locator('#neatLevel').scrollIntoViewIfNeeded();await p.screenshot({path:process.env.SHOT})}
   await p.keyboard.press('Escape');await start();await run('settings');assert.equal(await sw.getAttribute('aria-checked'),'true');assert.equal(await level('strong').getAttribute('aria-checked'),'true')
-  await sw.click();assert(!await p.locator('#neatLevel').isVisible());await p.keyboard.press('Escape');await start();await run('settings');assert.equal(await sw.getAttribute('aria-checked'),'false')
+  await sw.locator('i').click();assert(!await p.locator('#neatLevel').isVisible());await p.keyboard.press('Escape');await start();await run('settings');assert.equal(await sw.getAttribute('aria-checked'),'false')
 })
 test('a word is tidied where it stands, one undo gives it back',on(),async a=>{
   const {p,run,wait,write,page,settled,eye}=await pen(a)

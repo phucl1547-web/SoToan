@@ -132,8 +132,9 @@ const pagesOfSetup={
       const level=silky?strength:0
       return '<div class="block">'+flag('smooth','Làm mượt khi viết')+`<div class="smoothing"><label for="strength">Độ mượt <output id="percent" for="strength">${level}%</output></label>
       <input id="strength" type="range" min="0" max="100" step="1" value="${level}"><small>0% giữ nét gốc · 100% lọc mạnh</small></div>`
-      +flag('neat','Tự làm đẹp sau khi viết','Bút nghỉ một chút thì chữ vừa viết được chỉnh nhẹ. Công thức và hình giữ nguyên')
-      +`<div class="smoothing" id="neatLevel" role="radiogroup" aria-label="Mức làm đẹp" ${neat?'':'hidden'}><div class="seg">${Object.entries(neatLevels).map(([k,[n]])=>`<button data-neat="${k}" role="radio" aria-checked="${k===neatLevel}" class="${k===neatLevel?'on':''}">${n}</button>`).join('')}</div><small>${neatLevels[neatLevel][1]}. Lấy lại nét gốc: Ctrl + Z, hoặc khoanh chữ rồi nhấn Khôi phục nét gốc</small></div>`
+      // The levels stand in the row of their switch, so that nothing below moves when it is switched on
+      +`<div class="levels">${flag('neat','Tự làm đẹp sau khi viết','Bút nghỉ một chút thì chữ vừa viết được chỉnh nhẹ. Công thức và hình giữ nguyên').replace('</small>',`</small><small>${neatLevels[neatLevel][1]}</small>`)}
+      <div class="seg" id="neatLevel" role="radiogroup" aria-label="Mức làm đẹp" title="Lấy lại nét gốc: Ctrl + Z, hoặc khoanh chữ rồi nhấn Khôi phục nét gốc" ${neat?'':'hidden'}>${Object.entries(neatLevels).map(([k,[n]])=>`<button data-neat="${k}" role="radio" aria-checked="${k===neatLevel}" class="${k===neatLevel?'on':''}">${n}</button>`).join('')}</div></div>`
       +flag('pressure','Nhận lực nhấn','Nhấn mạnh thì nét đậm, tùy bút và bảng vẽ')+flag('predict','Dự đoán nét','Vẽ trước một chút để mực theo sát đầu bút')+flag('fast','Độ trễ thấp','Tắt nếu thấy nét nhấp nháy')
       +`<div class="smoothing"><label for="volume">Tiếng bút <output for="volume">${sound?volume:0}%</output></label><input id="volume" type="range" min="0" max="100" value="${sound?volume:0}"></div></div>`
       +'<div class="block">'+[['steady','settings-2','Ổn định nét (nâng cao)'],['force','gauge','Lực nhấn cho bảng vẽ'+(amp>100||hand?' · đang chỉnh':'')]].map(v=>btn(...v,true).replace('class=""','class="go"').replace('</button>',ico('chevron-right')+'</button>')).join('')+'</div>'
