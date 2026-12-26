@@ -12,7 +12,7 @@ import {ink,parts,spacing} from '../render.js'
 import {smooth} from '../smooth.js'
 import {averaging,preprocessors,ranges,recommended,stabilize} from '../stabilizer.js'
 import {$,all,amp,app,board,book,broad,btn,busy,catching,clamp,color,colors,construction,dialing,dock,fast,flair,foresee,hand,ico,inks,lead,leadSize,
-  leaves,limits,lineStyle,list,markers,merging,mode,nibSize,only,onlyColor,papers,penAfter,penOnly,pg,picks,pressure,put,rotate,row,rubber,rubbers,
+  leaves,limits,lineStyle,list,markers,merging,mode,neat,nibSize,only,onlyColor,papers,penAfter,penOnly,pg,picks,pressure,put,rotate,row,rubber,rubbers,
   scratch,selected,sep,silky,size,sound,stage,steady,straight,strength,style,styleRow,tapping,tinted,tools,update,waveBack,wipe,writer,zoomDial,theme} from './state.js'
 import {close,popup,toast} from './panels.js'
 import {changed,dirty,record,thumbSoon} from './history.js'
@@ -137,10 +137,11 @@ export function recolor(v){
   controls();cursor()
 }
 // Settings that are on or off. Their menu stays open, so several can be changed in one go.
-const switches={smooth:()=>silky,pressure:()=>pressure,predict:()=>foresee,fast:()=>fast,touch:()=>!penOnly,straight:()=>straight,catch:()=>catching,scratch:()=>scratch,tapping:()=>tapping,dialing:()=>dialing,zoomDial:()=>zoomDial,waveBack:()=>waveBack,penAfter:()=>penAfter,melt:()=>app.melt,ahead:()=>app.ahead,grow:()=>app.grow,mini:()=>app.mini,session:()=>app.session,days:()=>app.days}
+const switches={smooth:()=>silky,pressure:()=>pressure,predict:()=>foresee,fast:()=>fast,neat:()=>neat,touch:()=>!penOnly,straight:()=>straight,catch:()=>catching,scratch:()=>scratch,tapping:()=>tapping,dialing:()=>dialing,zoomDial:()=>zoomDial,waveBack:()=>waveBack,penAfter:()=>penAfter,melt:()=>app.melt,ahead:()=>app.ahead,grow:()=>app.grow,mini:()=>app.mini,session:()=>app.session,days:()=>app.days}
 export const flag=(id,name,say='')=>`<button data-c="${id}" class="onoff" role="switch" aria-checked="${switches[id]()}"><span>${name}${say?`<small>${say}</small>`:''}</span><i></i></button>`
 export function flip(){
   for(const b of all('#setup .onoff'))b.setAttribute('aria-checked',switches[b.dataset.c]())
+  if($('#neatLevel'))$('#neatLevel').hidden=!neat
   const level=silky?strength:0;if($('#strength')){$('#strength').value=level;$('#percent').textContent=level+'%'}
 }
 // A shaky sample (loops, a slow line, sharp corners) for trying the settings without a pen

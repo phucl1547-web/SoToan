@@ -25,9 +25,11 @@ import {finishSpace,spinHint} from './spacing-gesture.js'
 import {born,strike} from './erasing.js'
 import {drop} from './pointer.js'
 import {restFor} from './hand.js'
+import {jot,lifted} from './auto-beautify.js'
 export function endGesture(cancel=false){
   const g=gesture;put.gesture=null;clearTimeout(hold)
   if(!g)return
+  lifted()
   if(g.tuck)tuck(false)
   if(g.near){clearTimeout(cold);put.cold=setTimeout(freeze,1100)}
   if(g.type==='space')return finishSpace(g,cancel)
@@ -42,7 +44,7 @@ export function endGesture(cancel=false){
       if(scratch&&writes(mode)&&!g.obj.line){const gone=scratched(g.obj.pts,list(),1/scale);if(gone.length)return strike(gone)}
       if(g.obj.nib&&g.times)lift(g.obj.pts,g.times,performance.now(),{scale:g.filter.scale,size:g.obj.size,flair})
       record();list().push(board()?pack(g.obj):g.obj);born.set(list().at(-1),Date.now())
-      ink(ctx(base),list().at(-1),0,Infinity,null,board()?easing(ratio):0);laid(list().at(-1));uncover(g.obj.marker?1:2);dirty();thumbSoon();if(plain(g.obj))closed()
+      ink(ctx(base),list().at(-1),0,Infinity,null,board()?easing(ratio):0);laid(list().at(-1));uncover(g.obj.marker?1:2);dirty();thumbSoon();jot(list().at(-1),g.at);if(plain(g.obj))closed()
     }else overlay()
   }else if(g.type==='figure'){
     if(!cancel&&!g.obj&&tapped(g,offered))return

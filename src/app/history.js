@@ -72,7 +72,7 @@ function snapshot(){
   return {slides:book.slides,reader:book.reader,idx,pages:book.pages.map((p,i)=>{const q=p.key?byKey.get(p.key):last[i];return q&&unchanged(q,p)?q:packed(p)})}
 }
 export function record(){
-  history.push(snapshot());if(history.length>90)history.shift()
+  put.happened++;history.push(snapshot());if(history.length>90)history.shift()
   put.future=[];historyUI()
 }
 export function historyUI(){
@@ -84,7 +84,7 @@ export function historyUI(){
 export function historyStep(back){
   const a=back?history:future,b=back?future:history
   if(!a.length)return
-  b.push(snapshot());const kept=a.pop(),prev={...kept,pages:kept.pages.map(opened)}
+  put.happened++;b.push(snapshot());const kept=a.pop(),prev={...kept,pages:kept.pages.map(opened)}
   const was=board()&&list()
   if(onlyInk(prev)&&(was||inSight(idx))){
     pg().objs=[...prev.pages[idx].objs];put.doomed=put.aimed=null;put.selected=null;put.construction='';put.picks=[];put.glide=0;hint('')

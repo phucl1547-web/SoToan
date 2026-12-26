@@ -116,7 +116,7 @@ async function pasteObjects(text){
 }
 // What concerns the tabs and the shelf is done by the window that has them
 export const ours=/^(open|tab|shut|cat)-|^(lab|calc|openTab|splitView|swapSides|shelf|new|newBoard|import|rename|setup|settings|theme|dress|steady|force)$/
-export const whileReading=/^(open|tab|shut|bk|clock)-|^(clock|openTab|reopen|new|newBoard|shelf|theme|setup|plain|dress|force|sound|rename|help|settings|steady|melt|grow|mini|ahead|session|days|pressure|touch|straight|scratch|merging|penAfter|waveBack|zoomDial|dialing|tapping|catch|predict|fast|smooth|import|backup|pan)$/
+export const whileReading=/^(open|tab|shut|bk|clock)-|^(clock|openTab|reopen|new|newBoard|shelf|theme|setup|plain|dress|force|sound|rename|help|settings|steady|melt|grow|mini|ahead|session|days|pressure|touch|straight|scratch|merging|penAfter|waveBack|zoomDial|dialing|tapping|catch|predict|fast|smooth|neat|import|backup|pan)$/
 
 // What this module waits for
 export function listen(){

@@ -24,6 +24,7 @@ import {brush,felt,firmness,land,lay,pressureVal,seatGlow,steadyGlows,touches,vo
 import {wetStart} from './wet.js'
 import {beginSpace,previewSpace} from './spacing-gesture.js'
 import {endGesture,ponder,reached,stretch,wheel} from './selecting.js'
+import {pressed} from './auto-beautify.js'
 import {allowed,along,erase,hover,repair,under} from './erasing.js'
 import {restHand} from './hand.js'
 function picture(o){
@@ -142,7 +143,7 @@ export function listen(){
       if(touches.size>=2){endGesture(true);put.pinch=pinchState();return}
     }
     if(gesture)return
-    stage.setPointerCapture(e.pointerId)
+    pressed();stage.setPointerCapture(e.pointerId)
     const touch=e.pointerType==='touch',free=board()
     if(reference||mode==='pan'||(touch&&penOnly&&mode!=='space')||!leaf&&!free||e.button===1){
       put.gesture={id:e.pointerId,touch,reference:!!reference,type:'pan',reach:0,leaf,at:e.timeStamp,tap:e.button===0&&!rolling&&!reference,sideways:zoom>1,cx:e.clientX,cy:e.clientY,sx:free?view.x:stage.scrollLeft,sy:free?view.y:stage.scrollTop,path:[[e.clientY,e.timeStamp,e.clientX]]}

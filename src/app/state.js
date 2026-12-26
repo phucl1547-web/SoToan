@@ -43,8 +43,10 @@ export const prefsKey='so-toan:pen:v1'
 export const writes=m=>m==='pen'||m==='fountain'||m==='pencil'
 // With one of these in the hand a tap selects what is under it and the tool stays: a press beside it writes on
 export const inks=m=>writes(m)||m==='marker'||m==='line',holding=()=>inks(mode)?mode:'select'
+// How much handwriting is tidied by itself, see auto-beautify.js
+export const neatLevels={light:['Nhẹ','Chỉ làm mượt nét'],natural:['Tự nhiên','Chữ trong từ thẳng hàng, đều cỡ, bớt nghiêng'],strong:['Nâng cao','Thêm đều khoảng cách giữa các chữ']}
 export function penPreferences(){
-  const defaults={color:colors[0],marker:'#ffda40',size:3,broad:23,nibSize:4,flair:70,leadColor:'#3b3f45',leadSize:3.5,lead:55,sound:true,volume:50,amp:100,hand:0,writer:'pen',penOnly:true,pressure:true,straight:true,foresee:true,catching:true,scratch:true,tapping:true,dialing:true,zoomDial:true,waveBack:true,penAfter:false,merging:true,silky:true,strength:60,fast:false,style:'solid',lineStyle:'solid',figure:'line',rubber:'whole',wipe:12,steady:restore()}
+  const defaults={color:colors[0],marker:'#ffda40',size:3,broad:23,nibSize:4,flair:70,leadColor:'#3b3f45',leadSize:3.5,lead:55,sound:true,volume:50,amp:100,hand:0,writer:'pen',penOnly:true,pressure:true,straight:true,foresee:true,catching:true,scratch:true,tapping:true,dialing:true,zoomDial:true,waveBack:true,penAfter:false,merging:true,silky:true,strength:60,fast:false,style:'solid',lineStyle:'solid',figure:'line',rubber:'whole',wipe:12,neat:false,neatLevel:'natural',steady:restore()}
   try{
     const saved=JSON.parse(localStorage.getItem(prefsKey))
     if(saved){
@@ -59,12 +61,13 @@ export function penPreferences(){
       if(Object.hasOwn(palette,saved.figure)&&!/^(text|line-.*)$/.test(saved.figure))defaults.figure=saved.figure
       if(writes(saved.writer))defaults.writer=saved.writer
       if(Object.hasOwn(rubbers,saved.rubber))defaults.rubber=saved.rubber
+      if(Object.hasOwn(neatLevels,saved.neatLevel))defaults.neatLevel=saved.neatLevel
       defaults.steady=restore(saved.steady)
     }
   }catch{}
   return defaults
 }
-export let {color,marker,size,nibSize,flair,leadColor,leadSize,lead,sound,volume,amp,hand,writer,broad,penOnly,pressure,straight,foresee,catching,scratch,tapping,dialing,zoomDial,waveBack,penAfter,merging,silky,strength,steady,fast,style,lineStyle,figure,rubber,wipe}=penPreferences()
+export let {color,marker,size,nibSize,flair,leadColor,leadSize,lead,sound,volume,amp,hand,writer,broad,penOnly,pressure,straight,foresee,catching,scratch,tapping,dialing,zoomDial,waveBack,penAfter,merging,silky,strength,steady,fast,style,lineStyle,figure,rubber,wipe,neat,neatLevel}=penPreferences()
 mode=writer
 export let selected=null,construction='',picks=[],rotate=false,zoom=1,scale=1,ratio=1,gesture,history=[],future=[],rev=0,saved=0,saving=null,saveTimer,toastTimer,thumbTimer,submit,token=0,busy=false,clickPos=null
 // The colour of the tool in the hand
@@ -79,6 +82,9 @@ export let onPaper=null
 // Repairs can leave the soft edge of a line a shade different where they meet. Once the hand has been away for a
 // while, everything is drawn afresh
 export let resting=0,stirred=0
+// Goes up with every edit, step of undo, other page, book or tool, and when something is selected. What was begun for one
+// state of the page, like tidying the words just written, is worth nothing once it has changed
+export let happened=0
 // An endless board has no pages. Its canvases are only as large as the window, whatever the size of the
 // board, and a camera moves over the paper: `view` is the point in the top left corner.
 export let movedAt=0,view={x:0,y:0},shown=null,pending=0,crisp=0,blurry=false,cost=0,fetching=false,camTimer
@@ -120,7 +126,7 @@ export const put={
   get amp(){return amp},set amp(v){amp=v},
   get app(){return app},set app(v){app=v},
   get blurry(){return blurry},set blurry(v){blurry=v},
-  get book(){return book},set book(v){book=v},
+  get book(){return book},set book(v){book=v;happened++},
   get borrowed(){return borrowed},set borrowed(v){borrowed=v},
   get broad(){return broad},set broad(v){broad=v},
   get busy(){return busy},set busy(v){busy=v},
@@ -150,7 +156,8 @@ export const put={
   get history(){return history},set history(v){history=v},
   get hold(){return hold},set hold(v){hold=v},
   get hovering(){return hovering},set hovering(v){hovering=v},
-  get idx(){return idx},set idx(v){idx=v},
+  get happened(){return happened},set happened(v){happened=v},
+  get idx(){return idx},set idx(v){if(v!==idx)happened++;idx=v},
   get indexTimer(){return indexTimer},set indexTimer(v){indexTimer=v},
   get laidBy(){return laidBy},set laidBy(v){laidBy=v},
   get lastPen(){return lastPen},set lastPen(v){lastPen=v},
@@ -164,8 +171,10 @@ export const put={
   get looking(){return looking},set looking(v){looking=v},
   get marker(){return marker},set marker(v){marker=v},
   get merging(){return merging},set merging(v){merging=v},
-  get mode(){return mode},set mode(v){mode=v},
+  get mode(){return mode},set mode(v){if(v!==mode)happened++;mode=v},
   get movedAt(){return movedAt},set movedAt(v){movedAt=v},
+  get neat(){return neat},set neat(v){neat=v},
+  get neatLevel(){return neatLevel},set neatLevel(v){neatLevel=v},
   get nibSize(){return nibSize},set nibSize(v){nibSize=v},
   get onPaper(){return onPaper},set onPaper(v){onPaper=v},
   get only(){return only},set only(v){only=v},
@@ -190,7 +199,7 @@ export const put={
   get scale(){return scale},set scale(v){scale=v},
   get scratch(){return scratch},set scratch(v){scratch=v},
   get seat(){return seat},set seat(v){seat=v},
-  get selected(){return selected},set selected(v){selected=v},
+  get selected(){return selected},set selected(v){if(v)happened++;selected=v},
   get shown(){return shown},set shown(v){shown=v},
   get silky(){return silky},set silky(v){silky=v},
   get since(){return since},set since(v){since=v},

@@ -45,6 +45,7 @@ import {listen as openingListen} from './opening.js'
 import {listen as erasingListen} from './erasing.js'
 import {listen as pointerListen} from './pointer.js'
 import {listen as handListen} from './hand.js'
+import {listen as neatListen} from './auto-beautify.js'
 // Pages may still be rolling when the pen comes down. They stay where it touched them, or the ink would run off below it.
 const writing=()=>['ink','erase','figure','lasso'].includes(gesture?.type)&&!board()
 const mapName='Bản đồ nhỏ (N)'
@@ -99,7 +100,7 @@ async function start(){
 }
 
 // In this order, as some of them hear the same events
-panelsListen();historyListen();safeListen();pausesListen();besideListen();clockListen();canvasListen();restListen();leavesListen();pairListen();booksListen();toolListen();simpleListen();settingsListen();marksListen();openingListen();erasingListen();pointerListen();handListen()
+panelsListen();historyListen();safeListen();pausesListen();besideListen();clockListen();canvasListen();restListen();leavesListen();pairListen();booksListen();toolListen();simpleListen();settingsListen();marksListen();openingListen();erasingListen();pointerListen();handListen();neatListen()
 stage.addEventListener('pointerdown',()=>{if(writing()&&heldAt?.g!==gesture)put.heldAt={g:gesture,left:stage.scrollLeft,top:stage.scrollTop}})
 stage.addEventListener('wheel',e=>{if(writing()&&e.cancelable&&!mod(e))e.preventDefault()},{passive:false})
 stage.addEventListener('scroll',()=>{

@@ -7,7 +7,7 @@ import {pane} from '../split.js'
 import {accents,colors,colours,gifts,inksOf,roles,themes,uses,wear} from '../theme.js'
 import {unpack} from './gifts.js'
 import {stay,studying} from './clock.js'
-import {$,all,amp,app,board,book,btn,hand,escape,ico,inks,mac,mode,put,setupEl,silky,sound,strength,theme,tools,update,volume,color,leadColor} from './state.js'
+import {$,all,amp,app,board,book,btn,hand,escape,ico,inks,mac,mode,neat,neatLevel,neatLevels,put,setupEl,silky,sound,strength,theme,tools,update,volume,color,leadColor} from './state.js'
 import {close,toast} from './panels.js'
 import {readyToQuit} from './history.js'
 import {lies,resize} from './leaves.js'
@@ -17,6 +17,7 @@ import {extra,float,floating,hang,highlight,setSimple,simple} from './simple.js'
 import {controls,flag,forceFields,forceWire,steadyFields,steadyWire} from './controls.js'
 import {shelfEl} from './library.js'
 import {voice} from './writing.js'
+import {neatly} from './auto-beautify.js'
 import * as safe from './safe.js'
 import * as pauses from './pauses.js'
 import {acts,bars} from './start.js'
@@ -131,11 +132,14 @@ const pagesOfSetup={
       const level=silky?strength:0
       return '<div class="block">'+flag('smooth','Làm mượt khi viết')+`<div class="smoothing"><label for="strength">Độ mượt <output id="percent" for="strength">${level}%</output></label>
       <input id="strength" type="range" min="0" max="100" step="1" value="${level}"><small>0% giữ nét gốc · 100% lọc mạnh</small></div>`
+      +flag('neat','Tự làm đẹp sau khi viết','Bút nghỉ một chút thì chữ vừa viết được chỉnh nhẹ. Công thức và hình giữ nguyên')
+      +`<div class="smoothing" id="neatLevel" role="radiogroup" aria-label="Mức làm đẹp" ${neat?'':'hidden'}><div class="seg">${Object.entries(neatLevels).map(([k,[n]])=>`<button data-neat="${k}" role="radio" aria-checked="${k===neatLevel}" class="${k===neatLevel?'on':''}">${n}</button>`).join('')}</div><small>${neatLevels[neatLevel][1]}. Lấy lại nét gốc: Ctrl + Z, hoặc khoanh chữ rồi nhấn Khôi phục nét gốc</small></div>`
       +flag('pressure','Nhận lực nhấn','Nhấn mạnh thì nét đậm, tùy bút và bảng vẽ')+flag('predict','Dự đoán nét','Vẽ trước một chút để mực theo sát đầu bút')+flag('fast','Độ trễ thấp','Tắt nếu thấy nét nhấp nháy')
       +`<div class="smoothing"><label for="volume">Tiếng bút <output for="volume">${sound?volume:0}%</output></label><input id="volume" type="range" min="0" max="100" value="${sound?volume:0}"></div></div>`
       +'<div class="block">'+[['steady','settings-2','Ổn định nét (nâng cao)'],['force','gauge','Lực nhấn cho bảng vẽ'+(amp>100||hand?' · đang chỉnh':'')]].map(v=>btn(...v,true).replace('class=""','class="go"').replace('</button>',ico('chevron-right')+'</button>')).join('')+'</div>'
     },
     wire(){
+      every('[data-neat]',b=>{put.neatLevel=b.dataset.neat;savePen();neatly();fillSetup();$(`#setup [data-neat=${neatLevel}]`).focus()})
       $('#volume').oninput=e=>{const v=e.target.valueAsNumber;put.sound=v>0;if(sound)put.volume=v;$('output[for=volume]').textContent=v+'%';savePen();scrape(1.6,.6,v/100,voice())}
       $('#volume').onchange=()=>{if(inks(mode))controls()}
       $('#strength').oninput=e=>{const n=e.target.valueAsNumber;put.silky=n>0;if(silky)put.strength=n;$('#percent').textContent=n+'%';$('#setup [data-c=smooth]').setAttribute('aria-checked',silky);savePen()}

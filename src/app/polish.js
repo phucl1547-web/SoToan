@@ -1,4 +1,5 @@
-// Handwriting is adjusted only on explicit request, outside the live pen path.
+// Handwriting is adjusted here only on explicit request, outside the live pen path. For what happens by itself after
+// writing see auto-beautify.js; both keep the strokes as they were written in `inkSource`.
 import {handwritten,prepareWriting} from '../beautify.js'
 import {base} from '../ground.js'
 import {pack,points} from '../pack.js'
@@ -11,8 +12,8 @@ import {controls} from './controls.js'
 const initial={amount:70,width:100,baseline:true,slant:true,size:true,spacing:true,smooth:true}
 let preferences=initial
 const options=[['baseline','Thẳng dòng'],['slant','Bớt nghiêng'],['size','Đều cỡ chữ'],['spacing','Đều khoảng cách'],['smooth','Mượt nét']]
-const source=o=>o.inkSource||{pts:points(o),size:o.size,...o.smooth!==undefined&&{smooth:o.smooth},...o.crisp!==undefined&&{crisp:o.crisp}}
-function original(o){
+export const source=o=>o.inkSource||{pts:points(o),size:o.size,...o.smooth!==undefined&&{smooth:o.smooth},...o.crisp!==undefined&&{crisp:o.crisp}}
+export function original(o){
   const {q,x,y,w,h,inkSource,smooth,crisp,...pen}=o
   return {...pen,...source(o)}
 }

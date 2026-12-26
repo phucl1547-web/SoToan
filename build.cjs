@@ -19,6 +19,8 @@ function features(out){
     const getDocument=o=>open({...o,WasmFactory,useWorkerFetch:false,isEvalSupported:false,useSystemFonts:true})
     export {getDocument,serve}`)
   fs.writeFileSync(join(out,'pdfReader.js'),`function pdfCore(){${core}\nreturn made}\n`+part('pdfReader',"export {getDocument} from './src/pdfremote.js'"))
+  // One function that makes the thread for tidying handwriting, see auto-beautify.js
+  fs.writeFileSync(join(out,'handwriting.js'),`function handwriting(){${part('made',"export {serve} from './src/tidyserve.js'")}\nreturn made}\n`)
   feature('calculator',"export {createCalculator} from './src/calc/engine.js';export {face} from './src/calc/face.js';export {paint} from './src/calc/lcd.js'")
   feature('pdfWriter', "export {PDFDocument,rgb,BlendMode} from 'pdf-lib'")
 }

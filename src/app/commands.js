@@ -11,7 +11,7 @@ import {wide} from '../orient.js'
 import {parts,render,renderOverlay,transform} from '../render.js'
 import {cats,keepApp,hasLab} from '../setup.js'
 import {pane} from '../split.js'
-import {$,app,board,book,btn,busy,catching,color,construction,dialing,escape,fast,foresee,gesture,holding,ico,idx,keys,list,merging,mode,modes,
+import {$,app,board,book,btn,busy,catching,color,construction,dialing,escape,fast,foresee,gesture,holding,ico,idx,keys,list,merging,mode,modes,neat,
   penAfter,penOnly,pg,pop,pressure,put,rotate,row,scale,scratch,selected,silky,sound,stage,straight,strength,tabs,tapping,volume,waveBack,writer,zoom,
   zoomDial} from './state.js'
 import {close,hint,modal,popup,teach,toast} from './panels.js'
@@ -32,6 +32,7 @@ import {lab} from './lab.js'
 import {reckoner} from './calc.js'
 import {chooseFigure,editor,figureMenu,shapeMenu,toText} from './inserts.js'
 import {polishWriting,restoreWriting} from './polish.js'
+import {neatly} from './auto-beautify.js'
 import {chooseBesidePdf,chooseMore,newBeside,notePage,notesItem,pdfBeside,quickSplit,reader,swapSides,toggleReading} from './reading.js'
 import {job,ours,pick,readPdf,whileReading} from './opening.js'
 import {exportBoard,exportPdfDialog,searchBookPdf} from './exporting.js'
@@ -160,6 +161,7 @@ export async function command(id,el){
     case 'catch':put.catching=!catching;savePen();toast(catching?'Đầu đường thẳng tự bắt vào đỉnh, trung điểm, giao điểm':'Đã tắt bắt điểm');break
     case 'predict':put.foresee=!foresee;savePen();toast(foresee?'Đã bật dự đoán nét':'Đã tắt dự đoán nét');break
     case 'fast':put.fast=!fast;savePen();lowLatency();toast(fast?'Đã bật độ trễ thấp. Tắt nếu thấy nét nhấp nháy.':'Đã tắt độ trễ thấp',3500);break
+    case 'neat':put.neat=!neat;savePen();neatly();toast(neat?'Viết xong, nghỉ bút một chút là chữ được chỉnh nhẹ':'Đã tắt tự làm đẹp',3500);break
     case 'smooth':put.silky=!silky;savePen();toast(silky?'Độ mượt '+strength+'%':'Đã tắt làm mượt nét');break
     case 'smoothPage':smoothPage();break
     case 'focus':document.body.classList.toggle('focus');controls();requestAnimationFrame(resize);break

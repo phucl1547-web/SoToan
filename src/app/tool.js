@@ -6,7 +6,7 @@ import {stock} from './slide.js'
 import {parts} from '../render.js'
 import {ready as readySound} from '../sound.js'
 import {amp,base,board,book,borrowed,broad,catching,color,covered,dialing,due,fast,figure,flair,foresee,gesture,hand,hauling,holding,inks,lead,
-  leadColor,leadSize,leash,lineStyle,list,marker,merging,mode,nibSize,penAfter,penOnly,prefsKey,pressure,put,rubber,scale,scratch,selected,silky,
+  leadColor,leadSize,leash,lineStyle,list,marker,merging,mode,neat,neatLevel,nibSize,penAfter,penOnly,prefsKey,pressure,put,rubber,scale,scratch,selected,silky,
   since,size,sound,stage,steady,stirred,straight,strength,style,tapping,theirTool,tinted,view,volume,waveBack,wipe,writer,writes,zoomDial} from './state.js'
 import {hint,toast} from './panels.js'
 import {draw} from './canvas.js'
@@ -18,7 +18,7 @@ import {controls} from './controls.js'
 import {reader} from './reading.js'
 import {command} from './commands.js'
 export function savePen(){
-  try{localStorage.setItem(prefsKey,JSON.stringify({color,marker,size,nibSize,flair,leadColor,leadSize,lead,sound,volume,amp,hand,writer,broad,penOnly,pressure,straight,foresee,catching,scratch,tapping,dialing,zoomDial,waveBack,penAfter,merging,silky,strength,steady,fast,style,lineStyle,figure,rubber,wipe}))}
+  try{localStorage.setItem(prefsKey,JSON.stringify({color,marker,size,nibSize,flair,leadColor,leadSize,lead,sound,volume,amp,hand,writer,broad,penOnly,pressure,straight,foresee,catching,scratch,tapping,dialing,zoomDial,waveBack,penAfter,merging,silky,strength,steady,fast,style,lineStyle,figure,rubber,wipe,neat,neatLevel}))}
   catch{toast('Không lưu được cài đặt bút cho lần mở sau.')}
   share();prime()
 }
