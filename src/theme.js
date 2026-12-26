@@ -15,7 +15,7 @@ export const gifts={
   rule:['Thước đọc','Khi cầm bàn tay hoặc đọc PDF, dòng đang trỏ sáng, phần trên và dưới mờ đi'],
   names:['Tên cho màu tô','Mỗi màu bút tô sáng ghi rõ dùng cho việc gì'],
   spot:['Đèn rọi','Khi cầm laser, chỉ vùng quanh bút sáng để cả lớp nhìn đúng chỗ'],
-  clock:['Đồng hồ tập trung','Nút nhỏ ở góc dưới, đếm một phiên 15 đến 60 phút']
+  clock:['Đồng hồ tập trung','Đếm một phiên học ở góc màn hình. Nhấn để chọn giờ và kiểu, kéo để đổi góc']
 }
 export const meanings=['Chú ý','Ví dụ','Định nghĩa','Định lý','Hỏi lại']
 // Six inks each, in the same order: dark, blue, red, green, purple, orange

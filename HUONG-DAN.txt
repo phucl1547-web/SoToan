@@ -155,10 +155,14 @@ GIAO DIỆN
   Để đọc: thước đọc, sáng dòng đang trỏ khi cầm bàn tay hoặc đọc PDF.
   Nghiên cứu: tên cho màu tô (chú ý, ví dụ, định nghĩa, định lý, hỏi lại).
   Giảng dạy: đèn rọi, khi cầm laser chỉ vùng quanh bút sáng.
-  Tập trung: đồng hồ ở góc dưới, nhấn để đếm một phiên 15 đến 60 phút.
-• Phiên học: nhấn đồng hồ rồi chọn số phút. App đầy màn hình, chỉ còn trang giấy và bút,
+  Tập trung: đồng hồ ở góc màn hình, đếm từng phiên học.
+• Phiên học: nhấn đồng hồ, chọn số phút rồi Bắt đầu. App đầy màn hình, chỉ còn trang giấy và bút,
   tab và menu giấu đi cho tới hết giờ. Nhấn Esc hai lần để thoát sớm. Đồng hồ dùng được với
   mọi giao diện: bật ở Đồ nghề đi kèm. Không muốn đầy màn hình thì tắt ở Cài đặt → Chung.
+• Hết giờ, trang giấy vẫn yên để viết nốt. Bảng nhỏ hỏi nghỉ 5 phút, học tiếp hay dừng.
+  Đang học, nhấn đồng hồ để tạm dừng hoặc thêm 5 phút.
+• Kéo đồng hồ tới góc nào thì nó dính vào góc đó. Có bốn kiểu: Vòng, Số, Đĩa, Tối giản.
+  Hiện giây thì bật ở cuối bảng của đồng hồ.
 • Lịch ngày học hiện trên Giá sách sau phiên đầu tiên. Ngày có phiên trọn vẹn được tô màu,
   thoát sớm vẫn cộng số phút. Nghỉ một ngày không mất chuỗi ngày. Chỉ lưu trên máy này.
 • Chọn thêm màu nhấn, hoặc tự đặt màu thanh công cụ, mặt bàn và chữ.

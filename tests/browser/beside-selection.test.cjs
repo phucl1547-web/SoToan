@@ -38,6 +38,6 @@ test('themes bring a ruler, a spotlight, names and a clock, and nothing when swi
   await pick('stage');await run('laser');await to(630,330);assert.equal(await lamp(),'spot');await to(630,20);assert.equal(await lamp(),'','not over the bars')
   await run('setup');await run('cat-look');await p.click('[data-gift=spot]');await run('setupClose');await to(600,300);assert.equal(await p.locator('#lamp').count(),0)
   await pick('draft');await run('marker');assert.equal(await p.locator('#means').innerText(),'Chú ý');await run('#66eda2');assert.equal(await p.locator('#means').innerText(),'Ví dụ')
-  await pick('forest');assert.equal(await p.locator('#means').count(),0);await p.click('#clock');await p.click('[data-c=clock-15]');assert.equal(await p.locator('#clock').innerText(),'15');assert.match(await p.locator('#clock').getAttribute('class'),/going/)
-  await run('plain');await wait(500);await p.click('#clock');await p.click('[data-c=clock-over]');assert.doesNotMatch(await p.locator('#clock').getAttribute('class'),/going/);await pick('jade');assert.equal(await p.locator('#clock').count(),0)
+  await pick('forest');assert.equal(await p.locator('#means').count(),0);await p.click('#clock');await p.click('[data-c=clock-len-15]');await p.click('[data-c=clock-start]');assert.equal(await p.locator('#clock b').innerText(),'15');assert.match(await p.locator('#clock').getAttribute('class'),/work/)
+  await run('plain');await wait(500);await p.click('#clock');await p.click('[data-c=clock-over]');assert.match(await p.locator('#clock').getAttribute('class'),/idle/);await pick('jade');assert.equal(await p.locator('#clock').count(),0)
 })

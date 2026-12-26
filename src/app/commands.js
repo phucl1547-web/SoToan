@@ -1,5 +1,5 @@
 // What every button does, by its data-c
-import {clock,stay,studying} from './clock.js'
+import {clock,lasting,stay,studying} from './clock.js'
 import {did} from './pauses.js'
 import {leave} from './slide.js'
 import * as F from '../files.js'
@@ -42,7 +42,7 @@ export async function command(id,el){
   did(id)
   // The menu stays for the next step of the size
   if(el?.matches('.onoff'))queueMicrotask(flip)
-  else if(!(/^(plus|minus|fit)$/.test(id)&&el&&pop.contains(el)))close()
+  else if(!((/^(plus|minus|fit)$/.test(id)||lasting.test(id))&&el&&pop.contains(el)))close()
   if(pane&&ours.test(id))return tell({do:id})
   if(studying()&&elsewhere.test(id))return stay()
   if(id.startsWith('cat-'))return Object.hasOwn(cats,id.slice(4))&&openSetup(id.slice(4))
@@ -85,7 +85,7 @@ export async function command(id,el){
     if(g.solid)hint('Kéo đỉnh để chỉnh (giữ Shift để khóa trục). Chọn Xoay để xoay khối.');return
   }
   if(id==='select')teach('select','Khoanh quanh phần cần chọn, hoặc nhấn vào một đối tượng')
-  if(id.startsWith('clock-')){close();clock(id.slice(6));return}
+  if(id.startsWith('clock-')){clock(id.slice(6));return}
   if(id.startsWith('rub-')){put.rubber=id.slice(4);put.doomed=null;savePen();controls();cursor();overlay();return}
   if(id.startsWith('only-')){put.onlyColor=id.slice(5);controls();return}
   if(id.startsWith('fig-'))return chooseFigure(id.slice(4))
