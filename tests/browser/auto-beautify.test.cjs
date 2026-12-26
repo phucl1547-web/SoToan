@@ -71,7 +71,7 @@ test('a word is tidied where it stands, one undo gives it back',on(),async a=>{
 test('what was there before, what is drawn and what is pasted stays',on({neat:false}),async a=>{
   const {p,run,wait,write,page,settled,eye,lasso}=await pen(a)
   await write(word(120,200));await wait(900);assert.equal(await eye(()=>eye.began),0,'off')
-  await run('settings');await p.locator('#setup [data-c=neat]').click();await p.keyboard.press('Escape');await wait(1000);assert.equal(await eye(()=>eye.sent),0,'switching it on touches nothing')
+  await run('settings');await p.locator('#setup [data-c=neat] i').click();await p.keyboard.press('Escape');await wait(1000);assert.equal(await eye(()=>eye.sent),0,'switching it on touches nothing')
   await run('marker');await write([[[120,230],[180,232],[240,231]]]);await wait(900);assert.equal(await eye(()=>eye.sent),0,'no highlighter')
   await run('pen');await write(word(120,320));await settled();const now=await page();assert.equal(neat(now.slice(0,6)),0);assert(neat(now.slice(6))>=4)
 })

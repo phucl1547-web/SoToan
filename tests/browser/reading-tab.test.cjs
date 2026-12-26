@@ -133,7 +133,7 @@ test('every switch in the settings can be pressed, with a page, a PDF that is on
       await p.locator(`#setup [data-c="${cat}"]`).click();await wait(80)
       for(const id of await p.evaluate(()=>[...document.querySelectorAll('#setup .onoff[data-c]')].filter(b=>b.getClientRects().length).map(b=>b.dataset.c))){
         const b=p.locator(`#setup .onoff[data-c="${id}"]`),was=await b.getAttribute('aria-checked')
-        for(const want of [was==='true'?'false':'true',was]){await b.click();await wait(40);assert.equal(await b.getAttribute('aria-checked'),want,`${id} ${where}`)}
+        for(const want of [was==='true'?'false':'true',was]){/* the switch itself: other buttons may stand in its row */await b.locator('i').click();await wait(40);assert.equal(await b.getAttribute('aria-checked'),want,`${id} ${where}`)}
         n++
       }
     }
