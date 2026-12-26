@@ -93,7 +93,7 @@ async function start(){
   for(const gone of ['blur','hide','minimize'])win.on(gone,()=>{xDown=false;unpeek()})
   const tellFull=()=>web.send('full',win.isFullScreen())
   for(const e of ['enter-full-screen','leave-full-screen'])win.on(e,tellFull)
-  win.on('leave-full-screen',seatButtons)
+  for(const e of ['enter-full-screen','leave-full-screen'])win.on(e,seatButtons)
   web.on('dom-ready',tellFull)
   win.on('close',()=>{try{fs.writeFileSync(placeFile,JSON.stringify({...win.getNormalBounds(),full:win.isMaximized()}))}catch{}})
   win.on('closed',()=>{win=null;hidden=false})
@@ -120,7 +120,9 @@ function watchKey({type,code,isAutoRepeat}){
 let placed=[true,false]
 function seatButtons(){
   if(!win)return
-  win.setWindowButtonVisibility(placed[0]);win.setWindowButtonPosition(placed[1]?spots.simple:spots.full)
+  // In full screen macOS keeps them out of sight itself, in the bar that comes down when the mouse is at the top. That bar
+  // must have them, also while a stretch of work is counted
+  win.setWindowButtonVisibility(placed[0]||win.isFullScreen());win.setWindowButtonPosition(placed[1]?spots.simple:spots.full)
 }
 // Only the notebook itself may ask, not a page inside it such as a simulation
 // The second half of a split window is the notebook too: the same file in a frame

@@ -10,7 +10,11 @@ process.on('unhandledRejection',e=>{if(/No dialog is showing/.test(e?.message))r
   await p.waitForSelector('#shelf .item');await p.click('#shelf .resume');await p.waitForSelector('#shelf',{state:'hidden'});await p.waitForFunction(()=>document.querySelector('#status')?.innerText.includes('✓'))
   // The page comes back to the notebook it was in, now with the clock of this theme
   await p.evaluate(()=>localStorage.setItem('so-toan:theme:v1','{"id":"aurora","own":{},"gifts":["clock"]}'));await p.reload();await p.waitForSelector('#clock');await p.waitForSelector('#shelf',{state:'hidden'});await wait(500)
-  const was=await win(),tabs=()=>p.locator('#tabs').isVisible();assert(!was.full);await p.click('#clock');await p.click('[data-c=clock-start]');await until(true);await wait(900);assert(!await tabs())
+  await a.evaluate(({BrowserWindow})=>{const w=BrowserWindow.getAllWindows()[0],set=w.setWindowButtonVisibility.bind(w);w.setWindowButtonVisibility=v=>{globalThis.buttons=v;set(v)}});const buttons=()=>a.evaluate(()=>globalThis.buttons)
+  const was=await win(),tabs=()=>p.locator('#tabs').isVisible();assert(!was.full);await p.click('#clock');await p.click('[data-c=clock-start]');await until(true);await wait(900);assert(!await tabs());assert.equal(await buttons(),true,'the bar at the top of the screen has the three buttons')
   await p.keyboard.press('Escape');await wait(400);assert((await win()).full&&!await tabs(),'one Esc does not leave');await p.keyboard.press('Escape');await until(false);await wait(900);assert(await tabs());assert.deepEqual((await win()).bounds,was.bounds,'the window as it was')
+  // Left with the green button, the stretch is over as well, and tabs and buttons are back
+  await p.click('#clock');await p.click('[data-c=clock-start]');await until(true);await wait(900);await a.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setFullScreen(false));await until(false);await wait(900)
+  assert(!await p.evaluate(()=>document.body.classList.contains('session'))&&await tabs());assert.equal(await buttons(),true)
   console.log('Passed a stretch of work over the whole screen')
 }catch(e){console.error(e);process.exitCode=1}finally{await a?.close().catch(()=>{});fs.rmSync(tmp,{recursive:true,force:true});process.exit()}})()

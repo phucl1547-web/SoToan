@@ -130,6 +130,8 @@ export function hang(on){
 }
 export function listen(){
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&screened){screened=false;if(studying())over()}})
+  // The same in the Mac app, with the green button of the window for example: without tabs and buttons nobody finds the way on
+  document.addEventListener('sotoan-unfilled',()=>{if(studying())over()})
   // What was done until the app is closed counts as well
   addEventListener('pagehide',()=>{if(phase==='work'&&!done){add(length-remains()/6e4,false);phase='';end=left=0}})
 }

@@ -5,7 +5,7 @@ contextBridge.exposeInMainWorld('sotoanMac',{peek:()=>ipcRenderer.send('peek'),t
 // The page leaves room for the buttons of the window (.inset), except in full screen (.full), and says when its tabs step aside
 if(window===window.top){
   const root=()=>document.documentElement
-  ipcRenderer.on('full',(e,v)=>root().classList.toggle('full',v===true))
+  ipcRenderer.on('full',(e,v)=>{const was=root().classList.contains('full');root().classList.toggle('full',v===true);if(was&&v!==true)document.dispatchEvent(new Event('sotoan-unfilled'))})
   document.addEventListener('readystatechange',()=>{
     if(document.readyState!=='interactive')return
     root().classList.add('inset')
