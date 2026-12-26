@@ -1029,6 +1029,8 @@ Bắt đầu, xong lúc § => Start, done at §
 Góc màn hình => Corner
 Hoặc kéo đồng hồ tới góc khác => Or drag the clock to another one
 Hiện giây => Show seconds
+Ẩn các thanh trong phiên => Hide the bars in a session
+Đưa chuột hoặc bút lại gần thì hiện ra => They appear when the mouse or pen comes near
 Đã tính § phút => § minute~s counted
 Dừng => Stop
 

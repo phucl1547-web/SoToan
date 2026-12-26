@@ -18,6 +18,35 @@ for(const simple of [false,true])test('a session leaves the paper and the tools,
   v=await shown(p);assert.deepEqual(v,before,'all is back')
   await run('shelf');await p.clock.runFor(500);assert.match(await p.locator('.days').innerText(),/1 ngày liền[^]*25 phút/);assert.equal(await p.locator('.weeks .now.d1').count(),1)
 })
+for(const simple of [false,true])test('the small map stays in a session, clear of the clock, and N turns it on and off: '+(simple?'simple':'full')+' view',{width:1200,height:760,prepare:withClock},async({p,run,drag,wait})=>{
+  if(simple){await run('plain');await wait(700)}
+  await run('newBoard');await p.fill('#name','Bảng');await p.click('#ok');await wait(500);await run('pen');await drag([400,300],[560,340],[700,420]);await wait(600)
+  const map=()=>p.locator('#mini').isVisible(),box=q=>p.locator(q).boundingBox()
+  if(!await map()){await p.keyboard.press('n');await wait(500)}assert(await map(),'there before')
+  await p.click('#clock');await p.click('[data-c=clock-start]');await wait(900);assert(!(await shown(p))['#tabs'],'in a session');assert(await map(),'and still there')
+  await p.locator('#clock').focus();const seen=new Set
+  for(const k of ['ArrowUp','ArrowLeft','ArrowDown','ArrowRight','ArrowUp']){
+    await p.keyboard.press(k);await wait(700);seen.add(await p.locator('#clock').getAttribute('data-at'))
+    const a=await box('#clock'),b=await box('#mini');assert(a.x>=b.x+b.width||b.x>=a.x+a.width||a.y>=b.y+b.height||b.y>=a.y+a.height,k+JSON.stringify([a,b]))
+  }
+  assert.equal(seen.size,4,[...seen].join())
+  await p.evaluate(()=>document.activeElement.blur());await p.keyboard.press('n');await wait(400);assert(!await map(),'N turns it off');await p.keyboard.press('n');await wait(500);assert(await map(),'and on')
+})
+for(const simple of [false,true])test('the bars can wait out of sight in a session until the pointer is near: '+(simple?'simple':'full')+' view',{width:1200,height:760,prepare:withClock},async({p,run,drag,wait,books,ready,box})=>{
+  if(simple){await run('plain');await wait(900)}
+  const seen=()=>p.evaluate(()=>Object.fromEntries(['header','#zoom','#dock','#float .strip','#clock'].map(q=>[q,document.querySelector(q)]).filter(([,e])=>e?.getClientRects().length).map(([q,e])=>[q,+getComputedStyle(e).opacity])))
+  const all=async(v,why)=>{const o=await seen();delete o['#clock'];assert(Object.keys(o).length>=(simple?1:3),why+JSON.stringify(o));for(const k in o)assert.equal(o[k],v,why+' '+JSON.stringify(o))}
+  const bar=simple?'#float .strip':'header';await run('pen');await p.click('#clock');assert.equal(await p.locator('[data-c=clock-hush]').getAttribute('aria-checked'),'false','off unless asked for');assert(await p.evaluate(()=>{const o=document.querySelector('#pop').getBoundingClientRect();return [...document.querySelectorAll('#pop .onoff *')].every(e=>{const b=e.getBoundingClientRect();return b.left>=o.left&&b.right<=o.right})}),'its words fit');if(process.env.SHOT)await wait(400);if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+simple+'-panel.png'})
+  await p.click('[data-c=clock-hush]');await all(1,'only in a session');await p.click('[data-c=clock-start]');await p.mouse.move(600,380);await wait(1300);await all(0,'away');assert((await seen())['#clock']>.5,'the clock stays');if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+simple+'.png'})
+  // Near is enough, and only that bar comes
+  const b=await box(bar),x=b.x+b.width/2;if(simple)await p.mouse.move(b.x>600?b.x-40:b.x+b.width+40,b.y+b.height/2);else await p.mouse.move(x,b.y+b.height+40);await wait(400);let o=await seen();assert.equal(o[bar],1,JSON.stringify(o));if(!simple)assert.equal(o['#zoom'],0)
+  await p.click(`${bar} [data-c=erase]`);await p.mouse.move(600,380);await wait(1300);if(simple&&await p.locator('#dock').isVisible())await run('pen');await wait(900);await all(0,'away again')
+  // A line written up to a bar is whole, and does not call it
+  await run('pen');const n=(await books())[0].pages[0].objs.length;await p.mouse.move(600,380);await p.mouse.down();await p.mouse.move(x,b.y+b.height+(simple?0:30),{steps:8});await wait(200);assert.equal((await seen())[bar],0,'not while writing');await p.mouse.up();await wait(700);await ready();assert.equal((await books())[0].pages[0].objs.length,n+1)
+  // Off again in the middle of it; and after the session they are always there
+  await p.mouse.move(600,380);await wait(900);await p.click('#clock');await p.click('[data-c=clock-hush]');await wait(300);await all(1,'switched off');await p.click('[data-c=clock-hush]');await p.keyboard.press('Escape');await p.mouse.move(600,380);await wait(1300);await all(0,'and on')
+  await p.keyboard.press('Escape');await p.keyboard.press('Escape');await wait(500);assert((await shown(p))['#tabs']);await all(1,'after it')
+})
 test('leaving early takes Esc twice and counts the minutes, not the day',{width:1200,height:760,prepare:withClock},async({p,run,wait})=>{
   await p.clock.install();await p.click('#clock');await p.click('[data-c=clock-len-45]');await p.click('[data-c=clock-start]');await p.clock.runFor(300);await p.clock.fastForward('10:00');await p.clock.runFor(100)
   // Paused time does not count

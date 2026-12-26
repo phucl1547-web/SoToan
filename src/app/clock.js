@@ -8,11 +8,12 @@ import {pane} from '../split.js'
 import {close,popup,teach,toast} from './panels.js'
 import {add,dayOf,read,streak} from './days.js'
 import {corners,seat,watch} from './clock-place.js'
+import {hush} from './hush.js'
 const key='so-toan:clock:v1',faces={ring:'Vòng',digits:'Số',dial:'Đĩa',plain:'Tối giản'},lengths=[15,25,45,60]
-const look={face:'ring',at:'br',seconds:false,length:25}
+const look={face:'ring',at:'br',seconds:false,hush:false,length:25}
 try{
   const s=JSON.parse(localStorage.getItem(key))||{}
-  if(Object.hasOwn(faces,s.face))look.face=s.face;if(Object.hasOwn(corners,s.at))look.at=s.at;look.seconds=s.seconds===true;if(s.length>=5&&s.length<=120)look.length=Math.round(s.length)
+  if(Object.hasOwn(faces,s.face))look.face=s.face;if(Object.hasOwn(corners,s.at))look.at=s.at;look.seconds=s.seconds===true;look.hush=s.hush===true;if(s.length>=5&&s.length<=120)look.length=Math.round(s.length)
 }catch{}
 const keep=()=>{try{localStorage.setItem(key,JSON.stringify(look))}catch{}}
 // phase: '' nothing, work, rest. `done` is what has just come to its end, until something else is chosen
@@ -51,7 +52,7 @@ function fill(on){
 }
 function curtain(on){
   if(on===studying()||on&&!app.session)return
-  document.body.classList.toggle('session',on);fill(on);if(on)teach('session','Chỉ còn trang giấy cho tới hết giờ. Nhấn Esc hai lần để thoát sớm',5200)
+  document.body.classList.toggle('session',on);fill(on);hush(on&&look.hush);if(on)teach('session','Chỉ còn trang giấy cho tới hết giờ. Nhấn Esc hai lần để thoát sớm',5200)
 }
 // ---- Counting
 function beat(){
@@ -98,14 +99,15 @@ function panel(){
     :`<div class="big"><div class="step">${btn('clock-less','minus','Bớt 5 phút')}<b>${look.length}<small>phút</small></b>${btn('clock-more','plus','Thêm 5 phút')}</div><small>${today()}</small></div><div class="seg">${lengths.map(n=>choose('len-'+n,n===look.length,`${n} phút`,n)).join('')}</div><button data-c="clock-start" class="primary">${ico('play')}<span>Bắt đầu, xong lúc ${hour}</span></button>`
   return `<div class="timer">${top}<hr><div class="clocks">${Object.entries(faces).map(([k,n])=>choose('face-'+k,k===look.face,n,`<i class="sample work" data-face="${k}">${drawing(k)}</i><span>${n}</span>`)).join('')}</div>
     <div class="where"><span>Góc màn hình<small>Hoặc kéo đồng hồ tới góc khác</small></span><div class="spots">${Object.entries(corners).map(([k,n])=>choose('at-'+k,k===look.at,n,'')).join('')}</div></div>
-    <button data-c="clock-seconds" class="onoff" role="switch" aria-checked="${look.seconds}"><span>Hiện giây</span><i></i></button></div>`
+    <button data-c="clock-seconds" class="onoff" role="switch" aria-checked="${look.seconds}"><span>Hiện giây</span><i></i></button>
+    <button data-c="clock-hush" class="onoff" role="switch" aria-checked="${look.hush}"><span>Ẩn các thanh trong phiên<small>Đưa chuột hoặc bút lại gần thì hiện ra</small></span><i></i></button></div>`
 }
 function show(el){
   popup(el,panel())
   for(const s of document.querySelectorAll('#pop .sample'))paint(s,s.dataset.face,25*6e4,40*6e4,'25')
 }
 // These leave the panel open, to change several things in one go
-export const lasting=/^clock-(less|more|longer|go|len-.*|face-.*|seconds)$/
+export const lasting=/^clock-(less|more|longer|go|len-.*|face-.*|seconds|hush)$/
 export function clock(what,el){
   const [act,v]=what.split('-'),set=o=>{Object.assign(look,o);keep();beat();show()}
   if(!what)return show(el||$('#clock'))
@@ -120,6 +122,7 @@ export function clock(what,el){
   if(act==='len'&&lengths.includes(+v))return set({length:+v})
   if(act==='face'&&Object.hasOwn(faces,v))return set({face:v})
   if(act==='seconds')return set({seconds:!look.seconds})
+  if(act==='hush'){set({hush:!look.hush});return hush(studying()&&look.hush)}
   if(act==='at')return settle(v)
 }
 function settle(at){if(Object.hasOwn(corners,at)){look.at=at;keep()}seat(look.at,true)}

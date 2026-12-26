@@ -162,7 +162,8 @@ GIAO DIỆN
 • Hết giờ, trang giấy vẫn yên để viết nốt. Bảng nhỏ hỏi nghỉ 5 phút, học tiếp hay dừng.
   Đang học, nhấn đồng hồ để tạm dừng hoặc thêm 5 phút.
 • Kéo đồng hồ tới góc nào thì nó dính vào góc đó. Có bốn kiểu: Vòng, Số, Đĩa, Tối giản.
-  Hiện giây thì bật ở cuối bảng của đồng hồ.
+  Hiện giây thì bật ở cuối bảng của đồng hồ. Ở đó còn có Ẩn các thanh trong phiên: các thanh
+  công cụ mờ đi, đưa chuột hoặc bút lại gần thì hiện ra. Bản đồ nhỏ và đồng hồ vẫn ở lại.
 • Lịch ngày học hiện trên Giá sách sau phiên đầu tiên. Ngày có phiên trọn vẹn được tô màu,
   thoát sớm vẫn cộng số phút. Nghỉ một ngày không mất chuỗi ngày. Chỉ lưu trên máy này.
 • Chọn thêm màu nhấn, hoặc tự đặt màu thanh công cụ, mặt bàn và chữ.
