@@ -100,13 +100,14 @@ Sau khi tải mã nguồn, chạy `npm ci` một lần. Trên Mac, chạy thêm 
 |---|---|---|
 | Windows x64 | `npm run build` hoặc `.\build.ps1` | `SoToan.exe` và thư mục `app` |
 | macOS | `npm run build` | `chromium/Sổ Toán.app`, có Chromium riêng |
+| macOS, chỉ để ghi chép | `npm run build -- --notes` | `chromium/Sổ Toán Ghi chép.app`, không có Phòng thí nghiệm |
 | macOS, mở bằng Chrome hoặc Edge | `npm run build -- --browser` | `SoToan.app` |
 | macOS, hồ sơ trình duyệt riêng | `npm run build -- --beside` | `SoToan Nhanh.app` |
 | Chỉ dựng phần web | `npm run build:web` | `app/index.html` |
 
 ### macOS
 
-Mở `chromium/Sổ Toán.app` hoặc kéo ứng dụng vào **Applications**. Ứng dụng có biểu tượng và cửa sổ riêng, không cần Chrome. `SoToan.app` nhẹ hơn nhưng cần Chrome, Edge hoặc Brave. Mỗi bản có kho sổ riêng. Muốn chuyển sổ giữa các bản, hãy xuất tệp `.sotoan` rồi mở tệp đó trong bản đích.
+Mở `chromium/Sổ Toán.app` hoặc kéo ứng dụng vào **Applications**. Ứng dụng có biểu tượng và cửa sổ riêng, không cần Chrome. `SoToan.app` nhẹ hơn nhưng cần Chrome, Edge hoặc Brave. Mỗi bản có kho sổ riêng, trừ Sổ Toán và Sổ Toán Ghi chép: hai bản này dùng chung sổ và cài đặt, nên mỗi lúc chỉ mở được một bản. Muốn chuyển sổ giữa các bản, hãy xuất tệp `.sotoan` rồi mở tệp đó trong bản đích.
 
 Chạy `npm run zip` để tạo `SoToan-Mac.zip`, chứa bản dùng trình duyệt. Xem [hướng dẫn dành cho Mac](HUONG-DAN-MAC.txt) về lần mở đầu tiên.
 

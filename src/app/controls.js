@@ -1,4 +1,5 @@
 // The bar with the options of the tool or the selection, and the menus of pens and paper
+import {hasLab} from '../setup.js'
 import {icon} from '../figures.js'
 import {axisNames,thickness} from '../geo.js'
 import {onGround,tone} from '../ground.js'
@@ -36,7 +37,7 @@ export function controls(){
   for(const b of all('[data-c=mini]:not(.onoff)')){b.classList.toggle('on',app.mini);b.setAttribute('aria-pressed',app.mini)}
   floating();for(const b of all('[data-c=upright]')){b.classList.toggle('on',upright());b.setAttribute('aria-pressed',upright())}
   for(const el of all('nav button'))el.classList.toggle('on',el.dataset.c===mode)
-  $('nav [data-c=line]').innerHTML=icon(chosen())
+  for(const b of all('nav [data-c=line]'))b.innerHTML=icon(chosen())
   let html=choices()
   if(document.body.classList.contains('focus'))html+=btn('focus','minimize-2','Trở về')
   if(selected){
@@ -53,7 +54,7 @@ export function controls(){
     if(o.type==='sketch')html+=btn('split','ungroup','Tách nét',true)
     if(offer(o))html+=btn('join','triangle','Tạo hình',true)
     if(['formula','graph','text'].includes(o.kind))html+=btn('edit','pen-line','Sửa',true)
-    if(o.lab)html+=btn('labOpen','flask-conical','Mở lại thí nghiệm',true)
+    if(o.lab&&hasLab)html+=btn('labOpen','flask-conical','Mở lại thí nghiệm',true)
     if(reads()&&readable(o))html+=btn('toText','type','Chuyển thành chữ',true)
     if(o.kind==='group')html+=`<small>Đã chọn ${o.items.length}</small>`
     const tinted=paintable(o),strokes=stylable(o)

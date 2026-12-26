@@ -2,11 +2,12 @@
 // window and snaps there to the start, the middle or the end; on the left and right it stands upright. A small tab
 // beside the tool in use opens what can be chosen for it.
 import {grind} from './gear.js'
+import {hasLab} from './setup.js'
 const key='so-toan:simple:v1',sides=['top','bottom','left','right'],spots=['start','middle','end']
 export const looks={glass:'Kính lỏng',solid:'Đặc',case:'Hộp bút'},stuffs={canvas:'Vải bố',denim:'Denim',leather:'Da',tin:'Hộp thiếc'},heights={small:['Nhỏ',36],medium:['Vừa',42],large:['Lớn',50]}
 export const dyes=['#2f6b5e','#2f5d93','#8a4f9e','#c04a63','#cf6a34','#d6a53a','#5b4636','#3a434b']
 // The tools the bar may hold, in the order they stand in, by group
-export const kits=[['pan','select'],['pen','marker','erase','line','space','laser','tape'],['shapes','graph','formula','text','img','calc','lab','marks','upright','clearPage']]
+export const kits=[['pan','select'],['pen','marker','erase','line','space','laser','tape'],['shapes','graph','formula','text','img','calc','lab','marks','upright','clearPage']].map(k=>k.filter(t=>hasLab||t!=='lab'))
 const usual=['pan','select','pen','marker','erase','line','marks','upright']
 export function recall(){
   const at={on:false,side:'left',spot:'middle',look:'glass',clear:70,size:'medium',stuff:'canvas',dye:dyes[0],tools:usual}
@@ -19,7 +20,7 @@ export function recall(){
 export function floatBar(root,panel,room,{lifted,placed,beside,at}){
   const calm=matchMedia('(prefers-reduced-motion:reduce)'),bar=root.querySelector('.strip'),tab=root.querySelector('.flare'),ghost=root.nextElementSibling
   let open=false,pinned=false,timer=0,d=null,last=-1e9
-  const save=()=>{try{localStorage.setItem(key,JSON.stringify({...at,marks:true,upright:true}))}catch{}}
+  const save=()=>{try{const lab=!hasLab&&JSON.parse(localStorage.getItem(key))?.tools?.includes('lab');localStorage.setItem(key,JSON.stringify({...at,tools:lab?[...at.tools,'lab']:at.tools,marks:true,upright:true}))}catch{}}
   const upright=()=>at.side==='left'||at.side==='right'
   const dock=(el,{side,spot})=>{el.dataset.side=side;el.dataset.spot=spot}
   const active=()=>bar.querySelector('.on')

@@ -1,7 +1,7 @@
 // The laboratory in the finished Mac app: the list, a simulation beside the page, its picture in the notebook, and that a
 // simulation cannot use what the app may ask of the Mac. In a temporary folder. node chromium/lab.test.cjs [picture.png]
 const {_electron}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs'),os=require('os'),{join}=require('path')
-const exe=join(__dirname,'Sổ Toán.app/Contents/MacOS/Electron'),tmp=fs.mkdtempSync(join(os.tmpdir(),'sotoan-lab-')),errors=[]
+const exe=process.env.SOTOAN_EXE||join(__dirname,'Sổ Toán.app/Contents/MacOS/Electron'),tmp=fs.mkdtempSync(join(os.tmpdir(),'sotoan-lab-')),errors=[]
 process.on('unhandledRejection',e=>{if(/No dialog is showing/.test(e?.message))return;console.error(e);process.exit(1)})
 ;(async()=>{let a;try{
   a=await _electron.launch({executablePath:exe,env:{...process.env,SOTOAN_DATA:join(tmp,'data'),SOTOAN_OLDER:'none',SOTOAN_BACKUP:join(tmp,'backup')}})

@@ -1,7 +1,7 @@
 // Copying, cutting and pasting ink and pictures in the finished Mac app, and searching a PDF there. What the person using
 // this Mac has copied is left alone: the commands of the app's menu are only followed as far as the page
 const {_electron}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs'),os=require('os'),{join}=require('path'),{PDFDocument}=require('pdf-lib')
-const exe=join(__dirname,'Sổ Toán.app/Contents/MacOS/Electron'),tmp=fs.mkdtempSync(join(os.tmpdir(),'sotoan-clip-'))
+const exe=process.env.SOTOAN_EXE||join(__dirname,'Sổ Toán.app/Contents/MacOS/Electron'),tmp=fs.mkdtempSync(join(os.tmpdir(),'sotoan-clip-'))
 ;(async()=>{let a;try{
   a=await _electron.launch({executablePath:exe,env:{...process.env,SOTOAN_DATA:join(tmp,'d'),SOTOAN_OLDER:join(tmp,'none')}});const p=await a.firstWindow(),errors=[],wait=t=>p.waitForTimeout(t);p.setDefaultTimeout(9000);p.on('pageerror',e=>errors.push(e.stack))
   const run=k=>p.evaluate(k=>{const b=document.createElement('button');b.dataset.c=k;document.body.append(b);b.click();b.remove()},k)

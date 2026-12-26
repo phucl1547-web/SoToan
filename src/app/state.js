@@ -2,7 +2,7 @@
 // one module changes. Any module may read them. To change one, write `put.zoom=2`, so a search for `put.zoom` finds all
 // places that do. Nothing here may import from the other modules, as this is what runs first
 import {palette} from '../figures.js'
-import {recallApp} from '../setup.js'
+import {hasLab,recallApp} from '../setup.js'
 import {restore} from '../stabilizer.js'
 import {colors,markers,recall} from '../theme.js'
 export {colors,markers}
@@ -27,7 +27,7 @@ export const stage=$('#stage'),paper=$('#paper'),dock=$('#dock'),pop=$('#pop'),d
 export let live=$('#live')
 export const setupEl=$('#setup'),covered=()=>dialog.open||!setupEl.hidden
 export let app=recallApp()
-export const tools=[['select','lasso-select','Chọn'],['pan','hand','Di chuyển'],['pen','pen','Bút'],['fountain','pen-tool','Bút máy'],['pencil','graphite','Bút chì'],['marker','highlighter','Tô sáng'],['erase','eraser','Tẩy'],['line','slash','Đường và hình'],['shapes','shapes','Hình học'],['graph','chart-spline','Đồ thị'],['formula','sigma','Công thức'],['text','type','Chữ'],['img','image-plus','Ảnh'],['calc','calculator','Máy tính'],['lab','flask-conical','Thí nghiệm'],['laser','mouse-pointer-click','Laser'],['tape','eye-off','Băng che đáp án']]
+export const tools=[['select','lasso-select','Chọn'],['pan','hand','Di chuyển'],['pen','pen','Bút'],['fountain','pen-tool','Bút máy'],['pencil','graphite','Bút chì'],['marker','highlighter','Tô sáng'],['erase','eraser','Tẩy'],['line','slash','Đường và hình'],['shapes','shapes','Hình học'],['graph','chart-spline','Đồ thị'],['formula','sigma','Công thức'],['text','type','Chữ'],['img','image-plus','Ảnh'],['calc','calculator','Máy tính'],['lab','flask-conical','Thí nghiệm'],['laser','mouse-pointer-click','Laser'],['tape','eye-off','Băng che đáp án']].filter(t=>hasLab||t[0]!=='lab')
 export const modes=tools.map(t=>t[0]),papers={dots:'Chấm',grid:'Ô vuông',lines:'Kẻ ngang',white:'Trắng'}
 export let book,idx=0,mode='pen'
 // Mac keyboards use Command where Windows uses Ctrl

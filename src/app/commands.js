@@ -9,7 +9,7 @@ import {clean as cleanLab} from '../labs/cards.js'
 import {swap} from '../motion.js'
 import {wide} from '../orient.js'
 import {parts,render,renderOverlay,transform} from '../render.js'
-import {cats,keepApp} from '../setup.js'
+import {cats,keepApp,hasLab} from '../setup.js'
 import {pane} from '../split.js'
 import {$,app,board,book,btn,busy,catching,color,construction,dialing,escape,fast,foresee,gesture,holding,ico,idx,keys,list,merging,mode,modes,
   penAfter,penOnly,pg,pop,pressure,put,rotate,row,scale,scratch,selected,silky,sound,stage,straight,strength,tabs,tapping,volume,waveBack,writer,zoom,
@@ -82,6 +82,7 @@ export async function command(id,el){
   if(id.startsWith('style-'))return restyle(id.slice(6))
   if(['graph','formula','text'].includes(id))return editor(id)
   if(id==='img')return pick('image/png,image/jpeg,image/webp')
+  if(!hasLab&&/^lab/.test(id))return
   if(id==='lab')return lab.show()
   if(id==='labOpen'){const l=cleanLab(selected?.lab);return l&&(pane?tell({lab:l}):lab.show(l))}
   if(id==='shapes'||id==='two'||id==='three')return shapeMenu($('[data-c=shapes]'),id!=='two')

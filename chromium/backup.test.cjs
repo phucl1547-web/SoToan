@@ -1,6 +1,6 @@
 // Automatic copies of the notebooks in a folder, in the finished Mac app: complete, up to date, and never in the way
 const {_electron}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs'),os=require('os'),{join}=require('path'),{zipSync,unzipSync,strToU8,strFromU8}=require('fflate')
-const exe=join(__dirname,'Sổ Toán.app/Contents/MacOS/Electron'),tmp=fs.mkdtempSync(join(os.tmpdir(),'sotoan-backup-')),to=join(tmp,'Bản sao');fs.mkdirSync(to)
+const exe=process.env.SOTOAN_EXE||join(__dirname,'Sổ Toán.app/Contents/MacOS/Electron'),tmp=fs.mkdtempSync(join(os.tmpdir(),'sotoan-backup-')),to=join(tmp,'Bản sao');fs.mkdirSync(to)
 ;(async()=>{let a;try{
   a=await _electron.launch({executablePath:exe,env:{...process.env,SOTOAN_DATA:join(tmp,'d'),SOTOAN_OLDER:join(tmp,'none'),SOTOAN_BACKUP:to}});const p=await a.firstWindow(),errors=[],wait=t=>p.waitForTimeout(t);p.setDefaultTimeout(9000);p.on('pageerror',e=>errors.push(e.stack))
   const run=k=>p.evaluate(k=>{const b=document.createElement('button');b.dataset.c=k;document.body.append(b);b.click();b.remove()},k),ready=()=>p.waitForFunction(()=>document.querySelector('#status')?.textContent.includes('✓'))

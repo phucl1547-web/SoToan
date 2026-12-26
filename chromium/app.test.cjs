@@ -1,7 +1,7 @@
 // The finished Mac app with its own Chromium: saving when it quits, one window only, and notebooks copied from the version
 // that ran in Chrome. Everything happens in temporary folders. node chromium/app.test.cjs
 const {_electron,chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs'),os=require('os'),{join}=require('path'),{pathToFileURL}=require('url'),{spawnSync}=require('child_process')
-const exe=join(__dirname,'Sổ Toán.app/Contents/MacOS/Electron'),tmp=fs.mkdtempSync(join(os.tmpdir(),'sotoan-chromium-')),env=(name,older='none')=>({...process.env,SOTOAN_CLICKS:tmp,DYLD_INSERT_LIBRARIES:join(tmp,'clicks.dylib'),SOTOAN_DATA:join(tmp,name),SOTOAN_OLDER:join(tmp,older)})
+const exe=process.env.SOTOAN_EXE||join(__dirname,'Sổ Toán.app/Contents/MacOS/Electron'),tmp=fs.mkdtempSync(join(os.tmpdir(),'sotoan-chromium-')),env=(name,older='none')=>({...process.env,SOTOAN_CLICKS:tmp,DYLD_INSERT_LIBRARIES:join(tmp,'clicks.dylib'),SOTOAN_DATA:join(tmp,name),SOTOAN_OLDER:join(tmp,older)})
 const ready=p=>p.waitForFunction(()=>document.querySelector('#status')?.innerText.includes('✓'))
 const strokes=p=>p.evaluate(async()=>{const db=await new Promise(r=>indexedDB.open('SoToanOffline').onsuccess=e=>r(e.target.result)),b=await new Promise(r=>db.transaction('books').objectStore('books').getAll().onsuccess=e=>r(e.target.result));db.close();return Object.fromEntries(b.filter(b=>b.pages).map(b=>[b.title,b.pages.reduce((n,g)=>n+g.objs.length,0)]))})
 const line=async(p,y)=>{await p.mouse.move(500,y);await p.mouse.down();await p.mouse.move(760,y+25,{steps:6});await p.mouse.up()}

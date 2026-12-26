@@ -1,7 +1,7 @@
 // A stretch of work in the finished Mac app: the whole screen while the clock runs, Esc stays a key of the app, and the
 // window is as it was afterwards. Everything happens in a temporary folder. node chromium/session.test.cjs
 const {_electron}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs'),os=require('os'),{join}=require('path')
-const exe=join(__dirname,'Sổ Toán.app/Contents/MacOS/Electron'),tmp=fs.mkdtempSync(join(os.tmpdir(),'sotoan-session-'))
+const exe=process.env.SOTOAN_EXE||join(__dirname,'Sổ Toán.app/Contents/MacOS/Electron'),tmp=fs.mkdtempSync(join(os.tmpdir(),'sotoan-session-'))
 process.on('unhandledRejection',e=>{if(/No dialog is showing/.test(e?.message))return;console.error(e);process.exit(1)})
 ;(async()=>{let a;try{
   a=await _electron.launch({executablePath:exe,env:{...process.env,SOTOAN_DATA:join(tmp,'data'),SOTOAN_OLDER:'none',SOTOAN_BACKUP:join(tmp,'backup')}})

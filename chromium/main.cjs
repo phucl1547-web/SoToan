@@ -3,7 +3,8 @@
 // for the words in it and hide its window for a moment, see preload.cjs.
 const {app,BrowserWindow,Menu,dialog,shell,session,ipcMain}=require('electron')
 const fs=require('fs'),path=require('path'),{execFile}=require('child_process')
-app.setName('Sổ Toán')
+const {productName:name}=require('./package.json')
+app.setName(name)
 // The movements of the bars, drawers and tabs belong to this app, also on a Mac that is set to show fewer of them
 app.commandLine.appendSwitch('force-prefers-no-reduced-motion')
 // The tests use folders of their own, and their windows never take the keyboard from whoever is at the Mac
@@ -37,7 +38,7 @@ function inUse(){
 async function bringOver(){
   const done=path.join(data,'copied.json'),from=path.join(older,'Default')
   if(fs.existsSync(done)||fs.existsSync(path.join(data,'IndexedDB'))||!fs.existsSync(path.join(from,parts[0][0])))return
-  const ask=o=>testing?Promise.resolve({response:0}):dialog.showMessageBox({title:'Sổ Toán',noLink:true,...o})
+  const ask=o=>testing?Promise.resolve({response:0}):dialog.showMessageBox({title:name,noLink:true,...o})
   const {response}=await ask({type:'question',message:say('Chép sổ từ SoToan Nhanh sang đây?',"Copy your notebooks from SoToan Nhanh?"),detail:say('Sổ cũ vẫn giữ nguyên trong SoToan Nhanh. Từ đó về sau hai ứng dụng lưu riêng, nên hãy chỉ viết ở một nơi.',"The old ones stay in SoToan Nhanh. From then on the two apps save separately, so write in one place only."),buttons:[say('Chép sang',"Copy"),say('Bắt đầu với sổ trống',"Start empty")],defaultId:0,cancelId:1})
   if(response===0){
     while(inUse()){
@@ -69,7 +70,7 @@ async function start(){
   // A page of notes needs none of these
   session.defaultSession.setPermissionRequestHandler((w,what,answer)=>answer(['clipboard-sanitized-write','clipboard-read','fullscreen','pointerLock'].includes(what)))
   const p=place()
-  win=new BrowserWindow({...p,minWidth:480,minHeight:360,title:'Sổ Toán',backgroundColor:'#eef2f3',show:false,focusable:!testing,titleBarStyle:'hidden',trafficLightPosition:spots.full,webPreferences:{preload:path.join(__dirname,'preload.cjs'),additionalArguments:reads?['--reads-text']:[],nodeIntegrationInSubFrames:true,contextIsolation:true,sandbox:true,nodeIntegration:false,spellcheck:false,backgroundThrottling:!testing}})
+  win=new BrowserWindow({...p,minWidth:480,minHeight:360,title:name,backgroundColor:'#eef2f3',show:false,focusable:!testing,titleBarStyle:'hidden',trafficLightPosition:spots.full,webPreferences:{preload:path.join(__dirname,'preload.cjs'),additionalArguments:reads?['--reads-text']:[],nodeIntegrationInSubFrames:true,contextIsolation:true,sandbox:true,nodeIntegration:false,spellcheck:false,backgroundThrottling:!testing}})
   if(p.full)win.maximize()
   win.once('ready-to-show',()=>testing?win.showInactive():win.show())
   win.on('page-title-updated',e=>e.preventDefault())
@@ -179,7 +180,7 @@ ipcMain.on('language',(e,v)=>{
 })
 function menu(){
   return Menu.buildFromTemplate([
-    {label:'Sổ Toán',submenu:[{role:'about',label:say('Giới thiệu Sổ Toán',"About Sổ Toán")},{type:'separator'},{role:'hide',label:say('Ẩn Sổ Toán',"Hide Sổ Toán")},{role:'hideOthers',label:say('Ẩn ứng dụng khác',"Hide Others")},{type:'separator'},{role:'quit',label:say('Thoát Sổ Toán',"Quit Sổ Toán")}]},
+    {label:name,submenu:[{role:'about',label:say('Giới thiệu '+name,'About '+name)},{type:'separator'},{role:'hide',label:say('Ẩn '+name,'Hide '+name)},{role:'hideOthers',label:say('Ẩn ứng dụng khác',"Hide Others")},{type:'separator'},{role:'quit',label:say('Thoát '+name,'Quit '+name)}]},
     {label:say('Chỉnh sửa',"Edit"),submenu:[{role:'cut',label:say('Cắt',"Cut")},{role:'copy',label:say('Sao chép',"Copy")},{role:'paste',label:say('Dán',"Paste")},{role:'selectAll',label:say('Chọn tất cả',"Select All")}]},
     {label:say('Cửa sổ',"Window"),submenu:[{role:'minimize',label:say('Thu nhỏ',"Minimize")},{role:'togglefullscreen',label:say('Toàn màn hình',"Full Screen")}]}
   ])

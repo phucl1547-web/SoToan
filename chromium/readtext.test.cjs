@@ -1,6 +1,6 @@
 // Handwriting to typed text in the finished Mac app, with the text recognition of macOS. node chromium/readtext.test.cjs [picture]
 const {_electron}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs'),os=require('os'),{join}=require('path'),{PDFDocument}=require('pdf-lib')
-const exe=join(__dirname,'Sổ Toán.app/Contents/MacOS/Electron'),tmp=fs.mkdtempSync(join(os.tmpdir(),'sotoan-read-'))
+const exe=process.env.SOTOAN_EXE||join(__dirname,'Sổ Toán.app/Contents/MacOS/Electron'),tmp=fs.mkdtempSync(join(os.tmpdir(),'sotoan-read-'))
 // Capital letters as a hand would draw them, in a box 1 wide and 1.5 high
 const V=[[[0,0],[.5,1.5],[1,0]]],A=[[[0,1.5],[.5,0],[1,1.5]],[[.2,1],[.8,1]]],H=[[[0,0],[0,1.5]],[[1,0],[1,1.5]],[[0,.75],[1,.75]]],I=[[[.5,0],[.5,1.5]]],N=[[[0,1.5],[0,0],[1,1.5],[1,0]]],T=[[[0,0],[1,0]],[[.5,0],[.5,1.5]]],M=[[[0,1.5],[.1,0],[.5,1],[.9,0],[1,1.5]]],grave=[[[.3,-.55],[.6,-.25]]],hat=[[[.2,-.15],[.5,-.45],[.8,-.15]]]
 const words=[[H,[...I,...grave],N,H],[T,A,M],[V,[...A,...grave]]],plain=s=>s.normalize('NFC').toUpperCase().replace(/\s+/g,' ').trim()

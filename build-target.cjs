@@ -1,13 +1,17 @@
-// On a Mac this makes the app with its own Chromium. --browser and --beside make the small ones that open in Chrome.
+// On a Mac this makes the app with its own Chromium, and with --notes the one without the laboratory. --browser and --beside make the small ones that open in Chrome.
 const {execFileSync}=require('node:child_process')
 const {join}=require('node:path')
 const fs=require('node:fs')
 
 function target(platform,args){
-  for(const arg of args)if(!['--browser','--beside','--zip'].includes(arg))throw Error('Unknown option: '+arg)
+  for(const arg of args)if(!['--browser','--beside','--zip','--notes'].includes(arg))throw Error('Unknown option: '+arg)
   const browser=args.includes('--browser'),beside=args.includes('--beside')
   if(browser&&beside)throw Error('Choose either --browser or --beside.')
   if((browser||beside)&&platform!=='darwin')throw Error('These are apps for macOS. Use npm run build:web for the browser version.')
+  if(args.includes('--notes')){
+    if(platform!=='darwin'||args.length>1)throw Error('--notes is for macOS and stands alone.')
+    return 'chromium'
+  }
   if(platform==='win32')return 'windows'
   if(args.includes('--zip')||browser||beside)return 'mac'
   if(platform==='darwin')return 'chromium'
@@ -26,7 +30,7 @@ function windowsZip(){
 function build(platform,args,run){
   const type=target(platform,args),zip=args.includes('--zip')
   run(process.execPath,['build.cjs'])
-  if(type==='chromium')run(process.execPath,['chromium/build.cjs'])
+  if(type==='chromium')run(process.execPath,['chromium/build.cjs',...args.filter(a=>a==='--notes')])
   if(type==='mac')run(process.execPath,['build-mac.cjs',...args.filter(a=>a!=='--browser')])
   if(type==='windows'){
     const compiler=join(process.env.WINDIR||'C:\\Windows','Microsoft.NET','Framework64','v4.0.30319','csc.exe')
